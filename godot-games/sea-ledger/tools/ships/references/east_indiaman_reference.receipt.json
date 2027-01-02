@@ -1,0 +1,68 @@
+{
+  "schema": "sea-ledger-ship-reference-intake-v1",
+  "platform": "godot",
+  "canonical_ship_id": "east_indiaman",
+  "reference": "east_indiaman_reference.png",
+  "reference_sha256": "f65e63b954740056fff68ca04ee5aa7293cc9f283cd85987dafb2240c18090a0",
+  "reference_git_blob": "c2604447dabb0b96e672f63223e4eea93ee0fd88",
+  "bytes": 2444516,
+  "image": {
+    "format": "PNG",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen, independent decorative game art; no external image, Roblox asset or existing model used as image source.",
+    "historical_text_reference": "https://www.rijksmuseum.nl/en/collection/object/Ships-model-of-the-Prins-Willem--8107b14ed0844e439cdc7b10cf768971",
+    "period_inspiration": "seventeenth-century Dutch long-distance cargo merchant appearance",
+    "exact_archival_ship": false
+  },
+  "current_game_identity": {
+    "roster": "data/ports.json Ships",
+    "current_route_owner": "scripts/ship_feel.gd STAND_IN",
+    "existing_legacy_model": {
+      "path": "assets/ships/east_indiaman.glb",
+      "git_blob": "14b1af6e9fb465347561d50be0cafea040056cac",
+      "used_as_image_source": false
+    },
+    "current_surrogate_model": {
+      "path": "assets/ships/galleon.glb",
+      "git_blob": "480f0530d2bb12c213070ddee10181ce5b8576f3",
+      "used_as_image_source": false
+    },
+    "keep_existing": true
+  },
+  "layout": {
+    "kind": "decorative_broadside_quarter_elevated_views",
+    "panels": [
+      {
+        "view": "broadside",
+        "region": "upper left"
+      },
+      {
+        "view": "quarter",
+        "region": "upper right"
+      },
+      {
+        "view": "elevated_oblique",
+        "region": "bottom"
+      }
+    ],
+    "status": "VISUAL_INSPECTION_ONLY_NOT_TECHNICAL_PLAN",
+    "notes": "No 1517 availability claim, not named exact historical ship, no verified hull chronology or model fit. Existing galleon substitute retained."
+  },
+  "era_review": "LATER_THAN_1517_SOURCE_ONLY_HOLD",
+  "visual_observation": "Large merchant hull, three masts, cream sails, restrained carved stern gallery and cargo deck structures.",
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false,
+  "chronology_activation": false
+}

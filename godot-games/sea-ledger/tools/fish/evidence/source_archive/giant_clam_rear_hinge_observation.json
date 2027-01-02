@@ -1,0 +1,308 @@
+{
+  "schema": "sea-ledger-giant-clam-rear-hinge-observation-v1",
+  "species": "giant_clam",
+  "target_asset_key": "zoo_giant_clam",
+  "platform": "godot",
+  "source_origin": "generated_original_conditioned_supplement",
+  "source_path": "tools/fish/evidence/source_archive/giant_clam_rear_hinge.png",
+  "source_sha256": "8d60a71e6c2c9e1405ea04ba175458ee620e9aad1e3837e7fd2a8e1be4cde03b",
+  "source_git_blob": "581e2b208e9a352838e8b75f824b914698ff14d6",
+  "source_bytes": 2208474,
+  "size": [
+    1254,
+    1254
+  ],
+  "mode": "RGB",
+  "parents": [
+    {
+      "path": "tools/fish/references/giant_clam_reference.png",
+      "source_sha256": "56fd2734abd2bca225f603eb31927d7165cc85b75a9b5c192b738d942914d0ba",
+      "git_blob": "ca7ef744cab2d7be8d276ec1f5e22dde8a84d9a3"
+    },
+    {
+      "path": "tools/fish/evidence/source_archive/giant_clam_closed_lip.png",
+      "source_sha256": "c25ec960a48e82a3fbedadf790cce5cf7955ddd787c0cb54c6f5ec0c1eafcff9",
+      "git_blob": "5d889219f98f772489b65ead2ffe95ecf434626d"
+    }
+  ],
+  "provider": "Built-in OpenAI ImageGen reference-conditioned original; model/version/seed/authenticated provider receipt unavailable and not asserted",
+  "foreground_bbox_xyxy": [
+    32,
+    236,
+    1221,
+    1008
+  ],
+  "foreground_pixels": 660538,
+  "x_station_envelopes_px": [
+    [
+      62,
+      559,
+      757
+    ],
+    [
+      91,
+      516,
+      796
+    ],
+    [
+      121,
+      486,
+      826
+    ],
+    [
+      151,
+      476,
+      849
+    ],
+    [
+      181,
+      472,
+      868
+    ],
+    [
+      210,
+      453,
+      912
+    ],
+    [
+      240,
+      386,
+      931
+    ],
+    [
+      270,
+      346,
+      948
+    ],
+    [
+      300,
+      328,
+      964
+    ],
+    [
+      329,
+      318,
+      975
+    ],
+    [
+      359,
+      311,
+      994
+    ],
+    [
+      389,
+      316,
+      1001
+    ],
+    [
+      418,
+      324,
+      1008
+    ],
+    [
+      448,
+      331,
+      1006
+    ],
+    [
+      478,
+      321,
+      1000
+    ],
+    [
+      508,
+      300,
+      995
+    ],
+    [
+      537,
+      271,
+      998
+    ],
+    [
+      567,
+      248,
+      999
+    ],
+    [
+      597,
+      239,
+      1002
+    ],
+    [
+      626,
+      240,
+      1003
+    ],
+    [
+      656,
+      242,
+      998
+    ],
+    [
+      686,
+      258,
+      1001
+    ],
+    [
+      716,
+      287,
+      995
+    ],
+    [
+      745,
+      310,
+      998
+    ],
+    [
+      775,
+      333,
+      1004
+    ],
+    [
+      805,
+      342,
+      1007
+    ],
+    [
+      835,
+      332,
+      1004
+    ],
+    [
+      864,
+      318,
+      996
+    ],
+    [
+      894,
+      310,
+      982
+    ],
+    [
+      924,
+      318,
+      962
+    ],
+    [
+      953,
+      329,
+      958
+    ],
+    [
+      983,
+      353,
+      945
+    ],
+    [
+      1013,
+      401,
+      918
+    ],
+    [
+      1043,
+      457,
+      890
+    ],
+    [
+      1072,
+      473,
+      859
+    ],
+    [
+      1102,
+      481,
+      844
+    ],
+    [
+      1132,
+      496,
+      822
+    ],
+    [
+      1162,
+      526,
+      795
+    ],
+    [
+      1191,
+      576,
+      755
+    ]
+  ],
+  "hinge_ligament_visible_polygon_xy": [
+    [
+      432,
+      944
+    ],
+    [
+      484,
+      936
+    ],
+    [
+      559,
+      933
+    ],
+    [
+      634,
+      937
+    ],
+    [
+      698,
+      934
+    ],
+    [
+      770,
+      942
+    ],
+    [
+      800,
+      950
+    ],
+    [
+      794,
+      964
+    ],
+    [
+      744,
+      975
+    ],
+    [
+      661,
+      980
+    ],
+    [
+      581,
+      979
+    ],
+    [
+      498,
+      972
+    ],
+    [
+      445,
+      965
+    ],
+    [
+      430,
+      953
+    ]
+  ],
+  "observed_hinge_center_xy": [
+    615,
+    956
+  ],
+  "observed_scope": "Independent rear exterior: five radiating lobes, visible basal brown strip; rear projective silhouette not measured perpendicular plan",
+  "unverified": [
+    "three-dimensional hinge axis",
+    "true dorsal/ventral orthographic depth",
+    "shell thickness",
+    "scientific scan",
+    "exact live geometry"
+  ],
+  "status": "SOURCE_ONLY_REAR_LANDMARK_REVIEW_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "visual_approval": false,
+  "production_activation": false
+}

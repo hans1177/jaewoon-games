@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "status": "SOURCE_ONLY_REVIEW",
+  "provider": "ChatGPT built-in image generation",
+  "authenticated_model_receipt": false,
+  "notes": "Existing face references preserved; new body sources for Leon, paladin, standard, royal, cavalry. Rider and horse separated, rider head source added. Horse tack, separate props, model fit and animations still require verification. All source-only, no runtime art changed.",
+  "images": [
+    {
+      "file": "leon.png",
+      "sha256": "4f2edc541774142d6b330088f8cd2fc75036a1d645026dd80d702291a437693c",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "git_blob": "db9533b7dc46f9392f6064b6b0fe2d7f88611374"
+    },
+    {
+      "file": "paladin.png",
+      "sha256": "abe3db9b3bd9d2728698671a4b23c23037adeaf1d610ff15d79acd4cd99670f7",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "git_blob": "ef0c95f0d847bff77d12a16a7a5046549d814177"
+    },
+    {
+      "file": "standard.png",
+      "sha256": "34cb2cfb33718a3be8a0461633c0f83b4e83b10c57b8273aaaa7e3cc691608d3",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "git_blob": "be33a2682b4cd55628737375114621502d0e9fe4"
+    },
+    {
+      "file": "royal.png",
+      "sha256": "c1d3a965ad9d6589d1506085716e922d1243dc5557532cc00fcf4b2391d68b2b",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "git_blob": "fa7867181b2293962de682b5245163aefefc359d"
+    },
+    {
+      "file": "cavalry.png",
+      "sha256": "7d76be80828f3a5a13bbd20fa34ea1fdd511d06e5b161b90e12595df2d00695e",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "git_blob": "bc71f850566a33e2546d03920d246d18b193b000"
+    },
+    {
+      "file": "maker-input/cavalry-v1/cavalry_horse.png",
+      "sha256": "ca883b3790709278bb091f98489085ce9b662881cef901501689cd17d9bc89a9",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "git_blob": "8b6a62e4e6b6046d17513d72088f665cb073a1ed"
+    },
+    {
+      "file": "cavalry_face.png",
+      "sha256": "f77fb1187050ff2dd0707c219024ba17d186ba19e3cf2b809b59bb628fe96f9a",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "git_blob": "18e1cad1ee37e0c060634c0f0423960cef5e7f59"
+    }
+  ]
+}

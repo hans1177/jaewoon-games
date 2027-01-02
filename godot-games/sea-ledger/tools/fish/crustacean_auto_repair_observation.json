@@ -1,0 +1,261 @@
+{
+  "schema": "sea-ledger-crustacean-auto-repair-observation-v1",
+  "source_sha256": "6e3a05052fe263636c23973c651d6eee9ee55aef5ee378c185f8ebefb46e247a",
+  "source_git_blob": "d8356dcacde451d2e7800b5ec2bafe523f208293",
+  "parent_specialist": "82e01976746b6350407285cd5911496b1f820ee0",
+  "prior_observation_blob": "2f2f3bfc37de443182764bd85f781f50c3cd9b62",
+  "generator_blob": "e4ff408fb2b94c8b394ea286c786fea8561e1197",
+  "controller_blob": "1e67532b0c362c4a089fc10f6dc153e3acbef997",
+  "actual_runs": {
+    "pc": {
+      "schema": "sea-ledger-crustacean-auto-repair-v1",
+      "source_sha256": "6e3a05052fe263636c23973c651d6eee9ee55aef5ee378c185f8ebefb46e247a",
+      "lod": "pc",
+      "baseline": {
+        "candidate": "baseline/zoo_lobster_original.glb",
+        "sha256": "b04f1e1e605ef03894ad30b41d58eaa3f0344d4d626c2275204959509cc29167",
+        "geometry_skin_animation_signature": "5e231523f18d6a6b74ca810b7a7b2c640e2694ea3fa02ad6beedbaaa47c559e1",
+        "measurement": {
+          "operation_enabled": false,
+          "source_detected_neutral_bright_pixels": 5212,
+          "source_rejected_neutral_bright_pixels": 0,
+          "sample_vertices": 12680,
+          "neutral_bright_before": 1784,
+          "neutral_bright_after": 1784,
+          "source_remap_distance_px_p95": 6.4031242374328485
+        },
+        "native": {
+          "status": "HOLD_NATIVE_43_UNAVAILABLE"
+        }
+      },
+      "detected_reason": "DETECTED_NEUTRAL_BRIGHT_PROJECTION_CONTAMINATION",
+      "selected_operation": "neutral_bright_source_remap",
+      "repair_attempts": 1,
+      "max_repair_attempts": 1,
+      "selected_candidate": "candidate/zoo_lobster_original.glb",
+      "status": "REVIEW_HOLD",
+      "visual_approval": false,
+      "production_activation": false,
+      "unresolved_source_conflict": "Dorsal upper-side four walking roots; lower side five. Unmatched lower x637 omitted using four homologous root stations. Hidden depth and underside inferred.",
+      "candidate": {
+        "candidate": "candidate/zoo_lobster_original.glb",
+        "sha256": "70c3eb59d52f439c8b9efa9725b4e03d85c133690b5623b8bacbb29423774933",
+        "geometry_skin_animation_signature": "5e231523f18d6a6b74ca810b7a7b2c640e2694ea3fa02ad6beedbaaa47c559e1",
+        "measurement": {
+          "operation_enabled": true,
+          "source_detected_neutral_bright_pixels": 5212,
+          "source_rejected_neutral_bright_pixels": 5212,
+          "sample_vertices": 12680,
+          "neutral_bright_before": 1784,
+          "neutral_bright_after": 0,
+          "source_remap_distance_px_p95": 6.708203932499369
+        },
+        "native": {
+          "status": "HOLD_NATIVE_43_UNAVAILABLE"
+        }
+      },
+      "comparison": {
+        "same_geometry_skin_animation": true,
+        "same_anatomy_evidence": true,
+        "strict_measured_improvement": true,
+        "native_motion_equivalent": false
+      },
+      "result": "METRIC_IMPROVED_NATIVE_PENDING_REVIEW_HOLD"
+    },
+    "mobile": {
+      "schema": "sea-ledger-crustacean-auto-repair-v1",
+      "source_sha256": "6e3a05052fe263636c23973c651d6eee9ee55aef5ee378c185f8ebefb46e247a",
+      "lod": "mobile",
+      "baseline": {
+        "candidate": "baseline/zoo_lobster_original.glb",
+        "sha256": "156cdb47d56de555b7ee35a1dd963dd6cad2457756220e86918de7a3b7a7bd68",
+        "geometry_skin_animation_signature": "db0720ec478f054ad410e1be22b3e79ddfd2f70d6a7d64d6c767904fb699fcc4",
+        "measurement": {
+          "operation_enabled": false,
+          "source_detected_neutral_bright_pixels": 5212,
+          "source_rejected_neutral_bright_pixels": 0,
+          "sample_vertices": 5468,
+          "neutral_bright_before": 720,
+          "neutral_bright_after": 720,
+          "source_remap_distance_px_p95": 6.324555320336759
+        },
+        "native": {
+          "status": "HOLD_NATIVE_43_UNAVAILABLE"
+        }
+      },
+      "detected_reason": "DETECTED_NEUTRAL_BRIGHT_PROJECTION_CONTAMINATION",
+      "selected_operation": "neutral_bright_source_remap",
+      "repair_attempts": 1,
+      "max_repair_attempts": 1,
+      "selected_candidate": "candidate/zoo_lobster_original.glb",
+      "status": "REVIEW_HOLD",
+      "visual_approval": false,
+      "production_activation": false,
+      "unresolved_source_conflict": "Dorsal upper-side four walking roots; lower side five. Unmatched lower x637 omitted using four homologous root stations. Hidden depth and underside inferred.",
+      "candidate": {
+        "candidate": "candidate/zoo_lobster_original.glb",
+        "sha256": "e69c5fa2c0bd25374664362874f263e0becba399b883b3dcf3ee8666efd3d3e8",
+        "geometry_skin_animation_signature": "db0720ec478f054ad410e1be22b3e79ddfd2f70d6a7d64d6c767904fb699fcc4",
+        "measurement": {
+          "operation_enabled": true,
+          "source_detected_neutral_bright_pixels": 5212,
+          "source_rejected_neutral_bright_pixels": 5212,
+          "sample_vertices": 5468,
+          "neutral_bright_before": 720,
+          "neutral_bright_after": 0,
+          "source_remap_distance_px_p95": 6.4031242374328485
+        },
+        "native": {
+          "status": "HOLD_NATIVE_43_UNAVAILABLE"
+        }
+      },
+      "comparison": {
+        "same_geometry_skin_animation": true,
+        "same_anatomy_evidence": true,
+        "strict_measured_improvement": true,
+        "native_motion_equivalent": false
+      },
+      "result": "METRIC_IMPROVED_NATIVE_PENDING_REVIEW_HOLD"
+    }
+  },
+  "actual_receipt_sha256": {
+    "pc": "4b9f39ef7002f6fdbd5fc6d858ac17cebcf030b45478c4ebf9d6c6c7512c3e5b",
+    "mobile": "40ab295e1b0000bf0536f80b1da9bd0aecc18a9f0984079a87405c6455da96ab"
+  },
+  "prior_exact_native_candidate_evidence": {
+    "pc": {
+      "sha256": "70c3eb59d52f439c8b9efa9725b4e03d85c133690b5623b8bacbb29423774933",
+      "prior_native": {
+        "bones": 59,
+        "engine": "4.3-stable (official)",
+        "failures": 0,
+        "rows": [
+          {
+            "clip": "Walk",
+            "driven_bones": 8,
+            "max_step_m": 0.000545122951734811,
+            "min_motion_combined_m": 0.00859898887574673,
+            "pass": true,
+            "seam_distance_m": 0
+          },
+          {
+            "clip": "Antenna_Scan",
+            "driven_bones": 2,
+            "max_step_m": 0.000778633635491133,
+            "min_motion_combined_m": 0.0568852946162224,
+            "pass": true,
+            "seam_distance_m": 0
+          },
+          {
+            "clip": "Claw_Display",
+            "driven_bones": 2,
+            "max_step_m": 0.00052172364667058,
+            "min_motion_combined_m": 0.0188005063682795,
+            "pass": true,
+            "seam_distance_m": 0
+          },
+          {
+            "clip": "Tail_Flex",
+            "driven_bones": 2,
+            "max_step_m": 0.00395580474287271,
+            "min_motion_combined_m": 0.06204604357481,
+            "pass": true,
+            "seam_distance_m": 0
+          },
+          {
+            "clip": "Idle",
+            "driven_bones": 2,
+            "max_step_m": 0.00026402305229567,
+            "min_motion_combined_m": 0.0244724620133638,
+            "pass": true,
+            "seam_distance_m": 0
+          },
+          {
+            "clip": "Alert",
+            "driven_bones": 2,
+            "max_step_m": 0.000946555403061211,
+            "min_motion_combined_m": 0.0130253788083792,
+            "pass": true,
+            "seam_distance_m": 0
+          }
+        ]
+      },
+      "source": "Earlier exact candidate execution from #22763; not current auto-loop native execution"
+    },
+    "mobile": {
+      "sha256": "e69c5fa2c0bd25374664362874f263e0becba399b883b3dcf3ee8666efd3d3e8",
+      "prior_native": {
+        "bones": 59,
+        "engine": "4.3-stable (official)",
+        "failures": 0,
+        "rows": [
+          {
+            "clip": "Walk",
+            "driven_bones": 8,
+            "max_step_m": 0.000534127349965274,
+            "min_motion_combined_m": 0.00929292943328619,
+            "pass": true,
+            "seam_distance_m": 0
+          },
+          {
+            "clip": "Antenna_Scan",
+            "driven_bones": 2,
+            "max_step_m": 0.000778633635491133,
+            "min_motion_combined_m": 0.0568852946162224,
+            "pass": true,
+            "seam_distance_m": 0
+          },
+          {
+            "clip": "Claw_Display",
+            "driven_bones": 2,
+            "max_step_m": 0.000497680681291968,
+            "min_motion_combined_m": 0.0188144892454147,
+            "pass": true,
+            "seam_distance_m": 0
+          },
+          {
+            "clip": "Tail_Flex",
+            "driven_bones": 2,
+            "max_step_m": 0.00395580474287271,
+            "min_motion_combined_m": 0.06204604357481,
+            "pass": true,
+            "seam_distance_m": 0
+          },
+          {
+            "clip": "Idle",
+            "driven_bones": 2,
+            "max_step_m": 0.00026402305229567,
+            "min_motion_combined_m": 0.0244724620133638,
+            "pass": true,
+            "seam_distance_m": 0
+          },
+          {
+            "clip": "Alert",
+            "driven_bones": 2,
+            "max_step_m": 0.000946555403061211,
+            "min_motion_combined_m": 0.0130253788083792,
+            "pass": true,
+            "seam_distance_m": 0
+          }
+        ]
+      },
+      "source": "Earlier exact candidate execution from #22763; not current auto-loop native execution"
+    }
+  },
+  "tests": [
+    "Five decision fixtures: zero defect, no source-backed evidence, invalid count, invalid bool, positive exact criterion",
+    "Actual existing output folder rejected without overwrite, both LODs",
+    "Actual clean candidate measurement selects no second repair, both LODs",
+    "Actual GLB geometry/skin/animation accessors and structural JSON unchanged, both LODs",
+    "Final hardened controller reproduced actual per-LOD receipt bytes exactly"
+  ],
+  "limitations": [
+    "This standalone controller proves one exact autonomous quality repair decision and execution, not automatic all-species discovery, not general visual understanding, not a self-training model.",
+    "Current 4.3 binary unavailable after cloud reset; no current native run claimed. Previous exact selected GLB bytes were independently native tested. Hosted queue integration and real game activation not performed.",
+    "Neutral-bright criterion only, remaining source asymmetry/visual and hidden anatomy unresolved. No positive approval."
+  ],
+  "status": "REVIEW_HOLD",
+  "visual_approval": false,
+  "production_activation": false,
+  "native_render_verified": false
+}

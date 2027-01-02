@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/west_street_lamp",
+  "bytes": 140876,
+  "triangles": 444,
+  "sourceSha256": "3aa2f45014716da212907c4969fa0a963ed7370a35d0f5ab18a2d7571dd9d103",
+  "sha256": "3aa2f45014716da212907c4969fa0a963ed7370a35d0f5ab18a2d7571dd9d103",
+  "sourceGitBlobSha1": "e53e93e21ae6af170a0d4383b84459d1edfa6e30",
+  "sourceScript": "tools/vibe_town_prop.py",
+  "generatorCommit": "dbeb12f137c8865bf92af42be89989f428b7d757",
+  "workflowRun": "local",
+  "params": {
+    "port": "west",
+    "style": "iron_north",
+    "height": 12
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=lamp)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 444,
+    "bytes": 140876
+  }
+}

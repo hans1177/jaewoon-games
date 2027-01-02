@@ -1,0 +1,54 @@
+{
+  "schema": "sea-ledger-beast-reference-intake-v1",
+  "platform": "godot",
+  "species": "zoo_elephant",
+  "target_asset_key": "zoo_elephant",
+  "reference": "zoo_elephant_reference.png",
+  "reference_sha256": "cc1ff23ea95b838b78d277568896797805306215d0687d888557db27a3960d08",
+  "reference_git_blob": "e73a3783773c7c7fc39780b96f535ecc63d3ac20",
+  "bytes": 2446929,
+  "image": {
+    "format": "PNG",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen, independent new source; no reused card/Roblox model or asset",
+    "taxon": "Loxodonta africana adult male",
+    "existing_game_species": "Existing Zoology card zoo_elephant (아프리카코끼리); knowledge-only original, no hunting/encounter placement asserted",
+    "anatomy_text_references": [
+      "https://animals.sandiegozoo.org/animals/elephant?qt-animals_page_content_tabs=1"
+    ]
+  },
+  "layout": {
+    "kind": "quadruped_side_front_dorsal",
+    "status": "VISUAL_SOURCE_ONLY_HOLD",
+    "panels": [
+      {
+        "view": "side",
+        "region": "left"
+      },
+      {
+        "view": "front",
+        "region": "upper right"
+      },
+      {
+        "view": "dorsal",
+        "region": "lower right"
+      }
+    ],
+    "limit": "Visual source-level review only; coordinates/hidden geometry not measured. Separate species-family reconstruction and segmentation proof required. Do not feed mismatched exact side-front-rear producer."
+  },
+  "visual_observation": "Very large fan ears, saddle-back, wrinkled gray skin, long trunk and tusks, broad pillar feet, tuft tail. Trunk/ear articulations require dedicated family; dorsal ears extended relative standing.",
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}

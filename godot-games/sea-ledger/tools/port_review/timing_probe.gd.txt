@@ -1,0 +1,81 @@
+extends Node
+const PortCity=preload("res://scripts/port_city.gd")
+const Composer=preload("res://tools/port_terrain_composer.gd")
+
+func _ready(): _start.call_deferred()
+
+func _start():
+	var rows:Array=[]
+	# Headless CPU timing only; no rendering/FPS.
+	var kits:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/port_kits.json")).kits
+	var ps:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/ports.json")).Ports
+	for pid in ["lisbon","amsterdam","osaka"]:
+		for low in [false,true]:
+			var vp:=SubViewport.new()
+			vp.size=Vector2i(800,360) if low else Vector2i(1280,720)
+			vp.own_world_3d=true
+			vp.render_target_update_mode=SubViewport.UPDATE_ALWAYS
+			add_child(vp)
+			var scene:=Node3D.new()
+			vp.add_child(scene)
+			var light:=DirectionalLight3D.new()
+			light.rotation_degrees=Vector3(-38,-32,0)
+			light.light_energy=1.1
+			light.shadow_enabled=not low
+			scene.add_child(light)
+			var en:=WorldEnvironment.new()
+			en.environment=Environment.new()
+			en.environment.background_mode=Environment.BG_COLOR
+			en.environment.background_color=Color("8fabc2")
+			en.environment.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
+			en.environment.ambient_light_color=Color("c1ccd5")
+			en.environment.ambient_light_energy=0.56
+			scene.add_child(en)
+			var cam:=Camera3D.new()
+			cam.far=3500.0
+			cam.fov=51.0
+			scene.add_child(cam)
+			cam.position=Vector3(245,210,115)
+			cam.look_at(Vector3(0,75,-510))
+			cam.current=true
+			var ports:=Node3D.new()
+			scene.add_child(ports)
+			var p:Dictionary=ps[pid]
+			var t0:=Time.get_ticks_usec()
+			PortCity.build(ports,pid,str(p.country),str(kits[pid].region),Vector3.ZERO,low,3)
+			var build_ms:=float(Time.get_ticks_usec()-t0)/1000.0
+			var city:Node3D=ports.get_node("ProceduralCity")
+			var near_node_count:=city.get_child_count()
+			var old:MeshInstance3D=city.get_children().filter(Composer._far_mesh)[0]
+			var original:PackedVector3Array=old.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+			var before_points:Array=[]
+			var hf:Callable=ports.get_meta("ground")
+			for x in [-120,0,120]:
+				for z in [20,75,140,200]: before_points.append(hf.call(x,z))
+			var t1:=Time.get_ticks_usec()
+			var result:Dictionary=Composer.compose(city,{"relief":1.12,"slope":1.35,"erosion":0.85,"wetness":0.70,"weathering":1.2,"density":0.85,"brushes":[{"x":-140,"z":690,"radius":200,"height":26},{"x":115,"z":710,"radius":190,"height":-17},{"x":280,"z":850,"radius":160,"height":14}]})
+			var compose_ms:=float(Time.get_ticks_usec()-t1)/1000.0
+			result["buildMs"]=build_ms;result["composeMs"]=compose_ms
+			print("COMPOSE ",pid," ",low," ",result.decision)
+			if result.decision!="STAGED_GEOMETRY_REVIEW_ONLY": get_tree().quit(2);return
+			assert(result.materialReady)
+			assert(original==old.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX])
+			assert(result.protectedChangedVertices==0 and result.retainedForest<=result.existingForest)
+			var idx:=old.get_index()+1
+			if result.existingForest>0: (city.get_child(idx) as Node3D).visible=false
+			old.visible=false
+			city.add_child(result.preview)
+			assert(city.get_child_count()==near_node_count+1)
+			var after_points:Array=[]
+			for x in [-120,0,120]:
+				for z in [20,75,140,200]: after_points.append(hf.call(x,z))
+			assert(before_points==after_points)
+			result.erase("preview");result.erase("mesh")
+			result["pid"]=pid;result["low"]=low;result["protectedGroundSamples"]=before_points.size();result["existingLots"]=PortCity.plots(pid,3).size()
+			rows.append(result)
+			print(JSON.stringify(result))
+			vp.queue_free()
+			await get_tree().process_frame
+	var f=FileAccess.open("res://proof/cpu_timing.json",FileAccess.WRITE)
+	f.store_string(JSON.stringify(rows,"\t"))
+	get_tree().quit()

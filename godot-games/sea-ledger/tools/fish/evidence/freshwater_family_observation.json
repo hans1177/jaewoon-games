@@ -1,0 +1,84 @@
+{
+  "schema": "sea-ledger-freshwater-family-observation-v1",
+  "source_commit": "098366e2f49b7a294f6cc502f9e91e86e6c182c9",
+  "scope": "exact original source-derived candidates, not registration or visual approval",
+  "engine": "4.8.stable.official.6b1d9928d",
+  "target_4_3_verified": false,
+  "motion_clip_counts_each": 13,
+  "motion_failures": 0,
+  "variants": [
+    {
+      "species": "piranha",
+      "lod": "mobile",
+      "triangles": 1239,
+      "joints": 15,
+      "sha256": "9f4b739788146d297e463a8101f41a198aa1a07917cccc458367bdeda24e32e4",
+      "primitive_boundaries": [
+        0,
+        55,
+        16
+      ],
+      "body_closed": true,
+      "nonmanifold": 0,
+      "degenerate": 0,
+      "invalid_normals": 0,
+      "actual_native_motion_clips_pass": 13
+    },
+    {
+      "species": "piranha",
+      "lod": "pc",
+      "triangles": 3175,
+      "joints": 15,
+      "sha256": "060a8ecc5985160235bc30efb315bb7c1296c761799878a94eafe0d257e943fd",
+      "primitive_boundaries": [
+        0,
+        55,
+        16
+      ],
+      "body_closed": true,
+      "nonmanifold": 0,
+      "degenerate": 0,
+      "invalid_normals": 0,
+      "actual_native_motion_clips_pass": 13
+    },
+    {
+      "species": "koi",
+      "lod": "mobile",
+      "triangles": 1262,
+      "joints": 18,
+      "sha256": "ad1cc2f8a49acbd7a816e89f9b32c41d58b33146afe472fa851399ea047a9e42",
+      "primitive_boundaries": [
+        0,
+        66,
+        34
+      ],
+      "body_closed": true,
+      "nonmanifold": 0,
+      "degenerate": 0,
+      "invalid_normals": 0,
+      "actual_native_motion_clips_pass": 13
+    },
+    {
+      "species": "koi",
+      "lod": "pc",
+      "triangles": 3198,
+      "joints": 18,
+      "sha256": "01e0d0acef6564f86a5882d9821b4778968b1b07a9e414eee2d64e8fdc7ec5e7",
+      "primitive_boundaries": [
+        0,
+        66,
+        34
+      ],
+      "body_closed": true,
+      "nonmanifold": 0,
+      "degenerate": 0,
+      "invalid_normals": 0,
+      "actual_native_motion_clips_pass": 13
+    }
+  ],
+  "source_semantics_verified": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false,
+  "limitations": "Creative source side and dorsal, inferred thickness and mirrored side-visible pelvic/barbel depth. Thin appendage surfaces are open by construction; no whole model physical printability. Exact current koi card is ornamental; current bronze historical source stays review-only, not a live replacement."
+}

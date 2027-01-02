@@ -1,0 +1,70 @@
+{
+  "candidates_m": [
+    0,
+    0.025,
+    0.045,
+    0.065
+  ],
+  "medial_fade": "d in [-.07,+.07], 1\u21920; outer local rest silhouette beyond +70mm unchanged",
+  "scores": {
+    "l": {
+      "0": {
+        "cap_chest": 431,
+        "shoulder_chest": 3161,
+        "shoulder_forearm": 550,
+        "frames": 20
+      },
+      "0.025": {
+        "cap_chest": 479,
+        "shoulder_chest": 2926,
+        "shoulder_forearm": 554,
+        "frames": 20
+      },
+      "0.045": {
+        "cap_chest": 496,
+        "shoulder_chest": 2628,
+        "shoulder_forearm": 554,
+        "frames": 20
+      },
+      "0.065": {
+        "cap_chest": 535,
+        "shoulder_chest": 2396,
+        "shoulder_forearm": 554,
+        "frames": 20
+      }
+    },
+    "r": {
+      "0": {
+        "cap_chest": 484,
+        "shoulder_chest": 2878,
+        "shoulder_forearm": 0,
+        "frames": 20
+      },
+      "0.025": {
+        "cap_chest": 486,
+        "shoulder_chest": 2624,
+        "shoulder_forearm": 0,
+        "frames": 20
+      },
+      "0.045": {
+        "cap_chest": 407,
+        "shoulder_chest": 2352,
+        "shoulder_forearm": 0,
+        "frames": 20
+      },
+      "0.065": {
+        "cap_chest": 361,
+        "shoulder_chest": 2186,
+        "shoulder_forearm": 0,
+        "frames": 20
+      }
+    }
+  },
+  "selected": {
+    "l": "0.065",
+    "r": "0.065"
+  },
+  "note": "5 original motion frames / clip; actual non-coplanar surface triangle crossing pairs. No exhaustive collision guarantee.",
+  "input_sha256": "f685dc8e281b600abe659c3758fb3a283d89fde1b8119004086e8866fd38bdce",
+  "input_git_blob": "82704409e4cc23aa3a960614639a0ed74350d1f0"
+}

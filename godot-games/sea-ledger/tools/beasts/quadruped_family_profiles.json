@@ -1,0 +1,589 @@
+{
+  "leopard": {
+    "source": "tools/beasts/references/leopard_reference.png",
+    "life_key": "Animals/leopard",
+    "maker_arg": "leopard",
+    "joints": 39,
+    "triangle_budget": 18000,
+    "legacy_all_device": true,
+    "notes": "Existing exact four-foot left-facing side/front/rear CLI only; no camel/mule profile or source fallback.",
+    "asset_id": "zoo_leopard",
+    "source_sha256": "7a2baa73f9a885820288c07440cfdbbaca18d1dfe34fe587d7f503b5b32ab819",
+    "source_git_blob": "366179f7135ef384d28ddbaaf2ec37e1bc26fa0f",
+    "source_receipt_git_blob": "604c071257724b34361720f0175602794bb56bf8",
+    "observed_review": {
+      "observation": "tools/beasts/evidence/leopard_index_repair_observation.json",
+      "candidate_sha256": "2e8cdf0dc3eadd2e2283bfb1ac2f81886beaba318167e6a4b0f983d0a654c686",
+      "source_skin_sha256": "8f20de8b5913cee01f9ca693f0e28f11b27a2ee835d3870a4d255933541bf86b",
+      "triangles": 12038,
+      "clips": 22,
+      "parts": [
+        {
+          "mesh": "body",
+          "triangles": 8998,
+          "boundary": 0
+        },
+        {
+          "mesh": "eyes",
+          "triangles": 1184,
+          "boundary": 0
+        },
+        {
+          "mesh": "horn",
+          "triangles": 1120,
+          "boundary": 224
+        },
+        {
+          "mesh": "ears",
+          "triangles": 256,
+          "boundary": 48
+        },
+        {
+          "mesh": "mouth",
+          "triangles": 480,
+          "boundary": 64
+        }
+      ],
+      "body_repair_before": {
+        "boundary_edges": 15,
+        "nonmanifold_edges": 1
+      },
+      "body_repair_after": {
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0
+      },
+      "semantic_limit": "Legacy horn mesh name unchanged, anatomical role and hidden surface/visual fidelity not approved"
+    }
+  },
+  "jaguar": {
+    "source": "tools/beasts/references/jaguar_reference.png",
+    "life_key": "Animals/am_jaguar",
+    "life_species": "jaguar",
+    "maker_arg": "source_family",
+    "joints": 39,
+    "triangle_budget": 18000,
+    "legacy_all_device": true,
+    "asset_id": "am_jaguar",
+    "source_sha256": "ba2e138d035bf4da11e28223edfbb5de4911dd9024c10ad93994bd549e8b4eb4",
+    "source_git_blob": "9f9cbeb6e91745fe6ebe0ca8de051d125291e1c2",
+    "source_receipt_git_blob": "624f7bf1dc4afd87b8eceb87bf7d5b261886ad6c",
+    "source_origin": "generated_original",
+    "independent_review_only": true,
+    "preserve_legacy": {
+      "path": "assets/beasts/jaguar.glb",
+      "git_blob": "7c85d07eaee9c8504987140699033f78d205deaa"
+    },
+    "source_anatomy": {
+      "total_length_m": 2.05,
+      "shape": {
+        "ear": 0.56,
+        "round": 1,
+        "fur": 0.36,
+        "mane": 0.7,
+        "tailfur": 0.42,
+        "tailr": 1,
+        "coat": "leopard",
+        "mw": 1.34
+      }
+    },
+    "notes": "Fresh Godot source; existing legacy asset and gameplay identity unchanged; asset-only review candidate; no inherited old source.",
+    "source_hold": "THREE_TRACKS_VISIBLE_SOURCE_CORRECTION_REQUIRED"
+  },
+  "tiger": {
+    "source": "tools/beasts/references/tiger_reference.png",
+    "life_key": "Animals/zoo_bengal_tiger",
+    "life_species": "tiger",
+    "maker_arg": "source_family",
+    "joints": 39,
+    "triangle_budget": 18000,
+    "legacy_all_device": true,
+    "asset_id": "zoo_bengal_tiger",
+    "source_sha256": "30b14c089ba6ad16be4bdd270f562446d4a1ebf03d9b00528124150a99388a59",
+    "source_git_blob": "3cb90c5f2d82c435c3bce7f2b2306000be9f662a",
+    "source_receipt_git_blob": "ae364353f8231a18edb7c3ef18d551e914112ddf",
+    "source_origin": "generated_original",
+    "independent_review_only": true,
+    "preserve_legacy": {
+      "path": "assets/beasts/tiger.glb",
+      "git_blob": "7018a7c279587bbf86149b115e05ba2365550af6"
+    },
+    "source_anatomy": {
+      "total_length_m": 2.8,
+      "shape": {
+        "ear": 0.62,
+        "round": 1,
+        "fur": 0.42,
+        "mane": 0.9,
+        "tailfur": 0.4,
+        "tailr": 1,
+        "coat": "tiger",
+        "mw": 1.3
+      }
+    },
+    "notes": "Fresh Godot source; existing legacy asset and gameplay identity unchanged; asset-only review candidate; no inherited old source.",
+    "observed_review": {
+      "observation": "tools/beasts/evidence/tiger_independent_source_observation.json",
+      "candidate_sha256": "0973fdd63bbac10b27af23ce98e0619d24c67bbfc53e22bcd528049ce8161cea",
+      "source_skin_sha256": "6123b487505032cf2e3d95700c70b0f932a6ad61a9015d7a1501370418ed479c",
+      "triangles": 12040,
+      "clips": 22,
+      "parts": [
+        {
+          "mesh": "body",
+          "triangles": 9000,
+          "boundary": 0
+        },
+        {
+          "mesh": "eyes",
+          "triangles": 1184,
+          "boundary": 0
+        },
+        {
+          "mesh": "horn",
+          "triangles": 1120,
+          "boundary": 224
+        },
+        {
+          "mesh": "ears",
+          "triangles": 256,
+          "boundary": 48
+        },
+        {
+          "mesh": "mouth",
+          "triangles": 480,
+          "boundary": 64
+        }
+      ],
+      "body_repair_status": "NO_BODY_REPAIR_NEEDED",
+      "body_repair_before": {
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0
+      },
+      "body_repair_after": {
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0
+      },
+      "semantic_limit": "Original closed body and existing legacy open accessory classes; not whole-model closed topology, not anatomy or visual approval."
+    }
+  },
+  "zoo_arctic_fox": {
+    "source": "tools/beasts/references/zoo_arctic_fox_reference.png",
+    "life_key": "Animals/zoo_arctic_fox",
+    "life_species": "fox",
+    "maker_arg": "source_family",
+    "joints": 39,
+    "triangle_budget": 18000,
+    "legacy_all_device": true,
+    "asset_id": "zoo_arctic_fox",
+    "source_sha256": "518ca04b989c3dcd4fc6cae3bf821b57e800ead0416b088db6982535e129b63f",
+    "source_git_blob": "689c20e89cc6fcc30e9d2397465624c5b794df95",
+    "source_receipt_git_blob": "7f12cfa025adcea80b05b469e38d49b8c7f7d292",
+    "source_origin": "generated_original_composite",
+    "independent_review_only": true,
+    "preserve_legacy": {
+      "path": "assets/beasts/fox.glb",
+      "git_blob": "91521b54724ebc1db90d17bad713ae0d999cd1b6"
+    },
+    "source_anatomy": {
+      "total_length_m": 1,
+      "shape": {
+        "ear": 0.66,
+        "round": 1,
+        "fur": 1.4,
+        "mane": 1.2,
+        "tailfur": 2.4,
+        "tailr": 1.8,
+        "coat": "arctic_fox",
+        "mw": 0.8
+      }
+    },
+    "notes": "Fresh Godot source; existing legacy asset and gameplay identity unchanged; asset-only review candidate; no inherited old source.",
+    "source_parent_paths": [
+      {
+        "path": "tools/beasts/evidence/zoo_arctic_fox_source_v1.png",
+        "receipt_path": "tools/beasts/evidence/zoo_arctic_fox_source_v1.receipt.json",
+        "git_blob": "55cb3ac668fe7e1aa5784dcc0420b81b5ceb92d9",
+        "sha256": "f480e4e7a5045c17509fb49768d0c2eb2c3acc7f18b9ea32efe30d69dc50ed31",
+        "receipt_git_blob": "2584dbf4a1e9f7b15779f36b9c979bfbd2978829"
+      },
+      {
+        "path": "tools/beasts/references/zoo_arctic_fox_side_v2.png",
+        "receipt_path": "tools/beasts/references/zoo_arctic_fox_side_v2.receipt.json",
+        "git_blob": "dfe2747f6c916e02754297e908a460e718143751",
+        "sha256": "d25ca8edce9738402422327e9e27d512b05a043a7d94e93f4ab7535c186f6c3d",
+        "receipt_git_blob": "5d19baa3519fd556913af0b1715b3b7cd2c0ce34"
+      }
+    ],
+    "observed_review": {
+      "observation": "tools/beasts/evidence/arctic_fox_independent_source_observation.json",
+      "candidate_sha256": "c6b951ebdd299b918074fdc1a664aa1cc1778175921620cee0e87836e2f61596",
+      "source_skin_sha256": "6b147a2132c7780a48ed3e993b6cf2dfd77317fded8c7332e718f81cf8f76e50",
+      "triangles": 12040,
+      "clips": 22,
+      "parts": [
+        {
+          "mesh": "body",
+          "triangles": 9000,
+          "boundary": 0
+        },
+        {
+          "mesh": "eyes",
+          "triangles": 1184,
+          "boundary": 0
+        },
+        {
+          "mesh": "horn",
+          "triangles": 1120,
+          "boundary": 224
+        },
+        {
+          "mesh": "ears",
+          "triangles": 256,
+          "boundary": 48
+        },
+        {
+          "mesh": "mouth",
+          "triangles": 480,
+          "boundary": 64
+        }
+      ],
+      "body_repair_status": "NO_BODY_REPAIR_NEEDED",
+      "body_repair_before": {
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0
+      },
+      "body_repair_after": {
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0
+      },
+      "semantic_limit": "Original closed body and existing legacy open accessory classes; not whole-model closed topology, not anatomy or visual approval."
+    }
+  },
+  "moose": {
+    "source": "tools/beasts/references/moose_reference.png",
+    "life_key": "Animals/am_moose",
+    "life_species": "moose",
+    "maker_arg": "source_family",
+    "joints": 39,
+    "triangle_budget": 18000,
+    "legacy_all_device": true,
+    "asset_id": "am_moose",
+    "source_sha256": "df6369fe14d93a362552f1c71050a505195f96e06712164b85e044bfefa3e20c",
+    "source_git_blob": "449570055c6c510db51ccdbbc8b02978d426d04b",
+    "source_receipt_git_blob": "71439136eb3b284b5254e4bf06dc873a7be637de",
+    "source_origin": "generated_original_composite",
+    "independent_review_only": true,
+    "preserve_legacy": {
+      "path": "assets/beasts/moose.glb",
+      "git_blob": "ba74b9002db60afe56127fad03853ed3bf521478"
+    },
+    "source_anatomy": {
+      "family": "cervid_palmate_hoof",
+      "scale_m_per_unit": 0.0061,
+      "hand": {
+        "nose": [
+          283.69140625,
+          205.078125
+        ],
+        "eye": [
+          339.84375,
+          155.2734375
+        ],
+        "ear": [
+          367.1875,
+          136.71875
+        ],
+        "head": [
+          355.46875,
+          168.45703125
+        ],
+        "neck2": [
+          391.6015625,
+          177.734375
+        ],
+        "neck1": [
+          422.36328125,
+          197.75390625
+        ],
+        "tail1": [
+          676.7578125,
+          205.078125
+        ],
+        "tail2": [
+          686.5234375,
+          215.8203125
+        ],
+        "tail3": [
+          693.359375,
+          231.93359375
+        ],
+        "tail4": [
+          698.2421875,
+          244.140625
+        ],
+        "tail5": [
+          703.125,
+          253.90625
+        ]
+      },
+      "side_cut": [
+        [
+          [
+            268.5546875,
+            39.0625
+          ],
+          [
+            473.6328125,
+            39.0625
+          ],
+          [
+            473.6328125,
+            125.48828125
+          ],
+          [
+            395.99609375,
+            139.16015625
+          ],
+          [
+            371.09375,
+            142.578125
+          ],
+          [
+            341.30859375,
+            142.08984375
+          ],
+          [
+            316.40625,
+            139.6484375
+          ],
+          [
+            268.5546875,
+            134.27734375
+          ]
+        ]
+      ],
+      "source_antler_profile": {
+        "side_polygon": [
+          [
+            0.2685546875,
+            0.078125
+          ],
+          [
+            0.478515625,
+            0.078125
+          ],
+          [
+            0.478515625,
+            0.2578125
+          ],
+          [
+            0.4033203125,
+            0.2763671875
+          ],
+          [
+            0.376953125,
+            0.298828125
+          ],
+          [
+            0.33935546875,
+            0.298828125
+          ],
+          [
+            0.2666015625,
+            0.267578125
+          ]
+        ],
+        "side_exclusions": [
+          [
+            [
+              0.341796875,
+              0.201171875
+            ],
+            [
+              0.35791015625,
+              0.203125
+            ],
+            [
+              0.38134765625,
+              0.2119140625
+            ],
+            [
+              0.3837890625,
+              0.2451171875
+            ],
+            [
+              0.376953125,
+              0.2626953125
+            ],
+            [
+              0.365234375,
+              0.2666015625
+            ],
+            [
+              0.353515625,
+              0.2490234375
+            ]
+          ]
+        ],
+        "front_polygons": [
+          [
+            [
+              0.21484375,
+              0.0341796875
+            ],
+            [
+              0.4130859375,
+              0.0341796875
+            ],
+            [
+              0.4130859375,
+              0.1728515625
+            ],
+            [
+              0.4365234375,
+              0.203125
+            ],
+            [
+              0.474609375,
+              0.216796875
+            ],
+            [
+              0.478515625,
+              0.251953125
+            ],
+            [
+              0.447265625,
+              0.2490234375
+            ],
+            [
+              0.21484375,
+              0.248046875
+            ]
+          ],
+          [
+            [
+              0.7861328125,
+              0.0341796875
+            ],
+            [
+              0.5888671875,
+              0.0341796875
+            ],
+            [
+              0.5888671875,
+              0.1728515625
+            ],
+            [
+              0.56640625,
+              0.203125
+            ],
+            [
+              0.533203125,
+              0.216796875
+            ],
+            [
+              0.529296875,
+              0.251953125
+            ],
+            [
+              0.556640625,
+              0.2490234375
+            ],
+            [
+              0.7861328125,
+              0.248046875
+            ]
+          ]
+        ],
+        "front_floor": 0.943359375,
+        "front_crown": 0.0537109375,
+        "side_floor": 0.8896484375,
+        "side_crown": 0.1142578125,
+        "front_center": 0.5,
+        "voxel_px": 12,
+        "triangle_budget_per_antler": 3400
+      },
+      "shape": {
+        "hoof": 1,
+        "claw": 0,
+        "tailr": 0.6,
+        "earside": 1,
+        "fur": 0.42,
+        "mane": 1.4,
+        "tailfur": 0.6,
+        "round": 0,
+        "coat": "hoof",
+        "ear": 1.05,
+        "mw": 1.45,
+        "reach": 1.75,
+        "dewlap": 1
+      }
+    },
+    "source_parent_paths": [
+      {
+        "path": "tools/beasts/ref/moose_side.png",
+        "receipt_path": "tools/beasts/ref/moose_side.receipt.json",
+        "git_blob": "11edf68b59a5fed323f01f6929ab474c2fdb33d9",
+        "sha256": "a2e2ef54c71efc4bf13cbea1a8fbe74655a2372cdc2fa626987d28d14696eab8",
+        "receipt_git_blob": "c62ce253fb2c591ac7f1c976a92277ff2d2f5cfe"
+      },
+      {
+        "path": "tools/beasts/ref/moose_front_rear.png",
+        "receipt_path": "tools/beasts/ref/moose_front_rear.receipt.json",
+        "git_blob": "beaf24042e78c5a7e64824216964dd4e99607898",
+        "sha256": "ae5b17f91ccf1d77c03cf1c30f44c9e7999ef8f740467fbd9aea7037bb1987ab",
+        "receipt_git_blob": "a75c1e11d9f259d4a59e316905396169302b4fca"
+      }
+    ],
+    "source_recovery": {
+      "source_pr": 22259,
+      "source_commit": "15cdfbf4cfe385540b77525d2bb00596d3e43e14",
+      "source_path": "tools/beasts/ref/moose_side.png"
+    },
+    "notes": "One independent moose source for Life moose and am_moose review; zoo_elk knowledge alias not duplicated or activated. Old Godot model untouched.",
+    "observed_review": {
+      "observation": "tools/beasts/evidence/moose_independent_cervid_observation.json",
+      "candidate_sha256": "a79eedf364a214478d7c7f78a2f5c5c2b78823232c100bab2d3217b1fc97ac8b",
+      "source_skin_sha256": "da3a27019232dbf0117d95301bc5c860e7d8f189c5ddadbd715a484994240954",
+      "triangles": 17874,
+      "clips": 20,
+      "parts": [
+        {
+          "mesh": "body",
+          "triangles": 9000,
+          "boundary": 0
+        },
+        {
+          "mesh": "eyes",
+          "triangles": 960,
+          "boundary": 0
+        },
+        {
+          "mesh": "ears",
+          "triangles": 634,
+          "boundary": 66
+        },
+        {
+          "mesh": "mouth",
+          "triangles": 480,
+          "boundary": 64
+        },
+        {
+          "mesh": "antlers",
+          "triangles": 6800,
+          "boundary": 0
+        }
+      ],
+      "body_repair_status": "NO_BODY_REPAIR_NEEDED",
+      "body_repair_before": {
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0
+      },
+      "body_repair_after": {
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0
+      },
+      "semantic_limit": "Both source visual-hull antlers and body closed, legacy ears/mouth 130 open edges. Hidden depth inferred, no visual or gameplay approval."
+    }
+  }
+}

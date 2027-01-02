@@ -1,0 +1,347 @@
+{
+  "schema": "sea-ledger-compact-galliform-observation-v1",
+  "source_main": "6eb621966cae7f1961fff2ce471e525b45957b31",
+  "source_sha256": "1b53e51767673f1b525c26f6a3d2f7f7c28fc330ab65779a4993290433baac37",
+  "source_git_blob": "d7e1dde201c048fd281bf1f91d51e59044b40192",
+  "source_receipt_git_blob": "1f202f20b04550841a8960ef1eaf54be7ecd1534",
+  "producer_blob": "49a94c563554d80aeb17a3e084e17a7d60c1aa1a",
+  "profile_blob": "16d4b9f8d4c886e400b6f224e197e3169e22042b",
+  "probe_blob": "7bc0f9eb4a0eb4d88f43d60556b6334afdfc1a73",
+  "stage_blob": "2b8b73295ab2775009608dc6569a62ded0f25e8e",
+  "source_alignment": "Existing Godot key quail is labelled 자고새 in both life.json and ART_REQUESTS.json; newly generated creative partridge original exact canonical source, initial distinct Coturnix original preserved outside scanner and refused. No scientific exact species asserted.",
+  "actual_final": {
+    "pc": {
+      "schema": "sea-ledger-compact-galliform-candidate-v1",
+      "runtime_species": "quail",
+      "display_label": "자고새",
+      "source_subject": "creative_partridge_for_game_label",
+      "source_sha256": "1b53e51767673f1b525c26f6a3d2f7f7c28fc330ab65779a4993290433baac37",
+      "profile_sha256": "6dbc27ca1607d7494b6d6156751ed7e705c56f840e834279b78951ca5a837c33",
+      "source_panels": [
+        [
+          44,
+          95,
+          819,
+          910
+        ],
+        [
+          1039,
+          33,
+          1275,
+          501
+        ],
+        [
+          832,
+          530,
+          1501,
+          993
+        ]
+      ],
+      "lod": "pc",
+      "file": "quail.glb",
+      "sha256": "b094fb9e26d81aec9f950451a66f1bda157fe629076aaea848c84f8b5c5b4913",
+      "bytes": 1967072,
+      "triangles": 14448,
+      "joints": 39,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Peck",
+        "Alert",
+        "Fly_Takeoff",
+        "Fly_Flap",
+        "Fly_Glide",
+        "Fly_Land",
+        "Flee_Start"
+      ],
+      "parts": 35,
+      "loft_sections": 68,
+      "gait_attempts": {
+        "Walk": [
+          {
+            "factor": 0.4,
+            "reachable": true
+          }
+        ],
+        "Run": [
+          {
+            "factor": 0.55,
+            "reachable": true
+          }
+        ]
+      },
+      "wing_root_fold_measurements": [
+        {
+          "wing": "L",
+          "original_shoulder_x_m": 0.07708779443254818,
+          "measured_surface_x_m": 0.05837132448294292,
+          "inward_anchor_x_m": 0.055871324482942915,
+          "span_fold_ratio": 0.7372074826218292,
+          "chord_fold_ratio": 0.79855623290936
+        },
+        {
+          "wing": "R",
+          "original_shoulder_x_m": -0.07708779443254818,
+          "measured_surface_x_m": 0.05837132448294292,
+          "inward_anchor_x_m": -0.055871324482942915,
+          "span_fold_ratio": 0.7585758154514475,
+          "chord_fold_ratio": 0.79855623290936
+        }
+      ],
+      "inference": "Creative partridge-inspired source for existing Korean label; exact biological species, unseen depth/underside, concealed leg joints and wing-fold contact unverified.",
+      "visual_approval": false,
+      "native_render_verified": false,
+      "production_activation": false,
+      "status": "REVIEW_HOLD"
+    },
+    "mobile": {
+      "schema": "sea-ledger-compact-galliform-candidate-v1",
+      "runtime_species": "quail",
+      "display_label": "자고새",
+      "source_subject": "creative_partridge_for_game_label",
+      "source_sha256": "1b53e51767673f1b525c26f6a3d2f7f7c28fc330ab65779a4993290433baac37",
+      "profile_sha256": "6dbc27ca1607d7494b6d6156751ed7e705c56f840e834279b78951ca5a837c33",
+      "source_panels": [
+        [
+          44,
+          95,
+          819,
+          910
+        ],
+        [
+          1039,
+          33,
+          1275,
+          501
+        ],
+        [
+          832,
+          530,
+          1501,
+          993
+        ]
+      ],
+      "lod": "mobile",
+      "file": "quail_mobile.glb",
+      "sha256": "895830ea738fefacde88f6e833d8013aeba1148ffa601e073d0fed7fbfcc6a44",
+      "bytes": 904564,
+      "triangles": 5016,
+      "joints": 39,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Peck",
+        "Alert",
+        "Fly_Takeoff",
+        "Fly_Flap",
+        "Fly_Glide",
+        "Fly_Land",
+        "Flee_Start"
+      ],
+      "parts": 35,
+      "loft_sections": 34,
+      "gait_attempts": {
+        "Walk": [
+          {
+            "factor": 0.4,
+            "reachable": true
+          }
+        ],
+        "Run": [
+          {
+            "factor": 0.55,
+            "reachable": true
+          }
+        ]
+      },
+      "wing_root_fold_measurements": [
+        {
+          "wing": "L",
+          "original_shoulder_x_m": 0.07708779443254818,
+          "measured_surface_x_m": 0.05855959339124007,
+          "inward_anchor_x_m": 0.056059593391240066,
+          "span_fold_ratio": 0.7372074826218292,
+          "chord_fold_ratio": 0.79855623290936
+        },
+        {
+          "wing": "R",
+          "original_shoulder_x_m": -0.07708779443254818,
+          "measured_surface_x_m": 0.05855959339124007,
+          "inward_anchor_x_m": -0.056059593391240066,
+          "span_fold_ratio": 0.7585758154514475,
+          "chord_fold_ratio": 0.79855623290936
+        }
+      ],
+      "inference": "Creative partridge-inspired source for existing Korean label; exact biological species, unseen depth/underside, concealed leg joints and wing-fold contact unverified.",
+      "visual_approval": false,
+      "native_render_verified": false,
+      "production_activation": false,
+      "status": "REVIEW_HOLD"
+    },
+    "adapter": {
+      "identity": {
+        "recipe_family": "compact_galliform",
+        "reference_sha256": "1b53e51767673f1b525c26f6a3d2f7f7c28fc330ab65779a4993290433baac37",
+        "source_receipt_sha256": "c2be1b49738eb05fa5788a3b51eccb48858db0f654cc23fa09b982ec04105df1",
+        "profile_sha256": "6dbc27ca1607d7494b6d6156751ed7e705c56f840e834279b78951ca5a837c33",
+        "implementation": "3f83f143213f5b9b447c2a17f99c957cbef7c3b11e0731ece1de2d1c48b7f9df",
+        "recipe_sources": {
+          "tools/birds/compact_galliform_stage.py": {
+            "blob": "2b8b73295ab2775009608dc6569a62ded0f25e8e",
+            "sha256": "0cac0652c5cb0d50abac4eea3b133b0129061e481b239388b237405b512e66eb"
+          },
+          "tools/birds/compact_galliform_source.py": {
+            "blob": "49a94c563554d80aeb17a3e084e17a7d60c1aa1a",
+            "sha256": "3f83f143213f5b9b447c2a17f99c957cbef7c3b11e0731ece1de2d1c48b7f9df"
+          },
+          "tools/birds/compact_galliform_motion_probe.gd": {
+            "blob": "7bc0f9eb4a0eb4d88f43d60556b6334afdfc1a73",
+            "sha256": "4244a80b7b156e91593bc12043feec238eb733c4879aca961b87624df45d4c22"
+          },
+          "tools/birds/turkey_native_mesh.py": {
+            "blob": "08d1bf52c8468934a14b653b0e4b1a1f6f07bfbb",
+            "sha256": "a58a0cf5af87d1434356035896129bd7c4a9da04e036b0d0d4ff906d5eead198"
+          },
+          "tools/birds/galliform_turkey.py": {
+            "blob": "a14644a3a503358718b5537e14daa03a59991f52",
+            "sha256": "b10a33954f6932615e5f3aa7fe24413b73d16114508e751d04747cccc78c20b7"
+          },
+          "tools/fish/fish_gltf.py": {
+            "blob": "5c9aec1bdd067caa26ba5f81bf699e0bcb29baf3",
+            "sha256": "48709842053b104899c5f29ad1f6e96b96237e7eb85f50d70e9d36689b28715c"
+          },
+          "tools/fish/flat_ray_stage.py": {
+            "blob": "83f174ab507363e12a4840b12ef232dd2f342ea0",
+            "sha256": "ce90b6d409c9074112b062df25a10a5fad903ff9d2c47880e0bfeef6fc263a18"
+          },
+          "data/life.json": {
+            "blob": "2b4278ba412f0e78767351ac15f424a71b6eefdb",
+            "sha256": "4b2472fe6e9a20b2db3225bfca49308e45222e067a9da71d92d0cb43666eb5ad"
+          },
+          "data/animal_ready.json": {
+            "blob": "fe51488c7066f6687ef680d6bfaa4f7768ef205c",
+            "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+          },
+          "scripts/hunt_view.gd": {
+            "blob": "372b63395539018950ef1109aa64991f3c8478f5",
+            "sha256": "083cce66640a027c3c715af6a92e9c134eac7ad46b7968e63b9213fbbf30c990"
+          },
+          "docs/ART_REQUESTS.json": {
+            "blob": "705490639cf89f9754c4502f3b75a958d0478547",
+            "sha256": "9700379ec2a9669019b5fe6d5e9447f17542085835c4ce8ac0fa1e297ffbe5ab"
+          },
+          "tools/birds/compact_galliform_quail_profile.json": {
+            "blob": "16d4b9f8d4c886e400b6f224e197e3169e22042b",
+            "sha256": "6dbc27ca1607d7494b6d6156751ed7e705c56f840e834279b78951ca5a837c33"
+          }
+        },
+        "target_43_sha256": null
+      },
+      "report": {
+        "status": "REVIEW_HOLD",
+        "stage_manifest_sha256": "dafb3ec7217831413ca386e620c5185fd530f61c8841f89cbd74018dc1c9e784",
+        "reason": "CREATIVE_SOURCE_AND_HIDDEN_ANATOMY_UNVERIFIED; wing-fold/contact and visual calibration remain HOLD",
+        "retry_same_identity": false,
+        "production_activation": false,
+        "visual_approval": false,
+        "native_render_verified": false
+      },
+      "static": [
+        {
+          "lod": "pc",
+          "sha256": "b094fb9e26d81aec9f950451a66f1bda157fe629076aaea848c84f8b5c5b4913",
+          "triangles": 14448,
+          "joints": 39,
+          "clips": [
+            "Idle",
+            "Walk",
+            "Run",
+            "Peck",
+            "Alert",
+            "Fly_Takeoff",
+            "Fly_Flap",
+            "Fly_Glide",
+            "Fly_Land",
+            "Flee_Start"
+          ],
+          "measured_issues": [],
+          "topology": {
+            "method": "rest mesh triangle incidence, positions quantized to 1um; no self-intersection or volume/solid proof",
+            "triangles": 14448,
+            "welded_boundary_edges": 0,
+            "welded_nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "invalid_or_missing_normals": 0,
+            "body_closed_verified": false,
+            "physical_printability_verified": false
+          }
+        },
+        {
+          "lod": "mobile",
+          "sha256": "895830ea738fefacde88f6e833d8013aeba1148ffa601e073d0fed7fbfcc6a44",
+          "triangles": 5016,
+          "joints": 39,
+          "clips": [
+            "Idle",
+            "Walk",
+            "Run",
+            "Peck",
+            "Alert",
+            "Fly_Takeoff",
+            "Fly_Flap",
+            "Fly_Glide",
+            "Fly_Land",
+            "Flee_Start"
+          ],
+          "measured_issues": [],
+          "topology": {
+            "method": "rest mesh triangle incidence, positions quantized to 1um; no self-intersection or volume/solid proof",
+            "triangles": 5016,
+            "welded_boundary_edges": 0,
+            "welded_nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "invalid_or_missing_normals": 0,
+            "body_closed_verified": false,
+            "physical_printability_verified": false
+          }
+        }
+      ]
+    }
+  },
+  "initial_failures": [
+    "First generation exceeded existing triangle budget; fixed by bounded plate resolution decrease.",
+    "First inferred near-straight hidden knee profile could not solve gait; corrected hidden knee location while retaining visible source shin; bounded actual 121-sample per-clip gait factor selection then reachable. Hidden anatomy remains inferred.",
+    "First valid GLB had detached toes, visibly separated flight wing roots and folded wings too long. Body envelope anchor calculation (2.5mm inward), source folded dimensions and overlapping toe attachment, tail thickness used; matched real renders improved. Remaining texture/shape issues HOLD."
+  ],
+  "previous_candidate": {
+    "pc_sha256": "335bceaa547e88efbcd8ae6168e87ecfd90df86bb2e3673c6b74d35c8cd714d6",
+    "mobile_sha256": "ff345b3cbc42e614d65dc35d66d3468ade95035589401548e79f94bad4be9740"
+  },
+  "render": {
+    "engine": "Blender Cycles CPU",
+    "same_camera_lighting": true,
+    "before": {
+      "side": "03753c693ad6500aa97de33925d9c00d7cfa71cfb42f53cb045b5973633305f5",
+      "front": "5042ed70d9bd2e5776a5de3f982ec655d7d0361afcb88204ae222669d88505fb",
+      "dorsal": "1faefd70307124012b8b7475d811b0a061313fad5c8e2753005dc7c691234392"
+    },
+    "after": {
+      "side": "79996ea01fe5174ec4f30fd7bb9595cfc601f374ab6a6bbae33f6d9b2f80e30f",
+      "front": "442b345765f4c2c26fece186fe4b3fffc45cea575c68e5b25db742144bcfb6b9",
+      "dorsal": "eed7e338d4b96b33847913c694f3d6c48bdf2ed47385c86633de356da17c9bc6"
+    },
+    "visual": "Actual imported GLB. Matched after folded side/front and Fly_Glide dorsal show feet connected and wing roots joined; dorsal plumage stripe, simplified toes/tail and folded feather quality remain below approval. This is not a Godot capture."
+  },
+  "fixture_tests": [
+    "Isolated git fixture using exact current source/receipt/life/ART_REQUESTS/animal_ready/hunt_view and exact existing native checker. Actual parameterized adapter generated same exact repaired PC/mobile GLB bytes and measured conditions passed.",
+    "Wrong original Coturnix, tampered source receipt hash, unsupported species and existing runtime duplicate all refused.",
+    "No actual 4.3 binary available in current workspace; native motion probe included but not executed, no substitute engine. No game or registry write."
+  ],
+  "shared_hook_proposal": "After exact dispatcher coordination: add supported rows from birds.compact_galliform_stage to `bird_supported`, route matching species job_key to stage.identity, route native job to stage.run, preserve existing all other recipe dispatcher/batch compatibility, add manifest + per-LOD receipts/native logs to candidate_records, add exact specialist files to source relevant changes. Existing knowledge-only registration is not a hunting route. Do not introduce positive hunting registration until independently calibrated actual native visual and hunt consumer proof.",
+  "status": "REVIEW_HOLD",
+  "visual_approval": false,
+  "native_render_verified": false,
+  "production_activation": false
+}

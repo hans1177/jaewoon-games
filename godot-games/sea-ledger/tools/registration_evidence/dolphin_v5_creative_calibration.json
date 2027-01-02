@@ -1,0 +1,79 @@
+{
+  "schema": "sea-ledger-native-registration-calibration-v1",
+  "profile_id": "dolphin-v5-creative-viewer-exact-20261229",
+  "species": "dolphin",
+  "source_mode": "linked_creative_four_view",
+  "route": "knowledge_only",
+  "source_semantic_evidence_sha256": "70cfa88868730fe1c64ec3401d6f2880034d03f0b935d22b114f5ab38a038c4f",
+  "source_sha256": "2f79c866fd89e07583a57d1e1514125ea7fcb82cecad48473663a0c76e262bf6",
+  "ventral_source_sha256": "85cfce8225a5dba080968a866544264431b3f929bcfd9954b2bb1e8d4d347d5e",
+  "ventral_receipt_sha256": "3c85259e4ede7055cc1d28ad8e6f5f5729a39560dcad5c0063c4e31661954948",
+  "candidate_sha256": "90b7a72b262ef00883747b241b89b9bb8859fdb5bdaeb57dfd06793e6b1b38b9",
+  "mobile_candidate_sha256": "5750d5eece9010954189e897f7200497b3c4fd0b549118815d92adf9dd708adb",
+  "visual_receipt_sha256": "3592c0c9f929aa152d9bd159189043a0fdb21c5964307e8915ef7120a22aaa23",
+  "visual_key": "fc6ab20f03238495ca97a38cff3211d9f9738090828cb6d0ba09beaa285b47d0",
+  "native_terminal_key": "d3e3fef47d5b7d11f7697597bc5ac1f5931ce31b0896cadc0e089565184a21aa",
+  "native_terminal_sha256": "aef71cd66a053c0137154c27b39b5158f3527f1fc3bb0f31fa52011771954a7e",
+  "native_job_receipt_sha256": "9565933333ec032b80c2e91b44b22b096f9d6848439a5f92d813419934b44034",
+  "native_motion_proof_sha256": "8cf48ddaae3692a7ea11a61fd4ec761978b90bcbcfb4c3f6ba6ae76aebd1ed1d",
+  "native_motion_transfer_key": "2037f9d520565d8bbc746d549674087184b81f16179409abc262ebf55204371b",
+  "reviewed_views": [
+    "side",
+    "front",
+    "dorsal",
+    "ventral",
+    "iso",
+    "motion"
+  ],
+  "reviewed_frame_sha256s": {
+    "side": "3f632ce7caf67dedcf3bfa310db220f158e6c1b979d5444727ddf18df599bc3a",
+    "front": "d5dae27f2d133f74e285980d81cfa9ac14d9787c7cacdc880054fbda3c3cbbce",
+    "dorsal": "9e613f56dadd9cd699111d59c7564b92c8c9ba63fb539ad5e67817b0446cc220",
+    "ventral": "8f69c0b955bb2ad5150775b5c151d913b12e7ab83c19a9c8c5e14f919cb16524",
+    "iso": "2a9fb8182c0b449ce9cf2cd08e47892b2b5eee44959484881213dabca3ab1854",
+    "motion": "131f17303733c5d346dbbb423abdf091d18d35ddbabbe47b90b3a03d495e2626"
+  },
+  "actual_projection_metrics": {
+    "side": {
+      "iou": 0.8819309520251084,
+      "aspect_difference": 0.009637544521265085,
+      "components": 1
+    },
+    "front": {
+      "iou": 0.8050524588242189,
+      "aspect_difference": 0.0687132439426017,
+      "components": 1
+    },
+    "dorsal": {
+      "iou": 0.9368990384615384,
+      "aspect_difference": 0.17503002802615786,
+      "components": 1
+    },
+    "ventral": {
+      "iou": 0.9028387474392742,
+      "aspect_difference": 0.08190165449138131,
+      "components": 1
+    }
+  },
+  "native_renderer_verified": true,
+  "visual_approval": true,
+  "visible_anatomical_shape_verified": true,
+  "visible_texture_countershading_verified": true,
+  "visible_fin_root_and_body_seams_verified": true,
+  "visible_motion_pose_integrity_verified": true,
+  "creative_inferred_hidden_surface_reviewed": true,
+  "independent_model_quality_verified": true,
+  "physical_scan_verified": false,
+  "scientific_taxon_verified": false,
+  "hidden_internal_anatomy_verified": false,
+  "physical_printability_verified": false,
+  "production_activation": false,
+  "review_scope": "Independent review of all six exact current Godot 4.3 native color frames; optional creative zoo_dolphin knowledge viewer only. No physical specimen scan, scientific anatomy, commercial photorealism, printability, physical-device performance, or new gameplay placement claimed.",
+  "review_observations": [
+    "Side body, beak, visible eye and fin placement intact; front paired pectoral contour and pale throat intact; dorsal silhouette and paired flukes intact.",
+    "Ventral pale body smooth and old dark collar/oval rows visibly removed. Iso contact and moving pose show no gross visible body/fin gaps, clipping, tear or detached fin.",
+    "Minor bright hairline fin/tail rims and glossy texture remain acceptable for this limited viewer scope; not an assertion of fully photoreal or hidden anatomy.",
+    "One exact current rendered motion pose was visually reviewed; original actual Godot4.3 technical motion PASS for both LODs is transferred only by exact geometry/rig/animation material-structure and non-image bytes proof. No new full animation replay or device FPS claim."
+  ],
+  "proof_disposition": "Current actual native visual receipt and all six frames/four masks SHA256 individually verified. Existing host published exact motion transfer receipt; its raw content and old actual logs must still be fetched and validated by the existing registration stage before staging/PR. This benchmark does not bypass any runtime load, exact source, motion, or policy verification."
+}

@@ -1,0 +1,245 @@
+{
+  "schema": "sea-ledger-source-role-garment-profile-v1",
+  "role": "m_farmer",
+  "body_sha256": "072e0568d275b5a418134dad2644c7778e2803e86d2daa590b1bc1f1e6f33661",
+  "body_git_blob": "8c4c5315a13498b591b8ce2ca5f348bae2566304",
+  "source_sha256": "26b82de02cf71c3cea34f02773254f4571138bcd07c7002451bda003f0a72127",
+  "source_receipt_sha256": "1d4238515f0c1ce7a486612edca033c6f0cf6ac91cc53c0fc5ec1b22307182b9",
+  "existing_baker_git_blob": "1e2ca9903adaef09aa10d9c87adde5945d14b7b0",
+  "existing_route_sha256": "39415e03b451027614459e929738d8613a67de7df67e49f03a316abb4c320db8",
+  "existing_baker_receipt_sha256": "f9789cfc903ec902201eb491607cd4e12953cd54dc4291b089d4155d2bfa4759",
+  "role_material_metrics": {
+    "patches": [
+      [
+        305,
+        210,
+        369,
+        290
+      ],
+      [
+        214,
+        209,
+        276,
+        289
+      ],
+      [
+        215,
+        303,
+        271,
+        367
+      ]
+    ],
+    "held_out_patch": [
+      1263,
+      202,
+      1315,
+      282
+    ],
+    "front_calibration_contrast": 0.07806472668583198,
+    "heldout_rear_highpass_contrast": 0.08885547120421951,
+    "generic_wool_highpass_contrast": 0.23858689821701512,
+    "derived_wool_highpass_contrast": 0.0705833733010711,
+    "metric": "standardized high-pass luminance std / mean at source pixel scale; material statistic only, not geometry or full-game visual score",
+    "generic_input_sha256": {
+      "dif": "fb0f8e880c370d1f2e08f24b0943dbc384072b8aa40dc4ea70112976ccc06766",
+      "nor": "b59e65dbbcfaf4bce2d92086de8f05f9686c6f22110a3228929035fcdf8ab603",
+      "rou": "89a675ed9a31656bf07a911872a67ebd6058c9586978cc10b5f8648be7ea75e0"
+    },
+    "derived_input_sha256": {
+      "dif": "c12dde460c74af721a02fb989ee24b5e5d1eaad38bb8a18b24daddc9a9237d63",
+      "nor": "b2b1684042931f62fd26df68e31085b903f0209fb122989d816114ec9a472d40",
+      "rou": "88c5a105b7338349aaf0e1ca3f3240764c1c6e47c508c97d2eea886a36ffced6"
+    }
+  },
+  "selected_parts": [
+    {
+      "sex": "m",
+      "piece": "doublet",
+      "material": "wool",
+      "variant": "",
+      "triangles": 3012,
+      "vertices": 1894,
+      "uv_min": [
+        0.00419999985024333,
+        0.007400000002235174
+      ],
+      "uv_max": [
+        0.9825999736785889,
+        0.9927999973297119
+      ],
+      "shader_transform": [
+        -0.020260000601410866,
+        -0.01723499968647957,
+        0.9734066128730774,
+        0.9664917588233948
+      ],
+      "occupancy": 0.35097503662109375,
+      "overlap_conflict_pixels": 0,
+      "occupied_pixels": 92006,
+      "physical_boundary_edges": 196,
+      "status": "READY_NATIVE_REVIEW",
+      "files": [
+        {
+          "file": "bake_doublet_m_dif.jpg",
+          "bytes": 81354,
+          "sha256": "9f57b7471a6583a29cb744a0f464fa0f0680797b0ab2bc9f112d35331bc1bf58"
+        },
+        {
+          "file": "bake_doublet_m_nor.jpg",
+          "bytes": 58608,
+          "sha256": "382ae32d0b8d9cf8468fd64d899daba41c158c6f179b509e3240cc74f6844a83"
+        },
+        {
+          "file": "bake_doublet_m_rou.jpg",
+          "bytes": 103495,
+          "sha256": "9768b5e1262b00c3494316dd1e706c89e5975b08f497bd061ede2c0d8d6b6347"
+        }
+      ],
+      "material_source_sha256": {
+        "dif": "c12dde460c74af721a02fb989ee24b5e5d1eaad38bb8a18b24daddc9a9237d63",
+        "nor": "b2b1684042931f62fd26df68e31085b903f0209fb122989d816114ec9a472d40",
+        "rou": "88c5a105b7338349aaf0e1ca3f3240764c1c6e47c508c97d2eea886a36ffced6"
+      },
+      "stage_path": "pieces/doublet__wool__default"
+    },
+    {
+      "sex": "m",
+      "piece": "doublet_in",
+      "material": "wool",
+      "variant": "",
+      "triangles": 1152,
+      "vertices": 728,
+      "uv_min": [
+        0.04960000142455101,
+        0.5356000065803528
+      ],
+      "uv_max": [
+        0.9496999979019165,
+        0.9732999801635742
+      ],
+      "shader_transform": [
+        0.02709750086069107,
+        0.5246574878692627,
+        1.0580835342407227,
+        2.1758763790130615
+      ],
+      "occupancy": 0.6065826416015625,
+      "overlap_conflict_pixels": 0,
+      "occupied_pixels": 159012,
+      "physical_boundary_edges": 110,
+      "status": "READY_NATIVE_REVIEW",
+      "files": [
+        {
+          "file": "bake_doublet_in_m_dif.jpg",
+          "bytes": 94881,
+          "sha256": "9951c1c7e84e8cf6394e7dc266c531d1e76a9fa1237107446ec633af9e25ac49"
+        },
+        {
+          "file": "bake_doublet_in_m_nor.jpg",
+          "bytes": 63395,
+          "sha256": "49f7a905093ecc56c051ab4fd1bbbf3d0e14802a4bd8c8235ff9a82313dc8f77"
+        },
+        {
+          "file": "bake_doublet_in_m_rou.jpg",
+          "bytes": 120024,
+          "sha256": "598288f65701d04ed4b56931148cd1ede8f68e7f1e3bf4cd17e7ddd9c6717237"
+        }
+      ],
+      "material_source_sha256": {
+        "dif": "c12dde460c74af721a02fb989ee24b5e5d1eaad38bb8a18b24daddc9a9237d63",
+        "nor": "b2b1684042931f62fd26df68e31085b903f0209fb122989d816114ec9a472d40",
+        "rou": "88c5a105b7338349aaf0e1ca3f3240764c1c6e47c508c97d2eea886a36ffced6"
+      },
+      "stage_path": "pieces/doublet_in__wool__default"
+    }
+  ],
+  "other_parts_not_adopted": true,
+  "geometry_rig_skin_weights_uv_unchanged": true,
+  "native_render_verified": false,
+  "production_activation": false,
+  "visual_approval": false,
+  "status": "REVIEW_HOLD",
+  "actual_recipe_receipt_sha256": "50c331a33c74918ffd16eb37ec8fc9ce952416d3336c667fedce10605a7d1e15",
+  "source_commit_observed": "9b7ebcea761495e4de8437a5112a6cda90c7f6bf",
+  "source_receipt_git_blob": "8adfd88357dad6a0e7ceb7aab5a26d77d1667527",
+  "actual_native_import": {
+    "engine": "4.3.stable.official.77dcf97d8",
+    "binary_sha256": "6e100966e49c69a2d4c163673f606eec1bafe54b4c6170eec5a6a2ee50756ddd",
+    "result_sha256": "4fae69ea13ca055fdec2d5bcdce9b7536ccfb151311fb1025fc485da37e96d48",
+    "shader_git_blob": "9a47c73c510040c4eda110b3ff74b047d9018067",
+    "include_git_blob": "441d84595a6f5a0b86a759d7bf7e3a65af3b965a",
+    "scope": "Actual exact GLTFDocument body import and existing shader assignment, isolated material-only test. No Human.build/full game/device render, no new bone/geometry/skin/UV or collision/fit changes.",
+    "result": {
+      "bones": 69,
+      "clips": [
+        {
+          "clip": "idle",
+          "distinct_poses": 4,
+          "pose_sha256": "edcac0f16bf1b32caa1db3d7de5c036ed83be9ba3a7816b75a4ef929072cd61b"
+        },
+        {
+          "clip": "walk",
+          "distinct_poses": 4,
+          "pose_sha256": "d3478513369a01aa9a93f9940deece305cedc4b7e9b45b01fa77f927a424a1a2"
+        },
+        {
+          "clip": "run",
+          "distinct_poses": 4,
+          "pose_sha256": "73a66aa383e07dec023937733ebffedc78d21faa0ca58181532767d483a0327d"
+        },
+        {
+          "clip": "hammer",
+          "distinct_poses": 4,
+          "pose_sha256": "e519b95fc4ebe8070e1f708a6523f236cfa0fd4644db9b25d625782a39d92e0f"
+        }
+      ],
+      "native_actual_import": true,
+      "parts": [
+        {
+          "bind_count": 69,
+          "bind_sha256": "905a9521deb7907e94195a26f483ee56db9efd7f8679bf4553cf621df1be78b1",
+          "material_widths": [
+            512,
+            512,
+            512
+          ],
+          "piece": "doublet",
+          "shader": "res://shaders/cloth.gdshader",
+          "surface_sha256": "0431b2183a76ba263906fb7b0831be31593ac23a4074dc8d989b518c39089111",
+          "uv_unchanged": true
+        },
+        {
+          "bind_count": 69,
+          "bind_sha256": "905a9521deb7907e94195a26f483ee56db9efd7f8679bf4553cf621df1be78b1",
+          "material_widths": [
+            512,
+            512,
+            512
+          ],
+          "piece": "doublet_in",
+          "shader": "res://shaders/cloth.gdshader",
+          "surface_sha256": "939cc2abb0b9342b5c5fc750d7d79672e0bfd46ecad6b8ddb104d3f034787f34",
+          "uv_unchanged": true
+        }
+      ],
+      "pose_samples_unchanged": 16,
+      "rendered": false
+    }
+  },
+  "actual_visual_preview": {
+    "engine": "Blender 4.3.2, same camera/light, original tiled wool and source role atlas, existing upper meshes only; cloth wear shader not reproduced",
+    "before_sha256": "97c642d1fa72176276b8a13f56c7ba785f013ae0192d8c1f359a04fa57556fb8",
+    "after_sha256": "9e476ee37fe351f82b4891d19c2ca27b5080e5b2fa791b36b1669fa0632182c3",
+    "observed": "Source-appropriate neutral wool replaces generic visible grid. After still smoother than exact reference; commercial quality and full outfit appearance remain HOLD."
+  },
+  "generic_baked_upper_bytes": 856373,
+  "source_baked_upper_bytes": 521757,
+  "cooper_prior_hold": {
+    "piece": "apron_long",
+    "triangles": 2018,
+    "occupied_pixels": 94734,
+    "overlap_conflict_pixels": 16519,
+    "status": "HOLD_OVERLAPPING_UV_KEEP_ORIGINAL",
+    "note": "Actual existing unchanged baker refused the source-focus apron; generic hose maps are not role-source outputs."
+  }
+}

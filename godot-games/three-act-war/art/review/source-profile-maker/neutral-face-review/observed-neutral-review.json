@@ -1,0 +1,115 @@
+{
+  "observed_invocations": [
+    [
+      "source_view_fidelity: BUILT",
+      "source_owner_support: RETAINED_EXACT_OBSERVED",
+      "opencv_seam_blend: BLOCKED_HOLD"
+    ],
+    [
+      "source_view_fidelity: CACHE_HIT",
+      "source_owner_support: CACHE_HIT",
+      "opencv_seam_blend: BLOCKED_HOLD"
+    ]
+  ],
+  "both_exit_code": 0,
+  "prior_raw_geometry_receipt_byte_identical": true,
+  "manifest": {
+    "asset_id": "shield",
+    "atlas_sha256": "d6258cf6c243ca7c6612cda709cc6f31be00a4c1074608bb0d549a9b653a5783",
+    "candidate_sha256": "504d159c4c844f20dfe44b17255bcde73536dc0dfb980cd1c3533d5cb7c3dd5c",
+    "component": "neutral_face_review_pipeline",
+    "dependencies": {
+      "numpy": "2.3.5",
+      "pillow": "13.0.0",
+      "python": "3.12.16",
+      "scipy": "1.17.0"
+    },
+    "game_registration": false,
+    "geometry_diagnostics": {
+      "front": {
+        "body_iou": 0.8147839897377945
+      },
+      "rear": {
+        "body_iou": 0.8189076076243044
+      },
+      "side": {
+        "body_iou": 0.7283018867924528
+      }
+    },
+    "geometry_loader_sha256": "40b6f7d8f40e8c85ddf393d2cc433d482b9185319179694a6343fdb7eb7fa0e6",
+    "model_modified": false,
+    "production_activation": false,
+    "profile_sha256": "a5b1cc9b0dce7c00702ac343149571303a975bc44aad39b14d63993badefd300",
+    "schema": 1,
+    "source_sha256": "a664ea43d382de96130c06fcef975fcd5dd842d87d8a211c19726c1d486f45f6",
+    "source_support": {
+      "side_primary": {
+        "dual_support": 0,
+        "eye_component_locked": 8598,
+        "front_brow": 1731,
+        "front_eye": 1074,
+        "front_feature_base_exact": 12,
+        "front_feature_base_mismatch": 3275,
+        "front_lip": 482,
+        "front_support": 4752,
+        "same_semantic_skin_dual_support_unlocked": 0,
+        "side_support": 764
+      },
+      "side_sensitivity": {
+        "dual_support": 196,
+        "eye_component_locked": 8598,
+        "front_brow": 1731,
+        "front_eye": 1074,
+        "front_feature_base_exact": 12,
+        "front_feature_base_mismatch": 3275,
+        "front_lip": 482,
+        "front_support": 4752,
+        "same_semantic_skin_dual_support_unlocked": 196,
+        "side_support": 1132
+      },
+      "skin_overlap_both_side_hypotheses": 0,
+      "uv_unique_valid": 340136
+    },
+    "stages": {
+      "opencv_seam_blend": {
+        "executed": false,
+        "reason": "UNVERIFIED_SIDE_CORRESPONDENCE_HOLD",
+        "state": "BLOCKED_HOLD"
+      },
+      "source_owner_support": {
+        "cache_key": "de6e96e6907baea32ffae06ebf550a5b40d9a7c5ade657f3b93de0f388e6266f",
+        "files": {
+          "receipt.json": "886c3db66499fff5806356b70705ac1dfb693cd4d34f5695e25ce924ae096671",
+          "side_primary-raw-source-coordinates.npz": "e2988f44c951b711bd2e6d08c52b52dd0a42eb9f07969adb2dae3d31b932d1b0",
+          "side_primary-support-audit.npz": "a9c47c05e0d9084a6248f9dd190a2f13f748bed01b3c89e8419aa12f82c64a95",
+          "side_sensitivity-raw-source-coordinates.npz": "e7b58aeb8e0cf1704cd3049e708f74eaa35bdce2bd47eec97a63224dce77f663",
+          "side_sensitivity-support-audit.npz": "2d4aff4aff7f53fe4c89db08c409107ccbe5fef8cfc6bd42d072a5e744b9160e"
+        },
+        "origin": "RETAINED_EXACT_OBSERVED",
+        "state": "HOLD_AMBIGUOUS_SIDE_CORRESPONDENCE_AND_FRONT_OWNERSHIP"
+      },
+      "source_view_fidelity": {
+        "cache_key": "ca9dd0c9ab8ee48d00a0044a5ae7c66402abda579b3ef659abab2f889fbe8052",
+        "files": {
+          "front-body-overlay.png": "cfee3c2d83820a4d1b58ac1d9cf437d88bd90a7f940ac23f764b58689d2901d6",
+          "front-head-raw-overlay.png": "04db7ab6bb6afb4ed01442d8c63ecf1d8a71a99d928bc3b4704ff078f827dcbc",
+          "front-head-visible-overlay.png": "ddd1d0df643740041dc1477a2b40a3da9e3695886e260e04f95014a0d145e4df",
+          "rear-body-overlay.png": "652774d233c860322d1f16d3b22cf817d3d400e14a634aaf1d392fd1defdf3de",
+          "rear-head-raw-overlay.png": "deec67bbe0fbf6c52ff3a2d52b97b257678202fb043e11bcac1d52e7bb93e7c2",
+          "rear-head-visible-overlay.png": "fc60eee9c39a43f6d5d809ad4fe4460eba56d8b1809f5dcbadc21a7207760b4d",
+          "receipt.json": "b364b6bd61246a07698a6b1c86378ac57c88b785aaddb9fd0806f34b9f41013b",
+          "side-body-overlay.png": "158a901da2df69bee42595c884da554f28983b9e35bec628aa58d1a39097c56a",
+          "side-head-raw-overlay.png": "d2c95e7ab2e7567faae523b861adcf4323c8f3ae79cce2550eb1d8fa9885157b",
+          "side-head-visible-overlay.png": "ede39143d1b337954772d22fdcd39fb919cb797b32a4fd0ae0c8ece335a94689"
+        },
+        "state": "GEOMETRY_PROJECTION_DIAGNOSTIC_ONLY"
+      }
+    },
+    "status": "REVIEW_ONLY_HOLD",
+    "texture_modified": false,
+    "tool_sha256": "a7dfe490880a79d0b57ad383cfb930b6193fb4aeda0dfd9891b16a97da221550",
+    "uvat_sha256": "02ca6dd85fea9244b301b63ae45bd2af661c0f46d08d26f3c95e1d22b21ce40d",
+    "visual_approval": false,
+    "xatlas_sha256": "6e86a84423dac1bc45787340c4e6602cca2e0f47edbcb59d947e91953b243f56"
+  }
+}

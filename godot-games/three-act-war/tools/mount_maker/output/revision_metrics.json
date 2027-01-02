@@ -1,0 +1,765 @@
+{
+  "source_animations": "original GLB channels and skin preserved; actual vertex matrices evaluated at nearest original time key",
+  "fractions": [
+    0,
+    0.1,
+    0.17,
+    0.23,
+    0.35,
+    0.5,
+    0.75,
+    0.9
+  ],
+  "variants": {
+    "cavalry": {
+      "previous": {
+        "idle": {
+          "tail": [
+            {
+              "vertical_drop_m": 0.98956,
+              "rearward_m": 0.49621,
+              "tilt_deg_from_down": 26.6311
+            },
+            {
+              "vertical_drop_m": 0.9867,
+              "rearward_m": 0.50066,
+              "tilt_deg_from_down": 26.9487
+            },
+            {
+              "vertical_drop_m": 0.98708,
+              "rearward_m": 0.50112,
+              "tilt_deg_from_down": 26.9161
+            },
+            {
+              "vertical_drop_m": 0.9887,
+              "rearward_m": 0.49541,
+              "tilt_deg_from_down": 26.7074
+            },
+            {
+              "vertical_drop_m": 0.99237,
+              "rearward_m": 0.49052,
+              "tilt_deg_from_down": 26.304
+            },
+            {
+              "vertical_drop_m": 0.98956,
+              "rearward_m": 0.49621,
+              "tilt_deg_from_down": 26.6311
+            },
+            {
+              "vertical_drop_m": 0.98952,
+              "rearward_m": 0.49417,
+              "tilt_deg_from_down": 26.616
+            },
+            {
+              "vertical_drop_m": 0.99235,
+              "rearward_m": 0.48937,
+              "tilt_deg_from_down": 26.2961
+            }
+          ],
+          "saddle_underside_to_cloth": []
+        },
+        "walk": {
+          "tail": [
+            {
+              "vertical_drop_m": 0.91653,
+              "rearward_m": 0.62087,
+              "tilt_deg_from_down": 34.1727
+            },
+            {
+              "vertical_drop_m": 0.91726,
+              "rearward_m": 0.61991,
+              "tilt_deg_from_down": 34.0878
+            },
+            {
+              "vertical_drop_m": 0.9173,
+              "rearward_m": 0.62057,
+              "tilt_deg_from_down": 34.0879
+            },
+            {
+              "vertical_drop_m": 0.91701,
+              "rearward_m": 0.62141,
+              "tilt_deg_from_down": 34.1239
+            },
+            {
+              "vertical_drop_m": 0.91604,
+              "rearward_m": 0.6228,
+              "tilt_deg_from_down": 34.2364
+            },
+            {
+              "vertical_drop_m": 0.91653,
+              "rearward_m": 0.62087,
+              "tilt_deg_from_down": 34.1727
+            },
+            {
+              "vertical_drop_m": 0.91688,
+              "rearward_m": 0.6217,
+              "tilt_deg_from_down": 34.1396
+            },
+            {
+              "vertical_drop_m": 0.91598,
+              "rearward_m": 0.62246,
+              "tilt_deg_from_down": 34.2413
+            }
+          ],
+          "saddle_underside_to_cloth": []
+        },
+        "run": {
+          "tail": [
+            {
+              "vertical_drop_m": 0.4181,
+              "rearward_m": 1.02615,
+              "tilt_deg_from_down": 67.8318
+            },
+            {
+              "vertical_drop_m": 0.22326,
+              "rearward_m": 1.08369,
+              "tilt_deg_from_down": 78.3677
+            },
+            {
+              "vertical_drop_m": 0.16902,
+              "rearward_m": 1.09273,
+              "tilt_deg_from_down": 81.218
+            },
+            {
+              "vertical_drop_m": 0.09795,
+              "rearward_m": 1.10045,
+              "tilt_deg_from_down": 84.9222
+            },
+            {
+              "vertical_drop_m": 0.11081,
+              "rearward_m": 1.10016,
+              "tilt_deg_from_down": 84.2552
+            },
+            {
+              "vertical_drop_m": 0.32054,
+              "rearward_m": 1.06068,
+              "tilt_deg_from_down": 73.1849
+            },
+            {
+              "vertical_drop_m": 0.6302,
+              "rearward_m": 0.9099,
+              "tilt_deg_from_down": 55.3486
+            },
+            {
+              "vertical_drop_m": 0.57748,
+              "rearward_m": 0.94521,
+              "tilt_deg_from_down": 58.6
+            }
+          ],
+          "saddle_underside_to_cloth": []
+        }
+      },
+      "revised": {
+        "idle": {
+          "tail": [
+            {
+              "vertical_drop_m": 0.89429,
+              "rearward_m": 0.41656,
+              "tilt_deg_from_down": 25.0609
+            },
+            {
+              "vertical_drop_m": 0.8919,
+              "rearward_m": 0.42125,
+              "tilt_deg_from_down": 25.3782
+            },
+            {
+              "vertical_drop_m": 0.89221,
+              "rearward_m": 0.42099,
+              "tilt_deg_from_down": 25.3445
+            },
+            {
+              "vertical_drop_m": 0.89361,
+              "rearward_m": 0.41844,
+              "tilt_deg_from_down": 25.1595
+            },
+            {
+              "vertical_drop_m": 0.89665,
+              "rearward_m": 0.4114,
+              "tilt_deg_from_down": 24.7343
+            },
+            {
+              "vertical_drop_m": 0.89429,
+              "rearward_m": 0.41656,
+              "tilt_deg_from_down": 25.0609
+            },
+            {
+              "vertical_drop_m": 0.89429,
+              "rearward_m": 0.41601,
+              "tilt_deg_from_down": 25.0492
+            },
+            {
+              "vertical_drop_m": 0.89666,
+              "rearward_m": 0.41176,
+              "tilt_deg_from_down": 24.7389
+            }
+          ],
+          "saddle_underside_to_cloth": [
+            {
+              "nearest_cloth_gap_median_m": 0.004533,
+              "max_m": 0.016559
+            },
+            {
+              "nearest_cloth_gap_median_m": 0.00448,
+              "max_m": 0.016519
+            },
+            {
+              "nearest_cloth_gap_median_m": 0.004487,
+              "max_m": 0.016524
+            },
+            {
+              "nearest_cloth_gap_median_m": 0.004517,
+              "max_m": 0.016547
+            },
+            {
+              "nearest_cloth_gap_median_m": 0.004492,
+              "max_m": 0.016598
+            },
+            {
+              "nearest_cloth_gap_median_m": 0.004533,
+              "max_m": 0.016559
+            },
+            {
+              "nearest_cloth_gap_median_m": 0.004533,
+              "max_m": 0.016559
+            },
+            {
+              "nearest_cloth_gap_median_m": 0.004492,
+              "max_m": 0.016598
+            }
+          ]
+        },
+        "walk": {
+          "tail": [
+            {
+              "vertical_drop_m": 0.88415,
+              "rearward_m": 0.44182,
+              "tilt_deg_from_down": 26.6154
+            },
+            {
+              "vertical_drop_m": 0.88444,
+              "rearward_m": 0.44221,
+              "tilt_deg_from_down": 26.5714
+            },
+            {
+              "vertical_drop_m": 0.88441,
+              "rearward_m": 0.44243,
+              "tilt_deg_from_down": 26.5769
+            },
+            {
+              "vertical_drop_m": 0.88439,
+              "rearward_m": 0.44252,
+              "tilt_deg_from_down": 26.5829
+            },
+            {
+              "vertical_drop_m": 0.88452,
+              "rearward_m": 0.44245,
+              "tilt_deg_from_down": 26.578
+            },
+            {
+              "vertical_drop_m": 0.88413,
+              "rearward_m": 0.44145,
+              "tilt_deg_from_down": 26.6283
+            },
+            {
+              "vertical_drop_m": 0.88232,
+              "rearward_m": 0.44019,
+              "tilt_deg_from_down": 26.861
+            },
+            {
+              "vertical_drop_m": 0.88335,
+              "rearward_m": 0.44119,
+              "tilt_deg_from_down": 26.7277
+            }
+          ],
+          "saddle_underside_to_cloth": [
+            {
+              "nearest_cloth_gap_median_m": 0.004449,
+              "max_m": 0.016508
+            },
+            {
+              "nearest_cloth_gap_median_m": 0.004489,
+              "max_m": 0.016448
+            },
+            {
+              "nearest_cloth_gap_median_m": 0.004494,
+              "max_m": 0.016427
+            },
+            {
+              "nearest_cloth_gap_median_m": 0.004495,
+              "max_m": 0.016431
+            },
+            {
+              "nearest_cloth_gap_median_m": 0.004458,
+              "max_m": 0.016495
+            },
+            {
+              "nearest_cloth_gap_median_m": 0.004459,
+              "max_m": 0.016609
+            },
+            {
+              "nearest_cloth_gap_median_m": 0.004364,
+              "max_m": 0.01668
+            },
+            {
+              "nearest_cloth_gap_median_m": 0.00447,
+              "max_m": 0.016585
+            }
+          ]
+        },
+        "run": {
+          "tail": [
+            {
+              "vertical_drop_m": 0.79058,
+              "rearward_m": 0.56185,
+              "tilt_deg_from_down": 35.4582
+            },
+            {
+              "vertical_drop_m": 0.71916,
+              "rearward_m": 0.64031,
+              "tilt_deg_from_down": 41.7408
+            },
+            {
+              "vertical_drop_m": 0.69699,
+              "rearward_m": 0.66169,
+              "tilt_deg_from_down": 43.5718
+            },
+            {
+              "vertical_drop_m": 0.66452,
+              "rearward_m": 0.69147,
+              "tilt_deg_from_down": 46.1976
+            },
+            {
+              "vertical_drop_m": 0.66091,
+              "rearward_m": 0.69773,
+              "tilt_deg_from_down": 46.6066
+            },
+            {
+              "vertical_drop_m": 0.73472,
+              "rearward_m": 0.63316,
+              "tilt_deg_from_down": 40.8012
+            },
+            {
+              "vertical_drop_m": 0.85297,
+              "rearward_m": 0.47909,
+              "tilt_deg_from_down": 29.3696
+            },
+            {
+              "vertical_drop_m": 0.84124,
+              "rearward_m": 0.49445,
+              "tilt_deg_from_down": 30.498
+            }
+          ],
+          "saddle_underside_to_cloth": [
+            {
+              "nearest_cloth_gap_median_m": 0.004403,
+              "max_m": 0.017168
+            },
+            {
+              "nearest_cloth_gap_median_m": 0.004236,
+              "max_m": 0.016212
+            },
+            {
+              "nearest_cloth_gap_median_m": 0.00406,
+              "max_m": 0.015847
+            },
+            {
+              "nearest_cloth_gap_median_m": 0.003874,
+              "max_m": 0.01517
+            },
+            {
+              "nearest_cloth_gap_median_m": 0.003866,
+              "max_m": 0.014614
+            },
+            {
+              "nearest_cloth_gap_median_m": 0.003862,
+              "max_m": 0.01516
+            },
+            {
+              "nearest_cloth_gap_median_m": 0.004367,
+              "max_m": 0.01738
+            },
+            {
+              "nearest_cloth_gap_median_m": 0.004522,
+              "max_m": 0.017613
+            }
+          ]
+        }
+      }
+    },
+    "knight": {
+      "previous": {
+        "idle": {
+          "tail": [
+            {
+              "vertical_drop_m": 0.98956,
+              "rearward_m": 0.49621,
+              "tilt_deg_from_down": 26.6311
+            },
+            {
+              "vertical_drop_m": 0.9867,
+              "rearward_m": 0.50066,
+              "tilt_deg_from_down": 26.9487
+            },
+            {
+              "vertical_drop_m": 0.98708,
+              "rearward_m": 0.50112,
+              "tilt_deg_from_down": 26.9161
+            },
+            {
+              "vertical_drop_m": 0.9887,
+              "rearward_m": 0.49541,
+              "tilt_deg_from_down": 26.7074
+            },
+            {
+              "vertical_drop_m": 0.99237,
+              "rearward_m": 0.49052,
+              "tilt_deg_from_down": 26.304
+            },
+            {
+              "vertical_drop_m": 0.98956,
+              "rearward_m": 0.49621,
+              "tilt_deg_from_down": 26.6311
+            },
+            {
+              "vertical_drop_m": 0.98952,
+              "rearward_m": 0.49417,
+              "tilt_deg_from_down": 26.616
+            },
+            {
+              "vertical_drop_m": 0.99235,
+              "rearward_m": 0.48937,
+              "tilt_deg_from_down": 26.2961
+            }
+          ],
+          "saddle_underside_to_cloth": []
+        },
+        "walk": {
+          "tail": [
+            {
+              "vertical_drop_m": 0.91653,
+              "rearward_m": 0.62087,
+              "tilt_deg_from_down": 34.1727
+            },
+            {
+              "vertical_drop_m": 0.91726,
+              "rearward_m": 0.61991,
+              "tilt_deg_from_down": 34.0878
+            },
+            {
+              "vertical_drop_m": 0.9173,
+              "rearward_m": 0.62057,
+              "tilt_deg_from_down": 34.0879
+            },
+            {
+              "vertical_drop_m": 0.91701,
+              "rearward_m": 0.62141,
+              "tilt_deg_from_down": 34.1239
+            },
+            {
+              "vertical_drop_m": 0.91604,
+              "rearward_m": 0.6228,
+              "tilt_deg_from_down": 34.2364
+            },
+            {
+              "vertical_drop_m": 0.91653,
+              "rearward_m": 0.62087,
+              "tilt_deg_from_down": 34.1727
+            },
+            {
+              "vertical_drop_m": 0.91688,
+              "rearward_m": 0.6217,
+              "tilt_deg_from_down": 34.1396
+            },
+            {
+              "vertical_drop_m": 0.91598,
+              "rearward_m": 0.62246,
+              "tilt_deg_from_down": 34.2413
+            }
+          ],
+          "saddle_underside_to_cloth": []
+        },
+        "run": {
+          "tail": [
+            {
+              "vertical_drop_m": 0.4181,
+              "rearward_m": 1.02615,
+              "tilt_deg_from_down": 67.8318
+            },
+            {
+              "vertical_drop_m": 0.22326,
+              "rearward_m": 1.08369,
+              "tilt_deg_from_down": 78.3677
+            },
+            {
+              "vertical_drop_m": 0.16902,
+              "rearward_m": 1.09273,
+              "tilt_deg_from_down": 81.218
+            },
+            {
+              "vertical_drop_m": 0.09795,
+              "rearward_m": 1.10045,
+              "tilt_deg_from_down": 84.9222
+            },
+            {
+              "vertical_drop_m": 0.11081,
+              "rearward_m": 1.10016,
+              "tilt_deg_from_down": 84.2552
+            },
+            {
+              "vertical_drop_m": 0.32054,
+              "rearward_m": 1.06068,
+              "tilt_deg_from_down": 73.1849
+            },
+            {
+              "vertical_drop_m": 0.6302,
+              "rearward_m": 0.9099,
+              "tilt_deg_from_down": 55.3486
+            },
+            {
+              "vertical_drop_m": 0.57748,
+              "rearward_m": 0.94521,
+              "tilt_deg_from_down": 58.6
+            }
+          ],
+          "saddle_underside_to_cloth": []
+        }
+      },
+      "revised": {
+        "idle": {
+          "tail": [
+            {
+              "vertical_drop_m": 0.89429,
+              "rearward_m": 0.41656,
+              "tilt_deg_from_down": 25.0609
+            },
+            {
+              "vertical_drop_m": 0.8919,
+              "rearward_m": 0.42125,
+              "tilt_deg_from_down": 25.3782
+            },
+            {
+              "vertical_drop_m": 0.89221,
+              "rearward_m": 0.42099,
+              "tilt_deg_from_down": 25.3445
+            },
+            {
+              "vertical_drop_m": 0.89361,
+              "rearward_m": 0.41844,
+              "tilt_deg_from_down": 25.1595
+            },
+            {
+              "vertical_drop_m": 0.89665,
+              "rearward_m": 0.4114,
+              "tilt_deg_from_down": 24.7343
+            },
+            {
+              "vertical_drop_m": 0.89429,
+              "rearward_m": 0.41656,
+              "tilt_deg_from_down": 25.0609
+            },
+            {
+              "vertical_drop_m": 0.89429,
+              "rearward_m": 0.41601,
+              "tilt_deg_from_down": 25.0492
+            },
+            {
+              "vertical_drop_m": 0.89666,
+              "rearward_m": 0.41176,
+              "tilt_deg_from_down": 24.7389
+            }
+          ],
+          "saddle_underside_to_cloth": [
+            {
+              "nearest_cloth_gap_median_m": 0.011554,
+              "max_m": 0.023923
+            },
+            {
+              "nearest_cloth_gap_median_m": 0.011583,
+              "max_m": 0.023881
+            },
+            {
+              "nearest_cloth_gap_median_m": 0.011579,
+              "max_m": 0.023886
+            },
+            {
+              "nearest_cloth_gap_median_m": 0.011562,
+              "max_m": 0.023911
+            },
+            {
+              "nearest_cloth_gap_median_m": 0.01154,
+              "max_m": 0.023965
+            },
+            {
+              "nearest_cloth_gap_median_m": 0.011554,
+              "max_m": 0.023923
+            },
+            {
+              "nearest_cloth_gap_median_m": 0.011554,
+              "max_m": 0.023923
+            },
+            {
+              "nearest_cloth_gap_median_m": 0.01154,
+              "max_m": 0.023965
+            }
+          ]
+        },
+        "walk": {
+          "tail": [
+            {
+              "vertical_drop_m": 0.88415,
+              "rearward_m": 0.44182,
+              "tilt_deg_from_down": 26.6154
+            },
+            {
+              "vertical_drop_m": 0.88444,
+              "rearward_m": 0.44221,
+              "tilt_deg_from_down": 26.5714
+            },
+            {
+              "vertical_drop_m": 0.88441,
+              "rearward_m": 0.44243,
+              "tilt_deg_from_down": 26.5769
+            },
+            {
+              "vertical_drop_m": 0.88439,
+              "rearward_m": 0.44252,
+              "tilt_deg_from_down": 26.5829
+            },
+            {
+              "vertical_drop_m": 0.88452,
+              "rearward_m": 0.44245,
+              "tilt_deg_from_down": 26.578
+            },
+            {
+              "vertical_drop_m": 0.88413,
+              "rearward_m": 0.44145,
+              "tilt_deg_from_down": 26.6283
+            },
+            {
+              "vertical_drop_m": 0.88232,
+              "rearward_m": 0.44019,
+              "tilt_deg_from_down": 26.861
+            },
+            {
+              "vertical_drop_m": 0.88335,
+              "rearward_m": 0.44119,
+              "tilt_deg_from_down": 26.7277
+            }
+          ],
+          "saddle_underside_to_cloth": [
+            {
+              "nearest_cloth_gap_median_m": 0.011609,
+              "max_m": 0.023868
+            },
+            {
+              "nearest_cloth_gap_median_m": 0.011537,
+              "max_m": 0.023803
+            },
+            {
+              "nearest_cloth_gap_median_m": 0.011536,
+              "max_m": 0.023781
+            },
+            {
+              "nearest_cloth_gap_median_m": 0.011536,
+              "max_m": 0.023785
+            },
+            {
+              "nearest_cloth_gap_median_m": 0.011602,
+              "max_m": 0.023854
+            },
+            {
+              "nearest_cloth_gap_median_m": 0.011549,
+              "max_m": 0.023978
+            },
+            {
+              "nearest_cloth_gap_median_m": 0.011554,
+              "max_m": 0.024054
+            },
+            {
+              "nearest_cloth_gap_median_m": 0.011547,
+              "max_m": 0.023952
+            }
+          ]
+        },
+        "run": {
+          "tail": [
+            {
+              "vertical_drop_m": 0.79058,
+              "rearward_m": 0.56185,
+              "tilt_deg_from_down": 35.4582
+            },
+            {
+              "vertical_drop_m": 0.71916,
+              "rearward_m": 0.64031,
+              "tilt_deg_from_down": 41.7408
+            },
+            {
+              "vertical_drop_m": 0.69699,
+              "rearward_m": 0.66169,
+              "tilt_deg_from_down": 43.5718
+            },
+            {
+              "vertical_drop_m": 0.66452,
+              "rearward_m": 0.69147,
+              "tilt_deg_from_down": 46.1976
+            },
+            {
+              "vertical_drop_m": 0.66091,
+              "rearward_m": 0.69773,
+              "tilt_deg_from_down": 46.6066
+            },
+            {
+              "vertical_drop_m": 0.73472,
+              "rearward_m": 0.63316,
+              "tilt_deg_from_down": 40.8012
+            },
+            {
+              "vertical_drop_m": 0.85297,
+              "rearward_m": 0.47909,
+              "tilt_deg_from_down": 29.3696
+            },
+            {
+              "vertical_drop_m": 0.84124,
+              "rearward_m": 0.49445,
+              "tilt_deg_from_down": 30.498
+            }
+          ],
+          "saddle_underside_to_cloth": [
+            {
+              "nearest_cloth_gap_median_m": 0.011476,
+              "max_m": 0.024564
+            },
+            {
+              "nearest_cloth_gap_median_m": 0.011589,
+              "max_m": 0.023554
+            },
+            {
+              "nearest_cloth_gap_median_m": 0.011552,
+              "max_m": 0.02316
+            },
+            {
+              "nearest_cloth_gap_median_m": 0.011248,
+              "max_m": 0.022421
+            },
+            {
+              "nearest_cloth_gap_median_m": 0.010788,
+              "max_m": 0.021803
+            },
+            {
+              "nearest_cloth_gap_median_m": 0.01125,
+              "max_m": 0.022409
+            },
+            {
+              "nearest_cloth_gap_median_m": 0.011623,
+              "max_m": 0.024784
+            },
+            {
+              "nearest_cloth_gap_median_m": 0.011869,
+              "max_m": 0.025023
+            }
+          ]
+        }
+      }
+    }
+  }
+}

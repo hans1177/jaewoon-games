@@ -1,0 +1,54 @@
+{
+  "glb_sha256": "e1fdac346470f5d984164f1217c2db94b8bef0082db4748340a689dae6dbb4aa",
+  "disc_triangle_count": 1456,
+  "actual_non_coplanar_edge_triangle_intersections": {
+    "idle": {
+      "samples": 121,
+      "disc_body_intersection_frames": 0,
+      "peak_disc_body_pair_intersections": 0,
+      "forearm_band_contact_frames": 121,
+      "forearm_band_nearest_vertex_max_mm": 5.176942785419843,
+      "intersecting_frames": []
+    },
+    "walk": {
+      "samples": 121,
+      "disc_body_intersection_frames": 0,
+      "peak_disc_body_pair_intersections": 0,
+      "forearm_band_contact_frames": 121,
+      "forearm_band_nearest_vertex_max_mm": 5.176869871704704,
+      "intersecting_frames": []
+    },
+    "run": {
+      "samples": 121,
+      "disc_body_intersection_frames": 0,
+      "peak_disc_body_pair_intersections": 0,
+      "forearm_band_contact_frames": 121,
+      "forearm_band_nearest_vertex_max_mm": 5.176871632552933,
+      "intersecting_frames": []
+    },
+    "block": {
+      "samples": 121,
+      "disc_body_intersection_frames": 0,
+      "peak_disc_body_pair_intersections": 0,
+      "forearm_band_contact_frames": 121,
+      "forearm_band_nearest_vertex_max_mm": 7.043371996397605,
+      "intersecting_frames": []
+    },
+    "attack": {
+      "samples": 121,
+      "disc_body_intersection_frames": 1,
+      "peak_disc_body_pair_intersections": 4,
+      "forearm_band_contact_frames": 121,
+      "forearm_band_nearest_vertex_max_mm": 10.76747974789177,
+      "intersecting_frames": [
+        {
+          "time": 1.212499976158142,
+          "disc_body_pair_intersections": 4,
+          "forearm_band_intended_pair_intersections": 207,
+          "forearm_band_nearest_vertex_mm": 7.369564507412785
+        }
+      ]
+    }
+  },
+  "limitation": "121 exact source-pose times per clip; coplanar overlap and unsampled phases not certified; forearm band crossings are intentional mounting contact, disc crossings are undesired."
+}

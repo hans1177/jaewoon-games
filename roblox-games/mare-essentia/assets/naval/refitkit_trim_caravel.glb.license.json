@@ -1,0 +1,37 @@
+{
+  "source": "vibe-ship-kit-generator",
+  "author": "Mare Essentia project original (vibe ship refit kit)",
+  "ownerDirective": "2026-12-21-vibe-ship-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": true,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Naval/refitkit_trim_caravel",
+  "bytes": 80612,
+  "triangles": 2274,
+  "sourceSha256": "a9b40dc344c501cd7839c7d799d15794ca5b8abff0562de40dae7a0e2224c3f2",
+  "sha256": "a9b40dc344c501cd7839c7d799d15794ca5b8abff0562de40dae7a0e2224c3f2",
+  "sourceGitBlobSha1": "dc7897a51b9962694d38ace5412f3125659b3be9",
+  "sourceScript": "tools/vibe_ship_refit_kit.py",
+  "params": {
+    "kind": "plate",
+    "ship": "caravel",
+    "parent": "roblox-games/mare-essentia/assets/naval/caravel-v5.glb",
+    "parentSha256": "0be21269c18d81b7de740acc4fc95d3e541dfaa7d596732a75a369a3cdf8506e",
+    "band": "trim"
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 2274,
+    "bytes": 80612
+  },
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/caravel-v5.glb",
+      "sha256": "0be21269c18d81b7de740acc4fc95d3e541dfaa7d596732a75a369a3cdf8506e",
+      "license": "PROJECT_ORIGINAL_ART"
+    }
+  ]
+}

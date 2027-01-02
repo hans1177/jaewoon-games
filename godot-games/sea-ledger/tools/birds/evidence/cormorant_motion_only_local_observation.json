@@ -1,0 +1,90 @@
+{
+  "schema": "sea-ledger-cormorant-motion-only-local-observation-v1",
+  "source_commit": "d90ec48bca6ae87ad20f0dc85a669d06a4466f64",
+  "prior_candidate_sha256": "04f194a75aa95da1e3505781523a0a12c3ed0170701a92b721c4fa18f501eb91",
+  "prior_registration_proof_sha256": "fdc96ee704f152963e5f7a97d42450c212a6e8b477efbdf3e124ec8f74a663a8",
+  "source_sha256": "1140416be42a9ae7566e943ae7df1f753bb3eb6df7199d2065c9c50987d72d25",
+  "folded_supplement_sha256": "eaa56b2b570190938d3601fdf6014bef639d8d663f7fcbeba314a071601c93b1",
+  "candidate_sha256": "ed9e55a42a874fe70cd0aa38efd9c4945168a0e3ffdd3333191c392ff59615f1",
+  "producer_sha256": "1b0fdd490748190b13ddd9f1ee1419e799b0fed8ae815fa7d5e825f9230ef62a",
+  "probe_sha256": "bdf3d2b2cc9dd45a695b58b589e49dc90ea4ca0575fb4fa0ee3c8936c782f50a",
+  "existing_binary_prefix_bytes": 1911300,
+  "new_binary_bytes": 2259788,
+  "existing_geometry_and_animations_exact": true,
+  "repeat_candidate_exact": true,
+  "tamper_rejected_cases": 2,
+  "exact_transition_boundaries": 4,
+  "official_native_engine_sha256": "6e100966e49c69a2d4c163673f606eec1bafe54b4c6170eec5a6a2ee50756ddd",
+  "native_direct_import_with_remove_immutable_tracks_false": {
+    "bones": 39,
+    "engine": "4.3-stable (official)",
+    "errors": [],
+    "native_render_verified": false,
+    "new_total_clips": 15,
+    "old_clips": 10,
+    "production_activation": false,
+    "rows": [
+      {
+        "clip": "Swim_Surface",
+        "folded_wing_delta_rad": 0,
+        "left_right_leg_delta_rad": 1.01229098001979,
+        "loop_seam": 1.68587394043576e-7,
+        "max_adjacent_step_m": 0.00589448027312756,
+        "maximum_motion_m": 0.152831971645355,
+        "samples": 136
+      },
+      {
+        "clip": "Swim_Stroke",
+        "folded_wing_delta_rad": 0,
+        "left_right_leg_delta_rad": 0,
+        "loop_seam": 5.96046447753906e-8,
+        "max_adjacent_step_m": 0.0152427274733782,
+        "maximum_motion_m": 0.22101254761219,
+        "samples": 100
+      },
+      {
+        "clip": "Swim_Glide",
+        "folded_wing_delta_rad": 0,
+        "left_right_leg_delta_rad": 0,
+        "loop_seam": 5.96046447753906e-8,
+        "max_adjacent_step_m": 0.000273534853477031,
+        "maximum_motion_m": 0.0079656932502985,
+        "samples": 184
+      },
+      {
+        "clip": "Dive",
+        "folded_wing_delta_rad": 0,
+        "left_right_leg_delta_rad": 1.01154193034554,
+        "loop_seam": null,
+        "max_adjacent_step_m": 0.0115429703146219,
+        "maximum_motion_m": 0.509542465209961,
+        "samples": 127
+      },
+      {
+        "clip": "Surface",
+        "folded_wing_delta_rad": 0,
+        "left_right_leg_delta_rad": 1.01229098001979,
+        "loop_seam": null,
+        "max_adjacent_step_m": 0.0063415146432817,
+        "maximum_motion_m": 0.315366595983505,
+        "samples": 139
+      }
+    ],
+    "visual_approval": false
+  },
+  "default_immutable_removal_failure": {
+    "prior_flight_shoulder_scale": 1.586282,
+    "folded_wing_rotation_wrong_rad": 1.87722265720367,
+    "reason": "Intentional constant rest reset channels stripped; prior flight pose retained."
+  },
+  "required_import_option": {
+    "animation/remove_immutable_tracks": false
+  },
+  "actual_editor_packedscene_import_verified": false,
+  "actual_editor_import_blocker": "Local execution environment transport disconnected before the scoped import fixture could run. Native GLTFDocument.generate_scene(...,remove_immutable_tracks=false) direct proof passed; editor/API game import and visual capture remain pending.",
+  "registration_route": "Existing asset_only_revision is exact bald-eagle-only. New separately authorized cormorant discriminator and candidate-scoped .glb.import preservation required; do not alias or register by this receipt.",
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false,
+  "status": "REVIEW_HOLD"
+}

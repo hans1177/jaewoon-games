@@ -1,0 +1,94 @@
+{
+  "status": "IDENTITY_CUES_VISUAL_REVIEW_HOLD",
+  "source_art_sha256": "92b1b9d8d768269bf1f5ca1abe4abd64afcc21c41dfdff54ed468737e22eb4cd",
+  "clean_input_glb_sha256": "e16182efcd4540bea994887e4ba42b8b0a9605d827802c801f44075f7391928c",
+  "output_glb_sha256": "3a3f314ff521d5a4f9086a27e2218f090298f838c36a17f9e5c57663d7c772cd",
+  "changed_head_position_vertices": 294,
+  "changed_local_normal_vertices": 423,
+  "max_displacement_m": 0.009124144911766052,
+  "area_ratio_min": 0.827628035989164,
+  "area_ratio_max": 1.4495045837060643,
+  "min_rest_face_normal_cosine": 0.8456025983384836,
+  "jaw_depth_slice_cues": {
+    "460": {
+      "source_drawn_jaw_cue_x": [
+        237,
+        525
+      ],
+      "baseline_front_depth_slice_x": [
+        276.29890889531,
+        486.70132580963684
+      ],
+      "variant_front_depth_slice_x": [
+        266.65342620027843,
+        496.34680850466845
+      ]
+    },
+    "483": {
+      "source_drawn_jaw_cue_x": [
+        246,
+        515
+      ],
+      "baseline_front_depth_slice_x": [
+        293.0659347246418,
+        469.9343065323505
+      ],
+      "variant_front_depth_slice_x": [
+        273.6123923415101,
+        489.3878473673597
+      ]
+    },
+    "500": {
+      "source_drawn_jaw_cue_x": [
+        260,
+        504
+      ],
+      "baseline_front_depth_slice_x": [
+        301.94729554682056,
+        461.052962480912
+      ],
+      "variant_front_depth_slice_x": [
+        282.72426505161616,
+        480.2759899346209
+      ]
+    },
+    "516": {
+      "source_drawn_jaw_cue_x": [
+        275,
+        486
+      ],
+      "baseline_front_depth_slice_x": [
+        312.95940875622966,
+        450.04095236953094
+      ],
+      "variant_front_depth_slice_x": [
+        294.6159901901315,
+        468.38440148311213
+      ]
+    },
+    "533": {
+      "source_drawn_jaw_cue_x": [
+        310,
+        454
+      ],
+      "baseline_front_depth_slice_x": [
+        335.07868174885175,
+        427.9217923419843
+      ],
+      "variant_front_depth_slice_x": [
+        323.8094348398743,
+        439.1914267599936
+      ]
+    }
+  },
+  "all_other_mesh_texture_material_uv_indices_bytes_exact": true,
+  "only_head_position_normal_buffers_changed": true,
+  "nose_width_factor_peak": 0.14,
+  "limits": "Source drawn jaw cue is approximate interior contour, depth-slice geometry comparison is not calibrated photograph or exact jaw silhouette. Eye/lash/brow/hair locked, no game, full rig or commercial approval.",
+  "render_engine": "Blender 4.3.2 Cycles CPU 48 samples actual static GLB reimport",
+  "render_hashes": {
+    "front": "392d85f612392f520fdad7fe6a2684da08055850d5e94b91ac32f34509074ed3",
+    "threequarter": "5f345e2751aa4cb53c9fbdfbfc5c3ee41169e79646e287d3d21470a9d719280a",
+    "side": "cf923d4bc8c6fb050687cf9e3cf42b3dc92ce573b058ddfe50fef6abc0b55585"
+  }
+}

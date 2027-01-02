@@ -1,0 +1,73 @@
+{
+  "schema": "sea-ledger-original-source-art-v1",
+  "platform": "godot",
+  "target_asset_key": "vanilla",
+  "source_origin": "generated_original",
+  "project_original": true,
+  "source_kind": "supplemental_side_rear_top_trade_good_reference",
+  "source_path": "tools/goods3d/references/vanilla_side_rear_top_reference.png",
+  "source_sha256": "de1c97a401e2ef2cac0954b9d5a0ce5eb18386a6370b37661e36ee83ebbadf57",
+  "source_git_blob": "84cd82c3e09ee44a123ec656813bea92c3219d0b",
+  "source_bytes": 1502452,
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "png_integrity": {
+    "width": 1536,
+    "height": 1024,
+    "bit_depth": 8,
+    "color_type": 2,
+    "chunks": 4,
+    "idat_bytes": 1480502,
+    "crc_all": true
+  },
+  "source_review": "HOLD_SOURCE_NATIVE_VALIDATION_PENDING",
+  "source_semantics_verified": false,
+  "production_activation": false,
+  "visual_approval": false,
+  "geometry_produced": false,
+  "existing_source_preserved": true,
+  "pinned_source_commit": "1b03b7085eb26670806c08fa25ad618a8fcc57cd",
+  "existing_runtime": {
+    "model_path": "assets/goods3d_glb/vanilla.glb",
+    "model_git_blob": "66922542c632006088c09a508c99a4d38b9a2d1c",
+    "model_bytes": 431492,
+    "legacy_meta_path": "assets/goods3d_glb/vanilla.json",
+    "legacy_meta_git_blob": "2f9bde2ff4bc61bd83de5e518b98946c372f5ece",
+    "legacy_recipe": "stabilityai/TripoSR (MIT)",
+    "legacy_front_iou": 0.5,
+    "archived_input_art_name": "vanilla.png",
+    "archived_input_art_sha256": "86da5bcea26f1d8b376677886975f764edf7041c0a71df16fb41dbb94ca0b5da",
+    "archived_input_matches_conditioning_icon": false,
+    "archived_input_note": "Meta records different original input SHA; that exact high-resolution source not available at committed Godot goods_hd path. Not fetched from Roblox; current exact Godot display icon and adopted model thumbnail used as visual conditioning only."
+  },
+  "conditioned_on": [
+    {
+      "path": "assets/goods/vanilla.png",
+      "sha256": "59268d5771bf9427a42b510b6ad84668fd429006a4ac1c10c05a77af9e256b21",
+      "git_blob": "b2cfb1628299de434cd2328913253e4858a6ec07",
+      "dimensions": [
+        128,
+        128
+      ],
+      "role": "current Godot display icon"
+    },
+    {
+      "path": "assets/goods3d_ai/vanilla.png",
+      "sha256": "84ff76e2182360aef44b36e753e962517003040ef6eb7ad60568d93a1d90335e",
+      "git_blob": "537b11f55549ebe828fe8aafd3a9128c7762abed",
+      "dimensions": [
+        192,
+        192
+      ],
+      "role": "current adopted Godot native thumbnail"
+    }
+  ],
+  "view_layout": {
+    "left": "side_or_edge",
+    "center": "reverse_or_broad_opposite",
+    "right": "top_oblique"
+  },
+  "notes": "Bound dark vanilla pod bundle, distinct edge profile and broad reverse/oblique. Existing 2D icon includes a decorative flower absent native thumb; this supplement preserves native pod bundle, flower remains decorative existing icon only. Broad middle/right images similar; hidden topology inferred.",
+  "source_integrity_boundary": "Actual generated output visually inspected; PNG byte hash, complete chunk CRCs and header validated. Hidden surfaces are creative inference, not measured native geometry. No asset, icon or live route change."
+}

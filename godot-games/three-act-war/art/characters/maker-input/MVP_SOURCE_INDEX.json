@@ -1,0 +1,691 @@
+{
+  "schema_version": 1,
+  "scope": "MVP 20 unit cards only; six spell cards are not character models",
+  "path_base": "godot-games/three-act-war/art/characters",
+  "counts": {
+    "human_body": 10,
+    "undead_body": 10,
+    "head_source": 19,
+    "closed_helmet_exception": 1,
+    "shared_skull_aliases": 4,
+    "mount_reference": 2,
+    "accessory_sheets": 6
+  },
+  "status": "SOURCE_INPUTS_INDEXED_NOT_MAKER_OR_GAME_APPROVAL",
+  "notes": [
+    "Each body and face contains the exact file git blob. All original files remain unchanged.",
+    "The current auto.py optionally reads prop and defaults to blade if absent. Never run its generic weapon route for unarmed, spellcasters, bows, banners or mounts without specialist recipe approval.",
+    "For V2 female proportions select only with actual maker comparison. Royal guard wears closed helmet. Shield face supplement has nonstandard dimensions; do not assume the generic parser accepts it.",
+    "The current maker README explicitly lists female bodies, horses and skeletons as not supported. A file being present is not evidence of successful 3D production.",
+    "Pending role-specific equipment is listed; missing inputs do not authorize placeholder activation."
+  ],
+  "units": [
+    {
+      "card_id": "shield",
+      "faction": "human",
+      "body": {
+        "path": "shield.png",
+        "git_blob": "a96d72a4869f7422f9cc6c82cbc8abb8a61f8f7f",
+        "bytes": 1910076
+      },
+      "body_view_bounds_xyxy": [
+        0,
+        0,
+        1536,
+        625
+      ],
+      "face": {
+        "path": "supplements/shield_face_neutral_reference.png",
+        "git_blob": "fe38533cb1fbece0e896ae51beb9d2c18776f187",
+        "bytes": 1885640
+      },
+      "face_mode": "INDIVIDUAL_ORIGINAL",
+      "shared_face_source": null,
+      "preferred_proportion_variant": null,
+      "accessory_sources": [
+        {
+          "path": "shield.png",
+          "git_blob": "a96d72a4869f7422f9cc6c82cbc8abb8a61f8f7f",
+          "bytes": 1910076
+        }
+      ],
+      "pending_review": [
+        "existing lower sheet shield/sword; derive only from source, verify mount"
+      ],
+      "maker_status": "MANUAL_RECIPE_OR_REVIEW_REQUIRED",
+      "game_activation": false
+    },
+    {
+      "card_id": "spear",
+      "faction": "human",
+      "body": {
+        "path": "spear.png",
+        "git_blob": "498cc602e6e3e76a54ef4d821750317c592331e0",
+        "bytes": 1287270
+      },
+      "body_view_bounds_xyxy": [
+        0,
+        0,
+        1536,
+        1024
+      ],
+      "face": {
+        "path": "spear_face.png",
+        "git_blob": "334d4d3203361269352e3a1b5f1956625016bce6",
+        "bytes": 1522733
+      },
+      "face_mode": "INDIVIDUAL_ORIGINAL",
+      "shared_face_source": null,
+      "preferred_proportion_variant": null,
+      "accessory_sources": [
+        {
+          "path": "maker-input/spear-v1/spear_prop.png",
+          "git_blob": "07c1d06a6c055d74ce49fa26ce106221979a6ecb",
+          "bytes": 865624
+        }
+      ],
+      "pending_review": [],
+      "maker_status": "PRIOR_AUTO_TRIAL_NOT_PRODUCTION_APPROVAL",
+      "game_activation": false
+    },
+    {
+      "card_id": "archer",
+      "faction": "human",
+      "body": {
+        "path": "archer.png",
+        "git_blob": "95b61563e3b893bf3a54b00866a0bfef0403f1ad",
+        "bytes": 1389750
+      },
+      "body_view_bounds_xyxy": [
+        0,
+        0,
+        1536,
+        1024
+      ],
+      "face": {
+        "path": "archer_face.png",
+        "git_blob": "78d56e01639888f28b100ab6bd39331e3d056ed1",
+        "bytes": 1784620
+      },
+      "face_mode": "INDIVIDUAL_ORIGINAL",
+      "shared_face_source": null,
+      "preferred_proportion_variant": {
+        "path": "maker-input/female-proportion-v2/archer_body_v2.png",
+        "git_blob": "48e7e556ed3ae04dd2bb5fefe40fde50a9d06f01",
+        "bytes": 1611123
+      },
+      "accessory_sources": [],
+      "pending_review": [
+        "bow/quiver dedicated input not available; do not substitute default blade"
+      ],
+      "maker_status": "SPECIALIST_MAKER_SUPPORT_REQUIRED",
+      "game_activation": false
+    },
+    {
+      "card_id": "sword",
+      "faction": "human",
+      "body": {
+        "path": "sword.png",
+        "git_blob": "50aed1ac43642d43b10109a7318e8677257c4e94",
+        "bytes": 1266220
+      },
+      "body_view_bounds_xyxy": [
+        0,
+        0,
+        1536,
+        1024
+      ],
+      "face": {
+        "path": "sword_face.png",
+        "git_blob": "ff6de65bf7bfc1b9fde4495f5b3b68caf367d3a6",
+        "bytes": 1669720
+      },
+      "face_mode": "INDIVIDUAL_ORIGINAL",
+      "shared_face_source": null,
+      "preferred_proportion_variant": null,
+      "accessory_sources": [
+        {
+          "path": "maker-input/sword-v1/sword_prop.png",
+          "git_blob": "7fe45b6d822796ae4244b593fd30e960281cd1ad",
+          "bytes": 976673
+        }
+      ],
+      "pending_review": [],
+      "maker_status": "PRIOR_AUTO_TRIAL_NOT_PRODUCTION_APPROVAL",
+      "game_activation": false
+    },
+    {
+      "card_id": "priest",
+      "faction": "human",
+      "body": {
+        "path": "priest.png",
+        "git_blob": "81db8679dbff3e1af3e8b9789f74885083b58636",
+        "bytes": 1342186
+      },
+      "body_view_bounds_xyxy": [
+        0,
+        0,
+        1536,
+        1024
+      ],
+      "face": {
+        "path": "priest_face.png",
+        "git_blob": "c02cdfa6611d0ec42cc093cb0be89ccc99cce72f",
+        "bytes": 1668092
+      },
+      "face_mode": "INDIVIDUAL_ORIGINAL",
+      "shared_face_source": null,
+      "preferred_proportion_variant": {
+        "path": "maker-input/female-proportion-v2/priest_body_v2.png",
+        "git_blob": "0e4861871a47de26938c122259a7d650740c9082",
+        "bytes": 1658519
+      },
+      "accessory_sources": [],
+      "pending_review": [
+        "staff source not confirmed; do not substitute default blade"
+      ],
+      "maker_status": "SPECIALIST_MAKER_SUPPORT_REQUIRED",
+      "game_activation": false
+    },
+    {
+      "card_id": "standard",
+      "faction": "human",
+      "body": {
+        "path": "standard.png",
+        "git_blob": "be33a2682b4cd55628737375114621502d0e9fe4",
+        "bytes": 1760361
+      },
+      "body_view_bounds_xyxy": [
+        0,
+        0,
+        1536,
+        1024
+      ],
+      "face": {
+        "path": "standard_face.png",
+        "git_blob": "ef8ef6a65c9c6b201901dfa28c6ff30e984c0613",
+        "bytes": 2010731
+      },
+      "face_mode": "INDIVIDUAL_ORIGINAL",
+      "shared_face_source": null,
+      "preferred_proportion_variant": null,
+      "accessory_sources": [
+        {
+          "path": "maker-input/accessories-v1/standard_banner.png",
+          "git_blob": "8e82c64353dd9b7158d662d83cf49fd3724f777d",
+          "bytes": 1954606
+        }
+      ],
+      "pending_review": [
+        "banner orientation and cloth motion"
+      ],
+      "maker_status": "MANUAL_RECIPE_OR_REVIEW_REQUIRED",
+      "game_activation": false
+    },
+    {
+      "card_id": "cavalry",
+      "faction": "human",
+      "body": {
+        "path": "cavalry.png",
+        "git_blob": "bc71f850566a33e2546d03920d246d18b193b000",
+        "bytes": 1344638
+      },
+      "body_view_bounds_xyxy": [
+        0,
+        0,
+        1536,
+        1024
+      ],
+      "face": {
+        "path": "cavalry_face.png",
+        "git_blob": "18e1cad1ee37e0c060634c0f0423960cef5e7f59",
+        "bytes": 1794606
+      },
+      "face_mode": "INDIVIDUAL_ORIGINAL",
+      "shared_face_source": null,
+      "preferred_proportion_variant": null,
+      "accessory_sources": [
+        {
+          "path": "maker-input/spear-v1/spear_prop.png",
+          "git_blob": "07c1d06a6c055d74ce49fa26ce106221979a6ecb",
+          "bytes": 865624
+        },
+        {
+          "path": "maker-input/cavalry-v1/cavalry_horse.png",
+          "git_blob": "8b6a62e4e6b6046d17513d72088f665cb073a1ed",
+          "bytes": 1904531
+        },
+        {
+          "path": "maker-input/accessories-v1/cavalry_horse_tack.png",
+          "git_blob": "a2a146d24834122a68a1f1512daa75dbb7b7057a",
+          "bytes": 2106884
+        }
+      ],
+      "pending_review": [
+        "rider/horse rig and tack fit; shared spear suitability review"
+      ],
+      "maker_status": "SPECIALIST_MAKER_SUPPORT_REQUIRED",
+      "game_activation": false
+    },
+    {
+      "card_id": "royal",
+      "faction": "human",
+      "body": {
+        "path": "royal.png",
+        "git_blob": "fa7867181b2293962de682b5245163aefefc359d",
+        "bytes": 1724561
+      },
+      "body_view_bounds_xyxy": [
+        0,
+        0,
+        1536,
+        1024
+      ],
+      "face": null,
+      "face_mode": "CLOSED_HELMET",
+      "shared_face_source": null,
+      "preferred_proportion_variant": null,
+      "accessory_sources": [
+        {
+          "path": "maker-input/sword-v1/sword_prop.png",
+          "git_blob": "7fe45b6d822796ae4244b593fd30e960281cd1ad",
+          "bytes": 976673
+        },
+        {
+          "path": "maker-input/accessories-v1/human_cape.png",
+          "git_blob": "4c5549503cbd21916e53e04fa8629bfe4ee49efa",
+          "bytes": 2019276
+        }
+      ],
+      "pending_review": [
+        "covered head/helmet fitting; no exposed-face source needed unless design changes"
+      ],
+      "maker_status": "MANUAL_RECIPE_OR_REVIEW_REQUIRED",
+      "game_activation": false
+    },
+    {
+      "card_id": "paladin",
+      "faction": "human",
+      "body": {
+        "path": "paladin.png",
+        "git_blob": "ef0c95f0d847bff77d12a16a7a5046549d814177",
+        "bytes": 1935751
+      },
+      "body_view_bounds_xyxy": [
+        0,
+        0,
+        1536,
+        1024
+      ],
+      "face": {
+        "path": "paladin_face.png",
+        "git_blob": "f8198a7ac8f474c5e0a63ef4571c076dbc9bcb38",
+        "bytes": 1956385
+      },
+      "face_mode": "INDIVIDUAL_ORIGINAL",
+      "shared_face_source": null,
+      "preferred_proportion_variant": null,
+      "accessory_sources": [],
+      "pending_review": [
+        "hammer source not confirmed; existing manual recipe requires visual fit"
+      ],
+      "maker_status": "MANUAL_RECIPE_OR_REVIEW_REQUIRED",
+      "game_activation": false
+    },
+    {
+      "card_id": "leon",
+      "faction": "human",
+      "body": {
+        "path": "leon.png",
+        "git_blob": "db9533b7dc46f9392f6064b6b0fe2d7f88611374",
+        "bytes": 1771367
+      },
+      "body_view_bounds_xyxy": [
+        0,
+        0,
+        1536,
+        1024
+      ],
+      "face": {
+        "path": "leon_face.png",
+        "git_blob": "751ef27d75349e7b8dac762ebc37ae8e959a7a41",
+        "bytes": 1841279
+      },
+      "face_mode": "INDIVIDUAL_ORIGINAL",
+      "shared_face_source": null,
+      "preferred_proportion_variant": null,
+      "accessory_sources": [
+        {
+          "path": "maker-input/sword-v1/sword_prop.png",
+          "git_blob": "7fe45b6d822796ae4244b593fd30e960281cd1ad",
+          "bytes": 976673
+        },
+        {
+          "path": "maker-input/accessories-v1/human_cape.png",
+          "git_blob": "4c5549503cbd21916e53e04fa8629bfe4ee49efa",
+          "bytes": 2019276
+        }
+      ],
+      "pending_review": [],
+      "maker_status": "MANUAL_RECIPE_OR_REVIEW_REQUIRED",
+      "game_activation": false
+    },
+    {
+      "card_id": "bones",
+      "faction": "undead",
+      "body": {
+        "path": "bones.png",
+        "git_blob": "e8a4186e60679aa345d52f0bcb34b31f04e7cd8e",
+        "bytes": 2021325
+      },
+      "body_view_bounds_xyxy": [
+        0,
+        0,
+        1536,
+        840
+      ],
+      "face": {
+        "path": "bones_face.png",
+        "git_blob": "d650ca76b72927e4ffcea22917fa50f3fd694bef",
+        "bytes": 1214872
+      },
+      "face_mode": "INDIVIDUAL_ORIGINAL",
+      "shared_face_source": null,
+      "preferred_proportion_variant": null,
+      "accessory_sources": [
+        {
+          "path": "bones.png",
+          "git_blob": "e8a4186e60679aa345d52f0bcb34b31f04e7cd8e",
+          "bytes": 2021325
+        }
+      ],
+      "pending_review": [],
+      "maker_status": "SPECIALIST_MAKER_SUPPORT_REQUIRED",
+      "game_activation": false
+    },
+    {
+      "card_id": "bone_shield",
+      "faction": "undead",
+      "body": {
+        "path": "bone_shield.png",
+        "git_blob": "f5e97f7922e7a09f5407833f9efd8ed96f1f0268",
+        "bytes": 2064081
+      },
+      "body_view_bounds_xyxy": [
+        0,
+        0,
+        1536,
+        1024
+      ],
+      "face": {
+        "path": "bone_shield_face.png",
+        "git_blob": "d650ca76b72927e4ffcea22917fa50f3fd694bef",
+        "bytes": 1214872
+      },
+      "face_mode": "SHARED_SKULL",
+      "shared_face_source": "bones_face.png",
+      "preferred_proportion_variant": null,
+      "accessory_sources": [],
+      "pending_review": [
+        "role-specific shield source not confirmed"
+      ],
+      "maker_status": "SPECIALIST_MAKER_SUPPORT_REQUIRED",
+      "game_activation": false
+    },
+    {
+      "card_id": "zombie",
+      "faction": "undead",
+      "body": {
+        "path": "zombie.png",
+        "git_blob": "22ebf4317bd4e307ac4b4fbdd1c680f0144b0962",
+        "bytes": 1763980
+      },
+      "body_view_bounds_xyxy": [
+        0,
+        0,
+        1536,
+        1024
+      ],
+      "face": {
+        "path": "zombie_face.png",
+        "git_blob": "5db6e944fcefa5c0e11a5c31f5ff25b225454a3f",
+        "bytes": 1947944
+      },
+      "face_mode": "INDIVIDUAL_ORIGINAL",
+      "shared_face_source": null,
+      "preferred_proportion_variant": null,
+      "accessory_sources": [],
+      "pending_review": [
+        "unarmed creature motion"
+      ],
+      "maker_status": "SPECIALIST_MAKER_SUPPORT_REQUIRED",
+      "game_activation": false
+    },
+    {
+      "card_id": "bone_archer",
+      "faction": "undead",
+      "body": {
+        "path": "bone_archer.png",
+        "git_blob": "fca4641e915365c48f5ad18241bb5c8f82baf696",
+        "bytes": 1697173
+      },
+      "body_view_bounds_xyxy": [
+        0,
+        0,
+        1536,
+        1024
+      ],
+      "face": {
+        "path": "bone_archer_face.png",
+        "git_blob": "d650ca76b72927e4ffcea22917fa50f3fd694bef",
+        "bytes": 1214872
+      },
+      "face_mode": "SHARED_SKULL",
+      "shared_face_source": "bones_face.png",
+      "preferred_proportion_variant": null,
+      "accessory_sources": [],
+      "pending_review": [
+        "bow/quiver input not confirmed"
+      ],
+      "maker_status": "SPECIALIST_MAKER_SUPPORT_REQUIRED",
+      "game_activation": false
+    },
+    {
+      "card_id": "ghoul",
+      "faction": "undead",
+      "body": {
+        "path": "ghoul.png",
+        "git_blob": "09f18cb2f80b6c8bf02a4a2bab967f64d1c7d5c0",
+        "bytes": 1684677
+      },
+      "body_view_bounds_xyxy": [
+        0,
+        0,
+        1536,
+        1024
+      ],
+      "face": {
+        "path": "ghoul_face.png",
+        "git_blob": "0df0fd0e72c1e5072144ec4f119d3dff31b9cc07",
+        "bytes": 1721475
+      },
+      "face_mode": "INDIVIDUAL_ORIGINAL",
+      "shared_face_source": null,
+      "preferred_proportion_variant": null,
+      "accessory_sources": [],
+      "pending_review": [
+        "unarmed long fingers; topology/rig match"
+      ],
+      "maker_status": "SPECIALIST_MAKER_SUPPORT_REQUIRED",
+      "game_activation": false
+    },
+    {
+      "card_id": "soul",
+      "faction": "undead",
+      "body": {
+        "path": "soul.png",
+        "git_blob": "1c8f13d9258fe1673f2799251952dc3a947e83f2",
+        "bytes": 1886246
+      },
+      "body_view_bounds_xyxy": [
+        0,
+        0,
+        1536,
+        1024
+      ],
+      "face": {
+        "path": "soul_face.png",
+        "git_blob": "d650ca76b72927e4ffcea22917fa50f3fd694bef",
+        "bytes": 1214872
+      },
+      "face_mode": "SHARED_SKULL",
+      "shared_face_source": "bones_face.png",
+      "preferred_proportion_variant": null,
+      "accessory_sources": [
+        {
+          "path": "maker-input/accessories-v1/soul_lantern.png",
+          "git_blob": "25020b7a7af359c7b01f2287e890e5f5b9bd08af",
+          "bytes": 1930220
+        }
+      ],
+      "pending_review": [
+        "lantern attachment; no default blade"
+      ],
+      "maker_status": "SPECIALIST_MAKER_SUPPORT_REQUIRED",
+      "game_activation": false
+    },
+    {
+      "card_id": "necromancer",
+      "faction": "undead",
+      "body": {
+        "path": "necromancer.png",
+        "git_blob": "db4d42c5f217ac04ab4d660c686ea72150c60dd0",
+        "bytes": 1765918
+      },
+      "body_view_bounds_xyxy": [
+        0,
+        0,
+        1536,
+        1024
+      ],
+      "face": {
+        "path": "necromancer_face.png",
+        "git_blob": "3bcbae163b4e6fc4569b769ea5152e16e6305f91",
+        "bytes": 1758032
+      },
+      "face_mode": "INDIVIDUAL_ORIGINAL",
+      "shared_face_source": null,
+      "preferred_proportion_variant": null,
+      "accessory_sources": [],
+      "pending_review": [
+        "staff source not confirmed"
+      ],
+      "maker_status": "SPECIALIST_MAKER_SUPPORT_REQUIRED",
+      "game_activation": false
+    },
+    {
+      "card_id": "knight",
+      "faction": "undead",
+      "body": {
+        "path": "knight.png",
+        "git_blob": "a32b6e42fb35416ae8fee748d0ec02cb569cab41",
+        "bytes": 1937844
+      },
+      "body_view_bounds_xyxy": [
+        0,
+        0,
+        1536,
+        1024
+      ],
+      "face": {
+        "path": "knight_face.png",
+        "git_blob": "d650ca76b72927e4ffcea22917fa50f3fd694bef",
+        "bytes": 1214872
+      },
+      "face_mode": "SHARED_SKULL",
+      "shared_face_source": "bones_face.png",
+      "preferred_proportion_variant": null,
+      "accessory_sources": [
+        {
+          "path": "maker-input/knight-v1/knight_horse.png",
+          "git_blob": "0364a4b26fcb3d8e018713dfcb7ac36b6ae4b2d6",
+          "bytes": 1836656
+        },
+        {
+          "path": "maker-input/accessories-v1/knight_horse_tack.png",
+          "git_blob": "79985f5a9d5829143d06fbfaca44823490384fcc",
+          "bytes": 1866350
+        }
+      ],
+      "pending_review": [
+        "mounted weapon input not confirmed; saddle placement and steed rig"
+      ],
+      "maker_status": "SPECIALIST_MAKER_SUPPORT_REQUIRED",
+      "game_activation": false
+    },
+    {
+      "card_id": "lich",
+      "faction": "undead",
+      "body": {
+        "path": "lich.png",
+        "git_blob": "6a931d15eb3f0deb06fb6884e7105755d8b70bb2",
+        "bytes": 1858957
+      },
+      "body_view_bounds_xyxy": [
+        0,
+        0,
+        1536,
+        840
+      ],
+      "face": {
+        "path": "lich_face.png",
+        "git_blob": "6033edf59a00caa3b4764bfd4f2197ae716ab4f7",
+        "bytes": 1765891
+      },
+      "face_mode": "INDIVIDUAL_ORIGINAL",
+      "shared_face_source": null,
+      "preferred_proportion_variant": null,
+      "accessory_sources": [],
+      "pending_review": [
+        "magic effects not in body sheet; lower unrelated prop not assigned"
+      ],
+      "maker_status": "SPECIALIST_MAKER_SUPPORT_REQUIRED",
+      "game_activation": false
+    },
+    {
+      "card_id": "morden",
+      "faction": "undead",
+      "body": {
+        "path": "morden.png",
+        "git_blob": "9e6fbeb41ccf19063312657646a471bcd8c58162",
+        "bytes": 2189216
+      },
+      "body_view_bounds_xyxy": [
+        0,
+        0,
+        1536,
+        704
+      ],
+      "face": {
+        "path": "morden_face.png",
+        "git_blob": "2c56c7c63fdf753aacbabcf1b539f8e5d8974fb1",
+        "bytes": 1873901
+      },
+      "face_mode": "INDIVIDUAL_ORIGINAL",
+      "shared_face_source": null,
+      "preferred_proportion_variant": null,
+      "accessory_sources": [
+        {
+          "path": "maker-input/accessories-v1/undead_cape.png",
+          "git_blob": "a9076312a9deec4e5e37c8afb02c8bb4446ed7f5",
+          "bytes": 2072207
+        }
+      ],
+      "pending_review": [
+        "staff source not confirmed; crown and cape fit"
+      ],
+      "maker_status": "SPECIALIST_MAKER_SUPPORT_REQUIRED",
+      "game_activation": false
+    }
+  ]
+}

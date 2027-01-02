@@ -1,0 +1,31 @@
+{
+  "canonical_id": "hourglass",
+  "source_reference_git_blob": "4d09c04073b7d85e1ab08237de51e299be4e6410",
+  "source_reference_sha256": "53d2aa4fc1570bcf2a4e087f1a199151add836e482082a40d98b70b61e48ba8e",
+  "asset_sha256": "e9cfd067d705ee3d011e586dd4347db79ce61a1df8e33ec212a3d07f334a21de",
+  "asset_git_blob": "e0f21ca22622ebc37c3c6eba09146f502a9eeb9c",
+  "asset_bytes": 763040,
+  "triangles": 7056,
+  "meshes": 28,
+  "segments": 32,
+  "embedded_pbr_images": 13,
+  "icon_sha256": "ab3732547b6716c55165c22c4876a3d534d8f6e1f6606e6ade3e67e276b9e1f2",
+  "icon_git_blob": "3f4ebe2946316e001f7fcb9e33f385f25d124758",
+  "icon_derivation": "native Godot 4.3 viewport capture of exact GLB with no stand; alpha crop and downsample to 256x256",
+  "provenance": "original own procedural model, approved original reference material swatches",
+  "lower_segment_trial": {
+    "segments": 20,
+    "triangles": 5424,
+    "bytes": 724048,
+    "active": false,
+    "sha256": "2404774fa57d0bb66f461765de326e2e6778e79f39c0ffa3fac3f3e6fafea138"
+  },
+  "native_ui_checks": {
+    "pc": 11,
+    "mobile": 11,
+    "failures": 0,
+    "scope": "actual personal_items UI + actual model_view GLB and pointer interaction with synthetic isolated save/GameState; not full APK"
+  },
+  "status": "DRAFT_REVIEW",
+  "notes": "Canonical hourglass only. No ownership, price, equip, perk, timing, progression or trade mechanics changed. No generic alias. Reference+evidence excluded by .gdignore and existing tools/* export filter."
+}

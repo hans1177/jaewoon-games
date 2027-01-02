@@ -1,0 +1,476 @@
+{
+  "schema": "sea-ledger-elongate-local-observation-v1",
+  "source_commit": "e8e320f378201c002e3f73981aba33146099a8f3",
+  "source_sha256": "fe86309087d3eabdfd5b29b58d8b6eaf2d5f49fbefa693dce34361a919924ef5",
+  "source_git_blob": "061f560551d37f64699faffbcc33790eafb6060f",
+  "local_engine": "4.8.stable.official.6b1d9928d (not target4.3)",
+  "standalone_stage_exit": 0,
+  "repeat_candidate_bytes_identical": true,
+  "rows": {
+    "pc": {
+      "candidate": {
+        "file": "zoo_sea_snake_original.glb",
+        "sha256": "00282677ab7f95f9fec136d76dec327f031fbcea22a39363a15816be65c1bffb",
+        "bytes": 1170292,
+        "triangles": 9408,
+        "joints": 33,
+        "clips": [
+          "Idle",
+          "Idle_Look",
+          "Swim_Slow",
+          "Swim_Fast",
+          "Swim_Start",
+          "Swim_Stop",
+          "Turn_L",
+          "Turn_R",
+          "Feed",
+          "Alert",
+          "Flee_Start",
+          "Surface",
+          "Dive"
+        ],
+        "topology": {
+          "method": "rest mesh triangle incidence, positions quantized to 1um; no self-intersection or volume/solid proof",
+          "triangles": 9408,
+          "welded_boundary_edges": 0,
+          "welded_nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "invalid_or_missing_normals": 0,
+          "body_closed_verified": false,
+          "physical_printability_verified": false,
+          "primitives": [
+            {
+              "mesh": "sea_snake",
+              "primitive": 0,
+              "triangles": 9408,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            }
+          ]
+        }
+      },
+      "producer_receipt": {
+        "schema": "sea-ledger-elongate-family-candidate-v1",
+        "species": "sea_snake",
+        "lod": "pc",
+        "source_sha256": "fe86309087d3eabdfd5b29b58d8b6eaf2d5f49fbefa693dce34361a919924ef5",
+        "glb": "zoo_sea_snake_original.glb",
+        "glb_sha256": "00282677ab7f95f9fec136d76dec327f031fbcea22a39363a15816be65c1bffb",
+        "triangles": 9408,
+        "joints": 33,
+        "clips": [
+          "Idle",
+          "Idle_Look",
+          "Swim_Slow",
+          "Swim_Fast",
+          "Swim_Start",
+          "Swim_Stop",
+          "Turn_L",
+          "Turn_R",
+          "Feed",
+          "Alert",
+          "Flee_Start",
+          "Surface",
+          "Dive"
+        ],
+        "mesh_surfaces": 1,
+        "source_bounds": {
+          "lateral": [
+            66,
+            2104
+          ],
+          "dorsal": [
+            66,
+            2103
+          ]
+        },
+        "tail_vertical_to_lateral_radius_ratio": 5.580709592273129,
+        "max_local_yaw_rad": 0.23460023328666663,
+        "body_topology": {
+          "bodyWeldedVertices": 4706,
+          "bodyTriangles": 9408,
+          "bodyEdgeIncidenceFaults": 0,
+          "bodyWindingFaults": 0,
+          "bodyWeldedDegenerateFaces": 0,
+          "bodyConnectedComponents": 1,
+          "bodySignedVolume": 0.0008915960788726807,
+          "closedOrientedBody": true,
+          "fullModelPrintability": "NOT_EVALUATED"
+        },
+        "physical_scale_basis": "normalized illustrative game scale; physical specimen not measured",
+        "status": "REVIEW_HOLD",
+        "source_anatomy_limit": "Continuous limbless body, source-derived flattened paddle tail, mirrored lateral and inferred ventral; no independent physical scan",
+        "native_render_verified": false,
+        "visual_approval": false,
+        "production_activation": false
+      },
+      "skin_check": {
+        "sampled_pose_frames": 169,
+        "edge_stretch_min": 0.9064381293792171,
+        "edge_stretch_max": 1.1033324849203077,
+        "edge_stretch_p01_min": 0.933238303294113,
+        "edge_stretch_p99_max": 1.0730755546407995,
+        "uv_seam_max_gap_m": 5.594315114139762e-17,
+        "minimum_nonlocal_joint_pair_distance_m": 0.12167877668455364,
+        "source_silhouette_IoU_lateral_dorsal": [
+          0.9842903366631571,
+          0.9849126701855334
+        ],
+        "weights_max_sum_error": 0,
+        "normals_finite": true,
+        "note": "actual GLB sampled skinning; not full continuous self-intersection or physical scan"
+      },
+      "local_godot48_actual_motion": {
+        "bones": 33,
+        "clips": [
+          {
+            "clip": "Idle",
+            "lateralSpanMeters": 0.026816600933671,
+            "loopEndpointMeters": 1.86264514923096e-9,
+            "maxTailDisplacementMeters": 0.0265033282339573,
+            "nativeAdvanceSteps": 20,
+            "pass": true
+          },
+          {
+            "clip": "Idle_Look",
+            "lateralSpanMeters": 0.0355244539678097,
+            "loopEndpointMeters": 0,
+            "maxTailDisplacementMeters": 0.0352888442575932,
+            "nativeAdvanceSteps": 20,
+            "pass": true
+          },
+          {
+            "clip": "Swim_Slow",
+            "lateralSpanMeters": 0.0923935137689114,
+            "loopEndpointMeters": 0,
+            "maxTailDisplacementMeters": 0.0913835391402245,
+            "nativeAdvanceSteps": 20,
+            "pass": true
+          },
+          {
+            "clip": "Swim_Fast",
+            "lateralSpanMeters": 0.141351975500584,
+            "loopEndpointMeters": 0,
+            "maxTailDisplacementMeters": 0.141358152031898,
+            "nativeAdvanceSteps": 20,
+            "pass": true
+          },
+          {
+            "clip": "Swim_Start",
+            "lateralSpanMeters": 0.088464792817831,
+            "loopEndpointMeters": 0.0568782053887844,
+            "maxTailDisplacementMeters": 0.0568782053887844,
+            "nativeAdvanceSteps": 20,
+            "pass": true
+          },
+          {
+            "clip": "Swim_Stop",
+            "lateralSpanMeters": 0.0819385889917612,
+            "loopEndpointMeters": 0.0544878356158733,
+            "maxTailDisplacementMeters": 0.08320202678442,
+            "nativeAdvanceSteps": 20,
+            "pass": true
+          },
+          {
+            "clip": "Turn_L",
+            "lateralSpanMeters": 0.299230135598918,
+            "loopEndpointMeters": 0,
+            "maxTailDisplacementMeters": 0.309924930334091,
+            "nativeAdvanceSteps": 20,
+            "pass": true
+          },
+          {
+            "clip": "Turn_R",
+            "lateralSpanMeters": 0.232177757105092,
+            "loopEndpointMeters": 0,
+            "maxTailDisplacementMeters": 0.236514329910278,
+            "nativeAdvanceSteps": 20,
+            "pass": true
+          },
+          {
+            "clip": "Feed",
+            "lateralSpanMeters": 0.0423979591578245,
+            "loopEndpointMeters": 0,
+            "maxTailDisplacementMeters": 0.041893444955349,
+            "nativeAdvanceSteps": 20,
+            "pass": true
+          },
+          {
+            "clip": "Alert",
+            "lateralSpanMeters": 0.0443707928061485,
+            "loopEndpointMeters": 0,
+            "maxTailDisplacementMeters": 0.0314710699021816,
+            "nativeAdvanceSteps": 20,
+            "pass": true
+          },
+          {
+            "clip": "Flee_Start",
+            "lateralSpanMeters": 0.133912537246943,
+            "loopEndpointMeters": 0,
+            "maxTailDisplacementMeters": 0.118819124996662,
+            "nativeAdvanceSteps": 20,
+            "pass": true
+          },
+          {
+            "clip": "Surface",
+            "lateralSpanMeters": 0.0601399708539248,
+            "loopEndpointMeters": 0,
+            "maxTailDisplacementMeters": 0.105474054813385,
+            "nativeAdvanceSteps": 20,
+            "pass": true
+          },
+          {
+            "clip": "Dive",
+            "lateralSpanMeters": 0.0601399708539248,
+            "loopEndpointMeters": 0,
+            "maxTailDisplacementMeters": 0.105841316282749,
+            "nativeAdvanceSteps": 20,
+            "pass": true
+          }
+        ],
+        "failures": 0,
+        "meshCount": 1,
+        "method": "actual AnimationPlayer.advance and bone global poses; not scene displacement or APK proof",
+        "surfaces": 1,
+        "triangles": 9408
+      }
+    },
+    "mobile": {
+      "candidate": {
+        "file": "zoo_sea_snake_original.glb",
+        "sha256": "1e198f712dd7b10a40a9081618eae218d71ce918add3fee4b14c7a9ac4bfb7c2",
+        "bytes": 799972,
+        "triangles": 3560,
+        "joints": 33,
+        "clips": [
+          "Idle",
+          "Idle_Look",
+          "Swim_Slow",
+          "Swim_Fast",
+          "Swim_Start",
+          "Swim_Stop",
+          "Turn_L",
+          "Turn_R",
+          "Feed",
+          "Alert",
+          "Flee_Start",
+          "Surface",
+          "Dive"
+        ],
+        "topology": {
+          "method": "rest mesh triangle incidence, positions quantized to 1um; no self-intersection or volume/solid proof",
+          "triangles": 3560,
+          "welded_boundary_edges": 0,
+          "welded_nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "invalid_or_missing_normals": 0,
+          "body_closed_verified": false,
+          "physical_printability_verified": false,
+          "primitives": [
+            {
+              "mesh": "sea_snake",
+              "primitive": 0,
+              "triangles": 3560,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            }
+          ]
+        }
+      },
+      "producer_receipt": {
+        "schema": "sea-ledger-elongate-family-candidate-v1",
+        "species": "sea_snake",
+        "lod": "mobile",
+        "source_sha256": "fe86309087d3eabdfd5b29b58d8b6eaf2d5f49fbefa693dce34361a919924ef5",
+        "glb": "zoo_sea_snake_original.glb",
+        "glb_sha256": "1e198f712dd7b10a40a9081618eae218d71ce918add3fee4b14c7a9ac4bfb7c2",
+        "triangles": 3560,
+        "joints": 33,
+        "clips": [
+          "Idle",
+          "Idle_Look",
+          "Swim_Slow",
+          "Swim_Fast",
+          "Swim_Start",
+          "Swim_Stop",
+          "Turn_L",
+          "Turn_R",
+          "Feed",
+          "Alert",
+          "Flee_Start",
+          "Surface",
+          "Dive"
+        ],
+        "mesh_surfaces": 1,
+        "source_bounds": {
+          "lateral": [
+            66,
+            2104
+          ],
+          "dorsal": [
+            66,
+            2103
+          ]
+        },
+        "tail_vertical_to_lateral_radius_ratio": 5.580709592273129,
+        "max_local_yaw_rad": 0.23460023328666663,
+        "body_topology": {
+          "bodyWeldedVertices": 1782,
+          "bodyTriangles": 3560,
+          "bodyEdgeIncidenceFaults": 0,
+          "bodyWindingFaults": 0,
+          "bodyWeldedDegenerateFaces": 0,
+          "bodyConnectedComponents": 1,
+          "bodySignedVolume": 0.0008816448971629143,
+          "closedOrientedBody": true,
+          "fullModelPrintability": "NOT_EVALUATED"
+        },
+        "physical_scale_basis": "normalized illustrative game scale; physical specimen not measured",
+        "status": "REVIEW_HOLD",
+        "source_anatomy_limit": "Continuous limbless body, source-derived flattened paddle tail, mirrored lateral and inferred ventral; no independent physical scan",
+        "native_render_verified": false,
+        "visual_approval": false,
+        "production_activation": false
+      },
+      "skin_check": {
+        "sampled_pose_frames": 169,
+        "edge_stretch_min": 0.9091370116204824,
+        "edge_stretch_max": 1.1008398207668433,
+        "edge_stretch_p01_min": 0.9328477654986506,
+        "edge_stretch_p99_max": 1.0721331299769246,
+        "uv_seam_max_gap_m": 1.1106993784654653e-16,
+        "minimum_nonlocal_joint_pair_distance_m": 0.12167877668455364,
+        "source_silhouette_IoU_lateral_dorsal": [
+          0.9835910564503679,
+          0.9837080605409982
+        ],
+        "weights_max_sum_error": 0,
+        "normals_finite": true,
+        "note": "actual GLB sampled skinning; not full continuous self-intersection or physical scan"
+      },
+      "local_godot48_actual_motion": {
+        "bones": 33,
+        "clips": [
+          {
+            "clip": "Idle",
+            "lateralSpanMeters": 0.026816600933671,
+            "loopEndpointMeters": 1.86264514923096e-9,
+            "maxTailDisplacementMeters": 0.0265033282339573,
+            "nativeAdvanceSteps": 20,
+            "pass": true
+          },
+          {
+            "clip": "Idle_Look",
+            "lateralSpanMeters": 0.0355244539678097,
+            "loopEndpointMeters": 0,
+            "maxTailDisplacementMeters": 0.0352888442575932,
+            "nativeAdvanceSteps": 20,
+            "pass": true
+          },
+          {
+            "clip": "Swim_Slow",
+            "lateralSpanMeters": 0.0923935137689114,
+            "loopEndpointMeters": 0,
+            "maxTailDisplacementMeters": 0.0913835391402245,
+            "nativeAdvanceSteps": 20,
+            "pass": true
+          },
+          {
+            "clip": "Swim_Fast",
+            "lateralSpanMeters": 0.141351975500584,
+            "loopEndpointMeters": 0,
+            "maxTailDisplacementMeters": 0.141358152031898,
+            "nativeAdvanceSteps": 20,
+            "pass": true
+          },
+          {
+            "clip": "Swim_Start",
+            "lateralSpanMeters": 0.088464792817831,
+            "loopEndpointMeters": 0.0568782053887844,
+            "maxTailDisplacementMeters": 0.0568782053887844,
+            "nativeAdvanceSteps": 20,
+            "pass": true
+          },
+          {
+            "clip": "Swim_Stop",
+            "lateralSpanMeters": 0.0819385889917612,
+            "loopEndpointMeters": 0.0544878356158733,
+            "maxTailDisplacementMeters": 0.08320202678442,
+            "nativeAdvanceSteps": 20,
+            "pass": true
+          },
+          {
+            "clip": "Turn_L",
+            "lateralSpanMeters": 0.299230135598918,
+            "loopEndpointMeters": 0,
+            "maxTailDisplacementMeters": 0.309924930334091,
+            "nativeAdvanceSteps": 20,
+            "pass": true
+          },
+          {
+            "clip": "Turn_R",
+            "lateralSpanMeters": 0.232177757105092,
+            "loopEndpointMeters": 0,
+            "maxTailDisplacementMeters": 0.236514329910278,
+            "nativeAdvanceSteps": 20,
+            "pass": true
+          },
+          {
+            "clip": "Feed",
+            "lateralSpanMeters": 0.0423979591578245,
+            "loopEndpointMeters": 0,
+            "maxTailDisplacementMeters": 0.041893444955349,
+            "nativeAdvanceSteps": 20,
+            "pass": true
+          },
+          {
+            "clip": "Alert",
+            "lateralSpanMeters": 0.0443707928061485,
+            "loopEndpointMeters": 0,
+            "maxTailDisplacementMeters": 0.0314710699021816,
+            "nativeAdvanceSteps": 20,
+            "pass": true
+          },
+          {
+            "clip": "Flee_Start",
+            "lateralSpanMeters": 0.133912537246943,
+            "loopEndpointMeters": 0,
+            "maxTailDisplacementMeters": 0.118819124996662,
+            "nativeAdvanceSteps": 20,
+            "pass": true
+          },
+          {
+            "clip": "Surface",
+            "lateralSpanMeters": 0.0601399708539248,
+            "loopEndpointMeters": 0,
+            "maxTailDisplacementMeters": 0.105474054813385,
+            "nativeAdvanceSteps": 20,
+            "pass": true
+          },
+          {
+            "clip": "Dive",
+            "lateralSpanMeters": 0.0601399708539248,
+            "loopEndpointMeters": 0,
+            "maxTailDisplacementMeters": 0.105841316282749,
+            "nativeAdvanceSteps": 20,
+            "pass": true
+          }
+        ],
+        "failures": 0,
+        "meshCount": 1,
+        "method": "actual AnimationPlayer.advance and bone global poses; not scene displacement or APK proof",
+        "surfaces": 1,
+        "triangles": 3560
+      }
+    }
+  },
+  "status": "REVIEW_HOLD",
+  "limitations": "No target4.3 run, no visual native render, no scientific physical scan or continuous skin self-intersection proof, no live registration/activation; mirrored hidden side and ventral inferred",
+  "production_activation": false,
+  "visual_approval": false,
+  "native_render_verified": false
+}

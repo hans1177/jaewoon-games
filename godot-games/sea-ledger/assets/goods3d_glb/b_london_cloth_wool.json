@@ -1,0 +1,34 @@
+{
+ "good": "b_london_cloth_wool",
+ "art": "b_london_cloth_wool.png",
+ "art_sha256": "ae3e553296e0a63e9f72dae49e93b655354fa6c2e5b0cc238c226006b94e2250",
+ "model": "stabilityai/TripoSR (MIT)",
+ "mc_resolution": 224,
+ "smooth": 6,
+ "tris": 9999,
+ "chosen": {
+  "fg": 0.95,
+  "strip": true
+ },
+ "candidates": [
+  {
+   "id": "fg0.95-strip1",
+   "params": {
+    "fg": 0.95,
+    "strip": true
+   },
+   "score": 0.9485,
+   "iou": 0.9642
+  }
+ ],
+ "used_prior": true,
+ "tris_raw": 85372,
+ "backdrop_faces_removed": 0,
+ "art_projected_vertices": 17798,
+ "score": 0.9485,
+ "iou": 0.9642,
+ "roughness": 0.97,
+ "texture": 768,
+ "seconds": 23.5,
+ "license_note": "AI 생성 3D(원판 PROJECT_ORIGINAL_ART 원화 기반) — ASSET_SOURCES·Steam AI 공개 대상"
+}

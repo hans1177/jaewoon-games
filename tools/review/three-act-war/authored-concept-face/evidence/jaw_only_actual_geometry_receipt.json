@@ -1,0 +1,64 @@
+{
+  "status": "VISUAL_HOLD",
+  "proof": {
+    "mesh_source": {
+      "SuperHero_Male": {
+        "welded_vertices": 1443,
+        "triangles": 2852,
+        "boundary_edges": 32,
+        "nonmanifold_edges": 0,
+        "self_pairs_excluding_shared_welded_vertex": 0
+      },
+      "Eyes": {
+        "welded_vertices": 388,
+        "triangles": 768,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "self_pairs_excluding_shared_welded_vertex": 0
+      },
+      "Eyebrows": {
+        "welded_vertices": 558,
+        "triangles": 984,
+        "boundary_edges": 120,
+        "nonmanifold_edges": 0,
+        "self_pairs_excluding_shared_welded_vertex": 0
+      },
+      "pair_overlaps": {
+        "SuperHero_Male__Eyes": 190,
+        "SuperHero_Male__Eyebrows": 460,
+        "Eyes__Eyebrows": 0
+      },
+      "geometry_sha256": "70305edeae31a2773e7853cc3b5c37f7c5883aac53f28bce25502f406fc06da2"
+    },
+    "fitted_jaw_only": {
+      "SuperHero_Male": {
+        "welded_vertices": 1443,
+        "triangles": 2852,
+        "boundary_edges": 32,
+        "nonmanifold_edges": 0,
+        "self_pairs_excluding_shared_welded_vertex": 0
+      },
+      "Eyes": {
+        "welded_vertices": 388,
+        "triangles": 768,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "self_pairs_excluding_shared_welded_vertex": 0
+      },
+      "Eyebrows": {
+        "welded_vertices": 558,
+        "triangles": 984,
+        "boundary_edges": 120,
+        "nonmanifold_edges": 0,
+        "self_pairs_excluding_shared_welded_vertex": 0
+      },
+      "pair_overlaps": {
+        "SuperHero_Male__Eyes": 190,
+        "SuperHero_Male__Eyebrows": 460,
+        "Eyes__Eyebrows": 0
+      },
+      "geometry_sha256": "fd9b69ae008839d9be447a1fbf7873cc8b9db0185680950fcc277436ff11ddd8"
+    }
+  },
+  "limitations": "BVH triangle overlaps include intended authored eye/brow seating; they are comparative counts, not disjoint closed-body approval. Jaw-only actual render is a partial improvement; no source approval."
+}

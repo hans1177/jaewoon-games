@@ -1,0 +1,242 @@
+{
+  "schema": "sea-ledger-knowledge-card-originals-v1",
+  "platform": "godot",
+  "canonical_route": "scripts/explore.gd::art (assets/cards/<id>.webp)",
+  "canonical_catalog": "data/explore.json",
+  "source_origin": "generated_original",
+  "generator": "Built-in OpenAI ImageGen; original naturalistic game illustration, no external image or Roblox source.",
+  "source_archive_commit": "601aae578f0a1578105b4a005667a5638caaf8ee",
+  "source_archive_runtime_import": false,
+  "source_format": "PNG RGB exact original; dimensions per record",
+  "runtime_format": "358x512 RGB opaque WebP, center crop without aspect distortion, quality 85",
+  "runtime_placements_unchanged": true,
+  "card_data_unchanged": true,
+  "quest_conditions_unchanged": true,
+  "chronology_availability_changed": false,
+  "geometry_produced": false,
+  "native_render_verified": false,
+  "production_activation": false,
+  "visual_approval": false,
+  "records": [
+    {
+      "id": "wx_cumulus",
+      "source_git_blob": "7d21d479bb48cafa01556209ea0c2a379f5bfdfd",
+      "source_path": "tools/cardart/references/wx_cumulus_reference.png",
+      "source_sha256": "22ce35d17470c9df9d2ce418ba12ddea2e7502aede9de1117d3e2689599327a7",
+      "source_bytes": 2714989,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "ec8b03699c6504bf27fefea9f6fb029995745e2c1d9cad91f1e75a809359060f",
+      "output_bytes": 43094,
+      "output_path": "assets/cards/wx_cumulus.webp",
+      "output_git_blob": "9f42790a25f13cf69b74210ed85a0173a8e2ba2d",
+      "field": "Weather",
+      "canonical_sites": [
+        "auto_weather_london_low"
+      ],
+      "subject": "Representative weather phenomenon and maritime scene, no exact event or measurements asserted.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "wx_cirrus",
+      "source_git_blob": "4042683afddbd3b63776343650cff52d6f837fc1",
+      "source_path": "tools/cardart/references/wx_cirrus_reference.png",
+      "source_sha256": "86f1b2d86d7b92419d606b1981febc8593f3c60de52287274474d0bbfec47cc1",
+      "source_bytes": 2678841,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "c404cd34b663f5b571315cedce2f44f73c6817ab5fd11d31e0ef2fe7f390042a",
+      "output_bytes": 34742,
+      "output_path": "assets/cards/wx_cirrus.webp",
+      "output_git_blob": "2b2359eb3c1a3fc6e575648d41e6667205845ca2",
+      "field": "Weather",
+      "canonical_sites": [
+        "auto_weather_dublin_low"
+      ],
+      "subject": "Representative weather phenomenon and maritime scene, no exact event or measurements asserted.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "wx_rainbow",
+      "source_git_blob": "69fbfbcf2bcc21c760b440a04122ce629d82d659",
+      "source_path": "tools/cardart/references/wx_rainbow_reference.png",
+      "source_sha256": "881cb5d27359562af696e5af495b5f6d929372786710cb34fe9dcdbb2d151c56",
+      "source_bytes": 2752059,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "8584792a5a1650746f922342860709985aca8813714722814fc1894d0b504517",
+      "output_bytes": 37126,
+      "output_path": "assets/cards/wx_rainbow.webp",
+      "output_git_blob": "32b1b2e92b783d5eb31e706d436587e1f6430be7",
+      "field": "Weather",
+      "canonical_sites": [
+        "auto_weather_dublin_low"
+      ],
+      "subject": "Representative weather phenomenon and maritime scene, no exact event or measurements asserted.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "wx_fog",
+      "source_git_blob": "296d7ac04e100d01a88eda831433b124284d29d4",
+      "source_path": "tools/cardart/references/wx_fog_reference.png",
+      "source_sha256": "e12fad1d4b021dde317f9f5b7b0de2e64c491e42852b0df74cc7049a65e2aa2d",
+      "source_bytes": 2305202,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "b60b975e3c52824edfd04ec7af6ab8a4dc711dc841c28f166a61a80dba310089",
+      "output_bytes": 16392,
+      "output_path": "assets/cards/wx_fog.webp",
+      "output_git_blob": "35ebaf26616d3842b78cb0ac5ad0dc60ea9f17be",
+      "field": "Weather",
+      "canonical_sites": [
+        "auto_weather_edinburgh_low"
+      ],
+      "subject": "Representative weather phenomenon and maritime scene, no exact event or measurements asserted.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "wx_sea_breeze",
+      "source_git_blob": "f88e0554b64acadbb906951f8a40ccd699a2a8ce",
+      "source_path": "tools/cardart/references/wx_sea_breeze_reference.png",
+      "source_sha256": "d50f27e34b306af67a2211ecb98fbeb7624ae42d12f03a6d71b4831e73e76222",
+      "source_bytes": 3218945,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "8b1caba0b3abab3a43fa6958db749bdcc055329922ef39e801fdc1986b60fc65",
+      "output_bytes": 61764,
+      "output_path": "assets/cards/wx_sea_breeze.webp",
+      "output_git_blob": "f9883882659b6f6e0777c83d015d50e536173281",
+      "field": "Weather",
+      "canonical_sites": [
+        "auto_weather_marseille_low"
+      ],
+      "subject": "Representative weather phenomenon and maritime scene, no exact event or measurements asserted.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "wx_doldrums",
+      "source_git_blob": "dcbafd7ae9aba34146f842012c651425d3553367",
+      "source_path": "tools/cardart/references/wx_doldrums_reference.png",
+      "source_sha256": "1a2f20f06cedef25071b28ca3de77f94a07ebc03ee6fc51432d64c6bc86433f3",
+      "source_bytes": 2557526,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "c46ae93b9ded51765d7082f8b3b73182ce17d110923cbbd697abe8fbd38ee78f",
+      "output_bytes": 38150,
+      "output_path": "assets/cards/wx_doldrums.webp",
+      "output_git_blob": "a8b88dce598c93825ef3a43262705f57014a9070",
+      "field": "Weather",
+      "canonical_sites": [
+        "auto_weather_lisbon_low"
+      ],
+      "subject": "Representative weather phenomenon and maritime scene, no exact event or measurements asserted.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "wx_gale",
+      "source_git_blob": "68a5d4369024f71e36c5f01e4c9378ff9ead3481",
+      "source_path": "tools/cardart/references/wx_gale_reference.png",
+      "source_sha256": "37a1e5c6b16dc27045e6b5d52fff68ec375daa1e5d428b578ad68870b492ed82",
+      "source_bytes": 3003677,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "cf37a30b58d4c8b4fb5bb20d29efa63f6ec340aa8aae82681d569d513d818131",
+      "output_bytes": 36770,
+      "output_path": "assets/cards/wx_gale.webp",
+      "output_git_blob": "5d2ad60f3b8e3d43430223ddf6a7d74ed5338bee",
+      "field": "Weather",
+      "canonical_sites": [
+        "auto_weather_hamburg_low"
+      ],
+      "subject": "Representative weather phenomenon and maritime scene, no exact event or measurements asserted.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "wx_halo",
+      "source_git_blob": "65766f400e33026bab3fd3c3c9fd3fcc8dbaaf5f",
+      "source_path": "tools/cardart/references/wx_halo_reference.png",
+      "source_sha256": "88c7bc2f893b782ce1376f2aa89b739338c98e648c6cd7b3f90e1dfa00182f5f",
+      "source_bytes": 2318313,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "f062efbf97f26c8afab6a1cdccf72e817abf077c1f819495089b14ab467c9b59",
+      "output_bytes": 20538,
+      "output_path": "assets/cards/wx_halo.webp",
+      "output_git_blob": "7cdac4d12a8abd4131cab7e728ef4b657885ac93",
+      "field": "Weather",
+      "canonical_sites": [
+        "auto_weather_gothenburg_low"
+      ],
+      "subject": "Representative weather phenomenon and maritime scene, no exact event or measurements asserted.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "wx_frost",
+      "source_git_blob": "6234d00f515a19707f3538d686c7d36703642781",
+      "source_path": "tools/cardart/references/wx_frost_reference.png",
+      "source_sha256": "7b9fe62b9f6402bc5572d7f94b7b26ec53221039424d2f31007aa6497c37d66f",
+      "source_bytes": 3183881,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "a54dd79406de5b80ad26d9b67604806bab3171399d118a94c4ace85de836105f",
+      "output_bytes": 51944,
+      "output_path": "assets/cards/wx_frost.webp",
+      "output_git_blob": "a3622187506b7fb069441a8c9849cfca9eb67266",
+      "field": "Weather",
+      "canonical_sites": [
+        "auto_weather_stockholm_low"
+      ],
+      "subject": "Representative weather phenomenon and maritime scene, no exact event or measurements asserted.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "nav_buoy",
+      "source_git_blob": "d5efa09bc406b24e842de75979d72b4b4bf9de4f",
+      "source_path": "tools/cardart/references/nav_buoy_reference.png",
+      "source_sha256": "f6a6a01d33bb02122ad56bd632919d43283f2fa25482de26b8b1f097e2ed8b91",
+      "source_bytes": 2954248,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "b7b0077da920deef02bad462a3fd33c288d65d0a7d857e30e377e55e9fa79ca2",
+      "output_bytes": 41074,
+      "output_path": "assets/cards/nav_buoy.webp",
+      "output_git_blob": "a1b79aa5d73c2dc89c5b9760ccba19677571c572",
+      "field": "Navigation",
+      "canonical_sites": [
+        "auto_navigation_amsterdam_low"
+      ],
+      "subject": "Creative historical-inspired wooden buoy; not a precise dated object or navigation standard.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    }
+  ]
+}

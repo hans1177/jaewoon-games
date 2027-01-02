@@ -1,0 +1,246 @@
+{
+  "source_sha256": "ed31c3eed56d67137a81ccaf33b565daf9f7e933cb2cf0dffbe1e35cdccabcc3",
+  "reference_sha256": "c04a7476c781c1ed770a23cf41950e9d767f85d37aa154d0ed0a0be23a8c20db",
+  "candidate_sha256": "f23efba67df29fb72cfc2201874d82a2f0a786706ffdb3a221ebf9647ec7bf8a",
+  "joints": 69,
+  "pieces": [
+    {
+      "piece": "voyager_blouse",
+      "vertices": 1919,
+      "triangles": 3058,
+      "original_y_range": [
+        0.8266515731811523,
+        1.3803132772445679
+      ],
+      "new_y_range": [
+        0.8266515731811523,
+        1.3803132772445679
+      ],
+      "morphs": 10,
+      "max_delta": 0.0037715225480496883,
+      "weights_unchanged": true,
+      "fit": {
+        "reference": "exact original fitted doublet and rig arm axes",
+        "sleeve_max_added_radius_before_mm": 38.57777255817156,
+        "sleeve_max_added_radius_after_mm": 3.0000152335726074,
+        "sleeve_vertices": 1289
+      },
+      "occupied": 95271,
+      "gold_pixels": 0,
+      "cream_pixels": 262144
+    },
+    {
+      "piece": "voyager_jacket",
+      "vertices": 1018,
+      "triangles": 1584,
+      "original_y_range": [
+        0.886986494064331,
+        1.3529212474822998
+      ],
+      "new_y_range": [
+        0.886986494064331,
+        1.3529212474822998
+      ],
+      "morphs": 7,
+      "max_delta": 0.005724877119064331,
+      "weights_unchanged": true,
+      "fit": {
+        "reference": "doublet_in",
+        "selected_vertices": 702,
+        "mean_gap_before_mm": 9.05639362335205,
+        "mean_gap_after_mm": 8.152647018432617,
+        "retreated_vertices": 0,
+        "new_negative_samples": 0,
+        "bounded_offset_mm": 4.154587268829346
+      },
+      "occupied": 91611,
+      "gold_pixels": 738,
+      "cream_pixels": 0
+    },
+    {
+      "piece": "voyager_panel_skirt",
+      "vertices": 1296,
+      "triangles": 2354,
+      "original_y_range": [
+        0.6260389089584351,
+        0.9553123712539673
+      ],
+      "new_y_range": [
+        0.5667697191238403,
+        0.9553123712539673
+      ],
+      "morphs": 6,
+      "max_delta": 0.06498797237873077,
+      "weights_unchanged": true,
+      "fit": {
+        "reference": "hose",
+        "selected_vertices": 843,
+        "mean_gap_before_mm": 43.68793869018555,
+        "mean_gap_after_mm": 25.547901153564453,
+        "retreated_vertices": 0,
+        "new_negative_samples": 0,
+        "bounded_offset_mm": 27.720773696899414
+      },
+      "occupied": 234967,
+      "gold_pixels": 5994,
+      "cream_pixels": 0
+    },
+    {
+      "piece": "voyager_buttons",
+      "vertices": 462,
+      "triangles": 700,
+      "original_y_range": [
+        0.9808123707771301,
+        1.3128132820129395
+      ],
+      "new_y_range": [
+        0.9808123707771301,
+        1.3128132820129395
+      ],
+      "morphs": 6,
+      "max_delta": 0.012000001966953278,
+      "weights_unchanged": true
+    },
+    {
+      "piece": "voyager_belt",
+      "vertices": 438,
+      "triangles": 720,
+      "original_y_range": [
+        0.9233123660087585,
+        0.9633123278617859
+      ],
+      "new_y_range": [
+        0.9233123660087585,
+        0.9633123278617859
+      ],
+      "morphs": 6,
+      "max_delta": 0.009412390179932117,
+      "weights_unchanged": true,
+      "fit": {
+        "reference": "actual fitted jacket/hem waist cross section",
+        "bins": 24,
+        "median_gap_before_mm": -0.7727071642875671,
+        "radial_shift_mm": 0.0
+      }
+    },
+    {
+      "piece": "voyager_buckle",
+      "vertices": 77,
+      "triangles": 108,
+      "original_y_range": [
+        0.9115492105484009,
+        0.9750754833221436
+      ],
+      "new_y_range": [
+        0.9115492105484009,
+        0.9750754833221436
+      ],
+      "morphs": 6,
+      "max_delta": 0.008776201866567135,
+      "weights_unchanged": true
+    },
+    {
+      "piece": "voyager_pouch",
+      "vertices": 497,
+      "triangles": 840,
+      "original_y_range": [
+        0.8423123359680176,
+        0.9363123178482056
+      ],
+      "new_y_range": [
+        0.8423123359680176,
+        0.9363123178482056
+      ],
+      "morphs": 6,
+      "max_delta": 0.011757932603359222,
+      "weights_unchanged": true
+    },
+    {
+      "piece": "voyager_collar",
+      "vertices": 511,
+      "triangles": 864,
+      "original_y_range": [
+        1.3198132514953613,
+        1.401313304901123
+      ],
+      "new_y_range": [
+        1.3198132514953613,
+        1.3752332925796509
+      ],
+      "morphs": 16,
+      "max_delta": 0.026888862252235413,
+      "weights_unchanged": true
+    },
+    {
+      "piece": "voyager_hose",
+      "vertices": 3042,
+      "triangles": 5413,
+      "original_y_range": [
+        0.2758393883705139,
+        0.9028525352478027
+      ],
+      "new_y_range": [
+        0.27623093128204346,
+        0.9028525352478027
+      ],
+      "morphs": 6,
+      "max_delta": 0.016620013862848282,
+      "weights_unchanged": true,
+      "fit": {
+        "reference": "exact thigh knee ankle rig axes and authored hose coverage",
+        "vertices": 2119,
+        "mean_radial_reduction_mm": 10.30253427563892,
+        "max_radial_reduction_mm": 16.620014106694683,
+        "hip_ankle_preserved": true
+      }
+    },
+    {
+      "piece": "voyager_hose_low",
+      "vertices": 1497,
+      "triangles": 2643,
+      "original_y_range": [
+        0.050021957606077194,
+        0.29704055190086365
+      ],
+      "new_y_range": [
+        0.050021957606077194,
+        0.29747873544692993
+      ],
+      "morphs": 6,
+      "max_delta": 0.009187865070998669,
+      "weights_unchanged": true,
+      "fit": {
+        "reference": "exact thigh knee ankle rig axes and authored hose coverage",
+        "vertices": 1497,
+        "mean_radial_reduction_mm": 3.7631343376576014,
+        "max_radial_reduction_mm": 9.187864863791292,
+        "hip_ankle_preserved": true
+      }
+    }
+  ],
+  "diffuse_source_sha256": {
+    "doublet_f_linen": "08858b6035b87df4e5dd083963f9790969bbd48c8207bbaf4715cecd51cb1462",
+    "jerkin_f": "f3e9065cc4fb60607f218a42d7f7db543c31ae8ea1190c1a628ca1a0a31ae0fe",
+    "jerkin_skirt_f": "6bc759dfd309a988213bd47d92f9d6c40646a0ff0b227bdfc08e659726d9a47a"
+  },
+  "diffuse_output_sha256": {
+    "bake_voyager_blouse_f_dif.jpg": "584ea2029f4a470df141b8e6676fbaa59b63a47c168ac9a65c51b88448ceb74a",
+    "bake_voyager_jacket_f_dif.jpg": "08138e87b13f4575751a9b6320d2fbb4e481a886fb128ccbcb7978c6f3f6f6db",
+    "bake_voyager_panel_skirt_f_dif.jpg": "1c82467df30b00b7b04e6cf30c8cfc83ac5a7d85f19ea2ec7ff4d578bc42f877"
+  },
+  "notes": "reference front observed; rear neutral; original mesh and all runtime assets preserved; review only",
+  "revision": "clean_fitted_tailoring_v4",
+  "previous_receipt_sha256": "3998da95279fde0a8c10da33c3c1cc8f74bcd718a4cd0c3539fd15adf5d9c0e7",
+  "previous_candidate_sha256": "35fdc6d0ad6ccc806a078ee6d4684455b6482fb4be2ae8c549c5044fd0e5940b",
+  "reference_observation": "Prior exact approved reference and source receipt preserved; raw concept image not re-opened in this revision.",
+  "normal_source_sha256": {
+    "doublet_f_linen": "1233c25d9d5d4bfed4ce90cf468c34806cdf691249c558a5124517a2d4bb1071",
+    "jerkin_f": "e41b2652d2fb744dc627dd40506e86835838143bf40ce49f5906657e30ef2b7f",
+    "jerkin_skirt_f": "60818b5765fd3e131871b607fba66410a9094d9781a7990da3872d150db19f43"
+  },
+  "normal_output_sha256": {
+    "bake_voyager_blouse_f_nor.jpg": "5437c3156b6951b8fcdca0aaae754b51a42dab7c11e797b4150eee8af6408cf5",
+    "bake_voyager_jacket_f_nor.jpg": "303884435495bb20a58bbec728dddb01450d0a4c4f5ed7d12a4547bf24ef85dc",
+    "bake_voyager_panel_skirt_f_nor.jpg": "88442215248cf31f9dc1b9c28a5993af0edb219a70456ac1991d33c7f8609541"
+  }
+}

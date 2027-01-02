@@ -1,0 +1,100 @@
+{
+  "status": "AUTHORED_PALETTE_REVIEW_HOLD",
+  "original_source_sha256": "92b1b9d8d768269bf1f5ca1abe4abd64afcc21c41dfdff54ed468737e22eb4cd",
+  "jaw_geometry_sha256": "fd9b69ae008839d9be447a1fbf7873cc8b9db0185680950fcc277436ff11ddd8",
+  "original_uv_sha256": "3e8f7137be3bd61073bd1a3325aeb91f33778e3f4edff0c9886baa05135082f7",
+  "source_sample_boxes": {
+    "skin_left_cheek": [
+      248,
+      321,
+      281,
+      354
+    ],
+    "skin_right_cheek": [
+      480,
+      321,
+      510,
+      354
+    ],
+    "skin_forehead": [
+      338,
+      189,
+      369,
+      218
+    ],
+    "brow": [
+      280,
+      240,
+      320,
+      258
+    ],
+    "iris": [
+      299,
+      277,
+      331,
+      303
+    ],
+    "pupil": [
+      309,
+      283,
+      319,
+      295
+    ],
+    "sclera": [
+      282,
+      282,
+      296,
+      297
+    ]
+  },
+  "skin_srgb": [
+    231.0,
+    140.0,
+    96.0
+  ],
+  "brow_srgb": [
+    65.0,
+    37.0,
+    27.0
+  ],
+  "sclera_srgb": [
+    200.0,
+    169.0,
+    151.0
+  ],
+  "pupil_srgb": [
+    16.0,
+    13.0,
+    12.5
+  ],
+  "iris_dark_srgb": [
+    28.0,
+    44.400000000000006,
+    72.0
+  ],
+  "iris_mid_srgb": [
+    41.0,
+    71.0,
+    110.5
+  ],
+  "iris_light_srgb": [
+    63.94999999999999,
+    104.94999999999999,
+    158.0
+  ],
+  "eye_pole_uv_both": [
+    [
+      0.49586501717567444,
+      0.49895691871643066
+    ],
+    [
+      0.49586501717567444,
+      0.49895691871643066
+    ]
+  ],
+  "posterior_min_wrapped_uv_radius": 0.27712335782046454,
+  "pupil_radius_uv": 0.057,
+  "iris_radius_uv": 0.119,
+  "generated_analytic_texture_sha256": "025590c482cf16eff00622bd606ee9965d337f69eb8a511123d9e84474300516",
+  "limits": "Source swatch colors only, no source image projected. Original UV data unchanged; skin and brow continuous constant albedo, iris radial authored map at exact shared front pole. No hair or mouth material reconstruction, no likeness/game approval."
+}

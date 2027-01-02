@@ -1,0 +1,597 @@
+{
+  "source_receipt_git_blob": "229f89fbf1a47b1915283db21298755e30a0374c",
+  "source_git_blob": "5d97026a2a85d70e14bcfbd6c7e033b6f0fa6d3c",
+  "source_reference": "tools/fish/references/orca_reference.png",
+  "engine_binary_sha256": "6e100966e49c69a2d4c163673f606eec1bafe54b4c6170eec5a6a2ee50756ddd",
+  "generator_sha256": "41279faeee259bae86ead9de4e34b29e1adae2f67acc1de81cb2a60d682713e2",
+  "shared_generator_sha256": "ed6c1e88347df96b2b224e4ebfc2122ae11e04d5cc0e64e2d5c3fde930541e87",
+  "probe_sha256": "f5851634298c5feca1c7dbc1389a3eeec12da3484ab2dfff70be6aed9ff78d3e",
+  "dolphin_pc_regression_sha256": "7bcd3117f6a10fb2e4157c7b483ec2b82885625284228b0f01cf5557767f28fb",
+  "dolphin_pc_regression_byte_identical": true,
+  "preview_sha256": "ca033870c14eac3c84b0ccb96eaa554b7a627962b5aeadf5fb9922b69c13d925",
+  "render": "Blender CPU actual PC GLB three views; not game screenshot",
+  "status": "REVIEW_HOLD",
+  "visual_approval": false,
+  "production_activation": false,
+  "pc": {
+    "producer": {
+      "schema": "sea-ledger-orca-producer-v1",
+      "source_sha256": "267c483825043720de8c8701c8309fe5b8677f4879961fb182a9f6e6aa930119",
+      "lod": "pc",
+      "species": "orca",
+      "asset_key": "zoo_orca",
+      "geometry": {
+        "body": {
+          "triangles": 7056,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "signed_volume": 0.012903869152069092,
+          "uv_seam_skin_mismatch": 0
+        },
+        "dorsal": {
+          "triangles": 672,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "signed_volume": 0.00016631763719487935,
+          "root_intersection_vertices": 57
+        },
+        "pectoral_l": {
+          "triangles": 672,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "signed_volume": 0.00016186370339710265,
+          "root_intersection_vertices": 19
+        },
+        "pectoral_r": {
+          "triangles": 672,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "signed_volume": 0.00016186370339710265,
+          "root_intersection_vertices": 19
+        },
+        "fluke_l": {
+          "triangles": 672,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "signed_volume": 0.00013872707495465875,
+          "root_intersection_vertices": 21
+        },
+        "fluke_r": {
+          "triangles": 672,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "signed_volume": 0.00013963338278699666,
+          "root_intersection_vertices": 21
+        }
+      },
+      "triangles": 10416,
+      "bone_count": 13,
+      "clips": [
+        "Idle",
+        "Idle_Look",
+        "Swim_Slow",
+        "Swim_Fast",
+        "Swim_Start",
+        "Swim_Stop",
+        "Turn_L",
+        "Turn_R",
+        "Feed",
+        "Alert",
+        "Flee_Start",
+        "Surface",
+        "Dive"
+      ],
+      "panel_bounds": [
+        [
+          64,
+          10,
+          1202,
+          426
+        ],
+        [
+          80,
+          453,
+          1172,
+          789
+        ],
+        [
+          375,
+          797,
+          876,
+          1236
+        ]
+      ],
+      "measured_anchors": {
+        "visible_anchor_samples": 92,
+        "visible_anchor_max_px": 0,
+        "front_reference": "wide rounded head, flat paddle flippers cant down and back; front crop excludes adjacent dorsal-panel flippers",
+        "fin_occluded_body_edges": "author interpolation"
+      },
+      "glb": "zoo_orca_original.glb",
+      "glb_sha256": "cdd1c649fb3f881872d6672a1099c91c8516381ed0e3e14a02396a414b6bf5aa",
+      "texture_sha256": {
+        "body": "dfa06843556388d928102a50763a86b94f998a9b92243129b4aff444079fae5b",
+        "fins": "78d68bbe845d1006f0b2d0a70ed95adf7f03eed68dc4f1eef5eb46460494ed70"
+      },
+      "anatomical_limit": "Side and dorsal are measured, front paddle cant interpreted. Unseen ventral pattern and exact front geometry not proven. Separate closed fin parts overlap roots; not single solid. Normalized scale, not actual world size.",
+      "measured_repair": "First actual front render pectoral paddles edge-on, changed side-observed chord pitch and reduced span slope; source dorsal plan unchanged. Source background bleed reduced at projected fin edges by nearest foreground padding.",
+      "status": "REVIEW_HOLD",
+      "visual_approval": false,
+      "native_render_verified": false,
+      "production_activation": false
+    },
+    "native": {
+      "bone_count": 13,
+      "clips": [
+        {
+          "clip": "Idle",
+          "loop_endpoint": 9.31322574615479e-10,
+          "loop_rotation": 0.000690533954184502,
+          "max_position_step_120hz": 0.0001492673472967,
+          "max_rotation_step_rad": 0.00154408102389425,
+          "minimum_fin_rotation": 0.0639999881386757,
+          "pass": true,
+          "tail_horizontal_span": 0,
+          "tail_vertical_span": 0.0212253266945481
+        },
+        {
+          "clip": "Idle_Look",
+          "loop_endpoint": 9.59985313464529e-10,
+          "loop_rotation": 0,
+          "max_position_step_120hz": 0.000233343089348637,
+          "max_rotation_step_rad": 0.00229024258442223,
+          "minimum_fin_rotation": 0.0669640451669693,
+          "pass": true,
+          "tail_horizontal_span": 2.84728594124317e-06,
+          "tail_vertical_span": 0.0309525271877646
+        },
+        {
+          "clip": "Swim_Slow",
+          "loop_endpoint": 7.45058059692383e-09,
+          "loop_rotation": 0.0009765625,
+          "max_position_step_120hz": 0.00162552029360086,
+          "max_rotation_step_rad": 0.0154100488871336,
+          "minimum_fin_rotation": 0.0952295362949371,
+          "pass": true,
+          "tail_horizontal_span": 0,
+          "tail_vertical_span": 0.122483119368553
+        },
+        {
+          "clip": "Swim_Fast",
+          "loop_endpoint": 0,
+          "loop_rotation": 0.000690533954184502,
+          "max_position_step_120hz": 0.00918089505285025,
+          "max_rotation_step_rad": 0.0874165371060371,
+          "minimum_fin_rotation": 0.114362895488739,
+          "pass": true,
+          "tail_horizontal_span": 0,
+          "tail_vertical_span": 0.183280065655708
+        },
+        {
+          "clip": "Swim_Start",
+          "loop_endpoint": 0.045341782271862,
+          "loop_rotation": 0.559165060520172,
+          "max_position_step_120hz": 0.00148053711745888,
+          "max_rotation_step_rad": 0.0151604721322656,
+          "minimum_fin_rotation": 0.0426573343575001,
+          "pass": true,
+          "tail_horizontal_span": 0,
+          "tail_vertical_span": 0.0830789022147655
+        },
+        {
+          "clip": "Swim_Stop",
+          "loop_endpoint": 0.0453417748212814,
+          "loop_rotation": 0.559165060520172,
+          "max_position_step_120hz": 0.00168034678790718,
+          "max_rotation_step_rad": 0.015316934324801,
+          "minimum_fin_rotation": 0.0582407601177692,
+          "pass": true,
+          "tail_horizontal_span": 0,
+          "tail_vertical_span": 0.0886907316744328
+        },
+        {
+          "clip": "Turn_L",
+          "loop_endpoint": 0,
+          "loop_rotation": 0,
+          "max_position_step_120hz": 0.00127528375014663,
+          "max_rotation_step_rad": 0.0115549080073833,
+          "minimum_fin_rotation": 0.0483987890183926,
+          "pass": true,
+          "tail_horizontal_span": 0.0225084871053696,
+          "tail_vertical_span": 0.0658886432647705
+        },
+        {
+          "clip": "Turn_R",
+          "loop_endpoint": 0,
+          "loop_rotation": 0,
+          "max_position_step_120hz": 0.00127528375014663,
+          "max_rotation_step_rad": 0.0115549080073833,
+          "minimum_fin_rotation": 0.0483987890183926,
+          "pass": true,
+          "tail_horizontal_span": 0.0225084871053696,
+          "tail_vertical_span": 0.0658886432647705
+        },
+        {
+          "clip": "Feed",
+          "loop_endpoint": 0,
+          "loop_rotation": 0.000690533954184502,
+          "max_position_step_120hz": 0.00087950227316469,
+          "max_rotation_step_rad": 0.00569429667666554,
+          "minimum_fin_rotation": 0.0837600901722908,
+          "pass": true,
+          "tail_horizontal_span": 0,
+          "tail_vertical_span": 0.0832171402871609
+        },
+        {
+          "clip": "Alert",
+          "loop_endpoint": 0,
+          "loop_rotation": 0,
+          "max_position_step_120hz": 0.00324839865788817,
+          "max_rotation_step_rad": 0.0193352531641722,
+          "minimum_fin_rotation": 0.0620505027472973,
+          "pass": true,
+          "tail_horizontal_span": 0,
+          "tail_vertical_span": 0.0808014925569296
+        },
+        {
+          "clip": "Flee_Start",
+          "loop_endpoint": 0,
+          "loop_rotation": 0,
+          "max_position_step_120hz": 0.00598829938098788,
+          "max_rotation_step_rad": 0.0545764341950417,
+          "minimum_fin_rotation": 0.0648351758718491,
+          "pass": true,
+          "tail_horizontal_span": 0.00784711260348558,
+          "tail_vertical_span": 0.129131235182285
+        },
+        {
+          "clip": "Surface",
+          "loop_endpoint": 0,
+          "loop_rotation": 0,
+          "max_position_step_120hz": 0.00121048593427986,
+          "max_rotation_step_rad": 0.0111131500452757,
+          "minimum_fin_rotation": 0.109634608030319,
+          "pass": true,
+          "tail_horizontal_span": 0,
+          "tail_vertical_span": 0.0630011046305299
+        },
+        {
+          "clip": "Dive",
+          "loop_endpoint": 0,
+          "loop_rotation": 0,
+          "max_position_step_120hz": 0.00269933301024139,
+          "max_rotation_step_rad": 0.014067362062633,
+          "minimum_fin_rotation": 0.117258735001087,
+          "pass": true,
+          "tail_horizontal_span": 0,
+          "tail_vertical_span": 0.149232037365437
+        }
+      ],
+      "engine": "Godot4.3 native isolated playback",
+      "failures": 0,
+      "native_render_verified": false,
+      "production_activation": false,
+      "transitions": [
+        {
+          "pass": true,
+          "position_delta": 7.45058059692383e-09,
+          "rotation_delta": 0.0009765625,
+          "transition": [
+            "Swim_Start",
+            "Swim_Slow"
+          ]
+        },
+        {
+          "pass": true,
+          "position_delta": 7.45058059692383e-09,
+          "rotation_delta": 0.0009765625,
+          "transition": [
+            "Swim_Slow",
+            "Swim_Stop"
+          ]
+        }
+      ],
+      "triangles": 10416
+    }
+  },
+  "mobile": {
+    "producer": {
+      "schema": "sea-ledger-orca-producer-v1",
+      "source_sha256": "267c483825043720de8c8701c8309fe5b8677f4879961fb182a9f6e6aa930119",
+      "lod": "mobile",
+      "species": "orca",
+      "asset_key": "zoo_orca",
+      "geometry": {
+        "body": {
+          "triangles": 2736,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "signed_volume": 0.012746885418891907,
+          "uv_seam_skin_mismatch": 0
+        },
+        "dorsal": {
+          "triangles": 280,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "signed_volume": 0.00015790808538440615,
+          "root_intersection_vertices": 25
+        },
+        "pectoral_l": {
+          "triangles": 280,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "signed_volume": 0.00015362414706032723,
+          "root_intersection_vertices": 8
+        },
+        "pectoral_r": {
+          "triangles": 280,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "signed_volume": 0.00015362414706032723,
+          "root_intersection_vertices": 8
+        },
+        "fluke_l": {
+          "triangles": 280,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "signed_volume": 0.00013147406571079046,
+          "root_intersection_vertices": 9
+        },
+        "fluke_r": {
+          "triangles": 280,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "signed_volume": 0.00013237865641713142,
+          "root_intersection_vertices": 5
+        }
+      },
+      "triangles": 4136,
+      "bone_count": 13,
+      "clips": [
+        "Idle",
+        "Idle_Look",
+        "Swim_Slow",
+        "Swim_Fast",
+        "Swim_Start",
+        "Swim_Stop",
+        "Turn_L",
+        "Turn_R",
+        "Feed",
+        "Alert",
+        "Flee_Start",
+        "Surface",
+        "Dive"
+      ],
+      "panel_bounds": [
+        [
+          64,
+          10,
+          1202,
+          426
+        ],
+        [
+          80,
+          453,
+          1172,
+          789
+        ],
+        [
+          375,
+          797,
+          876,
+          1236
+        ]
+      ],
+      "measured_anchors": {
+        "visible_anchor_samples": 92,
+        "visible_anchor_max_px": 0,
+        "front_reference": "wide rounded head, flat paddle flippers cant down and back; front crop excludes adjacent dorsal-panel flippers",
+        "fin_occluded_body_edges": "author interpolation"
+      },
+      "glb": "zoo_orca_original.glb",
+      "glb_sha256": "fc82ca71bdbb832e7932d004e6db967e03aeb6809c86d776505fe56f4f4530e6",
+      "texture_sha256": {
+        "body": "dfa06843556388d928102a50763a86b94f998a9b92243129b4aff444079fae5b",
+        "fins": "78d68bbe845d1006f0b2d0a70ed95adf7f03eed68dc4f1eef5eb46460494ed70"
+      },
+      "anatomical_limit": "Side and dorsal are measured, front paddle cant interpreted. Unseen ventral pattern and exact front geometry not proven. Separate closed fin parts overlap roots; not single solid. Normalized scale, not actual world size.",
+      "measured_repair": "First actual front render pectoral paddles edge-on, changed side-observed chord pitch and reduced span slope; source dorsal plan unchanged. Source background bleed reduced at projected fin edges by nearest foreground padding.",
+      "status": "REVIEW_HOLD",
+      "visual_approval": false,
+      "native_render_verified": false,
+      "production_activation": false
+    },
+    "native": {
+      "bone_count": 13,
+      "clips": [
+        {
+          "clip": "Idle",
+          "loop_endpoint": 9.31322574615479e-10,
+          "loop_rotation": 0.000690533954184502,
+          "max_position_step_120hz": 0.0001492673472967,
+          "max_rotation_step_rad": 0.00154408102389425,
+          "minimum_fin_rotation": 0.0639999881386757,
+          "pass": true,
+          "tail_horizontal_span": 0,
+          "tail_vertical_span": 0.0212253266945481
+        },
+        {
+          "clip": "Idle_Look",
+          "loop_endpoint": 9.59985313464529e-10,
+          "loop_rotation": 0,
+          "max_position_step_120hz": 0.000233343089348637,
+          "max_rotation_step_rad": 0.00229024258442223,
+          "minimum_fin_rotation": 0.0669640451669693,
+          "pass": true,
+          "tail_horizontal_span": 2.84728594124317e-06,
+          "tail_vertical_span": 0.0309525271877646
+        },
+        {
+          "clip": "Swim_Slow",
+          "loop_endpoint": 7.45058059692383e-09,
+          "loop_rotation": 0.0009765625,
+          "max_position_step_120hz": 0.00162552029360086,
+          "max_rotation_step_rad": 0.0154100488871336,
+          "minimum_fin_rotation": 0.0952295362949371,
+          "pass": true,
+          "tail_horizontal_span": 0,
+          "tail_vertical_span": 0.122483119368553
+        },
+        {
+          "clip": "Swim_Fast",
+          "loop_endpoint": 0,
+          "loop_rotation": 0.000690533954184502,
+          "max_position_step_120hz": 0.00918089505285025,
+          "max_rotation_step_rad": 0.0874165371060371,
+          "minimum_fin_rotation": 0.114362895488739,
+          "pass": true,
+          "tail_horizontal_span": 0,
+          "tail_vertical_span": 0.183280065655708
+        },
+        {
+          "clip": "Swim_Start",
+          "loop_endpoint": 0.045341782271862,
+          "loop_rotation": 0.559165060520172,
+          "max_position_step_120hz": 0.00148053711745888,
+          "max_rotation_step_rad": 0.0151604721322656,
+          "minimum_fin_rotation": 0.0426573343575001,
+          "pass": true,
+          "tail_horizontal_span": 0,
+          "tail_vertical_span": 0.0830789022147655
+        },
+        {
+          "clip": "Swim_Stop",
+          "loop_endpoint": 0.0453417748212814,
+          "loop_rotation": 0.559165060520172,
+          "max_position_step_120hz": 0.00168034678790718,
+          "max_rotation_step_rad": 0.015316934324801,
+          "minimum_fin_rotation": 0.0582407601177692,
+          "pass": true,
+          "tail_horizontal_span": 0,
+          "tail_vertical_span": 0.0886907316744328
+        },
+        {
+          "clip": "Turn_L",
+          "loop_endpoint": 0,
+          "loop_rotation": 0,
+          "max_position_step_120hz": 0.00127528375014663,
+          "max_rotation_step_rad": 0.0115549080073833,
+          "minimum_fin_rotation": 0.0483987890183926,
+          "pass": true,
+          "tail_horizontal_span": 0.0225084871053696,
+          "tail_vertical_span": 0.0658886432647705
+        },
+        {
+          "clip": "Turn_R",
+          "loop_endpoint": 0,
+          "loop_rotation": 0,
+          "max_position_step_120hz": 0.00127528375014663,
+          "max_rotation_step_rad": 0.0115549080073833,
+          "minimum_fin_rotation": 0.0483987890183926,
+          "pass": true,
+          "tail_horizontal_span": 0.0225084871053696,
+          "tail_vertical_span": 0.0658886432647705
+        },
+        {
+          "clip": "Feed",
+          "loop_endpoint": 0,
+          "loop_rotation": 0.000690533954184502,
+          "max_position_step_120hz": 0.00087950227316469,
+          "max_rotation_step_rad": 0.00569429667666554,
+          "minimum_fin_rotation": 0.0837600901722908,
+          "pass": true,
+          "tail_horizontal_span": 0,
+          "tail_vertical_span": 0.0832171402871609
+        },
+        {
+          "clip": "Alert",
+          "loop_endpoint": 0,
+          "loop_rotation": 0,
+          "max_position_step_120hz": 0.00324839865788817,
+          "max_rotation_step_rad": 0.0193352531641722,
+          "minimum_fin_rotation": 0.0620505027472973,
+          "pass": true,
+          "tail_horizontal_span": 0,
+          "tail_vertical_span": 0.0808014925569296
+        },
+        {
+          "clip": "Flee_Start",
+          "loop_endpoint": 0,
+          "loop_rotation": 0,
+          "max_position_step_120hz": 0.00598829938098788,
+          "max_rotation_step_rad": 0.0545764341950417,
+          "minimum_fin_rotation": 0.0648351758718491,
+          "pass": true,
+          "tail_horizontal_span": 0.00784711260348558,
+          "tail_vertical_span": 0.129131235182285
+        },
+        {
+          "clip": "Surface",
+          "loop_endpoint": 0,
+          "loop_rotation": 0,
+          "max_position_step_120hz": 0.00121048593427986,
+          "max_rotation_step_rad": 0.0111131500452757,
+          "minimum_fin_rotation": 0.109634608030319,
+          "pass": true,
+          "tail_horizontal_span": 0,
+          "tail_vertical_span": 0.0630011046305299
+        },
+        {
+          "clip": "Dive",
+          "loop_endpoint": 0,
+          "loop_rotation": 0,
+          "max_position_step_120hz": 0.00269933301024139,
+          "max_rotation_step_rad": 0.014067362062633,
+          "minimum_fin_rotation": 0.117258735001087,
+          "pass": true,
+          "tail_horizontal_span": 0,
+          "tail_vertical_span": 0.149232037365437
+        }
+      ],
+      "engine": "Godot4.3 native isolated playback",
+      "failures": 0,
+      "native_render_verified": false,
+      "production_activation": false,
+      "transitions": [
+        {
+          "pass": true,
+          "position_delta": 7.45058059692383e-09,
+          "rotation_delta": 0.0009765625,
+          "transition": [
+            "Swim_Start",
+            "Swim_Slow"
+          ]
+        },
+        {
+          "pass": true,
+          "position_delta": 7.45058059692383e-09,
+          "rotation_delta": 0.0009765625,
+          "transition": [
+            "Swim_Slow",
+            "Swim_Stop"
+          ]
+        }
+      ],
+      "triangles": 4136
+    }
+  },
+  "library": {
+    "preview": "libfile_ff10dac9b330819189739acf3f02c4b7",
+    "pc": "libfile_516862396954819191aae57ca84ad40e",
+    "mobile": "libfile_4725cd5b463481918c9658e09a62acb5"
+  },
+  "dolphin_mobile_regression_sha256": "aab4b1233ee51c7d086fe415e55643b879594daec5469725f8933e8cab716ef0",
+  "dolphin_mobile_regression_byte_identical": true
+}

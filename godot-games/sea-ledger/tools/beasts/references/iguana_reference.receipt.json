@@ -1,0 +1,56 @@
+{
+  "schema": "sea-ledger-beast-reference-intake-v1",
+  "platform": "godot",
+  "species": "iguana",
+  "canonical_knowledge_card": "am_iguana",
+  "animal_family": "reptile",
+  "reference": "iguana_reference.png",
+  "reference_sha256": "c8c08965f67564d8e65e135b0682653ef46c13fa794c6b692a10c220bbe25a88",
+  "reference_git_blob": "f63e98782a5d399f22bdd56bc7d5f20d9bd2d30e",
+  "bytes": 2095652,
+  "image": {
+    "format": "PNG",
+    "width": 1774,
+    "height": 887,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen; independently generated original; no legacy Roblox or knowledge-card artwork",
+    "taxon": "Green-iguana-type adult representative",
+    "existing_game_species": "canonical Zoology card am_iguana; no hunting placement asserted",
+    "canonical_knowledge_card": "am_iguana",
+    "anatomy_text_references": []
+  },
+  "layout": {
+    "kind": "quadruped_side_front_dorsal",
+    "status": "VISUAL_INSPECTION_ONLY_PARSER_NOT_EXECUTED",
+    "coordinates": "source-native bbox xyxy right/bottom exclusive; not measured",
+    "foreground_method": "not executed; reusable terrestrial maker parser required",
+    "panels": [
+      {
+        "view": "side",
+        "region": "upper left"
+      },
+      {
+        "view": "front",
+        "region": "upper right"
+      },
+      {
+        "view": "dorsal",
+        "region": "bottom"
+      }
+    ],
+    "limit": "Dorsal hind foot count appears incomplete in one view; needs independent toe count and pose registration. Not marine iguana."
+  },
+  "visual_observation": "Green scale colors, large cheek scale, dewlap, dorsal spines, long banded tail, four limbs visible.",
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}

@@ -1,0 +1,56 @@
+{
+  "schema": "sea-ledger-beast-reference-intake-v1",
+  "platform": "godot",
+  "species": "polar_bear",
+  "canonical_knowledge_card": "zoo_polar_bear",
+  "animal_family": "mammal",
+  "reference": "polar_bear_reference.png",
+  "reference_sha256": "3e44b39c0d60b0f62d461a5d15c7d93aeb609949d2aa0facb5f43303cdff73cc",
+  "reference_git_blob": "0399b99377427b88233e9b059d1693c17b98dd09",
+  "bytes": 2074953,
+  "image": {
+    "format": "PNG",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen; independently generated original; no legacy Roblox or knowledge-card artwork",
+    "taxon": "Polar bear adult representative",
+    "existing_game_species": "canonical Zoology card zoo_polar_bear; no hunting placement asserted",
+    "canonical_knowledge_card": "zoo_polar_bear",
+    "anatomy_text_references": []
+  },
+  "layout": {
+    "kind": "quadruped_side_front_dorsal",
+    "status": "VISUAL_INSPECTION_ONLY_PARSER_NOT_EXECUTED",
+    "coordinates": "source-native bbox xyxy right/bottom exclusive; not measured",
+    "foreground_method": "not executed; reusable terrestrial maker parser required",
+    "panels": [
+      {
+        "view": "side",
+        "region": "upper left"
+      },
+      {
+        "view": "front",
+        "region": "upper right"
+      },
+      {
+        "view": "dorsal",
+        "region": "bottom"
+      }
+    ],
+    "limit": "Pale fur against gray, near hidden paws and underside need independent mask/anatomy. No measured proportions."
+  },
+  "visual_observation": "Cream fur, long neck and pointed muzzle, tiny ears, robust paws and short tail; side/front/dorsal visible.",
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}

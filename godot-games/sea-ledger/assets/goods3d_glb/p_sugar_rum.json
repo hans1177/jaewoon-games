@@ -1,0 +1,34 @@
+{
+ "good": "p_sugar_rum",
+ "art": "oak_cask_cane.png",
+ "art_sha256": "4505b94cd9bc359dfb505cd9728d03f60f1c103a551019ea0a19cc5c846d4e1c",
+ "model": "stabilityai/TripoSR (MIT)",
+ "mc_resolution": 224,
+ "smooth": 6,
+ "tris": 9999,
+ "chosen": {
+  "fg": 0.95,
+  "strip": true
+ },
+ "candidates": [
+  {
+   "id": "fg0.95-strip1",
+   "params": {
+    "fg": 0.95,
+    "strip": true
+   },
+   "score": 0.9411,
+   "iou": 0.9569
+  }
+ ],
+ "used_prior": true,
+ "tris_raw": 86292,
+ "backdrop_faces_removed": 1322,
+ "art_projected_vertices": 14002,
+ "score": 0.9411,
+ "iou": 0.9569,
+ "roughness": 0.97,
+ "texture": 768,
+ "seconds": 47.2,
+ "license_note": "AI 생성 3D(원판 PROJECT_ORIGINAL_ART 원화 기반) — ASSET_SOURCES·Steam AI 공개 대상"
+}

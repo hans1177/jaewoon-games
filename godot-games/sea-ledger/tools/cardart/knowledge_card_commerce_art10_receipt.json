@@ -1,0 +1,242 @@
+{
+  "schema": "sea-ledger-knowledge-card-originals-v1",
+  "platform": "godot",
+  "canonical_route": "scripts/explore.gd::art (assets/cards/<id>.webp)",
+  "canonical_catalog": "data/explore.json",
+  "source_origin": "generated_original",
+  "generator": "Built-in OpenAI ImageGen; original naturalistic game illustration, no external image or Roblox source.",
+  "source_archive_commit": "96ecdb3c480ec89aa196736a264a7f6866bfaa3f",
+  "source_archive_runtime_import": false,
+  "source_format": "PNG RGB exact original; dimensions per record",
+  "runtime_format": "358x512 RGB opaque WebP, center crop without aspect distortion, quality 85",
+  "runtime_placements_unchanged": true,
+  "card_data_unchanged": true,
+  "quest_conditions_unchanged": true,
+  "chronology_availability_changed": false,
+  "geometry_produced": false,
+  "native_render_verified": false,
+  "production_activation": false,
+  "visual_approval": false,
+  "records": [
+    {
+      "id": "good_cinnamon",
+      "source_git_blob": "6ed923f0b6be31123c4b944113645492dcc0bcff",
+      "source_path": "tools/cardart/references/good_cinnamon_reference.png",
+      "source_sha256": "3d575070edaa0875b79070635813de4c074b26a1110d064acb01e2b6c84ed291",
+      "source_bytes": 2952366,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "99066168efcaff32a383b53dddee5babe0b167bffaed4be5ffd3d4aefcf28591",
+      "output_bytes": 47102,
+      "output_path": "assets/cards/good_cinnamon.webp",
+      "output_git_blob": "c556eb041e655048813799fe05d8b6d4f80a511d",
+      "field": "Goods",
+      "canonical_sites": [
+        "auto_goods_amsterdam_low"
+      ],
+      "subject": "Creative historical commodity still life, knowledge card only; existing trade goods 3D/icon assets untouched.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "good_sugar",
+      "source_git_blob": "1c61d459ee99ad94b0d600e6d919f38dae21dc1d",
+      "source_path": "tools/cardart/references/good_sugar_reference.png",
+      "source_sha256": "3f9792f176299b92537dd327f99c0847eb02564417d57603261f15fd36b57c15",
+      "source_bytes": 3061595,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "e8f046885220d18453ae2cadfae4692881509356fe2a16c3c9783dc8599c953a",
+      "output_bytes": 45664,
+      "output_path": "assets/cards/good_sugar.webp",
+      "output_git_blob": "703d03401ca445dc05decbb200bee95683524517",
+      "field": "Goods",
+      "canonical_sites": [
+        "auto_goods_seville_low"
+      ],
+      "subject": "Creative historical commodity still life, knowledge card only; existing trade goods 3D/icon assets untouched.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "good_silk",
+      "source_git_blob": "2190174d16f7487ba9d81cd3a1daec5fe9b1b399",
+      "source_path": "tools/cardart/references/good_silk_reference.png",
+      "source_sha256": "395626fa9329008883a4f347c52cde0549caacfaafcdec323f8dbf3cf8f33675",
+      "source_bytes": 2991953,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "7484ebfa49bf16ef67549fa2c3f968e0d0cd9c3425cad8a7fe29bfd9ed380c50",
+      "output_bytes": 39342,
+      "output_path": "assets/cards/good_silk.webp",
+      "output_git_blob": "447017f55037b1b55e0d1016bb538015c783d1c5",
+      "field": "Goods",
+      "canonical_sites": [
+        "auto_goods_genoa_low"
+      ],
+      "subject": "Creative historical commodity still life, knowledge card only; existing trade goods 3D/icon assets untouched.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "good_beer",
+      "source_git_blob": "13b10c9ec2f3a82dcdf4f6aaae186a648ae58b2c",
+      "source_path": "tools/cardart/references/good_beer_reference.png",
+      "source_sha256": "6f3ceaa820266fc4c3a8a279f660d02f8689ef38de66587a8e8d5c733478bfd2",
+      "source_bytes": 2872415,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "9f4b194bbbb7b45c73107dc368ec87e5dc7c55aa68b734d197afd0810ca3de30",
+      "output_bytes": 37966,
+      "output_path": "assets/cards/good_beer.webp",
+      "output_git_blob": "8791e3911936431fc1ffc9490c1da90a07cbc0fd",
+      "field": "Goods",
+      "canonical_sites": [
+        "auto_goods_hamburg_low"
+      ],
+      "subject": "Creative historical commodity still life, knowledge card only; existing trade goods 3D/icon assets untouched.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "good_herring",
+      "source_git_blob": "aff60683ff6916d2b47885312c587b68cabf64f2",
+      "source_path": "tools/cardart/references/good_herring_reference.png",
+      "source_sha256": "2c4027a64f9f92ee4f2eed8467176a7bfdd72109545178cdfc8dad09cbc13173",
+      "source_bytes": 3401521,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "50b66769419923c52fbadd3cb5a5da42e6edb7231166cc24b71ca1add468109b",
+      "output_bytes": 57902,
+      "output_path": "assets/cards/good_herring.webp",
+      "output_git_blob": "e76909c5ab4b59edda9ead865348faf78b002024",
+      "field": "Goods",
+      "canonical_sites": [
+        "auto_goods_gothenburg_low"
+      ],
+      "subject": "Creative historical commodity still life, knowledge card only; existing trade goods 3D/icon assets untouched.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "good_amber_trade",
+      "source_git_blob": "180c95d23662238a10fbf49b7bf53937c0840a14",
+      "source_path": "tools/cardart/references/good_amber_trade_reference.png",
+      "source_sha256": "0527f858ac92e37fc3b39fbb365c4244a3215367b1e628c201653cc30113567f",
+      "source_bytes": 3141099,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "9b14e69359f2891ac0454806d74711e13703668298836e630fbb783cb69be238",
+      "output_bytes": 49942,
+      "output_path": "assets/cards/good_amber_trade.webp",
+      "output_git_blob": "e41108b89533449cdb782fc79b3a46286808361f",
+      "field": "Goods",
+      "canonical_sites": [
+        "auto_goods_gdansk_low"
+      ],
+      "subject": "Creative historical commodity still life, knowledge card only; existing trade goods 3D/icon assets untouched.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "good_fur",
+      "source_git_blob": "66a21def475832de70be88384621db4863e39249",
+      "source_path": "tools/cardart/references/good_fur_reference.png",
+      "source_sha256": "91546db17cdbd3fef8fa00bdd779b9cf794a6d12893a8c1df9026a5449ff5a4a",
+      "source_bytes": 2969145,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "0a0328256f1a3639c984e1a9b244b624aba5096b982b446f656988bdf60f5024",
+      "output_bytes": 42570,
+      "output_path": "assets/cards/good_fur.webp",
+      "output_git_blob": "d21c8d871cc5761cb23f1cb332a53d44d0e2be10",
+      "field": "Goods",
+      "canonical_sites": [
+        "auto_goods_bergen_low"
+      ],
+      "subject": "Creative historical commodity still life, knowledge card only; existing trade goods 3D/icon assets untouched.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "art_still_life",
+      "source_git_blob": "31c514b66aeca79e2503eafcaa45bbee499df5cb",
+      "source_path": "tools/cardart/references/art_still_life_reference.png",
+      "source_sha256": "fb23dd38555a07f8a241f655c0041ed1879fbcb381208ccfd0512675f3636c8a",
+      "source_bytes": 3100062,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "488cf27d59a57827ab8f649b1577687c9b9bd7067a16b9432124a2fa37590126",
+      "output_bytes": 44884,
+      "output_path": "assets/cards/art_still_life.webp",
+      "output_git_blob": "4e2552338ea4c704fa25d7013ae05e594b91a484",
+      "field": "Art",
+      "canonical_sites": [
+        "auto_art_amsterdam_low"
+      ],
+      "subject": "Original creative historical art-practice illustration; no copied specific artwork or named artifact claim.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "art_theater",
+      "source_git_blob": "c0d3d969393692725e09d9acd086d176470b1def",
+      "source_path": "tools/cardart/references/art_theater_reference.png",
+      "source_sha256": "e49264c3b776b248dbd3caf864f4c7ff210ec391ceb6792d040beb287cecc2ac",
+      "source_bytes": 2911498,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "276765defbf83c0f20486eb3f3a7ea99ec05537788e36d8923baba60ff9fc4a0",
+      "output_bytes": 43988,
+      "output_path": "assets/cards/art_theater.webp",
+      "output_git_blob": "2a2e809a402afcf61389435a1ff83c3d7fec555b",
+      "field": "Art",
+      "canonical_sites": [
+        "auto_art_london_low"
+      ],
+      "subject": "Original creative historical art-practice illustration; no copied specific artwork or named artifact claim.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "art_marine_painting",
+      "source_git_blob": "b12c509c70f9a9ecc22bb38dee6f942c308eb6ef",
+      "source_path": "tools/cardart/references/art_marine_painting_reference.png",
+      "source_sha256": "2764f09848a421d4b754ebebcc41f8db314b7c79fea511553687f514ba5635de",
+      "source_bytes": 3122541,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "9c28cd1bbebd62c2d83ee1a8b807e51d041cd14f498640a83c372ee935b1587a",
+      "output_bytes": 45256,
+      "output_path": "assets/cards/art_marine_painting.webp",
+      "output_git_blob": "5dcbe8aa402dc5392ea19f260a3e238a8cf6206f",
+      "field": "Art",
+      "canonical_sites": [
+        "auto_art_rouen_low"
+      ],
+      "subject": "Original creative historical art-practice illustration; no copied specific artwork or named artifact claim.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    }
+  ]
+}

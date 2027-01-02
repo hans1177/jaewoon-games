@@ -1,0 +1,67 @@
+{
+  "renderer": "Godot 4.3 OpenGL compatibility actual isolated native fixture",
+  "approval": "HOLD",
+  "producer_sha256": "5e20b631b6f51a5b6fae6e7364265a4667a0bb7ff59196383d030912b87576fb",
+  "results": [
+    {
+      "lod": "master",
+      "sha256": "7d1f44967b1ad0386d23c87a116783780c4f74568c90a31f394a1d772e3b9b97",
+      "triangles": 45446,
+      "native_lines": [
+        "ACTUAL_CAMERA (800, 360) fov=62 dist=7.2 px=(26.68781, 14.21321)",
+        "ACTUAL_CAMERA (800, 360) fov=62 dist=16 px=(12.00903, 6.371628)",
+        "ACTUAL_CAMERA (800, 360) fov=62 dist=26 px=(7.390076, 3.916275)",
+        "ACTUAL_CAMERA (800, 360) fov=34 dist=7.2 px=(52.45026, 27.93362)",
+        "ACTUAL_CAMERA (800, 360) fov=34 dist=16 px=(23.60168, 12.52232)",
+        "ACTUAL_CAMERA (800, 360) fov=34 dist=26 px=(14.52396, 7.696747)",
+        "ACTUAL_CAMERA (1280, 720) fov=62 dist=7.2 px=(53.37561, 28.42642)",
+        "ACTUAL_CAMERA (1280, 720) fov=62 dist=16 px=(24.01807, 12.74326)",
+        "ACTUAL_CAMERA (1280, 720) fov=62 dist=26 px=(14.78015, 7.83255)",
+        "ACTUAL_CAMERA (1280, 720) fov=34 dist=7.2 px=(104.9005, 55.86723)",
+        "ACTUAL_CAMERA (1280, 720) fov=34 dist=16 px=(47.20337, 25.04465)",
+        "ACTUAL_CAMERA (1280, 720) fov=34 dist=26 px=(29.04791, 15.39349)",
+        "NATIVE_AVIAN_PASS joints=58 clips=14 tris=45446 morph=1 flap_wrist_delta=0.3817158639431"
+      ]
+    },
+    {
+      "lod": "pc",
+      "sha256": "193142ada6470136c2805ef10e0ee5d07c00f7126eb664a0641c32680c7cfe49",
+      "triangles": 10884,
+      "native_lines": [
+        "ACTUAL_CAMERA (800, 360) fov=62 dist=7.2 px=(26.68759, 14.20103)",
+        "ACTUAL_CAMERA (800, 360) fov=62 dist=16 px=(12.00903, 6.365753)",
+        "ACTUAL_CAMERA (800, 360) fov=62 dist=26 px=(7.390076, 3.912582)",
+        "ACTUAL_CAMERA (800, 360) fov=34 dist=7.2 px=(52.44983, 27.90968)",
+        "ACTUAL_CAMERA (800, 360) fov=34 dist=16 px=(23.60168, 12.51077)",
+        "ACTUAL_CAMERA (800, 360) fov=34 dist=26 px=(14.52396, 7.689499)",
+        "ACTUAL_CAMERA (1280, 720) fov=62 dist=7.2 px=(53.37518, 28.40207)",
+        "ACTUAL_CAMERA (1280, 720) fov=62 dist=16 px=(24.01807, 12.73151)",
+        "ACTUAL_CAMERA (1280, 720) fov=62 dist=26 px=(14.78015, 7.825165)",
+        "ACTUAL_CAMERA (1280, 720) fov=34 dist=7.2 px=(104.8997, 55.81935)",
+        "ACTUAL_CAMERA (1280, 720) fov=34 dist=16 px=(47.20337, 25.02155)",
+        "ACTUAL_CAMERA (1280, 720) fov=34 dist=26 px=(29.04791, 15.379)",
+        "NATIVE_AVIAN_PASS joints=58 clips=14 tris=10884 morph=1 flap_wrist_delta=0.3817158639431"
+      ]
+    },
+    {
+      "lod": "mobile",
+      "sha256": "86787bb25be717a73728ebaf4399d3df8e63abafba026a7908a5ac3c7cd7b6e2",
+      "triangles": 4424,
+      "native_lines": [
+        "ACTUAL_CAMERA (800, 360) fov=62 dist=7.2 px=(26.68759, 14.2155)",
+        "ACTUAL_CAMERA (800, 360) fov=62 dist=16 px=(12.00903, 6.374176)",
+        "ACTUAL_CAMERA (800, 360) fov=62 dist=26 px=(7.390076, 3.918137)",
+        "ACTUAL_CAMERA (800, 360) fov=34 dist=7.2 px=(52.44983, 27.9381)",
+        "ACTUAL_CAMERA (800, 360) fov=34 dist=16 px=(23.60168, 12.52733)",
+        "ACTUAL_CAMERA (800, 360) fov=34 dist=26 px=(14.52396, 7.700409)",
+        "ACTUAL_CAMERA (1280, 720) fov=62 dist=7.2 px=(53.37518, 28.431)",
+        "ACTUAL_CAMERA (1280, 720) fov=62 dist=16 px=(24.01807, 12.74835)",
+        "ACTUAL_CAMERA (1280, 720) fov=62 dist=26 px=(14.78015, 7.836273)",
+        "ACTUAL_CAMERA (1280, 720) fov=34 dist=7.2 px=(104.8997, 55.87621)",
+        "ACTUAL_CAMERA (1280, 720) fov=34 dist=16 px=(47.20337, 25.05466)",
+        "ACTUAL_CAMERA (1280, 720) fov=34 dist=26 px=(29.04791, 15.40082)",
+        "NATIVE_AVIAN_PASS joints=58 clips=14 tris=4424 morph=1 flap_wrist_delta=0.3817158639431"
+      ]
+    }
+  ]
+}

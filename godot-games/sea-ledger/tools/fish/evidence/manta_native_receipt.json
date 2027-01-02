@@ -1,0 +1,982 @@
+{
+  "source_git_blob": "f279797afadc1b9ab4350053bbec74bb8ebbf2d0",
+  "source_receipt_git_blob": "256f3b9859c8cd81300747afa82aa58bb0c353f5",
+  "source_sha256": "0bda211125c75e19a3407dab9b2992a10da4b9c97033353838be829174f07667",
+  "producer_sha256": "892df13705f69b6854def325404ce9ca7682012501bd37763ae9e6b033fb32dc",
+  "probe_sha256": "33a715a3fad3b0e46fb90b04ad0a2b1cf4c29e615ac0e0adf9993fb7bc99c1cc",
+  "shared_exact_blobs": {
+    "flat_ray_generator.py": "d064051a91190e5c184f3a65baa84e0ce0aecb72",
+    "cetacean_generator.py": "c5ab534dcc120c5f4302297848482cdadb0c8671",
+    "fish_gltf.py": "5c9aec1bdd067caa26ba5f81bf699e0bcb29baf3",
+    "swim_motion.py": "f15406672ec298d1e9eb8aaffc802c578cc4a4fd"
+  },
+  "engine_sha256": "6e100966e49c69a2d4c163673f606eec1bafe54b4c6170eec5a6a2ee50756ddd",
+  "preview_sha256": "df27938316e0fa3c377e26328d765137626d92766f47b606cecb3b60bf7f27ca",
+  "render": "actual Blender CPU PC GLB 3 views each, not native game screenshot",
+  "visual_result": "V1 rejected trailing wing straight cut and UV stripes; V2 measured spanwise trailing sweep fixed and broad atlas strips reduced; root seam dark joins and fine side UV teeth remain, unobserved ventral and oral internals unverified. HOLD, not approved.",
+  "status": "REVIEW_HOLD",
+  "visual_approval": false,
+  "production_activation": false,
+  "native_render_verified": false,
+  "pc": {
+    "producer": {
+      "schema": "sea-ledger-manta-producer-v1",
+      "source_sha256": "0bda211125c75e19a3407dab9b2992a10da4b9c97033353838be829174f07667",
+      "species": "manta",
+      "asset_key": "zoo_manta",
+      "lod": "pc",
+      "panel_bounds": [
+        [
+          84,
+          13,
+          1178,
+          948
+        ],
+        [
+          17,
+          1040,
+          649,
+          1155
+        ],
+        [
+          663,
+          1022,
+          1237,
+          1170
+        ]
+      ],
+      "measured_anchors": {
+        "visible_wing_landmarks": 22,
+        "max_px": 0,
+        "front": "large oral opening and bilateral lowered cephalic fins; lifted wing tips",
+        "ventral": "no complete underside panel"
+      },
+      "geometry": {
+        "body": {
+          "triangles": 10160,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "signed_volume": 0.011815737001597881,
+          "mouth_depth": 0.077
+        },
+        "cephalic_l": {
+          "triangles": 672,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "signed_volume": 5.557106851483695e-05,
+          "root_intersection_vertices": 36
+        },
+        "cephalic_r": {
+          "triangles": 672,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "signed_volume": 5.557106851483695e-05,
+          "root_intersection_vertices": 36
+        },
+        "dorsal": {
+          "triangles": 672,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "signed_volume": 3.362690404173918e-05,
+          "root_intersection_vertices": 69
+        }
+      },
+      "triangles": 12176,
+      "bone_count": 20,
+      "clips": [
+        "Idle",
+        "Idle_Look",
+        "Swim_Slow",
+        "Swim_Fast",
+        "Swim_Start",
+        "Swim_Stop",
+        "Turn_L",
+        "Turn_R",
+        "Feed",
+        "Alert",
+        "Flee_Start",
+        "Surface",
+        "Dive"
+      ],
+      "glb_sha256": "346e03cbd742d0531e357768f7d08cbf50ee410190d11448a2b9a41f119afdf0",
+      "glb": "zoo_manta_original.glb",
+      "textures": {
+        "body": "4b40ca679d5488ccf349b17fb4f84c0224f58c2ffa05c742e4d4774943dbc1bb",
+        "fins": "ce81cbaa210e80651dfc97d89d05c458a63378b0b9673b64ee9605beadd8924c"
+      },
+      "anatomical_limit": "Ventral underside unseen; oral cavity shape and cephalic scoop interpreted from three views without internal gill anatomy. Three separate closed fins overlap roots; not single-solid print.",
+      "status": "REVIEW_HOLD",
+      "visual_approval": false,
+      "native_render_verified": false,
+      "production_activation": false
+    },
+    "native": {
+      "clip_rows": [
+        {
+          "all_six_wing_min_motion": 0.00932925753295422,
+          "cephalic_min_rotation": 0.0763139277696609,
+          "clip": "Idle",
+          "max_step_120hz": 0.00123153801541775,
+          "pass": true,
+          "seam_distance": 4.57361519647462e-18
+        },
+        {
+          "all_six_wing_min_motion": 0.0119898365810513,
+          "cephalic_min_rotation": 0.0764014422893524,
+          "clip": "Idle_Look",
+          "max_step_120hz": 0.000924903200939298,
+          "pass": true,
+          "seam_distance": 0
+        },
+        {
+          "all_six_wing_min_motion": 0.0399127528071404,
+          "cephalic_min_rotation": 0.0763920694589615,
+          "clip": "Swim_Slow",
+          "max_step_120hz": 0.00102687941398472,
+          "pass": true,
+          "seam_distance": 9.80060381519262e-18
+        },
+        {
+          "all_six_wing_min_motion": 0.0606218613684177,
+          "cephalic_min_rotation": 0.0759345963597298,
+          "clip": "Swim_Fast",
+          "max_step_120hz": 0.00602899957448244,
+          "pass": true,
+          "seam_distance": 3.00551873493631e-17
+        },
+        {
+          "all_six_wing_min_motion": 0.0343001931905746,
+          "cephalic_min_rotation": 0.0504426956176758,
+          "clip": "Swim_Start",
+          "max_step_120hz": 0.00126934854779392,
+          "pass": true,
+          "seam_distance": 0.016310540959239
+        },
+        {
+          "all_six_wing_min_motion": 0.0343287736177444,
+          "cephalic_min_rotation": 0.0648351758718491,
+          "clip": "Swim_Stop",
+          "max_step_120hz": 0.00114854844287038,
+          "pass": true,
+          "seam_distance": 0.016310540959239
+        },
+        {
+          "all_six_wing_min_motion": 0.0292855091392994,
+          "cephalic_min_rotation": 0.0433615632355213,
+          "clip": "Turn_L",
+          "max_step_120hz": 0.00126888381782919,
+          "pass": true,
+          "seam_distance": 0
+        },
+        {
+          "all_six_wing_min_motion": 0.0289967190474272,
+          "cephalic_min_rotation": 0.0433615632355213,
+          "clip": "Turn_R",
+          "max_step_120hz": 0.00126254954375327,
+          "pass": true,
+          "seam_distance": 0
+        },
+        {
+          "all_six_wing_min_motion": 0.000890806084498763,
+          "cephalic_min_rotation": 0.287486523389816,
+          "clip": "Feed",
+          "max_step_120hz": 0.00123231299221516,
+          "pass": true,
+          "seam_distance": 1.10637276357152e-17
+        },
+        {
+          "all_six_wing_min_motion": 0.0125229666009545,
+          "cephalic_min_rotation": 0.0572201162576675,
+          "clip": "Alert",
+          "max_step_120hz": 0.00291681103408337,
+          "pass": true,
+          "seam_distance": 0
+        },
+        {
+          "all_six_wing_min_motion": 0.0491411164402962,
+          "cephalic_min_rotation": 0.0432128049433231,
+          "clip": "Flee_Start",
+          "max_step_120hz": 0.0054523185826838,
+          "pass": true,
+          "seam_distance": 0
+        },
+        {
+          "all_six_wing_min_motion": 0.0179819893091917,
+          "cephalic_min_rotation": 0.173569321632385,
+          "clip": "Surface",
+          "max_step_120hz": 0.00423111021518707,
+          "pass": true,
+          "seam_distance": 0
+        },
+        {
+          "all_six_wing_min_motion": 0.00500562414526939,
+          "cephalic_min_rotation": 0.173569321632385,
+          "clip": "Dive",
+          "max_step_120hz": 0.00423111021518707,
+          "pass": true,
+          "seam_distance": 0
+        }
+      ],
+      "engine": "Godot 4.3 native",
+      "failures": 0,
+      "transition_rows": [
+        {
+          "distance": 9.80060381519262e-18,
+          "pass": true,
+          "transition": [
+            "Swim_Start",
+            "Swim_Slow"
+          ]
+        },
+        {
+          "distance": 9.80060381519262e-18,
+          "pass": true,
+          "transition": [
+            "Swim_Slow",
+            "Swim_Stop"
+          ]
+        }
+      ]
+    }
+  },
+  "mobile": {
+    "producer": {
+      "schema": "sea-ledger-manta-producer-v1",
+      "source_sha256": "0bda211125c75e19a3407dab9b2992a10da4b9c97033353838be829174f07667",
+      "species": "manta",
+      "asset_key": "zoo_manta",
+      "lod": "mobile",
+      "panel_bounds": [
+        [
+          84,
+          13,
+          1178,
+          948
+        ],
+        [
+          17,
+          1040,
+          649,
+          1155
+        ],
+        [
+          663,
+          1022,
+          1237,
+          1170
+        ]
+      ],
+      "measured_anchors": {
+        "visible_wing_landmarks": 22,
+        "max_px": 0,
+        "front": "large oral opening and bilateral lowered cephalic fins; lifted wing tips",
+        "ventral": "no complete underside panel"
+      },
+      "geometry": {
+        "body": {
+          "triangles": 3984,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "signed_volume": 0.011730612255632877,
+          "mouth_depth": 0.077
+        },
+        "cephalic_l": {
+          "triangles": 280,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "signed_volume": 5.249648165772669e-05,
+          "root_intersection_vertices": 16
+        },
+        "cephalic_r": {
+          "triangles": 280,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "signed_volume": 5.249648165772669e-05,
+          "root_intersection_vertices": 15
+        },
+        "dorsal": {
+          "triangles": 280,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "signed_volume": 3.189309791196138e-05,
+          "root_intersection_vertices": 31
+        }
+      },
+      "triangles": 4824,
+      "bone_count": 20,
+      "clips": [
+        "Idle",
+        "Idle_Look",
+        "Swim_Slow",
+        "Swim_Fast",
+        "Swim_Start",
+        "Swim_Stop",
+        "Turn_L",
+        "Turn_R",
+        "Feed",
+        "Alert",
+        "Flee_Start",
+        "Surface",
+        "Dive"
+      ],
+      "glb_sha256": "667de46a40868a675216a01a91dfee3f835d4a748555e7e9cd7998e618efbe25",
+      "glb": "zoo_manta_original.glb",
+      "textures": {
+        "body": "4b40ca679d5488ccf349b17fb4f84c0224f58c2ffa05c742e4d4774943dbc1bb",
+        "fins": "ce81cbaa210e80651dfc97d89d05c458a63378b0b9673b64ee9605beadd8924c"
+      },
+      "anatomical_limit": "Ventral underside unseen; oral cavity shape and cephalic scoop interpreted from three views without internal gill anatomy. Three separate closed fins overlap roots; not single-solid print.",
+      "status": "REVIEW_HOLD",
+      "visual_approval": false,
+      "native_render_verified": false,
+      "production_activation": false
+    },
+    "native": {
+      "clip_rows": [
+        {
+          "all_six_wing_min_motion": 0.00932925753295422,
+          "cephalic_min_rotation": 0.0763139277696609,
+          "clip": "Idle",
+          "max_step_120hz": 0.00123153801541775,
+          "pass": true,
+          "seam_distance": 4.57361519647462e-18
+        },
+        {
+          "all_six_wing_min_motion": 0.0119898365810513,
+          "cephalic_min_rotation": 0.0764014422893524,
+          "clip": "Idle_Look",
+          "max_step_120hz": 0.000924903200939298,
+          "pass": true,
+          "seam_distance": 0
+        },
+        {
+          "all_six_wing_min_motion": 0.0399127528071404,
+          "cephalic_min_rotation": 0.0763920694589615,
+          "clip": "Swim_Slow",
+          "max_step_120hz": 0.00102687941398472,
+          "pass": true,
+          "seam_distance": 9.80060381519262e-18
+        },
+        {
+          "all_six_wing_min_motion": 0.0606218613684177,
+          "cephalic_min_rotation": 0.0759345963597298,
+          "clip": "Swim_Fast",
+          "max_step_120hz": 0.00602899957448244,
+          "pass": true,
+          "seam_distance": 3.00551873493631e-17
+        },
+        {
+          "all_six_wing_min_motion": 0.0343001931905746,
+          "cephalic_min_rotation": 0.0504426956176758,
+          "clip": "Swim_Start",
+          "max_step_120hz": 0.00126934854779392,
+          "pass": true,
+          "seam_distance": 0.016310540959239
+        },
+        {
+          "all_six_wing_min_motion": 0.0343287736177444,
+          "cephalic_min_rotation": 0.0648351758718491,
+          "clip": "Swim_Stop",
+          "max_step_120hz": 0.00114854844287038,
+          "pass": true,
+          "seam_distance": 0.016310540959239
+        },
+        {
+          "all_six_wing_min_motion": 0.0292855091392994,
+          "cephalic_min_rotation": 0.0433615632355213,
+          "clip": "Turn_L",
+          "max_step_120hz": 0.00126888381782919,
+          "pass": true,
+          "seam_distance": 0
+        },
+        {
+          "all_six_wing_min_motion": 0.0289967190474272,
+          "cephalic_min_rotation": 0.0433615632355213,
+          "clip": "Turn_R",
+          "max_step_120hz": 0.00126254954375327,
+          "pass": true,
+          "seam_distance": 0
+        },
+        {
+          "all_six_wing_min_motion": 0.000890806084498763,
+          "cephalic_min_rotation": 0.287486523389816,
+          "clip": "Feed",
+          "max_step_120hz": 0.00123231299221516,
+          "pass": true,
+          "seam_distance": 1.10637276357152e-17
+        },
+        {
+          "all_six_wing_min_motion": 0.0125229666009545,
+          "cephalic_min_rotation": 0.0572201162576675,
+          "clip": "Alert",
+          "max_step_120hz": 0.00291681103408337,
+          "pass": true,
+          "seam_distance": 0
+        },
+        {
+          "all_six_wing_min_motion": 0.0491411164402962,
+          "cephalic_min_rotation": 0.0432128049433231,
+          "clip": "Flee_Start",
+          "max_step_120hz": 0.0054523185826838,
+          "pass": true,
+          "seam_distance": 0
+        },
+        {
+          "all_six_wing_min_motion": 0.0179819893091917,
+          "cephalic_min_rotation": 0.173569321632385,
+          "clip": "Surface",
+          "max_step_120hz": 0.00423111021518707,
+          "pass": true,
+          "seam_distance": 0
+        },
+        {
+          "all_six_wing_min_motion": 0.00500562414526939,
+          "cephalic_min_rotation": 0.173569321632385,
+          "clip": "Dive",
+          "max_step_120hz": 0.00423111021518707,
+          "pass": true,
+          "seam_distance": 0
+        }
+      ],
+      "engine": "Godot 4.3 native",
+      "failures": 0,
+      "transition_rows": [
+        {
+          "distance": 9.80060381519262e-18,
+          "pass": true,
+          "transition": [
+            "Swim_Start",
+            "Swim_Slow"
+          ]
+        },
+        {
+          "distance": 9.80060381519262e-18,
+          "pass": true,
+          "transition": [
+            "Swim_Slow",
+            "Swim_Stop"
+          ]
+        }
+      ]
+    }
+  },
+  "v2_pc": {
+    "producer": {
+      "schema": "sea-ledger-manta-producer-v1",
+      "source_sha256": "0bda211125c75e19a3407dab9b2992a10da4b9c97033353838be829174f07667",
+      "species": "manta",
+      "asset_key": "zoo_manta",
+      "lod": "pc",
+      "panel_bounds": [
+        [
+          84,
+          13,
+          1178,
+          948
+        ],
+        [
+          17,
+          1040,
+          649,
+          1155
+        ],
+        [
+          663,
+          1022,
+          1237,
+          1170
+        ]
+      ],
+      "measured_anchors": {
+        "visible_wing_landmarks": 22,
+        "max_px": 0,
+        "front": "large oral opening and bilateral lowered cephalic fins; lifted wing tips",
+        "ventral": "no complete underside panel"
+      },
+      "geometry": {
+        "body": {
+          "triangles": 9600,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "signed_volume": 0.00842613261193037,
+          "mouth_depth": 0.077,
+          "uv_seam_corrections": 460,
+          "uv_seam_skin_mismatch": 0
+        },
+        "wing_l": {
+          "triangles": 3168,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "signed_volume": 0.0015215612947940826,
+          "root_intersection_vertices": 156,
+          "uv_seam_corrections": 260,
+          "uv_seam_skin_mismatch": 0
+        },
+        "wing_r": {
+          "triangles": 3168,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "signed_volume": 0.001547077321447432,
+          "root_intersection_vertices": 180,
+          "uv_seam_corrections": 260,
+          "uv_seam_skin_mismatch": 0
+        },
+        "cephalic_l": {
+          "triangles": 672,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "signed_volume": 5.557106851483695e-05,
+          "root_intersection_vertices": 35
+        },
+        "cephalic_r": {
+          "triangles": 672,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "signed_volume": 5.557106851483695e-05,
+          "root_intersection_vertices": 35
+        },
+        "dorsal": {
+          "triangles": 672,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "signed_volume": 3.362690404173918e-05,
+          "root_intersection_vertices": 69
+        }
+      },
+      "triangles": 17952,
+      "bone_count": 20,
+      "clips": [
+        "Idle",
+        "Idle_Look",
+        "Swim_Slow",
+        "Swim_Fast",
+        "Swim_Start",
+        "Swim_Stop",
+        "Turn_L",
+        "Turn_R",
+        "Feed",
+        "Alert",
+        "Flee_Start",
+        "Surface",
+        "Dive"
+      ],
+      "glb_sha256": "7f69bac4dfdb8662323710796b8fe83f53074d4f63d3c07cd65719510e9d97e2",
+      "glb": "zoo_manta_original.glb",
+      "textures": {
+        "body": "4b40ca679d5488ccf349b17fb4f84c0224f58c2ffa05c742e4d4774943dbc1bb",
+        "fins": "ce81cbaa210e80651dfc97d89d05c458a63378b0b9673b64ee9605beadd8924c"
+      },
+      "anatomical_limit": "Ventral underside unseen; oral cavity shape and cephalic scoop interpreted from three views without internal gill anatomy. Five separate closed fins overlap roots; not single-solid print.",
+      "measured_repair": "V1 native motion passed but actual dorsal render exposed straight trailing wing edges from disconnected longitudinal rows, and atlas-half stripes. V2 used measured lateral rows for swept concave wing plan with separate root-overlapped wings, and duplicated atlas seam UV vertices without changing position or skin.",
+      "status": "REVIEW_HOLD",
+      "visual_approval": false,
+      "native_render_verified": false,
+      "production_activation": false
+    },
+    "native": {
+      "clip_rows": [
+        {
+          "all_six_wing_min_motion": 0.00932925753295422,
+          "cephalic_min_rotation": 0.0763139277696609,
+          "clip": "Idle",
+          "max_step_120hz": 0.00123153801541775,
+          "pass": true,
+          "seam_distance": 4.57361519647462e-18
+        },
+        {
+          "all_six_wing_min_motion": 0.0119898365810513,
+          "cephalic_min_rotation": 0.0764014422893524,
+          "clip": "Idle_Look",
+          "max_step_120hz": 0.000924903200939298,
+          "pass": true,
+          "seam_distance": 0
+        },
+        {
+          "all_six_wing_min_motion": 0.0399127528071404,
+          "cephalic_min_rotation": 0.0763920694589615,
+          "clip": "Swim_Slow",
+          "max_step_120hz": 0.00102687941398472,
+          "pass": true,
+          "seam_distance": 9.80060381519262e-18
+        },
+        {
+          "all_six_wing_min_motion": 0.0606218613684177,
+          "cephalic_min_rotation": 0.0759345963597298,
+          "clip": "Swim_Fast",
+          "max_step_120hz": 0.00602899957448244,
+          "pass": true,
+          "seam_distance": 3.00551873493631e-17
+        },
+        {
+          "all_six_wing_min_motion": 0.0343001931905746,
+          "cephalic_min_rotation": 0.0504426956176758,
+          "clip": "Swim_Start",
+          "max_step_120hz": 0.00126934854779392,
+          "pass": true,
+          "seam_distance": 0.016310540959239
+        },
+        {
+          "all_six_wing_min_motion": 0.0343287736177444,
+          "cephalic_min_rotation": 0.0648351758718491,
+          "clip": "Swim_Stop",
+          "max_step_120hz": 0.00114854844287038,
+          "pass": true,
+          "seam_distance": 0.016310540959239
+        },
+        {
+          "all_six_wing_min_motion": 0.0292855091392994,
+          "cephalic_min_rotation": 0.0433615632355213,
+          "clip": "Turn_L",
+          "max_step_120hz": 0.00126888381782919,
+          "pass": true,
+          "seam_distance": 0
+        },
+        {
+          "all_six_wing_min_motion": 0.0289967190474272,
+          "cephalic_min_rotation": 0.0433615632355213,
+          "clip": "Turn_R",
+          "max_step_120hz": 0.00126254954375327,
+          "pass": true,
+          "seam_distance": 0
+        },
+        {
+          "all_six_wing_min_motion": 0.000890806084498763,
+          "cephalic_min_rotation": 0.287486523389816,
+          "clip": "Feed",
+          "max_step_120hz": 0.00123231299221516,
+          "pass": true,
+          "seam_distance": 1.10637276357152e-17
+        },
+        {
+          "all_six_wing_min_motion": 0.0125229666009545,
+          "cephalic_min_rotation": 0.0572201162576675,
+          "clip": "Alert",
+          "max_step_120hz": 0.00291681103408337,
+          "pass": true,
+          "seam_distance": 0
+        },
+        {
+          "all_six_wing_min_motion": 0.0491411164402962,
+          "cephalic_min_rotation": 0.0432128049433231,
+          "clip": "Flee_Start",
+          "max_step_120hz": 0.0054523185826838,
+          "pass": true,
+          "seam_distance": 0
+        },
+        {
+          "all_six_wing_min_motion": 0.0179819893091917,
+          "cephalic_min_rotation": 0.173569321632385,
+          "clip": "Surface",
+          "max_step_120hz": 0.00423111021518707,
+          "pass": true,
+          "seam_distance": 0
+        },
+        {
+          "all_six_wing_min_motion": 0.00500562414526939,
+          "cephalic_min_rotation": 0.173569321632385,
+          "clip": "Dive",
+          "max_step_120hz": 0.00423111021518707,
+          "pass": true,
+          "seam_distance": 0
+        }
+      ],
+      "engine": "Godot 4.3 native",
+      "failures": 0,
+      "transition_rows": [
+        {
+          "distance": 9.80060381519262e-18,
+          "pass": true,
+          "transition": [
+            "Swim_Start",
+            "Swim_Slow"
+          ]
+        },
+        {
+          "distance": 9.80060381519262e-18,
+          "pass": true,
+          "transition": [
+            "Swim_Slow",
+            "Swim_Stop"
+          ]
+        }
+      ]
+    }
+  },
+  "v2_mobile": {
+    "producer": {
+      "schema": "sea-ledger-manta-producer-v1",
+      "source_sha256": "0bda211125c75e19a3407dab9b2992a10da4b9c97033353838be829174f07667",
+      "species": "manta",
+      "asset_key": "zoo_manta",
+      "lod": "mobile",
+      "panel_bounds": [
+        [
+          84,
+          13,
+          1178,
+          948
+        ],
+        [
+          17,
+          1040,
+          649,
+          1155
+        ],
+        [
+          663,
+          1022,
+          1237,
+          1170
+        ]
+      ],
+      "measured_anchors": {
+        "visible_wing_landmarks": 22,
+        "max_px": 0,
+        "front": "large oral opening and bilateral lowered cephalic fins; lifted wing tips",
+        "ventral": "no complete underside panel"
+      },
+      "geometry": {
+        "body": {
+          "triangles": 3648,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "signed_volume": 0.008366442285478115,
+          "mouth_depth": 0.077,
+          "uv_seam_corrections": 284,
+          "uv_seam_skin_mismatch": 0
+        },
+        "wing_l": {
+          "triangles": 1280,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "signed_volume": 0.001500966609455645,
+          "root_intersection_vertices": 63,
+          "uv_seam_corrections": 156,
+          "uv_seam_skin_mismatch": 0
+        },
+        "wing_r": {
+          "triangles": 1280,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "signed_volume": 0.0015249806456267834,
+          "root_intersection_vertices": 78,
+          "uv_seam_corrections": 156,
+          "uv_seam_skin_mismatch": 0
+        },
+        "cephalic_l": {
+          "triangles": 280,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "signed_volume": 5.249648165772669e-05,
+          "root_intersection_vertices": 15
+        },
+        "cephalic_r": {
+          "triangles": 280,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "signed_volume": 5.249648165772669e-05,
+          "root_intersection_vertices": 14
+        },
+        "dorsal": {
+          "triangles": 280,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "signed_volume": 3.189309791196138e-05,
+          "root_intersection_vertices": 31
+        }
+      },
+      "triangles": 7048,
+      "bone_count": 20,
+      "clips": [
+        "Idle",
+        "Idle_Look",
+        "Swim_Slow",
+        "Swim_Fast",
+        "Swim_Start",
+        "Swim_Stop",
+        "Turn_L",
+        "Turn_R",
+        "Feed",
+        "Alert",
+        "Flee_Start",
+        "Surface",
+        "Dive"
+      ],
+      "glb_sha256": "ecae1031484e3496ef0057a347cefb8cf58c318e87cd1a06b1a79b1fba67debb",
+      "glb": "zoo_manta_original.glb",
+      "textures": {
+        "body": "4b40ca679d5488ccf349b17fb4f84c0224f58c2ffa05c742e4d4774943dbc1bb",
+        "fins": "ce81cbaa210e80651dfc97d89d05c458a63378b0b9673b64ee9605beadd8924c"
+      },
+      "anatomical_limit": "Ventral underside unseen; oral cavity shape and cephalic scoop interpreted from three views without internal gill anatomy. Five separate closed fins overlap roots; not single-solid print.",
+      "measured_repair": "V1 native motion passed but actual dorsal render exposed straight trailing wing edges from disconnected longitudinal rows, and atlas-half stripes. V2 used measured lateral rows for swept concave wing plan with separate root-overlapped wings, and duplicated atlas seam UV vertices without changing position or skin.",
+      "status": "REVIEW_HOLD",
+      "visual_approval": false,
+      "native_render_verified": false,
+      "production_activation": false
+    },
+    "native": {
+      "clip_rows": [
+        {
+          "all_six_wing_min_motion": 0.00932925753295422,
+          "cephalic_min_rotation": 0.0763139277696609,
+          "clip": "Idle",
+          "max_step_120hz": 0.00123153801541775,
+          "pass": true,
+          "seam_distance": 4.57361519647462e-18
+        },
+        {
+          "all_six_wing_min_motion": 0.0119898365810513,
+          "cephalic_min_rotation": 0.0764014422893524,
+          "clip": "Idle_Look",
+          "max_step_120hz": 0.000924903200939298,
+          "pass": true,
+          "seam_distance": 0
+        },
+        {
+          "all_six_wing_min_motion": 0.0399127528071404,
+          "cephalic_min_rotation": 0.0763920694589615,
+          "clip": "Swim_Slow",
+          "max_step_120hz": 0.00102687941398472,
+          "pass": true,
+          "seam_distance": 9.80060381519262e-18
+        },
+        {
+          "all_six_wing_min_motion": 0.0606218613684177,
+          "cephalic_min_rotation": 0.0759345963597298,
+          "clip": "Swim_Fast",
+          "max_step_120hz": 0.00602899957448244,
+          "pass": true,
+          "seam_distance": 3.00551873493631e-17
+        },
+        {
+          "all_six_wing_min_motion": 0.0343001931905746,
+          "cephalic_min_rotation": 0.0504426956176758,
+          "clip": "Swim_Start",
+          "max_step_120hz": 0.00126934854779392,
+          "pass": true,
+          "seam_distance": 0.016310540959239
+        },
+        {
+          "all_six_wing_min_motion": 0.0343287736177444,
+          "cephalic_min_rotation": 0.0648351758718491,
+          "clip": "Swim_Stop",
+          "max_step_120hz": 0.00114854844287038,
+          "pass": true,
+          "seam_distance": 0.016310540959239
+        },
+        {
+          "all_six_wing_min_motion": 0.0292855091392994,
+          "cephalic_min_rotation": 0.0433615632355213,
+          "clip": "Turn_L",
+          "max_step_120hz": 0.00126888381782919,
+          "pass": true,
+          "seam_distance": 0
+        },
+        {
+          "all_six_wing_min_motion": 0.0289967190474272,
+          "cephalic_min_rotation": 0.0433615632355213,
+          "clip": "Turn_R",
+          "max_step_120hz": 0.00126254954375327,
+          "pass": true,
+          "seam_distance": 0
+        },
+        {
+          "all_six_wing_min_motion": 0.000890806084498763,
+          "cephalic_min_rotation": 0.287486523389816,
+          "clip": "Feed",
+          "max_step_120hz": 0.00123231299221516,
+          "pass": true,
+          "seam_distance": 1.10637276357152e-17
+        },
+        {
+          "all_six_wing_min_motion": 0.0125229666009545,
+          "cephalic_min_rotation": 0.0572201162576675,
+          "clip": "Alert",
+          "max_step_120hz": 0.00291681103408337,
+          "pass": true,
+          "seam_distance": 0
+        },
+        {
+          "all_six_wing_min_motion": 0.0491411164402962,
+          "cephalic_min_rotation": 0.0432128049433231,
+          "clip": "Flee_Start",
+          "max_step_120hz": 0.0054523185826838,
+          "pass": true,
+          "seam_distance": 0
+        },
+        {
+          "all_six_wing_min_motion": 0.0179819893091917,
+          "cephalic_min_rotation": 0.173569321632385,
+          "clip": "Surface",
+          "max_step_120hz": 0.00423111021518707,
+          "pass": true,
+          "seam_distance": 0
+        },
+        {
+          "all_six_wing_min_motion": 0.00500562414526939,
+          "cephalic_min_rotation": 0.173569321632385,
+          "clip": "Dive",
+          "max_step_120hz": 0.00423111021518707,
+          "pass": true,
+          "seam_distance": 0
+        }
+      ],
+      "engine": "Godot 4.3 native",
+      "failures": 0,
+      "transition_rows": [
+        {
+          "distance": 9.80060381519262e-18,
+          "pass": true,
+          "transition": [
+            "Swim_Start",
+            "Swim_Slow"
+          ]
+        },
+        {
+          "distance": 9.80060381519262e-18,
+          "pass": true,
+          "transition": [
+            "Swim_Slow",
+            "Swim_Stop"
+          ]
+        }
+      ]
+    }
+  },
+  "library": {
+    "preview": "libfile_63540323a7688191b034d86d7d33303e",
+    "pc": "libfile_2b1f11e7be1c819195da7221a5b96c36",
+    "mobile": "libfile_727c87169d948191b2197f723c193c83"
+  },
+  "preflight_actual_source": {
+    "visible_wing_landmarks": 22,
+    "max_px": 0,
+    "front": "large oral opening and bilateral lowered cephalic fins; lifted wing tips",
+    "ventral": "no complete underside panel",
+    "auto_recipe_selection": "spanwise_swept_wings_and_split_atlas_seams",
+    "source_columns_with_gap_over_8px": 111,
+    "largest_source_column_gap_px": 335
+  },
+  "preflight_note": "Added after V2 render/native test as metadata-only deterministic source route preflight. The function selects already implemented V2 shape; no GLB content changes from preflight."
+}

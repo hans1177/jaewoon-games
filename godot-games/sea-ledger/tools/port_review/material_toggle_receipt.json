@@ -1,0 +1,27 @@
+{
+  "sourceTex": "res://assets/env/mat_color.webp",
+  "sourceNormal": "res://assets/env/mat_normal.webp",
+  "pixelCount": 518400,
+  "changedMaxChannelGt2": 60320,
+  "changedMaxChannelGt10": 785,
+  "meanAbsoluteRgb255": 0.6025919495884774,
+  "maxAbsoluteRgb255": 17,
+  "meanLuminanceDelta255": -0.8138479116512346,
+  "darkenedLuminanceGt5": 9640,
+  "brightenedLuminanceGt5": 0,
+  "note": "Actual Godot4.3 same candidate geometry, camera, lighting; only shader wetness 0.0 to 0.7. Vegetation hidden both for material isolation; compression only in pair. Far surface not commercial-close LOD.",
+  "images": {
+    "osaka_material_wet0.png": {
+      "sha256": "f40b763291e58d976569c5232e47d2ee313d7b2b2fd2da5e8f6d73e55e2fcc8d",
+      "bytes": 1000716
+    },
+    "osaka_material_wet07.png": {
+      "sha256": "f460838581cdc137f51e315ade180b48f5958d77855cc7cfeffe9291515914d4",
+      "bytes": 991999
+    },
+    "osaka_material_actual_comparison.jpg": {
+      "sha256": "dcddaad57f8d1389d7bc9a226c0f6d3ccbb643f2bf13231f8996e3eabb39e50b",
+      "bytes": 414310
+    }
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "schema": "sea-ledger-bird-reference-intake-v1",
+  "platform": "godot",
+  "species": "gannet",
+  "reference": "gannet_reference.png",
+  "reference_sha256": "eadce6f8e3e0bfca1b9f074e389828f5dff7a87caf30d1132218a6d4b54f56ff",
+  "reference_git_blob": "3316485900161993459312474421141666f37f70",
+  "bytes": 1052167,
+  "image": {
+    "format": "PNG",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "built-in OpenAI ImageGen",
+    "evidence": "Actual owner-requested missing knowledge bird reference, exact raw PNG retained; no model/version/seed asserted."
+  },
+  "layout": {
+    "kind": "avian_side_front_dorsal",
+    "status": "SOURCE_NATIVE_LAYOUT_MEASURED_NOT_ACCEPTED_BY_BAKER",
+    "coordinates": "Native source pixels xyxy right/bottom exclusive; diagnostic foreground components, not approved crop windows.",
+    "foreground_method": "Median opaque four-pixel border RGB [196,195,195]; border max delta 7; max channel difference >12; binary closing3; components >1.5% source pixels. Lower threshold 12 for white plumage, no false border component.",
+    "panels": [
+      {
+        "view": "side_left_facing",
+        "bbox": [
+          32,
+          130,
+          808,
+          806
+        ],
+        "foreground_pixels": 154453
+      },
+      {
+        "view": "front",
+        "bbox": [
+          1063,
+          31,
+          1256,
+          468
+        ],
+        "foreground_pixels": 43933
+      },
+      {
+        "view": "dorsal_overhead_spread",
+        "bbox": [
+          797,
+          521,
+          1513,
+          979
+        ],
+        "foreground_pixels": 74103
+      }
+    ],
+    "limit": "Three separated measured components; bounding rectangles can overlap without actual masks overlapping. No fixed crop, view-scale alignment, hidden anatomy, actual rigging or visual proof."
+  },
+  "canonical_mapping": {
+    "canonical_card_key": "zoo_gannet",
+    "label_ko": "가넷",
+    "creative_reference": "Representative adult northern gannet (Morus bassanus-like); creative common-name reference, no exact taxonomic or historical certification.",
+    "scope": "Existing zoology knowledge subject only; no hunting species, live runtime placement or new game content."
+  },
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "visual_observation": "White plumage, pale yellow crown, long pointed bill, dark primaries and webbed feet. Dorsal tail is complete; 23px right wingtip margin; exact wing geometry/hidden anatomy not approved.",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}

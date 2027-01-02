@@ -1,0 +1,56 @@
+{
+  "schema": "sea-ledger-beast-reference-intake-v1",
+  "platform": "godot",
+  "species": "komodo",
+  "canonical_knowledge_card": "zoo_komodo",
+  "animal_family": "reptile",
+  "reference": "komodo_reference.png",
+  "reference_sha256": "2fb0adec0a8624851c80138ffc8ea3d21896ff5e35e628d58564746341a1a662",
+  "reference_git_blob": "68259081140eec23d1c7d00b73dc84e5e2bb6536",
+  "bytes": 2152901,
+  "image": {
+    "format": "PNG",
+    "width": 1774,
+    "height": 887,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen; independently generated original; no legacy Roblox or knowledge-card artwork",
+    "taxon": "Komodo dragon adult representative",
+    "existing_game_species": "canonical Zoology card zoo_komodo; no hunting placement asserted",
+    "canonical_knowledge_card": "zoo_komodo",
+    "anatomy_text_references": []
+  },
+  "layout": {
+    "kind": "quadruped_side_front_dorsal",
+    "status": "VISUAL_INSPECTION_ONLY_PARSER_NOT_EXECUTED",
+    "coordinates": "source-native bbox xyxy right/bottom exclusive; not measured",
+    "foreground_method": "not executed; reusable terrestrial maker parser required",
+    "panels": [
+      {
+        "view": "side",
+        "region": "upper left"
+      },
+      {
+        "view": "front",
+        "region": "upper right"
+      },
+      {
+        "view": "dorsal",
+        "region": "bottom"
+      }
+    ],
+    "limit": "Some visible digits overlap/read ambiguously; dorsal/body scale differs from side; independent limb/toe geometry required."
+  },
+  "visual_observation": "Heavy brown monitor morphology with elongated head, stout low body, claws and tapering tail, dorsal limbs visible.",
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}

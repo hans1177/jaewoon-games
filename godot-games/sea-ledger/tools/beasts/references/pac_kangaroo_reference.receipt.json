@@ -1,0 +1,54 @@
+{
+  "schema": "sea-ledger-beast-reference-intake-v1",
+  "platform": "godot",
+  "species": "pac_kangaroo",
+  "target_asset_key": "pac_kangaroo",
+  "reference": "pac_kangaroo_reference.png",
+  "reference_sha256": "8dbea61803426a550bccc360bdf215093723e9c734667bf90157ed92d1244bf8",
+  "reference_git_blob": "0436dfedd29b1d8704f1e79cfddf69492c40683d",
+  "bytes": 1823307,
+  "image": {
+    "format": "PNG",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen, independent new source; no reused card/Roblox model or asset",
+    "taxon": "Osphranter rufus adult male representative",
+    "existing_game_species": "Existing Zoology card pac_kangaroo (캥거루); knowledge-only original, no hunting/encounter placement asserted",
+    "anatomy_text_references": [
+      "https://australian.museum/learn/animals/mammals/red-kangaroo/"
+    ]
+  },
+  "layout": {
+    "kind": "marsupial_side_front_dorsal",
+    "status": "VISUAL_SOURCE_ONLY_HOLD",
+    "panels": [
+      {
+        "view": "side",
+        "region": "left"
+      },
+      {
+        "view": "front",
+        "region": "upper right"
+      },
+      {
+        "view": "dorsal",
+        "region": "lower right"
+      }
+    ],
+    "limit": "Visual source-level review only; coordinates/hidden geometry not measured. Separate species-family reconstruction and segmentation proof required. Do not feed mismatched exact side-front-rear producer."
+  },
+  "visual_observation": "Large elongated hind feet, short forearms, thick tail and rust coat. Upright marsupial not generic quadruped; same neutral individual across views approximate.",
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}

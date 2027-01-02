@@ -1,0 +1,38 @@
+{
+  "schema": "sea-ledger-card-background-replacement-v1",
+  "card_id": "zoo_cormorant",
+  "reason": "owner requested habitat/background on knowledge cards; exact prior cutout identified for background replacement",
+  "prior_git_blob": "c956ddce905f5c8d8f4005158229907605e76258",
+  "prior_commit": "f617c56418edf3c62cf338c3b86ce1e3bf0c6fb4",
+  "source": {
+    "kind": "built-in ImageGen original",
+    "provider_authenticated": false,
+    "owner_signed": false,
+    "independent_rights_verification": false,
+    "archive_commit": "0105197576147dd59ce0e05973afd63b871b5e70",
+    "archive_path": "godot-games/sea-ledger/tools/cardart/references/zoo_cormorant_background_reference.png",
+    "git_blob": "a6977be425de313f8b0e05585ecf90db4e3354ab",
+    "sha256": "027c98b8048ee1a32382e7ac9d21defe845732d8f65a184048891ca12c013c72",
+    "bytes": 2990836,
+    "dimensions": [
+      1049,
+      1499
+    ],
+    "mode": "RGB"
+  },
+  "derivative": {
+    "path": "godot-games/sea-ledger/assets/cards/zoo_cormorant.webp",
+    "git_blob": "9b715b70f75b3efa2916858221a409c515860b49",
+    "sha256": "92829e38843486a7a5ade9ca82b4844d42cf6b8ca2e75f20061895c97e576c93",
+    "bytes": 58938,
+    "dimensions": [
+      358,
+      512
+    ],
+    "mode": "RGB",
+    "conversion": "Pillow ImageOps.fit Lanczos, WEBP quality88 method6"
+  },
+  "visual_review": "Full-bleed naturalistic coastal rock and tidal-water habitat with distant rocky shoreline, recognizable whole cormorant with long neck, hooked bill, dark plumage, webbed feet and tail; no text/border/transparent background. Artistic habitat illustration, not a photographed or verified scientific specimen.",
+  "three_d_asset_unchanged": true,
+  "production_scope": "2D card art only"
+}

@@ -1,0 +1,380 @@
+[
+  {
+    "species": "mahi",
+    "referenceSha256": "a05516a05eb584e96f3269f6f175b9d63800b0d9bcbb25f328aa514b3508aeb3",
+    "glbSha256": "ec53b52323c2e60419de5b1937f9d34a464f7c715a379d827a2a5022c23f5dcd",
+    "expectedSha256": "ec53b52323c2e60419de5b1937f9d34a464f7c715a379d827a2a5022c23f5dcd",
+    "matchesReviewedBytes": true,
+    "triangles": 2377,
+    "bones": 17,
+    "clips": 13,
+    "bodyMaster": {
+      "file": "zoo_mahi_original.glb",
+      "bodyWeldedVertices": 962,
+      "bodyTriangles": 1920,
+      "bodyEdgeIncidenceFaults": 0,
+      "bodyWindingFaults": 0,
+      "bodyWeldedDegenerateFaces": 0,
+      "bodyConnectedComponents": 1,
+      "bodySignedVolume": 0.01049449946731329,
+      "closedOrientedBody": true,
+      "fullModelPrintability": "NOT_CHECKED_SEPARATE_THIN_SKINNED_FINS"
+    },
+    "multiView": {
+      "side": {
+        "sourcePanelBounds": [
+          8,
+          12,
+          1247,
+          502
+        ],
+        "sourceAspect": 2.5285714285714285,
+        "modelAspect": 2.5159941369549115,
+        "normalizedSilhouetteIoU": 0.9508901899868563,
+        "mirroredIoU": 0.46256690479922963,
+        "aspectRelativeError": 0.0049740701308259305
+      },
+      "top": {
+        "sourcePanelBounds": [
+          15,
+          510,
+          1241,
+          826
+        ],
+        "sourceAspect": 3.8797468354430378,
+        "modelAspect": 3.8797465615083992,
+        "normalizedSilhouetteIoU": 0.800240192153723,
+        "mirroredIoU": 0.2965466427473091,
+        "aspectRelativeError": 7.060631792410129e-08
+      },
+      "front": {
+        "sourcePanelBounds": [
+          401,
+          778,
+          853,
+          1240
+        ],
+        "sourceAspect": 0.9783549783549783,
+        "modelAspect": 0.6484944562916819,
+        "normalizedSilhouetteIoU": 0.7438880458607318,
+        "mirroredIoU": 0.7542401628222524,
+        "aspectRelativeError": 0.3371583212239888
+      }
+    }
+  },
+  {
+    "species": "tuna",
+    "referenceSha256": "2c9043444eaeb1ef76c569760d5cdcf7bd9d14955d93b13b3ef20253bbf2290b",
+    "glbSha256": "4f50e8d6e5240b69e891ce312e5b7ff4f02b674a433b3f9467d44c37e59c7c9b",
+    "expectedSha256": "4f50e8d6e5240b69e891ce312e5b7ff4f02b674a433b3f9467d44c37e59c7c9b",
+    "matchesReviewedBytes": true,
+    "triangles": 2675,
+    "bones": 15,
+    "clips": 13,
+    "bodyMaster": {
+      "file": "zoo_tuna_original.glb",
+      "bodyWeldedVertices": 1146,
+      "bodyTriangles": 2288,
+      "bodyEdgeIncidenceFaults": 0,
+      "bodyWindingFaults": 0,
+      "bodyWeldedDegenerateFaces": 0,
+      "bodyConnectedComponents": 1,
+      "bodySignedVolume": 0.019994812086224556,
+      "closedOrientedBody": true,
+      "fullModelPrintability": "NOT_CHECKED_SEPARATE_THIN_SKINNED_FINS"
+    },
+    "multiView": {
+      "side": {
+        "sourcePanelBounds": [
+          5,
+          6,
+          1247,
+          492
+        ],
+        "sourceAspect": 2.5555555555555554,
+        "modelAspect": 2.5363064031945144,
+        "normalizedSilhouetteIoU": 0.9443537806790183,
+        "mirroredIoU": 0.5233403529883675,
+        "aspectRelativeError": 0.0075322770108421176
+      },
+      "top": {
+        "sourcePanelBounds": [
+          12,
+          485,
+          1233,
+          907
+        ],
+        "sourceAspect": 2.8933649289099526,
+        "modelAspect": 2.893364910211228,
+        "normalizedSilhouetteIoU": 0.828848715509039,
+        "mirroredIoU": 0.36537477979201,
+        "aspectRelativeError": 6.4626221738721264e-09
+      },
+      "front": {
+        "sourcePanelBounds": [
+          339,
+          823,
+          892,
+          1240
+        ],
+        "sourceAspect": 1.3261390887290168,
+        "modelAspect": 0.8765940287184008,
+        "normalizedSilhouetteIoU": 0.6538227334235454,
+        "mirroredIoU": 0.6552786618812216,
+        "aspectRelativeError": 0.33898786622862004
+      }
+    }
+  },
+  {
+    "species": "salmon",
+    "referenceSha256": "594b54daf22f3395279f10a1cc8917c5b45b26a616353ea628bf3b0d5bdd19e6",
+    "glbSha256": "db640b9121bc54eb430d429d18da595334171768e2696d483cb1e93f7e34b8d8",
+    "expectedSha256": "db640b9121bc54eb430d429d18da595334171768e2696d483cb1e93f7e34b8d8",
+    "matchesReviewedBytes": true,
+    "triangles": 2694,
+    "bones": 15,
+    "clips": 13,
+    "bodyMaster": {
+      "file": "zoo_salmon_original.glb",
+      "bodyWeldedVertices": 1146,
+      "bodyTriangles": 2288,
+      "bodyEdgeIncidenceFaults": 0,
+      "bodyWindingFaults": 0,
+      "bodyWeldedDegenerateFaces": 0,
+      "bodyConnectedComponents": 1,
+      "bodySignedVolume": 0.015436895191669464,
+      "closedOrientedBody": true,
+      "fullModelPrintability": "NOT_CHECKED_SEPARATE_THIN_SKINNED_FINS"
+    },
+    "multiView": {
+      "side": {
+        "sourcePanelBounds": [
+          15,
+          38,
+          1243,
+          469
+        ],
+        "sourceAspect": 2.8491879350348026,
+        "modelAspect": 2.8633802303807134,
+        "normalizedSilhouetteIoU": 0.9566473170041059,
+        "mirroredIoU": 0.6984735638964679,
+        "aspectRelativeError": 0.004981172063589221
+      },
+      "top": {
+        "sourcePanelBounds": [
+          17,
+          507,
+          1238,
+          849
+        ],
+        "sourceAspect": 3.5701754385964914,
+        "modelAspect": 3.704596102989921,
+        "normalizedSilhouetteIoU": 0.7851056069498326,
+        "mirroredIoU": 0.5429611372234323,
+        "aspectRelativeError": 0.03765099690626775
+      },
+      "front": {
+        "sourcePanelBounds": [
+          375,
+          828,
+          882,
+          1213
+        ],
+        "sourceAspect": 1.316883116883117,
+        "modelAspect": 0.7729264272749531,
+        "normalizedSilhouetteIoU": 0.6533416409785532,
+        "mirroredIoU": 0.6566011697443649,
+        "aspectRelativeError": 0.41306375838095283
+      }
+    }
+  },
+  {
+    "species": "mackerel",
+    "referenceSha256": "4d941f1c3c5a2077cf2c9f08c5329ff30e30e277739dc586e243546718c4c88c",
+    "glbSha256": "77d3a9d8f5f05a539a00b6904be157f87c73e99e430d8c64a8748f0abc92d350",
+    "expectedSha256": "77d3a9d8f5f05a539a00b6904be157f87c73e99e430d8c64a8748f0abc92d350",
+    "matchesReviewedBytes": true,
+    "triangles": 1823,
+    "bones": 15,
+    "clips": 13,
+    "bodyMaster": {
+      "file": "zoo_mackerel_original.glb",
+      "bodyWeldedVertices": 782,
+      "bodyTriangles": 1560,
+      "bodyEdgeIncidenceFaults": 0,
+      "bodyWindingFaults": 0,
+      "bodyWeldedDegenerateFaces": 0,
+      "bodyConnectedComponents": 1,
+      "bodySignedVolume": 0.009786809794604778,
+      "closedOrientedBody": true,
+      "fullModelPrintability": "NOT_CHECKED_SEPARATE_THIN_SKINNED_FINS"
+    },
+    "multiView": {
+      "side": {
+        "sourcePanelBounds": [
+          16,
+          35,
+          1242,
+          441
+        ],
+        "sourceAspect": 3.019704433497537,
+        "modelAspect": 3.019801872394307,
+        "normalizedSilhouetteIoU": 0.9445287948871862,
+        "mirroredIoU": 0.5786893704850361,
+        "aspectRelativeError": 3.22676933839571e-05
+      },
+      "top": {
+        "sourcePanelBounds": [
+          13,
+          469,
+          1239,
+          803
+        ],
+        "sourceAspect": 3.6706586826347305,
+        "modelAspect": 5.338667357128848,
+        "normalizedSilhouetteIoU": 0.6882458721595553,
+        "mirroredIoU": 0.425908538605987,
+        "aspectRelativeError": 0.45441671882629314
+      },
+      "front": {
+        "sourcePanelBounds": [
+          400,
+          757,
+          854,
+          1239
+        ],
+        "sourceAspect": 0.941908713692946,
+        "modelAspect": 0.5656471307136031,
+        "normalizedSilhouetteIoU": 0.6067704397763337,
+        "mirroredIoU": 0.6053148120187226,
+        "aspectRelativeError": 0.399467143163091
+      }
+    }
+  },
+  {
+    "species": "herring",
+    "referenceSha256": "45d45805e353bd40bd7ee924379520970f52aa80e4f95361b3bf9f4957ec8d2c",
+    "glbSha256": "b514ee42f5031199be00ddfde671b046a9ff7d5c3ac7b8968fd9d2389b9fd250",
+    "expectedSha256": "b514ee42f5031199be00ddfde671b046a9ff7d5c3ac7b8968fd9d2389b9fd250",
+    "matchesReviewedBytes": true,
+    "triangles": 2194,
+    "bones": 14,
+    "clips": 13,
+    "bodyMaster": {
+      "file": "zoo_herring_original.glb",
+      "bodyWeldedVertices": 986,
+      "bodyTriangles": 1968,
+      "bodyEdgeIncidenceFaults": 0,
+      "bodyWindingFaults": 0,
+      "bodyWeldedDegenerateFaces": 0,
+      "bodyConnectedComponents": 1,
+      "bodySignedVolume": 0.009550791233778,
+      "closedOrientedBody": true,
+      "fullModelPrintability": "NOT_CHECKED_SEPARATE_THIN_SKINNED_FINS"
+    },
+    "multiView": {
+      "side": {
+        "sourcePanelBounds": [
+          26,
+          90,
+          1227,
+          489
+        ],
+        "sourceAspect": 3.010025062656642,
+        "modelAspect": 3.025252546461708,
+        "normalizedSilhouetteIoU": 0.954213046854776,
+        "mirroredIoU": 0.6336561350357065,
+        "aspectRelativeError": 0.005058922596354186
+      },
+      "top": {
+        "sourcePanelBounds": [
+          26,
+          532,
+          1227,
+          840
+        ],
+        "sourceAspect": 3.8993506493506493,
+        "modelAspect": 5.309722455578627,
+        "normalizedSilhouetteIoU": 0.7676189169724613,
+        "mirroredIoU": 0.3980903813812185,
+        "aspectRelativeError": 0.3616940185830284
+      },
+      "front": {
+        "sourcePanelBounds": [
+          465,
+          842,
+          790,
+          1188
+        ],
+        "sourceAspect": 0.9393063583815029,
+        "modelAspect": 0.569757190092534,
+        "normalizedSilhouetteIoU": 0.5828801392212313,
+        "mirroredIoU": 0.58322454308094,
+        "aspectRelativeError": 0.3934277299322561
+      }
+    }
+  },
+  {
+    "species": "cod",
+    "referenceSha256": "1ab1b571d003d7a92dbf0122bf273a3e21c9c6f5be2715d6016b0bacfb4d7f28",
+    "glbSha256": "c17a2b100de20b50e421abe7305566a1968d344a120b778b9af13bdeb6b7145d",
+    "expectedSha256": "c17a2b100de20b50e421abe7305566a1968d344a120b778b9af13bdeb6b7145d",
+    "matchesReviewedBytes": true,
+    "triangles": 1724,
+    "bones": 18,
+    "clips": 13,
+    "bodyMaster": {
+      "file": "zoo_cod_original.glb",
+      "bodyWeldedVertices": 702,
+      "bodyTriangles": 1400,
+      "bodyEdgeIncidenceFaults": 0,
+      "bodyWindingFaults": 0,
+      "bodyWeldedDegenerateFaces": 0,
+      "bodyConnectedComponents": 1,
+      "bodySignedVolume": 0.015262357890605927,
+      "closedOrientedBody": true,
+      "fullModelPrintability": "NOT_CHECKED_SEPARATE_THIN_SKINNED_FINS"
+    },
+    "multiView": {
+      "side": {
+        "sourcePanelBounds": [
+          9,
+          10,
+          1246,
+          483
+        ],
+        "sourceAspect": 2.6152219873150107,
+        "modelAspect": 2.6466808592089923,
+        "normalizedSilhouetteIoU": 0.9552126020867847,
+        "mirroredIoU": 0.6917215711914702,
+        "aspectRelativeError": 0.01202914018258151
+      },
+      "top": {
+        "sourcePanelBounds": [
+          9,
+          499,
+          1246,
+          886
+        ],
+        "sourceAspect": 3.1963824289405687,
+        "modelAspect": 4.180144405270908,
+        "normalizedSilhouetteIoU": 0.7629655523071056,
+        "mirroredIoU": 0.4748637511630998,
+        "aspectRelativeError": 0.3077735528212136
+      },
+      "front": {
+        "sourcePanelBounds": [
+          405,
+          810,
+          848,
+          1186
+        ],
+        "sourceAspect": 1.178191489361702,
+        "modelAspect": 0.6331553656069127,
+        "normalizedSilhouetteIoU": 0.6399257139377702,
+        "mirroredIoU": 0.6416250152383275,
+        "aspectRelativeError": 0.46260402377381676
+      }
+    }
+  }
+]

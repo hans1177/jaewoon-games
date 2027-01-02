@@ -1,0 +1,278 @@
+{
+  "presets": {
+    "fog": {
+      "event": "weather.fog",
+      "layers": [
+        {
+          "color": "#dae2e0",
+          "count": {
+            "desktop": 11,
+            "minimum": 3,
+            "mobile": 6
+          },
+          "depth": [
+            6,
+            55
+          ],
+          "direction": [
+            0.65,
+            0.04
+          ],
+          "fade": [
+            0.28,
+            0.28
+          ],
+          "lifetime": 9,
+          "motion": "drift",
+          "opacity": 0.2,
+          "reduced_count": 3,
+          "shape": "veil",
+          "size": [
+            5.5,
+            1.3
+          ],
+          "speed": 0.14,
+          "texture": "mist_noise"
+        }
+      ]
+    },
+    "head": {
+      "event": "weather.headwind",
+      "layers": [
+        {
+          "color": "#e1e8e5",
+          "count": {
+            "desktop": 6,
+            "minimum": 2,
+            "mobile": 4
+          },
+          "depth": [
+            12,
+            42
+          ],
+          "direction": [
+            -1,
+            0.02
+          ],
+          "fade": [
+            0.24,
+            0.24
+          ],
+          "lifetime": 3.7,
+          "motion": "drift",
+          "opacity": 0.1,
+          "reduced_count": 1,
+          "shape": "veil",
+          "size": [
+            2.8,
+            0.26
+          ],
+          "speed": 0.38,
+          "texture": "mist_noise"
+        }
+      ]
+    },
+    "rain": {
+      "event": "weather.rain",
+      "layers": [
+        {
+          "color": "#d9e8f2",
+          "count": {
+            "desktop": 150,
+            "minimum": 40,
+            "mobile": 86
+          },
+          "depth": [
+            3.5,
+            32
+          ],
+          "direction": [
+            0.16,
+            -1
+          ],
+          "fade": [
+            0.1,
+            0.14
+          ],
+          "lifetime": 0.78,
+          "motion": "fall",
+          "opacity": 0.65,
+          "reduced_count": 12,
+          "shape": "streak",
+          "size": [
+            0.026,
+            0.62
+          ],
+          "speed": 1.0,
+          "texture": "rain_taper"
+        },
+        {
+          "color": "#b5cdda",
+          "count": {
+            "desktop": 80,
+            "minimum": 20,
+            "mobile": 42
+          },
+          "depth": [
+            7,
+            50
+          ],
+          "direction": [
+            0.2,
+            -1
+          ],
+          "fade": [
+            0.12,
+            0.18
+          ],
+          "lifetime": 1.08,
+          "motion": "fall",
+          "opacity": 0.42,
+          "reduced_count": 4,
+          "shape": "streak",
+          "size": [
+            0.038,
+            0.95
+          ],
+          "speed": 0.85,
+          "texture": "rain_taper"
+        }
+      ]
+    },
+    "storm": {
+      "event": "weather.storm",
+      "layers": [
+        {
+          "color": "#d9e8ef",
+          "count": {
+            "desktop": 200,
+            "minimum": 56,
+            "mobile": 115
+          },
+          "depth": [
+            3.5,
+            34
+          ],
+          "direction": [
+            0.48,
+            -1
+          ],
+          "fade": [
+            0.08,
+            0.15
+          ],
+          "lifetime": 0.53,
+          "motion": "fall",
+          "opacity": 0.8,
+          "reduced_count": 12,
+          "shape": "streak",
+          "size": [
+            0.036,
+            0.82
+          ],
+          "speed": 1.2,
+          "texture": "rain_taper"
+        },
+        {
+          "color": "#bed0dc",
+          "count": {
+            "desktop": 100,
+            "minimum": 26,
+            "mobile": 52
+          },
+          "depth": [
+            8,
+            55
+          ],
+          "direction": [
+            0.65,
+            -1
+          ],
+          "fade": [
+            0.12,
+            0.18
+          ],
+          "lifetime": 0.8,
+          "motion": "fall",
+          "opacity": 0.55,
+          "reduced_count": 4,
+          "shape": "streak",
+          "size": [
+            0.047,
+            1.12
+          ],
+          "speed": 1.0,
+          "texture": "rain_taper"
+        },
+        {
+          "color": "#bed1d9",
+          "count": {
+            "desktop": 7,
+            "minimum": 2,
+            "mobile": 4
+          },
+          "depth": [
+            9,
+            48
+          ],
+          "direction": [
+            1,
+            -0.08
+          ],
+          "fade": [
+            0.24,
+            0.24
+          ],
+          "lifetime": 4.5,
+          "motion": "drift",
+          "opacity": 0.16,
+          "reduced_count": 2,
+          "shape": "veil",
+          "size": [
+            4.0,
+            0.6
+          ],
+          "speed": 0.42,
+          "texture": "mist_noise"
+        }
+      ]
+    },
+    "tail": {
+      "event": "weather.tailwind",
+      "layers": [
+        {
+          "color": "#e1e8e5",
+          "count": {
+            "desktop": 5,
+            "minimum": 1,
+            "mobile": 3
+          },
+          "depth": [
+            12,
+            42
+          ],
+          "direction": [
+            1,
+            0.02
+          ],
+          "fade": [
+            0.25,
+            0.25
+          ],
+          "lifetime": 4.2,
+          "motion": "drift",
+          "opacity": 0.09,
+          "reduced_count": 1,
+          "shape": "veil",
+          "size": [
+            2.5,
+            0.22
+          ],
+          "speed": 0.3,
+          "texture": "mist_noise"
+        }
+      ]
+    }
+  },
+  "schema": 1
+}

@@ -1,0 +1,96 @@
+{
+ "id": "standard",
+ "name": "전투기수",
+ "art": {
+  "body": "shield.png",
+  "face": "shield_face_neutral_reference.png",
+  "front_box": [
+   110,
+   10,
+   560,
+   640
+  ]
+ },
+ "frame": 1.12,
+ "landmarks": "auto",
+ "parts": {
+  "collar": {},
+  "tabard": {},
+  "pauldron": {
+   "size": 1.0
+  },
+  "vambrace": {},
+  "greave": {},
+  "tasset": {},
+  "hair": {
+   "locks": false,
+   "beard": 0.8
+  },
+  "cuirass": {
+   "emblem": "lion"
+  },
+  "helmet": {
+   "kind": "kettle"
+  },
+  "weapon": {
+   "kind": "banner"
+  }
+ },
+ "arms": "spear",
+ "motion": {
+  "family": "pole",
+  "strength": 0.9
+ },
+ "palette": {
+  "cloth": [
+   44,
+   50,
+   104
+  ],
+  "cape": [
+   40,
+   46,
+   98
+  ],
+  "hair_ramp": [
+   [
+    10,
+    9,
+    12
+   ],
+   [
+    26,
+    23,
+    28
+   ],
+   [
+    48,
+    43,
+    48
+   ],
+   [
+    78,
+    70,
+    74
+   ],
+   [
+    118,
+    108,
+    110
+   ]
+  ],
+  "hair_dark": [
+   40,
+   32,
+   30
+  ]
+ },
+ "face_shape": {
+  "jaw": 0.97,
+  "wide": 1.03,
+  "nose_wide": 1.15
+ },
+ "cast": {
+  "on": false
+ }
+}

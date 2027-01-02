@@ -1,0 +1,71 @@
+{
+  "schema": "sea-ledger-original-source-art-v1",
+  "platform": "godot",
+  "source_origin": "generated_original",
+  "project_original": true,
+  "target_asset_key": "m_cooper",
+  "source_path": "tools/people/ref/active_garment_bake/roles/m_cooper_reference.png",
+  "source_kind": "active_outfit_role_front_side_rear_reference",
+  "source_sha256": "39eccf9c2bc2ba645f4fb9f855fff199cb81fab7bf3d68be6b3da2ce82f5e8d3",
+  "source_git_blob": "fd2491a4e8c606f7c41e3b8bc6414f031ead4056",
+  "source_bytes": 2073250,
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "png_integrity": {
+    "width": 1536,
+    "height": 1024,
+    "bit_depth": 8,
+    "color_type": 2,
+    "chunks": 4,
+    "idat_bytes": 2051300,
+    "crc_all": true
+  },
+  "source_review": "HOLD_SOURCE_NATIVE_VALIDATION_PENDING",
+  "source_semantics_verified": false,
+  "production_activation": false,
+  "visual_approval": false,
+  "geometry_produced": false,
+  "existing_source_preserved": true,
+  "role_identity": {
+    "sex": "m",
+    "outfit": "cooper",
+    "existing_runtime_path": "assets/people/human_m.glb",
+    "runtime_glb_git_blob": "8c4c5315a13498b591b8ce2ca5f348bae2566304",
+    "existing_selection_origins": [
+      "denmark:job:hammer",
+      "denmark:job:saw",
+      "england:job:hammer",
+      "england:job:saw",
+      "netherlands:job:hammer",
+      "netherlands:job:saw",
+      "ottoman:job:hammer",
+      "portugal:job:hammer",
+      "portugal:job:saw",
+      "venice:job:hammer",
+      "venice:job:saw"
+    ],
+    "current_declared_missing_mesh_material_bindings": [
+      "apron_long:leather",
+      "hose:linen"
+    ],
+    "source_focus": [
+      "apron_long:leather"
+    ],
+    "pinned_route_commit": "c149a106eeac96fb594c09e109da21aaeba64335",
+    "pinned_route_git_blobs": {
+      "scripts/port_folk.gd": "d048774470c56fade37c282000a00e50e0402cc4",
+      "tools/char_design.json": "d990b6294f66046f152002916e42ef05b27e9d0c",
+      "tools/people/active_garment_female_sailor.py": "1e2ca9903adaef09aa10d9c87adde5945d14b7b0",
+      "scripts/human.gd": "598a22203ba62a7398a35046b8e3cb65031cee10"
+    }
+  },
+  "view_layout": {
+    "left": "front",
+    "center": "side",
+    "right": "rear",
+    "side_orientation": "faces_right"
+  },
+  "notes": "Brown worn leather bib apron, straps and linen underlayer coherent across front/profile/rear. Rear cross straps, cap and shoes illustrative only; preserve existing outfit mesh and hat routing. Reference for role-specific garment material/appearance only; head/hair/boots remain existing selectable assets. Creative historically inspired; exact anatomy/metric projection or historical authenticity not proven.",
+  "source_integrity_boundary": "PNG byte hashes, complete chunk CRCs and header checked in source tool; actual generated render visually inspected; no pixel decoder or silhouette metrics claimed after executor lost connection."
+}

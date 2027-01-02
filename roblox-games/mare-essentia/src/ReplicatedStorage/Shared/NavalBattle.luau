@@ -10,17 +10,76 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 -- [모바일 입자 예산] 효과 밀도만 조절한다. 명중·사거리·재사용 대기시간은 변경하지 않는다.
 local MOBILE_VFX = game:GetService("UserInputService").TouchEnabled
 local AssetIds = require(script.Parent:WaitForChild("AssetIds"))
+local OriginEmblems = require(script.Parent:WaitForChild("OriginEmblems"))
 local MobileUI = require(script.Parent:WaitForChild("MobileUI"))
-local CardArt = require(script.Parent:WaitForChild("CardArt")).Art
+local NavalFeel = require(script.Parent:WaitForChild("NavalFeel"))
+local GuiService = game:GetService("GuiService")
+local CardArtModule = require(script.Parent:WaitForChild("CardArt"))
+local CardArt = CardArtModule.Art
 local Pose = require(script.Parent:WaitForChild("Pose"))
 local Sfx = require(script.Parent:WaitForChild("Sfx"))
 local CardTheme = require(script.Parent:WaitForChild("CardTheme"))
 local CardSymbols = require(script.Parent:WaitForChild("CardSymbols"))
 local Combat = require(script.Parent:WaitForChild("Combat"))
+local playNavalSupportShipVFX = require(script.Parent:WaitForChild("NavalSupportShipVFX")).new(RunService, Vector3, CFrame, Color3, Enum, Instance)
 local BossDefs = require(script.Parent:WaitForChild("Bosses"))
 local SeaAreas = require(script.Parent:WaitForChild("SeaAreas"))
+local NavalHullContact = require(script.Parent:WaitForChild("NavalHullContact"))
+local ArenaProps = require(script.Parent:WaitForChild("NavalArenaProps"))
+local NavalWeather = require(script.Parent:WaitForChild("NavalWeather"))
+local VoyageWeather = require(script.Parent:WaitForChild("Voyage"))
 
 local NavalBattle = {}
+NavalBattle.ButtonFx = require(script.Parent:WaitForChild("BattleButtonFx"))
+
+-- A shared shape with the field: primary, near defense/maneuver, special, then outer utility.
+function NavalBattle.combatSlot(viewport, mobile, slot)
+	local compact = mobile and (viewport.X < 520 or viewport.X <= viewport.Y)
+	local short = mobile and not compact and viewport.Y < 330
+	local size = if compact then MobileUI.AttackCompact elseif short then 60 elseif mobile then MobileUI.AttackNormal else 82
+	local x, y = if compact then -112 elseif short then -60 elseif mobile then -66 else -88,
+		if compact then -64 elseif short then -58 elseif mobile then -74 else -88
+	local maneuver = if compact then MobileUI.DodgeCompact elseif short then 52 elseif mobile then MobileUI.DodgeNormal else 70
+	local utility = if compact or short then 44 elseif mobile then 46 else 50
+	local side = math.max(0, math.min(18, -x - math.ceil(maneuver * 0.57) - 5))
+	local upper = y - math.ceil((size + 20) * 0.5 + maneuver * 0.5 + 8)
+	if slot == 1 or slot == 2 then
+		x, y = x + side, upper
+	elseif slot == 3 then
+		x, y = x - 42, upper - math.ceil((maneuver + utility) * 0.5 + 9)
+	end
+	return x, y, compact, short
+end
+
+
+-- Shared field party proportions; on narrow displays the existing center line has its own row.
+local function navalPartyLayout(width, height, hasObjective, count)
+	local compact = width < 720
+	local short = height < 385
+	local narrowTouch = MOBILE_VFX and (width < 520 or width <= height)
+	local scale = if narrowTouch and height < 250 then 0.70 elseif height < 500 then 0.76 else 0.82
+	local x = MobileUI.BattleEdge + math.round(7 * scale)
+	local tileW, tileH = math.round(56 * scale), math.round(80 * scale)
+	local step = math.min(math.round(76 * scale), math.max(tileW + 4, math.floor((width - x - 12) / math.max(count, 1))))
+	local y = if not compact then 14 elseif hasObjective and not short then 114 else 38
+	local captionY = y + tileH + 3
+	local statusY = captionY + 20
+	local adviceY = statusY + 37
+	local partyRight = x + (count - 1) * step + step - 6
+	local tightObjective = compact and short and hasObjective and width < 480
+	local skipNaturalY = if tightObjective then adviceY + 64 else adviceY + 21
+	local skipY = math.min(skipNaturalY, math.max(0, height - 48))
+	return {
+		x = x, y = y, tileW = tileW, tileH = tileH, step = step, captionY = captionY,
+		statusY = statusY, adviceY = adviceY, partyRight = partyRight,
+		hullWidth = if compact then 93 else 110,
+		adviceWidth = math.min(270, math.max(76, (if width < 480 then width * 0.72 else width * 0.40) - x)),
+		-- A very short landscape view cannot move the party below the centered objective.
+		objectiveX = if compact and short and width >= 480 then partyRight + 10 elseif tightObjective and skipY < skipNaturalY then x + 64 else 10,
+		objectiveY = if tightObjective then adviceY + 20 else 68,
+		skipY = skipY,
+	}
+end
 
 local ORIGIN = Vector3.new(6000, 0, 0)
 
@@ -77,15 +136,13 @@ local CARD_STAGE = {
 
 -- [지역별 오브젝트 도판] 등록·승인된 개별 카드 그림을 우선하고, 없는 카드는 기존 도판을 보존한다.
 local function cardArtworkKey(card)
-	if type(card.id) == "string" then
-		-- [유럽 45장 원화] 규격·화풍 검수 미통과 그림은 손패·전투판·확대창에서 모두 감춘다.
-		-- 카드 자체와 능력·저장값은 유지하며, 다른 배경 이미지로 바꾸지 않는다.
-		if string.match(card.id, "^eu_%d%d$") and not CardArt[card.id] then
-			return nil
-		end
-		local individualArt = "CardArt/" .. card.id
-		if AssetIds[individualArt] then return individualArt end
-	end
+	return CardArtModule.battleKey(card and card.id)
+end
+
+-- The regular encounter may show a contextual illustration; a deck face may not.
+local function encounterArtworkKey(card)
+	local key, state = cardArtworkKey(card)
+	if key or state == "held" then return key, state end
 	local spec = CARD_STAGE[card.id] or card.stage
 	if not spec then return CARD_SEA end
 	if spec.newArt and AssetIds[spec.newArt] then return spec.newArt end
@@ -100,7 +157,7 @@ local CARD_DECK = {
 	nw = { ko = "신대륙", en = "New World", color = Color3.fromRGB(104, 173, 216) },
 	af = { ko = "아프리카", en = "Africa", color = Color3.fromRGB(204, 128, 94) },
 	sa = { ko = "남·동남아", en = "South & Southeast Asia", color = Color3.fromRGB(109, 180, 144) },
-	lo = { ko = "전설", en = "Legends", color = Color3.fromRGB(169, 139, 208) },
+	lo = { ko = "중립", en = "Neutral", color = Color3.fromRGB(169, 139, 208) },
 }
 
 -- [지역 카드 프레임] 원화 ID만 조회하고 카드 능력·저장 데이터는 그대로 유지.
@@ -115,6 +172,14 @@ local NEW_LEADER_ART = {
 	saladin = "CardArt/leader_saladin", suleiman = "CardArt/leader_suleiman",
 	rajaraja = "CardArt/leader_rajaraja", mansa = "CardArt/leader_mansa",
 }
+
+function NavalBattle.leaderArtworkKey(id)
+	if type(id) ~= "string" then return nil end
+	local key = NEW_LEADER_ART[id] or ("CardArt/leader_" .. id)
+	if AssetIds[key] then return key end
+	local fallback = LEADER_FACE[id]
+	return if fallback and AssetIds[fallback] then fallback else nil
+end
 
 local PLAYER_SHIP = {
 	caravel = "ship-small", fluyt = "ship-medium",
@@ -231,14 +296,36 @@ local function placeShip(parent, asset, at, length, yaw, tint, assetGroup)
 	local lib = ReplicatedStorage:FindFirstChild("MareAssets")
 	local group = lib and lib:FindFirstChild(assetGroup or "Naval")
 	local tpl = group and group:FindFirstChild(asset)
+	local silhouetteShipId = if not assetGroup then asset:match("^(.-)%-silhouette%-v1$") else nil
+	if silhouetteShipId and ShipDefs.silhouetteModelName(silhouetteShipId, AssetIds, group, false) ~= asset then
+		asset = silhouetteShipId .. "-v5"
+		tpl = group and group:FindFirstChild(asset)
+		silhouetteShipId = nil
+	end
 	-- [등록된 36척 V5] 원본 로딩이 지연되면 이전 실제 선체를 사용하고, 흰 도형 임시배로 바꾸지 않는다.
-	local v5ShipId = string.match(asset, "^(.-)%-v5%-mobile$") or string.match(asset, "^(.-)%-v5$")
+	local refitShipId = string.match(asset:gsub("%-mobile$", ""), "^([%w_]+)%-refit%-[%w_]+%-p[0-3]$")
+	local v5ShipId = string.match(asset, "^(.-)%-v5%-mobile$") or string.match(asset, "^(.-)%-v5$") or refitShipId
 	if v5ShipId and not (tpl and tpl:IsA("Model")) then
-		if string.find(asset, "-mobile", 1, true) then
-			tpl = group and group:FindFirstChild(v5ShipId .. "-v5")
+		if refitShipId then
+			local fullName, mobileName = v5ShipId .. "-v5", v5ShipId .. "-v5-mobile"
+			local preferMobile = Pose.visualTier() <= 2
+			local first, second = if preferMobile then mobileName else fullName, if preferMobile then fullName else mobileName
+			tpl = group and AssetIds["Naval/" .. first] and group:FindFirstChild(first)
+			if not (tpl and tpl:IsA("Model")) then
+				tpl = group and AssetIds["Naval/" .. second] and group:FindFirstChild(second)
+			end
+		else
+			-- 같은 함종의 일반판/경량판을 양방향으로 복구한다. 다른 배를 먼저 고르지 않는다.
+			local alternate = if asset == v5ShipId .. "-v5-mobile" then v5ShipId .. "-v5" else v5ShipId .. "-v5-mobile"
+			tpl = group and AssetIds["Naval/" .. alternate] and group:FindFirstChild(alternate)
 		end
 		if not (tpl and tpl:IsA("Model")) then
-			tpl = group and group:FindFirstChild(PLAYER_SHIP[v5ShipId] or "ship-medium")
+			local custom = v5ShipId .. "-custom"
+			tpl = group and AssetIds["Naval/" .. custom] and group:FindFirstChild(custom)
+		end
+		if not (tpl and tpl:IsA("Model")) then
+			local fallback = CUSTOM_SHIP_FALLBACK[v5ShipId] or PLAYER_SHIP[v5ShipId] or "ship-medium"
+			tpl = group and group:FindFirstChild(fallback)
 		end
 		if not (tpl and tpl:IsA("Model")) then
 			tpl = group and group:FindFirstChild("ship-medium")
@@ -274,7 +361,9 @@ local function placeShip(parent, asset, at, length, yaw, tint, assetGroup)
 	if tpl and tpl:IsA("Model") then
 		local m = tpl:Clone()
 		-- V5 제작기의 실제 부위_재질 이름과 원본 팔레트로만 유실된 재질을 복원한다.
-		local sourceShipId = tpl.Name:match("^(.-)%-v5%-mobile$") or tpl.Name:match("^(.-)%-v5$")
+		local selectedRefit = refitShipId and tpl.Name == asset and AssetIds["Naval/" .. asset]
+		if selectedRefit then m:SetAttribute("MareShipRefitModel", asset) end
+		local sourceShipId = tpl.Name:match("^(.-)%-v5%-mobile$") or tpl.Name:match("^(.-)%-v5$") or (if selectedRefit then refitShipId else nil)
 		local sourcePrefix = if sourceShipId then sourceShipId:lower() .. "_" else nil
 		local sourceMaterials = if sourcePrefix then {
 			iron = { Enum.Material.Metal, Color3.fromRGB(67, 76, 81) },
@@ -330,8 +419,8 @@ local function placeShip(parent, asset, at, length, yaw, tint, assetGroup)
 				end
 				local low = math.min(d.Color.R, d.Color.G, d.Color.B)
 				local high = math.max(d.Color.R, d.Color.G, d.Color.B)
-				if not textured and d.Transparency < 0.95 and low >= 0.35 and high - low <= 0.10
-					and (d.Material == Enum.Material.Plastic or d.Material == Enum.Material.SmoothPlastic) then
+				if not selectedRefit and not textured and d.Transparency < 0.95 and low >= 0.35 and high - low <= 0.10
+					and not silhouetteShipId and (d.Material == Enum.Material.Plastic or d.Material == Enum.Material.SmoothPlastic) then
 					local role = d.Name:lower()
 					local sourceName = role
 					if sourcePrefix and sourceName:sub(1, #sourcePrefix) ~= sourcePrefix and d.Parent then
@@ -395,6 +484,7 @@ local function placeShip(parent, asset, at, length, yaw, tint, assetGroup)
 			return m
 		end
 		m:Destroy()
+		if silhouetteShipId then return placeShip(parent, silhouetteShipId .. "-v5", at, length, yaw, tint, assetGroup) end
 	end
 	if assetGroup then
 		-- 요새와 괴물은 등록 원본만 사용한다. 로딩 실패를 가짜 배/도형으로 숨기지 않는다.
@@ -452,7 +542,139 @@ end
 -- 맞는 순서와 피해량은 서버가 계산한 전투 기록을 따르므로 결과는 서버 판정과 같다.
 NavalBattle.cardArtworkKey = cardArtworkKey
 
+-- Only the accepted scene's already-revealed objective may be shown. Later waves,
+-- generic requests, and unconfirmed entries deliberately have no intro.
+function NavalBattle.objectiveIntroName(action, payload, result)
+	if action ~= "WarStart" or type(payload) ~= "table" or type(result) ~= "table" or result.ok ~= true then return nil end
+	local view = result.view
+	if type(view) ~= "table" or type(view.war) ~= "table" or type(view.player) ~= "table" then return nil end
+	local w, b = view.war, view.lastBattle
+	local questId = if w.id == "war_ch2" and view.player.portId == "ragusa" then "ch2_3"
+		elseif w.id == "war_ch4" and view.player.portId == "nagasaki" then "ch4_3" else nil
+	if not questId or payload.id ~= w.id or (payload.questId ~= nil and payload.questId ~= questId)
+		or w.wave ~= 1 or w.next ~= false or w.captureRequired ~= false then return nil end
+	if type(b) ~= "table" or b.pending ~= true or b.enemyKind ~= nil or b.enemyShipId ~= nil
+		or type(b.enemy) ~= "string" or b.enemy == "" or b.enemy ~= w.currentTarget
+		or type(b.sim) ~= "table" or type(b.sim.foe) ~= "table" or b.sim.foe.name ~= b.enemy then return nil end
+	return b.enemy
+end
+
+local function navalFollowView(me, foe, f)
+	local sep = foe.pos - me.pos
+	local dist = sep.Magnitude
+	local focus = ORIGIN + me.pos + sep * 0.5 + Vector3.new(0, 4, 0)
+	local side = Vector3.new(-f.Z, 0, f.X)
+	local length = math.max(me.length, foe.length)
+	local distance = math.clamp(length * 1.7 + dist * 0.52, if MOBILE_VFX then 108 else 116, 340)
+	local eye = ORIGIN + me.pos - f * distance + side * math.min(25, 13 + dist * 0.055)
+		+ Vector3.new(0, math.clamp(length * 0.68 + dist * 0.09, 36, 86), 0)
+	return eye, focus
+end
+
+-- Never derive a first-person camera from an arbitrary pivot or a named deck-looking decoration.
+-- Import can opt in only with an exact approved hull and one physically supported eye attachment.
+local function verifiedNavalDeck(scene, model)
+	if model.Parent ~= scene or model:GetAttribute("MareNavalDeckViewVerified") ~= true
+		or (tonumber(AssetIds["Naval/" .. model.Name]) or 0) <= 0 then return nil end
+	local eye
+	for _, node in model:GetDescendants() do
+		if node.Name == "MareNavalDeckEye" then
+			if eye or not node:IsA("Attachment") then return nil end
+			eye = node
+		end
+	end
+	if not eye then return nil end
+	local deck = eye.Parent
+	if not deck or not deck:IsA("BasePart") or not deck.Anchored
+		or deck:GetAttribute("MareNavalWalkDeck") ~= true or deck.Transparency >= 0.95 then return nil end
+	local mesh = deck:FindFirstChildOfClass("SpecialMesh")
+	if not ((deck:IsA("MeshPart") and deck.MeshId ~= "")
+		or (mesh and mesh.MeshType == Enum.MeshType.FileMesh and mesh.MeshId ~= "")) then return nil end
+	local p = eye.Position
+	local h = deck.Size * 0.5
+	if not (math.abs(p.X) <= h.X - 0.15 and math.abs(p.Z) <= h.Z - 0.15
+		and p.Y >= h.Y + 0.8 and p.Y <= h.Y + 7) then return nil end
+	return eye
+end
+
+local function navalDeckFrame(scene, ship, eye, heading)
+	if not eye or not eye.Parent or not eye:IsDescendantOf(ship) or ship.Parent ~= scene then return nil end
+	local deck = eye.Parent
+	if not deck:IsA("BasePart") or not deck.Anchored or deck.Transparency >= 0.95
+		or deck.LocalTransparencyModifier >= 0.95 then return nil end
+	local frame = eye.WorldCFrame
+	local p, look = frame.Position, frame.LookVector
+	local aim = Vector3.new(look.X, 0, look.Z)
+	if not (p.Y > ORIGIN.Y + 1.2 and aim.Magnitude >= 0.6 and aim.Unit:Dot(heading) >= 0.70) then return nil end
+	return CFrame.lookAt(p, p + aim.Unit)
+end
+
+local function nextNavalCamera(mode, firstAvailable)
+	if mode == "first" then return "third" end
+	if mode == "third" then return "far" end
+	return if firstAvailable then "first" else "third"
+end
+
+local NAVAL_VIEW_TEXT = { first = "1인칭", third = "3인칭", far = "원거리" }
+
+local function objectiveShipPart(scene, model)
+	-- These two episodes already render this exact registered asset for wave one.
+	-- Never present a temporary hull, escort, unrelated ship or invisible pivot.
+	if model.Parent ~= scene or model.Name ~= "ship-pirate-medium"
+		or not AssetIds["Naval/ship-pirate-medium"] then return nil end
+	local best, bestSize = nil, 0
+	for _, p in model:GetDescendants() do
+		if p:IsA("BasePart") and p.Anchored and p.Transparency < 0.95 and p.LocalTransparencyModifier < 0.95 then
+			local mesh = p:FindFirstChildOfClass("SpecialMesh")
+			if (p:IsA("MeshPart") and p.MeshId ~= "") or (mesh and mesh.MeshType == Enum.MeshType.FileMesh and mesh.MeshId ~= "") then
+				local size = p.Size.X * p.Size.Y * p.Size.Z
+				if size > bestSize then best, bestSize = p, size end
+			end
+		end
+	end
+	return best
+end
+
+local function playObjectiveIntro(scene, player, me, foe, title)
+	local driver = script.Parent:FindFirstChild("MapObjectiveReveal")
+	local cam = workspace.CurrentCamera
+	if not driver or not cam then return end
+	local target = objectiveShipPart(scene, foe.model)
+	if not target then return end
+	local character = player.Character
+	local function cancelled()
+		return scene.Parent ~= workspace or workspace.CurrentCamera ~= cam or player.Character ~= character
+			or not target:IsDescendantOf(scene)
+	end
+	local function restore()
+		if scene.Parent ~= workspace or workspace.CurrentCamera ~= cam then return end
+		local eye, focus = navalFollowView(me, foe, Vector3.new(math.cos(me.theta), 0, math.sin(me.theta)))
+		cam.CameraType = Enum.CameraType.Scriptable
+		cam.CFrame = CFrame.lookAt(eye, focus)
+	end
+	-- The shared driver owns the optional shot and its cleanup; absence or a
+	-- presentation fault is not a combat error. No extra audio is introduced.
+	pcall(function()
+		if cancelled() then return end
+		require(driver).using({
+			workspace = workspace, Vector3 = Vector3, CFrame = CFrame, Enum = Enum, Instance = Instance,
+			Color3 = Color3, RaycastParams = RaycastParams, RunService = RunService,
+			UserInputService = game:GetService("UserInputService"), GuiService = game:GetService("GuiService"),
+		}).play({
+			scene = scene, target = target, title = title, camera = cam, player = player,
+			approachFrom = me.model:GetPivot().Position, frameDistance = math.clamp(foe.length * 1.2, 36, 64),
+			cancelled = cancelled, restoreCamera = restore,
+		})
+	end)
+end
+
 function NavalBattle.play(opts)
+	-- The held at-sea Umibozu challenge cannot become a generic ship or fake creature.
+	if opts.nativeSeaLegend == "umibozu" then
+		local rule = require(script.Parent:WaitForChild("SeaLegendEncounter"))
+		local animator = require(script.Parent:WaitForChild("AnimalAnimator"))
+		if not rule.bind(rule.source(ReplicatedStorage:FindFirstChild("MareAssets")), AssetIds, animator) then return false end
+	end
 	-- 일반 해전은 함선 조종·포격·백병전만 실행한다. 카드는 주점의 카드 전용 대결에서만 사용한다.
 	if not opts.cardOnly then opts.card = nil end
 	local player = Players.LocalPlayer
@@ -463,6 +685,25 @@ function NavalBattle.play(opts)
 	local folder = Instance.new("Folder")
 	folder.Name = "BattleScene"
 	folder.Parent = workspace
+	local cameraView = { mode = "third" }
+	if not opts.cardOnly then
+		-- Snapshot before the optional intro can take ownership of the world camera.
+		local c = workspace.CurrentCamera
+		if c then
+			cameraView.original = { camera = c, frame = c.CFrame, focus = c.Focus, fov = c.FieldOfView,
+				cameraType = c.CameraType, subject = c.CameraSubject }
+		end
+		folder.Destroying:Connect(function()
+			local original = cameraView.original
+			local live = workspace.CurrentCamera
+			if cameraView.changed and original and live == original.camera
+				and live.CameraType == Enum.CameraType.Scriptable and live.CFrame == cameraView.lastFrame then
+				if original.subject and original.subject.Parent then live.CameraSubject = original.subject end
+				live.CFrame, live.Focus, live.FieldOfView = original.frame, original.focus, original.fov
+				live.CameraType = original.cameraType
+			end
+		end)
+	end
 
 	-- 해전 전용 파도·바람·폭풍 환경음. 포격을 가리지 않도록 배경 음량을 낮춘다.
 	local weather = string.lower(tostring(opts.weatherName or ""))
@@ -471,26 +712,23 @@ function NavalBattle.play(opts)
 		or string.find(weather, "폭우", 1, true) ~= nil
 		or string.find(weather, "storm", 1, true) ~= nil
 		or string.find(weather, "squall", 1, true) ~= nil
-	Sfx.ambient(if roughSeas then { "sfx_ambience_storm", "sfx_waves" } else { "sfx_waves", "sfx_wind" }, 0.55)
+	if not opts.cardOnly then
+		Sfx.ambient(if roughSeas then { "sfx_ambience_storm", "sfx_waves" } else { "sfx_waves", "sfx_wind" }, 0.55)
+	end
 
 	-- [해상전투 배경] 유리판처럼 비치는 가짜 수면을 제거하고 기존 항해 장면의 수면 재질로 통일한다.
-	local sea = part(folder, Vector3.new(2600, 2, 2600), CFrame.new(ORIGIN + Vector3.new(0, -1, 0)), Color3.fromRGB(34, 112, 156), Enum.Material.SmoothPlastic)
-	sea.Name = "NavalSeaSurface"
-	sea.Transparency = 0
-	sea.Reflectance = 0.06
-	sea.CastShadow = false
-	if opts.cardOnly then
-		-- 주점 카드 대결: 바다가 아니라 나무 탁자 위에서 한다 (배는 숨기고 그 자리에 탁자 판을 깐다)
-		sea.Material = Enum.Material.Wood
-		sea.Color = Color3.fromRGB(58, 40, 26)
+	local sea = if opts.cardOnly then nil else part(folder, Vector3.new(2600, 2, 2600), CFrame.new(ORIGIN + Vector3.new(0, -1, 0)), Color3.fromRGB(34, 112, 156), Enum.Material.SmoothPlastic)
+	if sea then
+		sea.Name = "NavalSeaSurface"
 		sea.Transparency = 0
-		sea.Reflectance = 0
+		sea.Reflectance = 0.06
+		sea.CastShadow = false
 	end
 
 
 	-- [16해역 통합 연출] 위치·기상·교전 정보에 따라 배경을 고른다. 실제 전투·저장·포격 수치는 건드리지 않는다.
 	-- [모바일] 등록된 지형 메시를 우선 재사용하고, 원경·입자·수면 갱신만 경량화한다.
-	if not opts.cardOnly then
+	if sea then
 		-- [실제 입체 수면] 기존 항해와 같은 Roblox Terrain 물 재질을 해전 좌표에 생성한다.
 		-- 물결은 엔진이 움직이므로 프레임마다 파츠를 복제하지 않는다. 기존 평면은 깊은 해저 백업으로만 남긴다.
 		local oceanTerrain = workspace.Terrain
@@ -581,12 +819,8 @@ function NavalBattle.play(opts)
 		end
 		-- [해역 시간대] 매 전투마다 낮·밤이 무작위로 바뀌지 않고 해역 분위기를 따른다.
 		local phase = "day"
-		local mode = if roughSeas then "storm"
-			elseif string.find(weather, "안개", 1, true) or string.find(weather, "fog", 1, true) then "fog"
-			elseif opts.weatherId == "rain" or string.find(weather, "비", 1, true) or string.find(weather, "rain", 1, true) then "rain"
-			elseif opts.weatherId == "clear" or opts.weatherId == "tail" or opts.weatherId == "head" or opts.weatherId == "calm" then "clear"
-			elseif string.find(weather, "맑", 1, true) or string.find(weather, "clear", 1, true) then "clear"
-			elseif sceneSeed % 3 == 0 then "rain" else "clear"
+		local weatherProfile, weatherSource = NavalWeather.select(opts, VoyageWeather.season, nil)
+		local mode = weatherProfile.mode
 		local coastIndex = regions[sceneSeed % #regions + 1]
 		-- [해역 지시서] 해전·항해에서 같은 항구→해역 정본을 참조한다.
 		local briefSea = SeaAreas.seaOf(opts.portId)
@@ -637,15 +871,15 @@ function NavalBattle.play(opts)
 		-- [해역 고유 정체성] 지중해는 노을, 야간 해역은 달빛, 유령 해역은 해무를 반드시 유지한다.
 		if coast.id == "mediterranean" or coast.id == "gold_coast" then phase = "sunset"
 		elseif coast.id == "moonlight" or coast.id == "ghost" then phase = "night" end
-		if not opts.weatherId then
-			if coast.id == "ghost" then mode = "fog"
-			elseif coast.id == "atlantic_storm" or coast.id == "cape" then mode = "storm" end
-		end
+		weatherProfile, weatherSource = NavalWeather.select(opts, VoyageWeather.season, coast.id)
+		mode = weatherProfile.mode
 		-- 실제 항구에서 출전할 때는 지역 색상과 현재 시각을 분리한다.
 		if type(opts.clockTime) == "number" and opts.clockTime >= 0 and opts.clockTime < 24 then
 			phase = if opts.clockTime < 5 or opts.clockTime >= 20 then "night"
 				elseif opts.clockTime < 8 then "dawn" elseif opts.clockTime < 17 then "day" else "sunset"
 		end
+		-- 실물 확인을 통과한 전설의 장면만 야간으로 보인다. 해역과 예보는 위에서 계산했다.
+		if opts.nativeSeaLegend == "umibozu" then phase = "night" end
 		if mode == "storm" and not roughSeas then
 			Sfx.ambient({ "sfx_ambience_storm", "sfx_waves" }, 0.55)
 		end
@@ -657,8 +891,8 @@ function NavalBattle.play(opts)
 				oceanTerrain.WaterColor = sea.Color
 				oceanTerrain.WaterTransparency = if mode == "fog" then 0.42 else 0.28
 				oceanTerrain.WaterReflectance = if phase == "night" then 0.08 else 0.15
-				oceanTerrain.WaterWaveSize = if mode == "storm" then 0.85 elseif mode == "rain" then 0.48 else 0.28
-				oceanTerrain.WaterWaveSpeed = if mode == "storm" then 17 elseif mode == "rain" then 12 else 8
+				oceanTerrain.WaterWaveSize = weatherProfile.waveSize
+				oceanTerrain.WaterWaveSpeed = weatherProfile.waveSpeed
 			end)
 		end
 		folder:SetAttribute("NavalEnvironment", coast.id)
@@ -666,11 +900,15 @@ function NavalBattle.play(opts)
 		folder:SetAttribute("NavalEnvironmentCount", #coasts)
 		folder:SetAttribute("NavalTimePhase", phase)
 		folder:SetAttribute("NavalWeatherMode", mode)
+		folder:SetAttribute("NavalWeatherSource", weatherSource)
+		folder:SetAttribute("NavalWeatherNotice", weatherProfile.notice)
 		local palette = if phase == "night" then Color3.fromRGB(78, 99, 149)
 			elseif phase == "dawn" then Color3.fromRGB(178, 199, 232)
 			elseif phase == "sunset" then Color3.fromRGB(255, 190, 142) else Color3.fromRGB(210, 235, 249)
 		local skyColor = coast.sky:Lerp(palette, if phase == "night" then 0.60 else 0.32)
+		if mode == "snow" then skyColor = skyColor:Lerp(Color3.fromRGB(130, 157, 194), 0.23) end
 		local cloudColor = if mode == "storm" then Color3.fromRGB(70, 78, 99)
+			elseif mode == "snow" then Color3.fromRGB(133, 153, 183)
 			elseif phase == "night" then Color3.fromRGB(110, 124, 157)
 			elseif phase == "dawn" then Color3.fromRGB(192, 192, 223)
 			elseif phase == "sunset" then Color3.fromRGB(230, 171, 146) else Color3.fromRGB(233, 232, 220)
@@ -686,9 +924,10 @@ function NavalBattle.play(opts)
 		lighting.ShadowSoftness = if mode == "storm" or mode == "fog" then 0.48 else 0.30
 		lighting.ClockTime = if type(opts.clockTime) == "number" and opts.clockTime >= 0 and opts.clockTime < 24 then opts.clockTime
 			elseif phase == "night" then 21.15 elseif phase == "sunset" then 17.45 else 11.8
+		if opts.nativeSeaLegend == "umibozu" then lighting.ClockTime = 22 end
 		lighting.FogColor = skyColor
-		lighting.FogStart = if mode == "fog" then 340 elseif mode == "storm" then 460 else 690
-		lighting.FogEnd = if mode == "fog" then 950 elseif mode == "storm" then 1250 else 1900
+		-- Keep the dense horizon beyond the gameplay cues; the active Atmosphere uses the bounded profile below.
+		lighting.FogStart, lighting.FogEnd = weatherProfile.fogStart, weatherProfile.fogEnd
 		lighting.OutdoorAmbient = if phase == "night" then Color3.fromRGB(205, 216, 232)
 			elseif mode == "storm" then Color3.fromRGB(101, 117, 130)
 			elseif phase == "dawn" then Color3.fromRGB(121, 144, 177)
@@ -709,9 +948,9 @@ function NavalBattle.play(opts)
 		atmosphere.Decay = if phase == "sunset" then Color3.fromRGB(216, 153, 120)
 			elseif phase == "night" then Color3.fromRGB(90, 125, 170)
 			else coast.sky:Lerp(Color3.fromRGB(113, 154, 186), if mode == "storm" then 0.24 else 0.39)
-		atmosphere.Density = if mode == "fog" then 0.32 elseif mode == "storm" then 0.28 else 0.18
-		atmosphere.Offset = if mode == "fog" then 0.05 else 0.22
-		atmosphere.Haze = if mode == "fog" then 2.0 elseif mode == "storm" then 1.6 else 0.70
+		atmosphere.Density = weatherProfile.density
+		atmosphere.Offset = weatherProfile.offset
+		atmosphere.Haze = weatherProfile.haze
 		atmosphere.Glare = if mode == "storm" or phase == "night" then 0 else 0.22
 		if not originalAtmosphere then atmosphere.Parent = lighting end
 		local terrain = workspace.Terrain
@@ -722,9 +961,9 @@ function NavalBattle.play(opts)
 		} else nil
 		if not originalClouds then clouds.Name = "NavalWeatherClouds" end
 		clouds.Color = cloudColor
-		clouds.Cover = if mode == "storm" then 0.77 elseif mode == "fog" then 0.56
+		clouds.Cover = if mode == "storm" then 0.77 elseif mode == "snow" then 0.70 elseif mode == "fog" then 0.56
 			elseif mode == "rain" then 0.62 elseif phase == "night" then 0.34 else 0.22
-		clouds.Density = if mode == "storm" then 0.74 elseif mode == "rain" then 0.53 else 0.38
+		clouds.Density = if mode == "storm" then 0.74 elseif mode == "snow" then 0.60 elseif mode == "rain" then 0.53 else 0.38
 		if not originalClouds then clouds.Parent = terrain end
 		local bloom = Instance.new("BloomEffect")
 		bloom.Name = "NavalSeaGlow"
@@ -816,9 +1055,15 @@ function NavalBattle.play(opts)
 		end
 		folder:SetAttribute("NavalCoastFoamSources", coastFoamCount)
 		local weatherNodes = {}
-		if mode == "rain" or mode == "storm" or (not opts.weatherId and (coast.id == "north_sea" or coast.id == "arctic")) then
-			local snowfall = coast.id == "arctic" or (not opts.weatherId and coast.id == "north_sea")
-			-- [기상 입자] 등록된 엔진 기본 입자만 사용. 터치 기기에서는 발생률 제한.
+		local weatherEnv = {
+			api={Instance=Instance, Vector3=Vector3, CFrame=CFrame, Color3=Color3, ColorSequence=ColorSequence,
+				NumberSequence=NumberSequence, NumberSequenceKeypoint=NumberSequenceKeypoint},
+			gui=game:GetService("GuiService"),
+			storm=if mode == "storm" then NavalWeather.newLightning(sceneSeed) else nil,
+		}
+		if weatherProfile.precip then
+			local snowfall = weatherProfile.precip == "snow"
+			-- [기상 입자] 같은 입자와 두/네 개 소스만 유지. 눈보라는 수평 흩날림으로 비와 구별한다.
 			for i = 1, (if MOBILE_VFX then 2 else 4) do
 				local source = Instance.new("Attachment")
 				source.Name = "NavalWeatherEmitter"
@@ -828,17 +1073,25 @@ function NavalBattle.play(opts)
 				local rain = Instance.new("ParticleEmitter")
 				rain.Texture = "rbxasset://textures/particles/sparkles_main.dds"
 				rain.EmissionDirection = Enum.NormalId.Bottom
-				rain.SpreadAngle = Vector2.new(73, 73)
-				rain.Speed = if snowfall then NumberRange.new(7, 13)
+				rain.SpreadAngle = if snowfall then Vector2.new(31, 28) else Vector2.new(48, 48)
+				rain.LockedToPart = false
+				if snowfall then
+					local angle = math.rad(tonumber(opts.windAngle) or 0)
+					rain.Acceleration = Vector3.new(math.cos(angle)*17, -2, math.sin(angle)*17)
+					rain.Drag = 0.4
+				end
+				rain.Speed = if snowfall then NumberRange.new(8, 14)
 					else NumberRange.new(if mode == "storm" then 66 else 45, if mode == "storm" then 84 else 59)
 				rain.Lifetime = if snowfall then NumberRange.new(3, 5) else NumberRange.new(1.4, 1.9)
 				rain.Size = NumberSequence.new(if snowfall then 0.38 else 0.22)
 				rain.Transparency = NumberSequence.new(0.40, 0.90)
 				rain.Color = ColorSequence.new(if snowfall then Color3.fromRGB(237, 246, 255) else Color3.fromRGB(176, 216, 231))
-				rain.Rate = if snowfall then (if MOBILE_VFX then 18 else 42) else (if MOBILE_VFX then 26 else 72)
+				rain.Rate = if snowfall then (if MOBILE_VFX then 16 else 34)
+					elseif mode == "storm" then (if MOBILE_VFX then 26 else 62) else (if MOBILE_VFX then 14 else 36)
 				rain.Parent = source
 			end
 		end
+		weatherEnv.precipFocus = NavalWeather.followPrecip(weatherNodes, nil, workspace.CurrentCamera, weatherEnv.api)
 		-- [해무/특수 해역] 안개는 Atmosphere가 처리한다.
 		-- 원형 빙산·네온 화산구·네모 등대는 실물 모델이 없어 새로 만들지 않는다.
 		if coast.id == "volcanic" then
@@ -887,6 +1140,25 @@ function NavalBattle.play(opts)
 		folder:SetAttribute("NavalDepthCoastCount", 0)
 		task.delay(1.0, function()
 			if not folder.Parent then return end
+			-- Approved regional meshes may arrive after the initial scene opens.
+			-- Wait only for the exact registered layers, then keep the existing fallback.
+			if briefSea then
+				local deadline = os.clock() + 4
+				while folder.Parent do
+					local assets = ReplicatedStorage:FindFirstChild("MareAssets")
+					local naval = assets and assets:FindFirstChild("Naval")
+					local waiting = false
+					for _, band in { "near", "mid", "far" } do
+						local key = "sea_" .. briefSea .. "_" .. band
+						local model = naval and naval:FindFirstChild(key)
+						if AssetIds["Naval/" .. key] and not (model and model:IsA("Model")
+							and model:FindFirstChildWhichIsA("BasePart", true)) then waiting = true; break end
+					end
+					if not waiting or os.clock() >= deadline then break end
+					task.wait(0.2)
+				end
+			end
+			if not folder.Parent then return end
 			local lib = ReplicatedStorage:FindFirstChild("MareAssets")
 			-- Terrain이 비어 있어도 승인 Naval 전용 배경은 독립적으로 로드한다.
 			if not lib then return end
@@ -908,8 +1180,8 @@ function NavalBattle.play(opts)
 			-- 전투 수치와 충돌을 바꾸지 않고, 실제 복제에 성공한 층만 별도 기록한다.
 			if briefSea then
 				for _, layer in {
-					{ "near", 14, 105, -40 },
-					{ "mid", 64, -310, -95 },
+					{ "near", 18, 105, -40 },
+					{ "mid", if MOBILE_VFX then 90 else 120, -310, -95 },
 					{ "far", if MOBILE_VFX then 350 else 500, 0, if MOBILE_VFX then -475 else -620 },
 				} do
 					local asset = "sea_" .. briefSea .. "_" .. layer[1]
@@ -945,9 +1217,13 @@ function NavalBattle.play(opts)
 									if (child:IsA("Decal") or child:IsA("Texture")) and child.Texture ~= "" then specialMap = true; break end
 								end
 								if not specialMap and node.Transparency < 0.95 then
+									-- 전용 지역 원본은 수입기 기본 회색만 복구하고 실제 원색은 유지한다.
 									local low = math.min(node.Color.R, node.Color.G, node.Color.B)
 									local high = math.max(node.Color.R, node.Color.G, node.Color.B)
-									if low >= 0.35 and high - low <= 0.10 and (node.Material == Enum.Material.Plastic or node.Material == Enum.Material.SmoothPlastic) then
+									local defaultGray = math.abs(node.Color.R - 163 / 255) <= 1 / 255
+										and math.abs(node.Color.G - 162 / 255) <= 1 / 255 and math.abs(node.Color.B - 165 / 255) <= 1 / 255
+									if (if briefBand then defaultGray else low >= 0.35 and high - low <= 0.10)
+										and (node.Material == Enum.Material.Plastic or node.Material == Enum.Material.SmoothPlastic) then
 										local role = node.Name:lower()
 										if role:find("trunk", 1, true) or role:find("bark", 1, true) or role:find("branch", 1, true) then
 											node.Material, node.Color = Enum.Material.Wood, Color3.fromRGB(116, 83, 53)
@@ -961,7 +1237,7 @@ function NavalBattle.play(opts)
 											node.Material, node.Color = Enum.Material.Rock, Color3.fromRGB(137, 126, 105)
 										end
 									end
-									if farShore then node.Color = node.Color:Lerp(skyColor, if mode == "fog" then 0.34 else 0.22) end
+									if farShore and not briefBand then node.Color = node.Color:Lerp(skyColor, if mode == "fog" then 0.34 else 0.22) end
 								end
 							end
 						end
@@ -975,7 +1251,10 @@ function NavalBattle.play(opts)
 						model:ScaleTo(model:GetScale() * spec[2] * (if farShore and not briefBand then 0.82 else 1) / math.max(dims.X, dims.Z, 0.01))
 						local box, ext = model:GetBoundingBox()
 						local bottom = box.Position - Vector3.new(0, ext.Y * 0.5, 0)
-						local target = ORIGIN + Vector3.new(spec[3] * depthDistance, 0, spec[4] * depthDistance)
+						-- 먼 해안 원본은 수면 경계 안에서 배경 깊이를 유지한다.
+						local maxCenter = math.max(0, oceanSpan * 0.5 - ext.Z * 0.5 - 4)
+						local z = if briefBand == "FAR" then math.clamp(spec[4] * depthDistance, -maxCenter, maxCenter) else spec[4] * depthDistance
+						local target = ORIGIN + Vector3.new(spec[3] * depthDistance, 0, z)
 						model:PivotTo(CFrame.new(target - bottom) * model:GetPivot())
 					end)
 					if not ok then model:Destroy()
@@ -1055,6 +1334,7 @@ function NavalBattle.play(opts)
 			tickSum = 0
 			local quality = Pose.visualTier()
 			local scale = Pose.visualScale()
+			weatherEnv.precipFocus = NavalWeather.followPrecip(weatherNodes, weatherEnv.precipFocus, workspace.CurrentCamera, weatherEnv.api)
 			bloom.Enabled = quality >= 3
 			bloom.Intensity = 0.19 * scale
 			sunRays.Intensity = if mode == "storm" or phase == "night" then 0 else daylightMix * 0.07 * scale
@@ -1092,6 +1372,7 @@ function NavalBattle.play(opts)
 					:Lerp(Color3.fromRGB(178, 199, 232), dawn * 0.65)
 					:Lerp(Color3.fromRGB(255, 190, 142), dusk * 0.65)
 				skyColor = coast.sky:Lerp(horizon, 0.60 - daylight * 0.28)
+				if mode == "snow" then skyColor = skyColor:Lerp(Color3.fromRGB(130, 157, 194), 0.23) end
 				lighting.FogColor = skyColor
 				lighting.OutdoorAmbient = Color3.fromRGB(205, 216, 232):Lerp(
 					if mode == "storm" then Color3.fromRGB(101, 117, 130) else Color3.fromRGB(153, 174, 184), daylight)
@@ -1102,6 +1383,7 @@ function NavalBattle.play(opts)
 					:Lerp(Color3.fromRGB(216, 153, 120), dusk * 0.65)
 				atmosphere.Glare = if mode == "storm" then 0 else daylight * 0.22
 				clouds.Color = if mode == "storm" then Color3.fromRGB(70, 78, 99)
+					elseif mode == "snow" then Color3.fromRGB(115, 136, 170):Lerp(Color3.fromRGB(154, 172, 202), daylight)
 					else Color3.fromRGB(110, 124, 157):Lerp(Color3.fromRGB(233, 232, 220), daylight)
 						:Lerp(Color3.fromRGB(192, 192, 223), dawn * 0.65):Lerp(Color3.fromRGB(230, 171, 146), dusk * 0.65)
 				sunRays.Intensity = if mode == "storm" then 0 else daylight * 0.07 * scale
@@ -1130,13 +1412,18 @@ function NavalBattle.play(opts)
 					end
 				end
 			end
-			-- [날씨 갱신] 동일한 물 색과 번개 밝기는 다시 기록하지 않는다.
+			-- [날씨 갱신] 번개는 가시거리 밖의 단발 배경 효과로만 처리한다.
 			local waterColor = coast.water:Lerp(foamColor,
 				0.035 + math.sin(elapsed * (if mode == "storm" then 1.5 else 0.6)) * 0.012)
 			if sea.Color ~= waterColor then sea.Color = waterColor end
-			if mode == "storm" then
-				local flash = math.sin(elapsed * 0.47 + sceneSeed) > 0.994
-				local brightness = 0.20 - 0.175 * daylightMix + (if flash then 0.18 else 0)
+			if weatherEnv.storm then
+				local reduced = weatherEnv.gui.ReducedMotionEnabled
+				local pulse, serial = NavalWeather.stepLightning(weatherEnv.storm, elapsed, not reduced and quality >= 2)
+				if pulse > 0 and not weatherEnv.lightning and workspace.CurrentCamera then
+					weatherEnv.lightning = NavalWeather.makeLightning(folder, weatherEnv.api, MOBILE_VFX)
+				end
+				if weatherEnv.lightning then weatherEnv.lightning:show(pulse, serial, workspace.CurrentCamera) end
+				local brightness = 0.20 - 0.175 * daylightMix
 				if colorGrade.Brightness ~= brightness then colorGrade.Brightness = brightness end
 			end
 		end)
@@ -1174,12 +1461,30 @@ function NavalBattle.play(opts)
 	end)
 	-- [36척 해전 실물] 선박 구매·저장 ID를 유지하면서 등록된 V5 모델만 우선 수입한다.
 	-- 터치 기기에서는 경량판을, 미등록 모델은 기존 원본을 그대로 사용한다.
-	local function newShip(asset, length, pos, theta, tint, shipId, assetGroup)
-		if shipId and AssetIds["Naval/" .. shipId .. "-v5"] then
-			local light = shipId .. "-v5-mobile"
-			asset = if Pose.visualTier() <= 2 and AssetIds["Naval/" .. light] then light else shipId .. "-v5"
+	local function newShip(asset, length, pos, theta, tint, shipId, assetGroup, refit)
+		if shipId and not assetGroup then
+			local full, light = shipId .. "-v5", shipId .. "-v5-mobile"
+			local fullRegistered, lightRegistered = AssetIds["Naval/" .. full], AssetIds["Naval/" .. light]
+			if lightRegistered and (Pose.visualTier() <= 2 or not fullRegistered) then
+				asset = light
+			elseif fullRegistered then
+				local library = ReplicatedStorage:FindFirstChild("MareAssets")
+				asset = ShipDefs.silhouetteModelName(shipId, AssetIds,
+					library and library:FindFirstChild("Naval"), Pose.visualTier() <= 2) or full
+			end
 		end
-		local m = placeShip(folder, asset, ORIGIN + pos, length, 0, tint, assetGroup)
+		if shipId and refit and not assetGroup then
+			asset = ShipDefs.refitModelName(shipId, refit.cannonId, refit.plating, AssetIds, Pose.visualTier() <= 2) or asset
+		end
+		-- 카드 전용 모드는 기존 상태 구조의 좌표만 유지한다. 함선 메시나 프록시 파츠를 만들지 않는다.
+		local m
+		if opts.cardOnly then
+			m = Instance.new("Model")
+			m.WorldPivot = CFrame.new(ORIGIN + pos)
+			m.Parent = folder
+		else
+			m = placeShip(folder, asset, ORIGIN + pos, length, 0, tint, assetGroup)
+		end
 		local base = m:GetPivot()
 		local rot = base - base.Position
 		local wakeAnchor, wakeFoam
@@ -1213,8 +1518,13 @@ function NavalBattle.play(opts)
 			wakeCount += 1
 		end
 		folder:SetAttribute("NavalWakeSourceCount", wakeCount)
+		local beam = nil
+		if not assetGroup and not opts.cardOnly then
+			local size = m:GetExtentsSize()
+			beam = NavalHullContact.beam(length, math.min(size.X, size.Z))
+		end
 		return { model = m, pos = pos, theta = theta, speed = 0, rot = rot, y = base.Position.Y - ORIGIN.Y,
-			length = length, fx = FX_PROFILES[shipId] or DEFAULT_FX, shipId = shipId,
+			length = length, beam = beam, fx = FX_PROFILES[shipId] or DEFAULT_FX, shipId = shipId,
 			wake = wakeAnchor, wakeFx = wakeFoam, wakeNext = 0 }
 	end
 	local shipDef = ShipDefs.Ships[opts.shipId or ""]
@@ -1222,9 +1532,19 @@ function NavalBattle.play(opts)
 	local myTop = (if shipDef then 12 + shipDef.speed * 1.2 else 19)
 		* (1 + (opts.sim and opts.sim.me.duty and opts.sim.me.duty.speed or 0))
 	local cannon = NC[SHIP_CANNON[opts.shipId or ""] or "demi"]
-	local me = newShip(PLAYER_SHIP[opts.shipId] or "ship-medium", myLen, Vector3.new(-80, 0, 50), 0, nil, opts.shipId)
+	local me = newShip(PLAYER_SHIP[opts.shipId] or "ship-medium", myLen, Vector3.new(-80, 0, 50), 0, nil, opts.shipId, nil, opts.shipRefit)
+	if not opts.cardOnly then cameraView.deckEye = verifiedNavalDeck(folder, me.model) end
+	me.supportCue = function(field, confirmedReceipt)
+		if opts.cardOnly then return end
+		if not confirmedReceipt then
+			local duty = opts.sim and opts.sim.me.duty
+			if not duty or type(duty[field]) ~= "number" or duty[field] <= 0 then return end
+		end
+		pcall(playNavalSupportShipVFX, folder, me, field, MOBILE_VFX)
+	end
 	if opts.shipRefit and opts.shipId then
 		ShipDefs.applyRefitAppearance(me.model, opts.shipId, opts.shipRefit.cannonId, opts.shipRefit.plating, Color3.fromRGB)
+		pcall(require(script.Parent:WaitForChild("ShipRefitMount")).apply, me.model, opts.shipId, opts.shipRefit.cannonId, opts.shipRefit.plating)
 		require(script.Parent.Flags).applySailDesign(me.model, opts.shipId, opts.shipRefit.sailDesign, ShipDefs, AssetIds)
 	end
 	local enemyDef = not opts.isBoss and opts.enemyShipId and ShipDefs.Ships[opts.enemyShipId]
@@ -1238,20 +1558,45 @@ function NavalBattle.play(opts)
 			and not AssetIds["Monsters/" .. id] then
 			print("[QA] ASSET_SOURCE_DEMAND Monsters/" .. id)
 		end
-		if opts.isBoss and (id == "kraken" or id == "sea_serpent" or id == "siren") and AssetIds["Monsters/" .. id] then
+		-- [바다 전설 확장] 등록된 괴수 원본이 있는 모든 보스(유령선 제외). 해적 두목은 원본이 없어 배 외형 그대로.
+		-- 보스 정의의 monster(원본 이름 별칭)를 우선한다. 기존 3종만 스킨 뼈대를 요구하고, 새 괴수는 메시만 있어도 된다.
+		local bossDef = type(id) == "string" and BossDefs.ById and BossDefs.ById[id] or nil
+		local monsterKey = (bossDef and bossDef.monster) or id
+		local needBone = id == "siren" or opts.nativeSeaLegend == "umibozu" -- 이미 스킨 뼈대 원본이 있는 보스만 뼈대 요구
+		-- [AI 괴수 2026-12-24] 등록 번호가 없어도 오너 확인 후 RobloxAiModels 에 등록된 괴수는 선반(MareAssets/Monsters)에 조립된다.
+		local okAi, aiModels = pcall(require, script.Parent:FindFirstChild("RobloxAiModels"))
+		local aiRegistered = okAi and type(aiModels) == "table" and aiModels["Monsters/" .. tostring(monsterKey)] ~= nil
+		if opts.isBoss and type(id) == "string" and id ~= "ghost_ship" and (AssetIds["Monsters/" .. monsterKey] or aiRegistered) then
 			local library = ReplicatedStorage:FindFirstChild("MareAssets")
 			local monsters = library and library:FindFirstChild("Monsters")
-			local source = monsters and monsters:FindFirstChild(id)
+			local source = monsters and monsters:FindFirstChild(monsterKey)
 			if source and source:IsA("Model") and source:FindFirstChildWhichIsA("MeshPart", true)
-				and source:FindFirstChildWhichIsA("Bone", true) then
-				local creature = newShip(id, enemyLength, Vector3.new(80, 0, -50), math.pi, nil, nil, "Monsters")
-				if creature.model:FindFirstChildWhichIsA("MeshPart", true) and creature.model:FindFirstChildWhichIsA("Bone", true) then
+				and (not needBone or source:FindFirstChildWhichIsA("Bone", true)) then
+				local creature = newShip(monsterKey, enemyLength, Vector3.new(80, 0, -50), math.pi, nil, nil, "Monsters")
+				if creature.model:FindFirstChildWhichIsA("MeshPart", true) and (not needBone or creature.model:FindFirstChildWhichIsA("Bone", true)) then
 					creature.isSeaCreature = true
-					foe = creature
+					if opts.nativeSeaLegend == "umibozu" then
+						local rule = require(script.Parent:WaitForChild("SeaLegendEncounter"))
+						local animator = require(script.Parent:WaitForChild("AnimalAnimator"))
+						local motion = rule.bind(creature.model, AssetIds, animator)
+						if not motion or not motion.play("idle", 1, false) then
+							creature.model:Destroy()
+						else
+							creature.legendMotion = motion
+							foe = creature
+						end
+					else
+						foe = creature
+					end
 				else
 					creature.model:Destroy()
 				end
 			end
+		end
+		if not foe and opts.nativeSeaLegend == "umibozu" then
+			-- No onDone/onSettle: do not settle an unpresented real battle as a victory.
+			folder:Destroy()
+			return false
 		end
 		if not foe then
 			foe = if opts.enemyKind == "fort" then newShip("fortress", 68, Vector3.new(80, 0, -50), math.pi, nil, nil, "Castle") elseif opts.bossId == "ghost_ship" then newShip("ship-ghost", enemyLength, Vector3.new(80, 0, -50), math.pi, nil, "flying_dutchman") else newShip(enemyAsset, enemyLength, Vector3.new(80, 0, -50), math.pi, nil, if enemyDef then opts.enemyShipId else nil)
@@ -1259,6 +1604,11 @@ function NavalBattle.play(opts)
 		if opts.isBoss then
 			folder:SetAttribute("NavalBossCreatureModel", if foe.isSeaCreature then id else "")
 		end
+	end
+	-- Present only the exact committed quest target before any combat input or fire timers.
+	if opts.objectiveIntroName and not opts.cardOnly and not opts.isBoss then
+		playObjectiveIntro(folder, player, me, foe, opts.objectiveIntroName)
+		if folder.Parent ~= workspace then return end
 	end
 	if opts.escort then
 		opts.escort.ship = newShip(PLAYER_SHIP[opts.escort.shipId] or "ship-medium", 38, me.pos + Vector3.new(-45, 0, 28), 0, nil, opts.escort.shipId)
@@ -1335,73 +1685,11 @@ function NavalBattle.play(opts)
 		end
 	end
 
-	-- 주점 카드 대결 무대: 등록된 실내 소품(책장·램프·통·의자)으로 술집 안을 꾸민다
-	if opts.cardOnly then
-		local lib = ReplicatedStorage:FindFirstChild("MareAssets")
-		local function prop(group, name, pos, height, yaw)
-			local g = lib and lib:FindFirstChild(group)
-			local tpl = g and g:FindFirstChild(name)
-			if not (tpl and tpl:IsA("Model")) then
-				return nil
-			end
-			local m = tpl:Clone()
-			for _, d in m:GetDescendants() do
-				if d:IsA("BasePart") then
-					d.Anchored = true
-					d.CanCollide = false
-					d.CanQuery = false
-				end
-			end
-			m.Parent = folder
-			pcall(function()
-				local _, ext = m:GetBoundingBox()
-				m:ScaleTo(height / math.max(ext.Y, 0.01))
-				m:PivotTo(CFrame.Angles(0, yaw, 0) * m:GetPivot())
-				local c, sz = m:GetBoundingBox()
-				m:PivotTo(CFrame.new(ORIGIN + pos - Vector3.new(c.Position.X - ORIGIN.X, c.Position.Y - sz.Y / 2 - ORIGIN.Y, c.Position.Z - ORIGIN.Z)) * m:GetPivot())
-			end)
-			return m
-		end
-		local mid = (me.pos + foe.pos) / 2
-		local dir = (foe.pos - me.pos).Unit
-		local back = Vector3.new(dir.Z, 0, -dir.X) -- 카메라 반대쪽(벽 쪽)
-		local yawWall = math.atan2(-back.X, -back.Z)
-		-- 뒷벽 쪽에 책장·통·램프를 늘어놓는다
-		for i = -4, 4 do
-			local at = mid + back * 82 + dir * (i * 26)
-			if i % 3 == 0 then
-				prop("Cargo", "barrel", at + Vector3.new(0, 0, 0), 12, yawWall)
-			else
-				prop("Interior", "bookcaseclosedwide", at, 26, yawWall)
-			end
-		end
-		for i = -3, 3, 2 do
-			local at = mid + back * 76 + dir * (i * 26) + Vector3.new(0, 20, 0)
-			prop("Interior", "lampwall", at, 7, yawWall)
-		end
-		-- 탁자 둘레: 러그, 의자, 통, 술잔
-		for _, sh in { me, foe } do
-			prop("Interior", "rugrectangle", sh.pos + Vector3.new(0, 0.05, 0), 0.4, yawWall)
-			prop("Interior", "stoolbar", sh.pos + back * 14 + dir * 14, 6, 0)
-			prop("Interior", "stoolbar", sh.pos + back * 14 - dir * 14, 6, 0)
-			prop("Cargo", "mug", sh.pos + dir * 6 + Vector3.new(0, 4.6, 0), 1.6, 0)
-		end
-		prop("Cargo", "chest", mid + back * 38, 6, yawWall)
-		-- 따뜻한 촛불·램프 빛
-		for i, pos in { mid + Vector3.new(0, 28, 0), me.pos + Vector3.new(0, 18, 0), foe.pos + Vector3.new(0, 18, 0) } do
-			local lp = part(folder, Vector3.new(0.5, 0.5, 0.5), CFrame.new(ORIGIN + pos), Color3.fromRGB(255, 190, 110), Enum.Material.Neon, Enum.PartType.Ball)
-			lp.Transparency = 1
-			local light = Instance.new("PointLight")
-			light.Color = Color3.fromRGB(255, 190, 110)
-			light.Brightness = if i == 1 then 2.4 else 1.6
-			light.Range = if i == 1 then 120 else 70
-			light.Parent = lp
-		end
-	end
-
 	local cam = workspace.CurrentCamera
-	cam.CameraType = Enum.CameraType.Scriptable
-	cam.FieldOfView = 62
+	if not opts.cardOnly then
+		cam.CameraType = Enum.CameraType.Scriptable
+		cam.FieldOfView = 62
+	end
 
 	local battleViewport = cam.ViewportSize -- [상단 HUD] 폰 가로/세로에서 체력·바람·전술을 분리한다.
 	local thumbLandscape = MOBILE_VFX and battleViewport.X >= 520 and battleViewport.X > battleViewport.Y
@@ -1409,15 +1697,67 @@ function NavalBattle.play(opts)
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "BattleGui"
 	gui.ResetOnSpawn = false
-	gui.DisplayOrder = 30
+	gui.DisplayOrder = if opts.cardOnly then 56 else 30
+	gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
+	if opts.cardOnly then
+		gui.Enabled = false -- 전용 카드판이 준비되는 동안 해전 HUD를 한 프레임도 그리지 않는다.
+	end
 	gui.Parent = player:WaitForChild("PlayerGui")
+	if opts.cardOnly then
+		local backdrop = Instance.new("ScreenGui")
+		backdrop.Name = "CardBattleBackdrop"
+		backdrop.ResetOnSpawn = false
+		backdrop.ScreenInsets = Enum.ScreenInsets.None
+		backdrop.ClipToDeviceSafeArea = false
+		backdrop.DisplayOrder = 55
+		local fill = Instance.new("Frame")
+		fill.Size = UDim2.fromScale(1, 1)
+		fill.BackgroundColor3 = Color3.fromRGB(12, 32, 49)
+		fill.BorderSizePixel = 0
+		fill.Parent = backdrop
+		backdrop.Parent = gui.Parent
+		gui.Destroying:Connect(function() backdrop:Destroy() end)
+	end
+
+	local party = { members = {} }
+	if not opts.cardOnly then
+		for index = 1, 3 do
+			local data = opts.crewPortraits and opts.crewPortraits[index]
+			if type(data) == "table" and (if index == 1
+				then (type(data.displayName) == "string" and data.displayName ~= "") or (tonumber(data[1]) or 0) > 0
+				else type(data.memberId) == "string" and data.memberId ~= "") then
+				table.insert(party.members, { index = index, data = data })
+				if index > 1 and not party.advisor and type(data.displayName) == "string" and data.displayName ~= "" then
+					party.advisor = data.displayName
+				end
+			end
+		end
+	end
+	local hasParty = #party.members > 0
+
+	if not opts.cardOnly and opts.questObjective then
+		require(script.Parent:WaitForChild("ObjectiveHud")).mount(gui, "NavalObjectiveHud", opts.questObjective, {
+			z = 24,
+			-- 양쪽 선체·함대와 조타 안내 아래의 빈 중앙 줄을 쓴다.
+			position = function(width, height)
+				local side = if width < 520 or width <= height then 10 else math.floor(width * 0.28)
+				if hasParty then
+					local layout = navalPartyLayout(width, height, true, #party.members)
+					if width < 720 then return layout.objectiveX, 10, layout.objectiveY end
+					return math.max(side, layout.partyRight + 10), side, 68
+				end
+				return side, side, 68
+			end,
+		}, { Instance = Instance, Enum = Enum, UDim2 = UDim2, Vector2 = Vector2, Color3 = Color3 })
+	end
 
 	local function bar(side, name)
 		local back = Instance.new("Frame")
 		back.AnchorPoint = Vector2.new(if side == "L" then 0 else 1, 0)
-		back.Position = UDim2.new(if side == "L" then 0 else 1, if side == "L" then 16 else -16, 0, 34)
-		back.Size = UDim2.new(if battleViewport.X < 480 then 0.23 elseif battleViewport.X < 720 then 0.25 else 0.26, 0, 0, 15)
+		back.Position = UDim2.new(if side == "L" then 0 else 1, if side == "L" then MobileUI.BattleEdge + 56 else -MobileUI.BattleEdge, 0, 8)
+		back.Size = UDim2.new(if battleViewport.X < 520 then 0.21 elseif battleViewport.X < 720 then 0.23 else 0.25, 0, 0, 18)
 		back.BackgroundColor3 = Color3.fromRGB(26, 34, 40)
+		back.BackgroundTransparency = MobileUI.BattlePanelAlpha
 		back.BorderSizePixel = 0
 		back.Parent = gui
 		local c = Instance.new("UICorner")
@@ -1425,7 +1765,7 @@ function NavalBattle.play(opts)
 		c.Parent = back
 		local st = Instance.new("UIStroke")
 		st.Color = Color3.fromRGB(214, 170, 82)
-		st.Thickness = 1.5
+		st.Thickness = MobileUI.BattleStroke
 		st.Parent = back
 		local fill = Instance.new("Frame")
 		fill.Size = UDim2.fromScale(1, 1)
@@ -1437,11 +1777,12 @@ function NavalBattle.play(opts)
 		c2.Parent = fill
 		local nm = label(gui, name, 14)
 		nm.AnchorPoint = Vector2.new(if side == "L" then 0 else 1, 0)
-		nm.Position = UDim2.new(if side == "L" then 0 else 1, if side == "L" then 16 else -16, 0, 12)
+		nm.Position = UDim2.new(if side == "L" then 0 else 1, if side == "L" then MobileUI.BattleEdge else -MobileUI.BattleEdge, 0, 12)
 		nm.Size = UDim2.new(if battleViewport.X < 480 then 0.23 elseif battleViewport.X < 720 then 0.27 else 0.33, 0, 0, 20)
 		nm.TextTruncate = Enum.TextTruncate.AtEnd
 		nm.TextXAlignment = if side == "L" then Enum.TextXAlignment.Left else Enum.TextXAlignment.Right
 		nm.TextSize = if battleViewport.X < 480 then 11 else 14
+		nm.Visible = false -- 함수 내부 이름 참조만 유지, 양쪽 선체 위 문구 없음
 		-- 막대 위에 선체 % 숫자를 크게 표시한다
 		local pct = label(back, "100%", 14, Color3.fromRGB(255, 255, 255), true)
 		pct.TextStrokeColor3 = Color3.fromRGB(12, 24, 35)
@@ -1450,7 +1791,7 @@ function NavalBattle.play(opts)
 		pct.ZIndex = 5
 		return fill, pct, nm
 	end
-	local meFill, mePct, meName = bar("L", "우리 배")
+	local meFill, mePct = bar("L", "우리 배")
 	local foeFill, foePct = bar("R", opts.enemyName or "해적선")
 	if opts.bossId and BossDefs.Patterns[opts.bossId] then
 		foe.bossPhase = 1
@@ -1477,9 +1818,44 @@ function NavalBattle.play(opts)
 		e.label.AnchorPoint = Vector2.new(0.5, 0)
 		e.label.Position = UDim2.new(0.5, 0, 0, 80)
 		e.label.Size = UDim2.fromOffset(math.min(240, battleViewport.X - 32), 26)
-		e.label.BackgroundColor3 = Color3.fromRGB(24, 35, 39)
-		e.label.BackgroundTransparency = 0.2
 		e.label.ZIndex = 25
+	end
+	do
+		-- A boss phase or an escorted hull remains readable, but cannot cover the actual Journal objective.
+		local boss, escort = foe.phaseLabel, opts.escort and opts.escort.label
+		local goal = gui:FindFirstChild("NavalObjectiveHudRow")
+		local function placeStatus()
+			local width = if gui.AbsoluteSize.X > 0 then gui.AbsoluteSize.X else battleViewport.X
+			local height = if gui.AbsoluteSize.Y > 0 then gui.AbsoluteSize.Y else battleViewport.Y
+			local left, y = 10, 80
+			if goal and goal.Visible then y = goal.Position.Y.Offset + goal.Size.Y.Offset + 2 end
+			if hasParty then
+				local area = navalPartyLayout(width, height, opts.questObjective ~= nil, #party.members)
+				if y < area.adviceY + 18 and y + 24 > area.y then
+					if width - area.partyRight >= 122 then left = area.partyRight + 10
+					else y = area.adviceY + 20 end
+				end
+			end
+			for _, status in { boss, escort } do
+				status.BackgroundTransparency = 1
+				status.TextStrokeColor3 = Color3.fromRGB(18, 23, 29)
+				status.TextStrokeTransparency = 0.28
+				status.TextTruncate = Enum.TextTruncate.AtEnd
+				status.TextSize = if width < 480 then 12 else 16
+				status.Position = UDim2.fromOffset(math.floor((left + width - 10) * 0.5), y)
+				status.Size = UDim2.fromOffset(math.max(0, math.min(300, width - left - 10)), 22)
+				y += 23
+			end
+		end
+		if boss or escort then
+			placeStatus()
+			gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeStatus)
+			if goal then
+				goal:GetPropertyChangedSignal("Position"):Connect(placeStatus)
+				goal:GetPropertyChangedSignal("Size"):Connect(placeStatus)
+				goal:GetPropertyChangedSignal("Visible"):Connect(placeStatus)
+			end
+		end
 	end
 	-- [함선 버프 표시] 기함 내구 막대의 아래쪽 3픽셀을 실제 스킬 남은 시간 표시로 쓴다.
 	local buffFill = Instance.new("Frame")
@@ -1495,7 +1871,7 @@ function NavalBattle.play(opts)
 	local function cardRow(anchorX, posX, posY, color)
 		local row = Instance.new("Frame")
 		row.AnchorPoint = Vector2.new(anchorX, 0)
-		row.Position = UDim2.new(posX, if anchorX == 1 then -16 else 16, 0, posY)
+		row.Position = UDim2.new(posX, if anchorX == 1 then -MobileUI.BattleEdge else MobileUI.BattleEdge + 56, 0, posY)
 		row.Size = UDim2.fromOffset(0, 34)
 		row.AutomaticSize = Enum.AutomaticSize.X
 		row.BackgroundTransparency = 1
@@ -1546,42 +1922,18 @@ function NavalBattle.play(opts)
 	end
 	local myCards, foeCards = {}, {}
 	do
-		local mine = cardRow(0, 0, 54)
+		local mine = cardRow(0, 0, 32)
+		party.fleetRow = mine
 		table.insert(myCards, { c = card(mine, opts.shipName or "기함", Color3.fromRGB(91, 181, 120), true), share = 1 })
 		for _, f in opts.fleet or {} do
 			table.insert(myCards, { c = card(mine, f, Color3.fromRGB(91, 181, 120), false), share = 0.5 })
 		end
-		local theirs = cardRow(1, 1, 54)
+		local theirs = cardRow(1, 1, 32)
 		table.insert(foeCards, { c = card(theirs, opts.enemyName or "해적선", Color3.fromRGB(214, 82, 76), true), share = 1 })
 		for i = 1, if opts.isBoss then 0 else 2 do
 			table.insert(foeCards, { c = card(theirs, "호위선", Color3.fromRGB(214, 120, 76), false), share = 0.4 })
 		end
 	end
-	-- 바람 표시: 날씨와 바람 세기를 위쪽 가운데에 보여 준다
-	do
-		local wind = Instance.new("Frame")
-		wind.AnchorPoint = Vector2.new(0.5, 0)
-		wind.Position = UDim2.new(0.5, 0, 0, 38)
-		wind.Size = UDim2.fromOffset(if battleViewport.X < 480 then 110 elseif battleViewport.X < 720 then 132 else 144, 23)
-		wind.BackgroundColor3 = Color3.fromRGB(26, 34, 40)
-		wind.BackgroundTransparency = 0.15
-		wind.BorderSizePixel = 0
-		wind.Parent = gui
-		local wc = Instance.new("UICorner")
-		wc.CornerRadius = UDim.new(0, 8)
-		wc.Parent = wind
-		local arrow = label(wind, "→", 17, Color3.fromRGB(150, 220, 255))
-		arrow.Position = UDim2.fromOffset(4, 0)
-		arrow.Size = UDim2.fromOffset(24, 24)
-		arrow.Rotation = opts.windAngle or 0
-		local wl = label(wind, string.format("%s · 바람 %d%%", opts.weatherName or "맑음", math.floor((opts.wind or 1) * 100 + 0.5)), 14, Color3.fromRGB(250, 236, 200))
-		wl.Position = UDim2.fromOffset(29, 1)
-		wl.Size = UDim2.new(1, -34, 0, 20)
-		wl.TextSize = if battleViewport.X < 480 then 10 else 12
-		wl.TextTruncate = Enum.TextTruncate.AtEnd
-		wl.TextXAlignment = Enum.TextXAlignment.Left
-	end
-
 	-- 돛 조종: 바람을 등지면 빠르고 맞바람이면 느리다 (바람 방향은 화살표와 같다)
 	local windRad = math.rad(opts.windAngle or 0)
 	local windPower = math.clamp(opts.wind or 1, 0.4, 1.6)
@@ -1590,190 +1942,97 @@ function NavalBattle.play(opts)
 		local c = math.cos(theta - windRad)
 		return 1 + c * 0.32 * windPower
 	end
-	local sailLabel = label(gui, "", 14, Color3.fromRGB(150, 220, 255))
-	-- 동료 조언 띠: 항해사·포수 등이 상황을 보고 한마디 (한 번에 하나, 같은 말은 두 번까지)
-	local adviceLine = label(gui, "", 14, Color3.fromRGB(255, 236, 190))
-	adviceLine.AnchorPoint = Vector2.new(0.5, 0)
-	adviceLine.ClipsDescendants = false
+	-- Only a real joined crew member or existing actual duty receipt can speak under party status.
+	local adviceLine = label(gui, "", 13, Color3.fromRGB(255, 239, 201))
+	adviceLine.Name = "NavalPartyAdvice"
+	adviceLine.AnchorPoint = Vector2.zero
 	adviceLine.TextXAlignment = Enum.TextXAlignment.Left
-	do
+	adviceLine.TextTruncate = Enum.TextTruncate.AtEnd
+	adviceLine.TextStrokeColor3 = Color3.fromRGB(18, 23, 29)
+	adviceLine.TextTransparency, adviceLine.TextStrokeTransparency = 1, 1
+	adviceLine.ZIndex, adviceLine.Active, adviceLine.Visible = 25, false, hasParty
+	if hasParty then
 		local function layoutAdvice()
 			local width = if gui.AbsoluteSize.X > 0 then gui.AbsoluteSize.X else battleViewport.X
-			if thumbLandscape then
-				-- 조타와 우측 기술 사이에서 장전·거리 표시를 가리지 않는다.
-				adviceLine.Position = UDim2.new(0.5, 0, 1, if battleViewport.Y < 420 then -100 else -136)
-				adviceLine.Size = UDim2.fromOffset(math.min(304, math.max(120, width - 368)), MobileUI.CompanionPortraitHeight)
-			else
-				adviceLine.Position = UDim2.fromScale(0.5, 0.62)
-				adviceLine.Size = UDim2.fromOffset(math.min(304, math.floor(width * 0.47)), MobileUI.CompanionPortraitHeight)
-			end
+			local height = if gui.AbsoluteSize.Y > 0 then gui.AbsoluteSize.Y else battleViewport.Y
+			local pos = navalPartyLayout(width, height, opts.questObjective ~= nil, #party.members)
+			adviceLine.Position = UDim2.fromOffset(pos.x, pos.adviceY)
+			adviceLine.Size = UDim2.fromOffset(pos.adviceWidth, 18)
+			adviceLine.TextSize = if width < 480 then 11 else 13
 		end
 		layoutAdvice()
 		gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutAdvice)
 	end
-	adviceLine.TextSize = if battleViewport.X < 480 then 12 else 13
-	adviceLine.ZIndex = 25
-	adviceLine.Active = false
-	adviceLine.Visible = true -- [상단 중앙] 모바일에서도 동료 길잡이 도움말 표시.
-	adviceLine.BackgroundColor3 = Color3.fromRGB(34, 28, 22)
-	adviceLine.BackgroundTransparency = 1
-	adviceLine.TextTransparency = 1
-	adviceLine.TextStrokeTransparency = 1
-	adviceLine.TextWrapped = true
-	local adviceCorner = Instance.new("UICorner")
-	adviceCorner.CornerRadius = UDim.new(0, 8)
-	adviceCorner.Parent = adviceLine
-	local adviceNext, adviceShown = 0, {}
-	do
-		local portrait = Instance.new("ImageLabel")
-		portrait.Name = "DutyPortrait"
-		portrait.BackgroundTransparency = 1
-		portrait.Size = UDim2.fromOffset(MobileUI.CompanionPortraitWidth, MobileUI.CompanionPortraitHeight)
-		portrait.Position = UDim2.fromOffset(-MobileUI.CompanionPortraitWidth - MobileUI.Gap, 0)
-		portrait.ScaleType = Enum.ScaleType.Crop
-		portrait.ZIndex = 26
-		portrait.Visible = false
-		portrait.Parent = adviceLine
-		local pulse = Instance.new("UIScale")
-		pulse.Name = "DutyPortraitPulse"
-		pulse.Parent = portrait
-	end
-	local function navalSay(key, text, now, dutyField, receipt, crew)
-		-- 직책은 실제 지원이 다시 발생하면 재표시한다. 연속 포격·매 프레임 조타는 제한한다.
-		if dutyField then
-			if not receipt and (now < (adviceShown[key] or 0) or now < (adviceShown.dutyNext or 0)) then return false end
-		elseif adviceLine:GetAttribute("NavalDutyActive") then return false
-		elseif not crew and (adviceShown[key] or 0) >= 2 then return false end
-		if not dutyField and not crew and now < adviceNext then return false end
+	local adviceShown = {}
+	local function navalSay(key, text, now, dutyField, receipt)
+		if not hasParty or not (party.advisor or receipt) then return false end
+		local incoming = key == "incoming"
+		if not (incoming or dutyField) or adviceShown[key] then return false end
+		if not incoming and now < (adviceShown.dodgeUntil or 0) then return false
+		elseif not incoming and adviceLine:GetAttribute("NavalDutyActive") then return false end
+		if dutyField and not receipt and now < (adviceShown.dutyNext or 0) then return false end
 		local support = receipt
-		if dutyField then
-			if not receipt then
-				for _, info in (opts.sim and opts.sim.me.duty and opts.sim.me.duty.entries) or {} do
-					if info.field == dutyField then support = info; break end
-				end
+		if dutyField and not support then
+			local duty = opts.sim and opts.sim.me.duty
+			if not duty or type(duty[dutyField]) ~= "number" or duty[dutyField] <= 0 then return false end
+			for _, info in duty.entries or {} do
+				if info.field == dutyField then support = info; break end
 			end
 			if not support then return false end
 		end
-		local Tw = game:GetService("TweenService")
-		-- 실제 직책 지원은 일반 조언 대기시간에 묻히지 않는다. 기존 효과/판정에는 관여하지 않는다.
+		local speaker = if support then support.companionName else party.advisor
+		if type(speaker) ~= "string" or speaker == "" then return false end
 		if adviceShown.fade then adviceShown.fade:Cancel(); adviceShown.fade = nil end
-		if adviceShown.pulse then adviceShown.pulse:Cancel(); adviceShown.pulse = nil end
-		local portrait = adviceLine.DutyPortrait
-		portrait.Visible = false
-		portrait.DutyPortraitPulse.Scale = 1
-		if support and opts.dutyPortrait then
-			local asset, offset, size = opts.dutyPortrait(support.id)
-			if asset then
-				portrait.Image = "rbxassetid://" .. tostring(asset)
-				portrait.ImageRectOffset = offset or Vector2.zero
-				portrait.ImageRectSize = size or Vector2.zero
-				portrait.Visible = true
-			end
-		elseif not support then
-			local speaker = crew
-			if not speaker then
-				for _, data in opts.crewPortraits or {} do
-					if data.name and data.name == opts.advisorName then speaker = data; break end
-				end
-			end
-			if speaker and speaker[1] then
-				portrait.Image = "rbxassetid://" .. tostring(speaker[1])
-				portrait.ImageRectOffset = speaker[2] or Vector2.zero
-				portrait.ImageRectSize = speaker[3] or Vector2.zero
-				portrait.Visible = true
-			end
-		end
-		if dutyField then
-			adviceShown[key] = now + (if dutyField == "speed" then 24 else 12)
-			adviceShown.dutyNext = now + 3
-		elseif not crew then
-			adviceShown[key] = (adviceShown[key] or 0) + 1
-		end
+		adviceShown[key] = true
+		if incoming then adviceShown.dodgeUntil = now + 0.90
+		elseif not receipt then adviceShown.dutyNext = now + 3 end
 		adviceShown.serial = (adviceShown.serial or 0) + 1
 		local serial = adviceShown.serial
-		adviceNext = now + 9
 		adviceLine:SetAttribute("NavalDutyField", dutyField or "")
 		adviceLine:SetAttribute("NavalDutyActive", support ~= nil)
-		adviceLine.TextColor3 = Color3.fromRGB(255, 236, 190)
-		local cue = "sfx_bell"
-		if support then
-			local cues = {
-				speed = {Color3.fromRGB(145, 218, 245), "sfx_rope_release"},
-				cannon = {Color3.fromRGB(255, 184, 125), "sfx_cannon_reload"},
-				melee = {Color3.fromRGB(255, 218, 143), "sfx_horn"},
-				pump = {Color3.fromRGB(151, 205, 255), "sfx_metal_clash"},
-				repair = {Color3.fromRGB(242, 190, 118), "sfx_workshop_chop"},
-				medic = {Color3.fromRGB(150, 230, 176), "sfx_bell"},
-				morale = {Color3.fromRGB(225, 208, 255), "sfx_bell"},
-				supplies = {Color3.fromRGB(238, 218, 139), "sfx_cargo_drop"},
-			}
-			local style = cues[dutyField]
-			if style then adviceLine.TextColor3 = style[1]; cue = style[2] end
-			if portrait.Visible and not game:GetService("GuiService").ReducedMotionEnabled then
-				portrait.DutyPortraitPulse.Scale = 1.08
-				adviceShown.pulse = Tw:Create(portrait.DutyPortraitPulse, TweenInfo.new(0.32, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Scale = 1 })
-				adviceShown.pulse:Play()
-			end
-			-- 기존 서버의 보정 비율만 표시한다. 새로운 확률/추가 피해/회복 없음.
-			if receipt then
-				text = string.format("%s · %s +%d", text, support.name, receipt.amount)
-			else
-				text = string.format("%s · %s · %s %.1f%%", text, support.name, if dutyField == "pump" then "피해 감소" else "지원 +", (support.rate or 0) * 100)
-			end
-		end
-		adviceLine.Text = string.format("%s: %s", if support then support.companionName elseif crew then crew.name or "동료" else opts.advisorName or "동료", text)
-		adviceLine.BackgroundTransparency = 0.35
-		adviceLine.TextTransparency = 0
-		adviceLine.TextStrokeTransparency = 1
-		task.delay(if support then 2.8 elseif crew then 3.2 else 5.5, function()
+		if receipt then text = string.format("%s · %s +%d", text, support.name, receipt.amount) end
+		adviceLine.Text = string.format("%s · %s", speaker, text)
+		adviceLine.TextTransparency, adviceLine.TextStrokeTransparency = 0, 0.24
+		task.delay(if incoming then 0.75 else 2.0, function()
 			if adviceLine.Parent and adviceShown.serial == serial then
-				portrait.Visible = false
 				adviceLine:SetAttribute("NavalDutyActive", false)
-				adviceShown.fade = Tw:Create(adviceLine, TweenInfo.new(0.6), { BackgroundTransparency = 1, TextTransparency = 1, TextStrokeTransparency = 1 })
-				adviceShown.fade:Play()
+				if GuiService.ReducedMotionEnabled then
+					adviceLine.TextTransparency, adviceLine.TextStrokeTransparency = 1, 1
+				else
+					adviceShown.fade = TweenService:Create(adviceLine, TweenInfo.new(0.15), { TextTransparency = 1, TextStrokeTransparency = 1 })
+					adviceShown.fade:Play()
+				end
 			end
 		end)
-		if not crew then Sfx.play(cue, 0.25, if support then 1.1 else 1.4, "sfx_click") end
 		return true
 	end
-	-- [해전 전술 판넬] 실제 적과의 거리·선측 각·장전 시간으로 다음 행동을 시각화한다.
-	-- 조타 길잡이는 화면 최상단 중앙에 크게 표시한다.
-	local tactic = label(gui, "", 15, Color3.fromRGB(255, 224, 159), true)
+	-- Real aiming/range guidance stays one readable line, without a second header panel.
+	local tactic = label(gui, "", 14, Color3.fromRGB(255, 239, 201), false)
 	tactic.Name = "BattleTacticalReadout"
 	tactic.AnchorPoint = Vector2.new(0.5, 0)
 	tactic.Position = UDim2.new(0.5, 0, 0, 4)
-	-- [조타 안내] 양쪽 선체 표시 사이에서 한 줄만 사용한다.
-    tactic.Size = UDim2.fromOffset(math.min(320, math.floor(battleViewport.X * (if battleViewport.X < 480 then 0.54 elseif battleViewport.X < 720 then 0.46 else 0.34)) - 36), 30)
-    tactic.TextSize = if battleViewport.X < 480 then 18 else 22
-    tactic.Font = Enum.Font.GothamBold
-    tactic.TextScaled = false
-    tactic.TextStrokeTransparency = 1
-    tactic.TextTruncate = Enum.TextTruncate.AtEnd
-    tactic.TextWrapped = false
-    tactic.BackgroundColor3 = Color3.fromRGB(21, 29, 35)
-    tactic.BackgroundTransparency = 0.04
-	tactic.BorderSizePixel = 0
-	tactic.Visible = false
-	tactic.ZIndex = 28
-	tactic.Active = false
-	local tacticCorner = Instance.new("UICorner")
-	tacticCorner.CornerRadius = UDim.new(0, 9)
-	tacticCorner.Parent = tactic
-	local tacticStroke = Instance.new("UIStroke")
-	-- 전술판 테두리만 그려 한글 획이 두꺼워지는 현상을 막는다.
-	tacticStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	tacticStroke.Color = Color3.fromRGB(178, 153, 106)
-	tacticStroke.Thickness = 1.5
-	tacticStroke.Parent = tactic
+	tactic.TextStrokeColor3 = Color3.fromRGB(18, 23, 29)
+	tactic.TextStrokeTransparency = 0.28
+	tactic.TextTruncate = Enum.TextTruncate.AtEnd
+	tactic.Visible, tactic.ZIndex, tactic.Active = false, 28, false
+	do
+		local function layoutTactic()
+			local width = if gui.AbsoluteSize.X > 0 then gui.AbsoluteSize.X else battleViewport.X
+			tactic.Size = UDim2.fromOffset(math.max(0, math.min(320, math.floor(width * (if width < 480 then 0.54 elseif width < 720 then 0.46 else 0.34)) - 36)), 24)
+			tactic.TextSize = if width < 480 then 12 else 14
+		end
+		layoutTactic()
+		gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutTactic)
+	end
 	local lastTacticText, lastTacticColor = "", nil
 	-- [실전 사거리 나침반] 기존 사거리 원주 조각 재사용: 좌·우 선측포 영역, 회전 탐색광, 장전·포격·명중 펄스.
 	-- 판정값은 원래 cannon.range와 각도 그대로 사용하며 장식용 기본 파츠를 추가하지 않는다.
 	local rangeRing = { segments = {}, radials = {}, angles = {}, volleyUntil = 0, impactUntil = 0, hitUntil = 0, fade = 1 }
-	do
+	if not opts.cardOnly then
 		local count = if MOBILE_VFX then 28 else 40 -- [깨끗한 탐지 원] 모바일 포각 윤곽을 다듬되 고정 파츠만 재사용
 		local segmentLength = 2 * math.pi * cannon.range / count * 0.86
 		for i = 1, count do
-			local seg = part(folder, Vector3.new(0.72, 0.12, segmentLength), CFrame.new(ORIGIN), Color3.fromRGB(255, 210, 128), Enum.Material.Neon)
+			local seg = part(folder, Vector3.new(MobileUI.BattleWarningWidth, 0.06, segmentLength), CFrame.new(ORIGIN), Color3.fromRGB(255, 210, 128), Enum.Material.Neon)
 			seg.Transparency = 0.78
 			rangeRing.segments[i] = seg
 			-- 고정 원주 방향은 생성 시 한 번만 계산한다.
@@ -1809,16 +2068,11 @@ function NavalBattle.play(opts)
 		end
 	end
 	local trajDots = {}
-	for i = 1, 14 do
+	for i = 1, (if opts.cardOnly then 0 else 14) do
 		local d = part(folder, Vector3.new(0.8, 0.8, 0.8), CFrame.new(ORIGIN), Color3.fromRGB(255, 255, 255), Enum.Material.Neon, Enum.PartType.Ball)
 		d.Transparency = 1
 		trajDots[i] = d
 	end
-	sailLabel.AnchorPoint = Vector2.new(0.5, 0)
-	sailLabel.Position = UDim2.new(0.5, 0, 0, 63)
-	sailLabel.Size = UDim2.fromOffset(if battleViewport.X < 480 then math.max(80, battleViewport.X - 240) elseif battleViewport.X < 720 then 160 else 190, 20)
-	sailLabel.TextSize = if battleViewport.X < 480 then 11 else 14
-	sailLabel.TextTruncate = Enum.TextTruncate.AtEnd
 	-- 기동 점수: 포탄 낙하 경고를 피하면 올라간다 (결과와는 별개로 명성 보너스만 준다)
 	local flair, combo, dodged = 0, 0, 0
 	-- [중앙 연출] 지상전과 같은 글꼴·맥동, 연타와 전투 알림을 하나로 통합.
@@ -1847,7 +2101,7 @@ function NavalBattle.play(opts)
 	subtitle.TextWrapped = true
 	subtitle.Visible = opts.cardOnly or battleViewport.X >= 1000 -- [전술 화면] 짧은 화면 하단 조작과 설명 자막 분리
 
-	local hint = label(gui, if opts.sim ~= nil and not opts.card and not opts.cardOnly then "배의 옆면을 적선 쪽으로 돌리면 대포가 나가요! 붉은 원은 적 포탄 낙하 지점 — 벗어나서 피하세요. 맞닿으면 백병전! 해역 가장자리까지 달리면 도망칠 수 있어요." elseif opts.card then "적선 가까이 다가가면 카드 대결이 시작돼요. 카드에서 이기면 전투 승리! 해역 가장자리까지 달리면 도망칠 수 있어요." else "가까이 가면 대포가 자동으로 나가고, 배가 맞닿으면 백병전! 해역 가장자리까지 달리면 도망칠 수 있어요.", 14, Color3.fromRGB(255, 226, 170))
+	local hint = label(gui, if opts.sim ~= nil and not opts.card and not opts.cardOnly then "배의 옆면을 적선 쪽으로 돌리면 대포가 나가요! 붉은 원은 적 포탄 낙하 지점 — 벗어나서 피하세요. 배의 옆면을 나란히 붙이면 백병전! 해역 가장자리까지 달리면 도망칠 수 있어요." elseif opts.card then "적선 가까이 다가가면 카드 대결이 시작돼요. 카드에서 이기면 전투 승리! 해역 가장자리까지 달리면 도망칠 수 있어요." else "가까이 가면 대포가 자동으로 나가고, 배가 맞닿으면 백병전! 해역 가장자리까지 달리면 도망칠 수 있어요.", 14, Color3.fromRGB(255, 226, 170))
 	hint.AnchorPoint = Vector2.new(0.5, 1)
 	hint.Position = UDim2.new(0.5, 0, 1, -150)
 	hint.Size = UDim2.new(0.8, 0, 0, 36)
@@ -1880,14 +2134,20 @@ function NavalBattle.play(opts)
 			-- [카드 지원 겹침 방지] 실제 효과/칩은 모두 유지하고 보이는 높이만 남은 조작 공간에 맞춘다.
 			local panel = Instance.new("ScrollingFrame")
 			panel.AnchorPoint = Vector2.new(1, 0)
-			panel.Position = UDim2.new(1, -16, 0, if battleViewport.X < 480 then 120 elseif battleViewport.X < 720 then 173 else 122)
+			local supportTop = if battleViewport.X < 480 then 120 elseif battleViewport.X < 720 then 173 else 122
+			local supportOffset = 0
+			if hasParty and battleViewport.X < 520 then
+				local pos = navalPartyLayout(battleViewport.X, battleViewport.Y, opts.questObjective ~= nil, #party.members)
+				supportOffset = math.max(0, pos.adviceY + 19 - supportTop)
+			end
+			panel.Position = UDim2.new(1, -16, 0, supportTop + supportOffset)
 			local entriesHeight = 24 + #entries * 30
 			-- [세로 폰] 104px 포 사격 버튼의 상단보다 10px 위에서 스크롤 영역을 끝낸다.
 			local availableHeight = if battleViewport.X < 480 then math.max(34, battleViewport.Y - 482)
 				elseif battleViewport.X < 720 then math.max(54, battleViewport.Y - 405)
 				else math.max(54, battleViewport.Y - 330)
 			panel.Size = UDim2.fromOffset(if battleViewport.X < 480 then 166 else 190,
-				math.min(entriesHeight, availableHeight))
+				math.min(entriesHeight, math.max(34, availableHeight - supportOffset)))
 			panel.CanvasSize = UDim2.fromOffset(0, entriesHeight)
 			panel.ScrollingDirection = Enum.ScrollingDirection.Y
 			panel.ScrollBarThickness = 3
@@ -2015,6 +2275,7 @@ function NavalBattle.play(opts)
 					local lines = { repair = "선체를 고쳤소!", medic = "부상자를 치료했어요!", morale = "용기를 잃지 마세요!", supplies = "비상 보급품을 나눴소!" }
 					for _, receipt in receipts do
 						if gui.Parent and lines[receipt.field] and type(receipt.amount) == "number" and receipt.amount > 0 then
+							me.supportCue(receipt.field, true)
 							navalSay("settled_" .. receipt.field, lines[receipt.field], os.clock(), receipt.field, receipt)
 							task.wait(2.2)
 						end
@@ -2030,7 +2291,7 @@ function NavalBattle.play(opts)
 		end
 	end
 
-	-- [해전 원형 버튼] 기존 터치·키보드·쿨타임 함수는 유지하고 승인 원화만 교체한다.
+	-- [해전 버튼] 기존 터치·키보드·쿨타임은 유지하고 등록 원화 바깥의 장식만 끈다.
 	-- AssetIds 등록 전에는 기존 글자 버튼을 표시하므로 원화 등록 실패 시에도 조작이 살아 있다.
 	local function mkBtn(text, pos, size, anchor, iconKey)
 		local b = Instance.new("TextButton")
@@ -2052,56 +2313,29 @@ function NavalBattle.play(opts)
 		st.Color = Color3.fromRGB(214, 170, 82)
 		st.Thickness = 2
         st.Parent = b
-        -- [해상 기술] 버튼에 고유 확대 상태를 두고 재사용 완료 순간만 한 번 반짝인다.
-        local readyScale = Instance.new("UIScale")
-        readyScale.Name = "NavalReadyScale"
-        readyScale.Scale = 1
-        readyScale.Parent = b
-		-- [전투 버튼 효과 · 2026-11-28] 누를 때 충격 고리·불꽃·섬광(지상과 같은 모듈)
-		do
-			local okFx, ButtonFx = pcall(function() return require(script.Parent:WaitForChild("BattleButtonFx", 5)) end)
-			if okFx and ButtonFx then ButtonFx.attach(b) end
+		if iconKey then
+			b:SetAttribute("CombatNoOuterRing", true)
+			b:SetAttribute("CombatIconOnly", true)
+			st.Enabled = false
+			b.BackgroundTransparency = 1
+			b.AutoButtonColor = false
 		end
 		local assetId = iconKey and AssetIds[iconKey]
 		if assetId then
-			b.BackgroundTransparency = 1
 			b.TextTransparency = 1
-			b.ClipsDescendants = true
-			b.AutoButtonColor = false
-			st.Transparency = 0.08
 			local art = Instance.new("ImageLabel")
 			art.Name = "NavalButtonArtwork"
 			art.AnchorPoint = Vector2.new(0.5, 0.5)
-			art.Position = UDim2.new(0.5, 0, 0.5, -7)
-			art.Size = UDim2.new(1, -16, 1, -16)
+			art.Position = UDim2.fromScale(0.5, 0.5)
+			art.Size = UDim2.new(1, -10, 1, -10)
 			art.BackgroundTransparency = 1
 			art.Image = "rbxassetid://" .. tostring(assetId)
 			art.ScaleType = Enum.ScaleType.Fit
 			art.ZIndex = b.ZIndex + 1
 			art.Active = false
 			art.Parent = b
-			local caption = Instance.new("TextLabel")
-			caption.Name = "NavalButtonCaption"
-			caption.AnchorPoint = Vector2.new(0.5, 1)
-			caption.Position = UDim2.new(0.5, 0, 1, -4)
-			caption.Size = UDim2.new(1, -8, 0, 15)
-			caption.BackgroundColor3 = Color3.fromRGB(32, 26, 22)
-			caption.BackgroundTransparency = 0.12
-			caption.BorderSizePixel = 0
-			caption.Text = text
-			caption.Font = Enum.Font.GothamBold
-			caption.TextSize = if size.X.Offset >= 68 then 12 else 11
-			caption.TextColor3 = Color3.fromRGB(255, 242, 211)
-			caption.TextStrokeColor3 = Color3.fromRGB(14, 26, 44)
-			caption.TextStrokeTransparency = 1
-			caption.TextTruncate = Enum.TextTruncate.AtEnd
-			caption.ZIndex = b.ZIndex + 4
-			caption.Active = false
-			caption.Parent = b
-			local captionCorner = Instance.new("UICorner")
-			captionCorner.CornerRadius = UDim.new(0, 5)
-			captionCorner.Parent = caption
 		end
+		NavalBattle.ButtonFx.attach(b)
 		-- [해상 기술 쿨타임] 숫자 대신 원형 아이콘 위 음영으로만 남은 비율을 표현한다.
 		local cooling = Instance.new("Frame")
 		cooling.Name = "NavalCooldownShade"
@@ -2118,65 +2352,15 @@ function NavalBattle.play(opts)
 		local mask = Instance.new("UICorner")
 		mask.CornerRadius = UDim.new(1, 0)
 		mask.Parent = cooling
-		-- [지상 버튼과 동일한 광륜] 승인된 원화 버튼에만 링 1개를 상주시키고 발동 때 재사용한다.
-		-- 모바일에서는 입자 추가 생성 없이 두께/섬광만 낮춰 처리한다.
-		if iconKey then
-			b.ClipsDescendants = false
-			local halo = Instance.new("Frame")
-			halo.Name = "NavalButtonHalo"
-			halo.AnchorPoint = Vector2.new(0.5, 0.5)
-			halo.Position = UDim2.fromScale(0.5, 0.5)
-			halo.Size = UDim2.fromScale(0.9, 0.9)
-			halo.BackgroundTransparency = 1
-			halo.Active = false
-			halo.ZIndex = b.ZIndex + 8
-			halo.Parent = b
-			Instance.new("UICorner", halo).CornerRadius = UDim.new(1, 0)
-			local lightRim = Instance.new("UIStroke")
-			lightRim.Color = Color3.fromRGB(255, 245, 177)
-			lightRim.Thickness = if MOBILE_VFX then 2 else 2.8
-			lightRim.Transparency = 1
-			lightRim.Parent = halo
-			local sweep = Instance.new("UIGradient")
-			sweep.Color = ColorSequence.new({
-				ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 244, 211)),
-				ColorSequenceKeypoint.new(0.5, Color3.fromRGB(142, 226, 255)),
-				ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 222, 140)),
-			})
-			sweep.Transparency = NumberSequence.new({
-				NumberSequenceKeypoint.new(0, 1),
-				NumberSequenceKeypoint.new(0.35, 0.92),
-				NumberSequenceKeypoint.new(0.5, 0),
-				NumberSequenceKeypoint.new(0.65, 0.92),
-				NumberSequenceKeypoint.new(1, 1),
-			})
-			sweep.Parent = lightRim
-			if iconKey == "Menu/naval_speed" then
-				local flash = Instance.new("Frame")
-				flash.Name = "NavalButtonFlash"
-				flash.AnchorPoint = Vector2.new(0.5, 0.5)
-				flash.Position = UDim2.fromScale(0.5, 0.5)
-				flash.Size = UDim2.fromScale(0.78, 0.78)
-				flash.BackgroundColor3 = Color3.fromRGB(246, 250, 255)
-				flash.BackgroundTransparency = 1
-				flash.BorderSizePixel = 0
-				flash.Active = false
-				flash.ZIndex = b.ZIndex + 9
-				flash.Parent = b
-				Instance.new("UICorner", flash).CornerRadius = UDim.new(1, 0)
-			end
-		end
 		return b
 	end
 	local steerDir, throttle = 0, 1
-	-- [지상 무기교체 버튼 동규격] 가속은 셋 중 가장 작은 보조 버튼이다.
 	local speedBtn
 	do
-		local compact = MOBILE_VFX and (battleViewport.X < 520 or battleViewport.X <= battleViewport.Y)
-		local size = if compact then MobileUI.AuxCompact elseif MOBILE_VFX then MobileUI.AuxNormal else 60
-		local right = if thumbLandscape then -24 - MobileUI.AttackNormal - MobileUI.Gap * 2 else -24
-		speedBtn = mkBtn("가속", UDim2.new(1, right, 1, -24),
-			UDim2.fromOffset(size, size), Vector2.new(1, 1), "Menu/naval_speed")
+		local x, y, compact, short = NavalBattle.combatSlot(battleViewport, MOBILE_VFX, 3)
+		local size = if compact or short then 44 elseif MOBILE_VFX then 46 else 50
+		speedBtn = mkBtn("가속", UDim2.new(1, x, 1, y), UDim2.fromOffset(size, size), Vector2.new(0.5, 0.5), "Menu/naval_speed")
+		if not opts.cardOnly then NavalBattle.ButtonFx.state(speedBtn, "ready", "사용 가능", nil, true) end
 	end
 	speedBtn.TextSize = 12
 	speedBtn:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(1, 0)
@@ -2186,35 +2370,87 @@ function NavalBattle.play(opts)
 	skip.TextWrapped = battleViewport.X < 480
 	skip:FindFirstChildOfClass("UIStroke").ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	skip.Activated:Connect(finish)
-	do
-		for index, data in opts.crewPortraits or {} do
-			if not data[1] then continue end
-			local portrait = Instance.new(if index == 1 then "ImageLabel" else "ImageButton")
+	if hasParty then
+		for _, member in party.members do
+			local index, data = member.index, member.data
+			local hasArt = (tonumber(data[1]) or 0) > 0
+			local portrait = Instance.new(if index == 1 or not hasArt then "ImageLabel" else "ImageButton")
 			portrait.Name = if index == 1 then "NavalCaptainPortrait" else "NavalCrewPortrait"
 			portrait.BackgroundTransparency = 1
-			portrait.Image = "rbxassetid://" .. tostring(data[1])
+			portrait.Image = if hasArt then "rbxassetid://" .. tostring(data[1]) else ""
 			portrait.ImageRectOffset = data[2] or Vector2.zero
 			portrait.ImageRectSize = data[3] or Vector2.zero
 			portrait.ScaleType = Enum.ScaleType.Crop
-			portrait.Size = if index == 1 then UDim2.fromOffset(28, 34) else UDim2.fromOffset(44, 44)
-			portrait.Position = if lowLandscape then UDim2.fromOffset(if index == 1 then 16 else 48 + (index - 2) * 48, 92)
-				else UDim2.fromOffset(16 + math.max(0, index - 2) * 48, if index == 1 then 92 else 130)
+			portrait.ZIndex = 25
 			portrait.Parent = gui
-			Instance.new("UICorner", portrait).CornerRadius = UDim.new(0, 5)
+			if data.memberId then portrait:SetAttribute("CompanionId", data.memberId) end
+			member.portrait = portrait
+			Instance.new("UICorner", portrait).CornerRadius = UDim.new(0, 2)
+			if hasArt then
+				local edge = Instance.new("UIStroke")
+				edge.Color, edge.Thickness, edge.Parent = Color3.fromRGB(226, 182, 92), 2, portrait
+			end
+			local name = data.displayName or data.name
+			if type(name) ~= "string" or name == "" then name = if index == 1 then "선장" else "동료" end
+			local caption = label(gui, name, 12, Color3.fromRGB(255, 239, 201), true)
+			caption.Name = "NavalPartyName"
+			caption.TextXAlignment = Enum.TextXAlignment.Left
+			caption.TextTruncate = Enum.TextTruncate.AtEnd
+			caption.TextStrokeTransparency = 0.24
+			caption.TextStrokeColor3 = Color3.fromRGB(18, 23, 29)
+			caption.ZIndex = 25
+			member.caption = caption
+			local emblem = Instance.new("ImageLabel")
+			if OriginEmblems.apply(emblem, data.originId, AssetIds, Vector2.new, Enum.ScaleType.Fit) then
+				emblem.Name = "NavalPartyOriginEmblem"
+				emblem.BackgroundTransparency = 1
+				emblem.Size = UDim2.fromOffset(14, 14)
+				emblem.ZIndex = 25
+				emblem.Parent = gui
+				member.emblem = emblem
+			else
+				emblem:Destroy()
+			end
 			if portrait:IsA("ImageButton") then
-				portrait.AutoButtonColor = false
+				portrait.AutoButtonColor, portrait.Selectable = false, false
 				portrait.Activated:Connect(function()
 					local status = tostring(data.role or "동료") .. " · 승선 중"
 					for _, duty in (opts.sim and opts.sim.me.duty and opts.sim.me.duty.entries) or {} do
 						if duty.id == data.memberId then status = tostring(data.role or "동료") .. " · " .. tostring(duty.name); break end
 					end
-					navalSay("crew:" .. tostring(data.memberId or index), status, os.clock(), nil, nil, data)
+					local serial = (member.inspectSerial or 0) + 1
+					member.inspectSerial = serial
+					caption.Text = status
+					task.delay(1.8, function()
+						if caption.Parent and member.inspectSerial == serial then caption.Text = name end
+					end)
 				end)
 			end
 		end
-		if not opts.cardOnly and opts.crewPortraits and ((opts.crewPortraits[1] and opts.crewPortraits[1][1]) or #opts.crewPortraits > 1) then
-			skip.Position = UDim2.fromOffset(if lowLandscape then 148 else 94, 92)
+		local function placeParty()
+			local size = gui.AbsoluteSize
+			local width, height = if size.X > 0 then size.X else battleViewport.X, if size.Y > 0 then size.Y else battleViewport.Y
+			local layout = navalPartyLayout(width, height, opts.questObjective ~= nil, #party.members)
+			for i, member in party.members do
+				local x = layout.x + (i - 1) * layout.step
+				member.portrait.Size = UDim2.fromOffset(layout.tileW, layout.tileH)
+				member.portrait.Position = UDim2.fromOffset(x, layout.y)
+				local inset = 0
+				if member.emblem then
+					member.emblem.Position = UDim2.fromOffset(x, layout.captionY)
+					inset = 17
+				end
+				member.caption.Position = UDim2.fromOffset(x + inset, layout.captionY)
+				member.caption.Size = UDim2.fromOffset(layout.step - 6 - inset, 15)
+				member.caption.TextSize = if width < 480 then 11 else 12
+			end
+			meFill.Parent.Position = UDim2.fromOffset(layout.x, layout.statusY + 8)
+			meFill.Parent.Size = UDim2.fromOffset(layout.hullWidth, 18)
+			party.fleetRow.Position = UDim2.fromOffset(layout.x + layout.hullWidth + 8, layout.statusY)
+			skip.Position = UDim2.fromOffset(layout.x, layout.skipY)
 		end
+		placeParty()
+		table.insert(conns, gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeParty))
 	end
 	local phase = "duel" -- duel → board → end (도주 중엔 fleeing)
 	-- [함선 특화 2스킬] 기존 Ships.trait에서 선박 역할을 읽는다. 모든 기함은 포 사격(Q) + 특화(E) 정확히 두 개.
@@ -2280,32 +2516,10 @@ function NavalBattle.play(opts)
 			{ id = "fire", text = "포 사격", cue = cannon.name .. " 발사", key = Enum.KeyCode.Q, cd = 7, dur = 0.7, col = Color3.fromRGB(204, 163, 98) },
 			special,
 		}
-		if meName then
-			local role = if trait.role then trait.role elseif shipDef and shipDef.rowed then "노선"
-				elseif shipDef and shipDef.cannons >= 12 then "포격선" else "일반 함선"
-			meName.Text = string.format("%s · %s", opts.shipName or shipDef and shipDef.name or "기함", role)
-			meName.TextSize = if MOBILE_VFX then 12 else 14
-			meName.TextTruncate = Enum.TextTruncate.AtEnd
-		end
 	end
-	-- [가로폰 엄지 조작] 큰 포격은 오른쪽 아래, 특화는 안쪽 위, 가속은 안쪽 아래.
-	-- 기존 버튼 규격과 입력은 그대로 두고 세 버튼의 이동 거리와 오터치를 줄인다.
 	for i, sk in SKILLS do
-		if thumbLandscape then
-			local attack, special, aux = MobileUI.AttackNormal, MobileUI.DodgeNormal, MobileUI.AuxNormal
-			local gap = MobileUI.Gap * 2
-			sk.x = if i == 1 then -24 - attack / 2 else -24 - attack - gap - special / 2
-			sk.y = if i == 1 then -24 - attack / 2 else -24 - aux - gap - special / 2
-		elseif battleViewport.X < 480 then
-			-- [세로 폰 우측 열] 기술 2개를 가속 위로 쌓아 왼쪽 조타와 겹치지 않게 한다.
-			sk.x = -72
-			sk.y = if i == 1 then -218 else -140
-		else
-			local n = #SKILLS
-			local ang = math.rad(if n == 1 then 135 else 120 + (i - 1) * (55 / (n - 1)))
-			sk.x = -48 + math.floor(math.cos(ang) * 92)
-			sk.y = -48 - math.floor(math.sin(ang) * 92)
-		end
+		local slot = if i == 1 then 0 elseif sk.id == "evade" or sk.id == "dash" then 1 else 2
+		sk.x, sk.y = NavalBattle.combatSlot(battleViewport, MOBILE_VFX, slot)
 	end
 	local skillPop = function(_text, _color) end -- popText 가 만들어진 뒤 연결된다
 	local skillFx = function(_id, _dur) end -- FX 가 만들어진 뒤 연결된다
@@ -2339,6 +2553,7 @@ function NavalBattle.play(opts)
 		skillUntil[sk.id] = now + sk.dur
 		gui:SetAttribute("NavalSkillResult", sk.id .. ":ok")
 		gui:SetAttribute("NavalSkillsUsed", (gui:GetAttribute("NavalSkillsUsed") or 0) + 1)
+		NavalBattle.ButtonFx.burst(skillBtn[sk.id], sk.col)
 		skillPop(sk.text .. " · " .. (sk.cue or "발동") .. "!", sk.col)
 		skillFx(sk.id, sk.dur)
 		if sk.id == "rapid" or sk.id == "fire" then
@@ -2360,18 +2575,21 @@ function NavalBattle.play(opts)
 	for _, sk in SKILLS do
 		-- [지상 조작과 동규격] 포 사격=공격, 함선 특화=회피. 기존 위치/키 입력/사거리·쿨타임은 그대로.
 		local compact = MOBILE_VFX and (battleViewport.X < 520 or battleViewport.X <= battleViewport.Y)
+		local short = MOBILE_VFX and not compact and battleViewport.Y < 330
 		local actionSize = if sk.id == "fire" then
-			(if compact then MobileUI.AttackCompact elseif MOBILE_VFX then MobileUI.AttackNormal else 82)
-			else (if compact then MobileUI.DodgeCompact elseif MOBILE_VFX then MobileUI.DodgeNormal else 70)
-		-- [해상 아이콘] 승인된 기존 그림으로 함선별 기술을 구별한다. 원화가 없으면 기존 글자 버튼을 유지한다.
+			(if compact then MobileUI.AttackCompact elseif short then 60 elseif MOBILE_VFX then MobileUI.AttackNormal else 82)
+			elseif sk.id == "evade" or sk.id == "dash" then
+				(if compact then MobileUI.DodgeCompact elseif short then 52 elseif MOBILE_VFX then MobileUI.DodgeNormal else 70)
+			else (if compact then MobileUI.AuxCompact elseif short then 44 elseif MOBILE_VFX then MobileUI.AuxNormal else 60)
+		-- [해상 아이콘] 승인된 기존 그림으로 함선별 기술을 구별한다. 원화가 없으면 등록된 공용 기술 아이콘으로 대체한다.
 		local iconKey = if sk.id == "fire" then "Menu/naval_fire"
 			elseif sk.id == "dash" then "Menu/chart_anchor"
 			elseif sk.id == "guard" then "Menu/cc0_shield"
-			elseif sk.id == "evade" then "Menu/chart_compass"
+			elseif sk.id == "evade" then "Menu/field_dodge"
 			else "Menu/naval_skill"
-		local b = mkBtn(sk.text, UDim2.new(1, sk.x, 1, sk.y), UDim2.fromOffset(actionSize, actionSize), Vector2.new(0.5, 0.5), iconKey)
-		b.TextSize = 14
-		b.TextWrapped = true
+		local b = mkBtn("", UDim2.new(1, sk.x, 1, sk.y), UDim2.fromOffset(actionSize, actionSize), Vector2.new(0.5, 0.5), if AssetIds[iconKey] then iconKey else "Menu/naval_skill")
+		b:SetAttribute("CombatActionLabel", sk.text)
+		b:SetAttribute("CombatIconOnly", true)
 		b:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(1, 0)
 		b.BackgroundColor3 = sk.col
 		b.Visible = not opts.cardOnly
@@ -2381,27 +2599,25 @@ function NavalBattle.play(opts)
 		end)
 		skillBtn[sk.id] = b
 	end
-	-- 좁거나 낮은 화면에서는 포 사격 버튼에 장전 상태를 붙인다.
-	local compactReload = battleViewport.X < 720 or battleViewport.Y < 420
+	-- Keep the actual reload progress center-bottom, including touch; never paint a panel over the scene.
 	local reloadBack = Instance.new("Frame")
 	reloadBack.Name = "NavalReloadGauge"
-	reloadBack.AnchorPoint = Vector2.new(0.5, if compactReload then 0 else 1)
-	reloadBack.Position = if compactReload then UDim2.new(0.5, 0, 0, 2) else UDim2.new(0.5, 0, 1, -62)
-	reloadBack.Size = if compactReload then UDim2.new(1, -12, 0, 15) else UDim2.fromOffset(210, 18)
-	reloadBack.ZIndex = if compactReload then skillBtn.fire.ZIndex + 5 else 2
-	reloadBack.BackgroundColor3 = Color3.fromRGB(26, 34, 40)
-	reloadBack.BackgroundTransparency = 0.15
+	reloadBack.AnchorPoint = Vector2.new(0.5, 1)
+	reloadBack.ZIndex = 5
+	reloadBack.BackgroundTransparency = 1
 	reloadBack.BorderSizePixel = 0
-	reloadBack.Visible = not opts.cardOnly
-	reloadBack.Parent = if compactReload then skillBtn.fire else gui
+	reloadBack.Active = false
+	reloadBack.Visible = not opts.cardOnly and not opts.card
+	reloadBack.Parent = gui
 	do
-		local c = Instance.new("UICorner")
-		c.CornerRadius = UDim.new(0, 8)
-		c.Parent = reloadBack
-		local st = Instance.new("UIStroke")
-		st.Color = Color3.fromRGB(214, 170, 82)
-		st.Thickness = 1.5
-		st.Parent = reloadBack
+		local function layoutReload()
+			local width = if gui.AbsoluteSize.X > 0 then gui.AbsoluteSize.X else battleViewport.X
+			-- The touch gauge sits below the ship controls, which are anchored at least 18 px above the safe bottom.
+			reloadBack.Position = UDim2.new(0.5, 0, 1, if MOBILE_VFX then -2 else -18)
+			reloadBack.Size = UDim2.fromOffset(if MOBILE_VFX and width < 520 then 106 elseif width < 520 then 124 else 190, 16)
+		end
+		layoutReload()
+		gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutReload)
 	end
 	local reloadFill = Instance.new("Frame")
 	reloadFill.AnchorPoint = Vector2.new(0, 1)
@@ -2420,12 +2636,14 @@ function NavalBattle.play(opts)
 	reloadText.Size = UDim2.new(1, -4, 1, -4)
 	reloadText.Position = UDim2.fromOffset(2, 0)
 	reloadText.ZIndex = reloadBack.ZIndex + 2
+	reloadText.TextStrokeColor3 = Color3.fromRGB(18, 23, 29)
+	reloadText.TextStrokeTransparency = 0.24
 	-- 적선까지 거리 표시
 	local distLabel = label(gui, "", 15, Color3.fromRGB(255, 255, 255))
 	distLabel.AnchorPoint = Vector2.new(0.5, 1)
 	distLabel.Position = UDim2.new(0.5, 0, 1, if thumbLandscape then -28 else -36)
 	distLabel.Size = UDim2.fromOffset(math.min(340, math.max(180, battleViewport.X - (if MOBILE_VFX and battleViewport.Y < MobileUI.ShortHeight then 480 else 440))), 22)
-	distLabel.Visible = not opts.cardOnly and battleViewport.X >= 720 -- [모바일] 전술판에 거리·장전 상태 통합
+	distLabel.Visible = false -- 이동 안내와 사거리는 전술 표시·화살표로 확인
 	-- 적선이 화면 밖이면 가장자리에 방향 화살표
 	local foeArrow = label(gui, "➤", 34, Color3.fromRGB(255, 96, 84))
 	foeArrow.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -2522,22 +2740,6 @@ function NavalBattle.play(opts)
 	table.insert(conns, game:GetService("UserInputService").WindowFocusReleased:Connect(stickRelease))
 	speedBtn.Activated:Connect(function()
 		throttle = if throttle >= 1 then 0.45 elseif throttle > 0.4 then 0 else 1
-		-- [해상 가속 광륜·섬광] 지상 무기교체와 동일하게 1회 회전하며 기존 객체만 재사용한다.
-		local halo = speedBtn:FindFirstChild("NavalButtonHalo")
-		local rim = halo and halo:FindFirstChildOfClass("UIStroke")
-		local beam = rim and rim:FindFirstChildOfClass("UIGradient")
-		local flash = speedBtn:FindFirstChild("NavalButtonFlash")
-		if halo and rim and beam then
-			-- [해상·지상 통일] 링은 아이콘 안쪽(0.80→0.94)에서만 돈다.
-			halo.Size = UDim2.fromScale(0.80, 0.80)
-			rim.Transparency = 0.05
-			beam.Rotation = 0
-			TweenService:Create(halo, TweenInfo.new(0.44, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-				{ Size = UDim2.fromScale(0.94, 0.94) }):Play()
-			TweenService:Create(beam, TweenInfo.new(0.44, Enum.EasingStyle.Linear), { Rotation = 360 }):Play()
-			TweenService:Create(rim, TweenInfo.new(0.44, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-				{ Transparency = 1 }):Play()
-		end
 		do -- [해상·지상 통일] 흰 원 섬광 대신 아이콘이 톡 커졌다 돌아온다.
 			local art = speedBtn:FindFirstChild("NavalButtonArtwork")
 			local pop = art and (art:FindFirstChildOfClass("UIScale") or Instance.new("UIScale", art))
@@ -2546,14 +2748,8 @@ function NavalBattle.play(opts)
 				TweenService:Create(pop, TweenInfo.new(0.32, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
 			end
 		end
-		if flash then
-			flash.BackgroundTransparency = 1
-			TweenService:Create(flash, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-				{ BackgroundTransparency = 1 }):Play()
-		end
 		speedBtn.Text = if throttle >= 1 then "가속" elseif throttle > 0.4 then "순항" else "정지"
-		local caption = speedBtn:FindFirstChild("NavalButtonCaption")
-		if caption and caption:IsA("TextLabel") then caption.Text = speedBtn.Text end
+		NavalBattle.ButtonFx.burst(speedBtn, Color3.fromRGB(154, 222, 252))
 		local art = speedBtn:FindFirstChild("NavalButtonArtwork")
 		if art and art:IsA("ImageLabel") then
 			art.ImageTransparency = if throttle == 0 then 0.38 elseif throttle < 1 then 0.16 else 0
@@ -2612,6 +2808,63 @@ function NavalBattle.play(opts)
 	end
 	-- 카드 대결 모드: 승패는 카드 대결이 정한다 (카드에서 이기면 전체 승리). 그 전까지 선체는 멀쩡하게 둔다.
 	local cardStarted, cardBusy, cardDone = false, false, false
+	if not opts.cardOnly then
+		local button = Instance.new("TextButton")
+		button.Name = "NavalCameraMode"
+		button.BackgroundColor3 = Color3.fromRGB(28, 37, 45)
+		button.BorderSizePixel = 0
+		button.Size = UDim2.fromOffset(50, 44)
+		button.Text = ""
+		button.ZIndex = skip.ZIndex + 1
+		button.Parent = gui
+		Instance.new("UICorner", button).CornerRadius = UDim.new(0, 9)
+		local rim = Instance.new("UIStroke", button)
+		rim.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		rim.Color = Color3.fromRGB(216, 173, 95)
+		rim.Thickness = 1.5
+		local artId = AssetIds["Menu/view"]
+		if artId then
+			local icon = Instance.new("ImageLabel")
+			icon.Name = "NavalCameraArtwork"
+			icon.BackgroundTransparency = 1
+			icon.Image = "rbxassetid://" .. tostring(artId)
+			icon.ScaleType = Enum.ScaleType.Fit
+			icon.AnchorPoint = Vector2.new(0.5, 0)
+			icon.Position = UDim2.new(0.5, 0, 0, 2)
+			icon.Size = UDim2.fromOffset(26, 26)
+			icon.ZIndex = button.ZIndex + 1
+			icon.Parent = button
+		end
+		local caption = label(button, "", 10, Color3.fromRGB(250, 228, 183))
+		caption.Name = "NavalCameraModeLabel"
+		caption.Position = if artId then UDim2.new(0, 2, 1, -15) else UDim2.fromOffset(2, 2)
+		caption.Size = if artId then UDim2.new(1, -4, 0, 13) else UDim2.new(1, -4, 1, -4)
+		caption.TextTruncate = Enum.TextTruncate.AtEnd
+		caption.ZIndex = button.ZIndex + 2
+		cameraView.button = button
+		cameraView.sync = function()
+			local modeText = NAVAL_VIEW_TEXT[cameraView.mode]
+			caption.Text = if artId then modeText else "시점 " .. modeText
+			button:SetAttribute("CameraDistance", modeText)
+		end
+		cameraView.sync()
+		local function place()
+			local width = if gui.AbsoluteSize.X > 0 then gui.AbsoluteSize.X else battleViewport.X
+			local x = skip.Position.X.Offset + skip.Size.X.Offset + 7
+			button.Position = UDim2.fromOffset(math.clamp(x, 4, math.max(4, width - button.Size.X.Offset - 4)), skip.Position.Y.Offset)
+		end
+		place()
+		table.insert(conns, skip:GetPropertyChangedSignal("Position"):Connect(place))
+		table.insert(conns, gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(place))
+		table.insert(conns, button.Activated:Connect(function()
+			if finished or phase ~= "duel" or cardBusy or workspace.CurrentCamera ~= cam then return end
+			local heading = Vector3.new(math.cos(me.theta), 0, math.sin(me.theta))
+			local validEye = navalDeckFrame(folder, me.model, cameraView.deckEye, heading)
+			cameraView.mode = nextNavalCamera(cameraView.mode, validEye ~= nil)
+			cameraView.changed = true
+			cameraView.sync()
+		end))
+	end
 	if opts.card then
 		meEnd, foeEnd = 1, 1
 	end
@@ -2623,7 +2876,7 @@ function NavalBattle.play(opts)
 		rt = {
 			meHull = opts.sim.me.hull, meMax = opts.sim.me.maxHull, meCrew = opts.sim.me.crew,
 			foeHull = opts.sim.foe.hull, foeMax = opts.sim.foe.maxHull, foeCrew = opts.sim.foe.crew,
-			start = os.clock(), ended = false, contact = 0, shots = 0, hits = 0,
+			start = os.clock(), ended = false, contact = 0, shots = 0, hits = 0, feel = NavalFeel.new(),
 		}
 		meHp = rt.meHull / rt.meMax
 		foeHp = rt.foeHull / rt.foeMax
@@ -2702,6 +2955,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		end
 	end
 	local function startBoarding(cfg, onEnd, onPlay)
+		local CardBattleInspect = if opts.cardOnly then require(script.Parent:WaitForChild("CardBattleInspect")) else nil
 		boardingOn = true
 		local TweenService = game:GetService("TweenService")
 		local rng = function()
@@ -2821,6 +3075,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			if ok and act then table.insert(actions, act) end
 			return ok, msg, res, card, "me"
 		end
+		if opts.cardOnly then BC.enableVisualCues(m) end
 		local TITLE = if english then (if cfg then "Naval Card Battle" else "Boarding Battle") elseif cfg and cfg.title then cfg.title elseif cfg then "해전 카드 대결" else "접현 전투"
 
 		local g = Instance.new("ScreenGui")
@@ -2828,15 +3083,19 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		local cardTimers = {}
 		local cardAiThread
 		g.ResetOnSpawn = false
-		g.DisplayOrder = 40
+		g.DisplayOrder = if opts.cardOnly then 57 else 40
+		if opts.cardOnly then g.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets end
 		g.Parent = player:WaitForChild("PlayerGui")
 		-- [카드배틀 모바일] 전투 계산은 그대로 두고 표시 구역만 화면 폭에 맞춘다.
 		local portraitCardRatio = 7 / 10 -- [카드배틀 카드] 세로 7:10 표준
-		local boardCardWidth = math.round(battleViewport.X * 0.065)
-		local handCardWidth = math.round(battleViewport.X * 0.08)
+		local boardCardWidth = math.round(battleViewport.X * 0.082)
+		local handCardWidth = math.clamp(math.round(battleViewport.X * 0.16), 96, 180)
 		local boardPowerTextSize = math.max(11, math.round(battleViewport.Y * 0.033))
 		local handPowerTextSize = math.max(12, math.round(battleViewport.Y * 0.040))
-		local compactCards = opts.cardOnly and (battleViewport.X < 720 or battleViewport.X < battleViewport.Y or battleViewport.Y < 480)
+		local screenSize = g.AbsoluteSize
+		local cardViewport = if screenSize.X > 0 and screenSize.Y > 0 then screenSize else battleViewport
+		local compactCards = opts.cardOnly and (cardViewport.X < 720 or cardViewport.X < cardViewport.Y or cardViewport.Y < 480)
+		local landscapeCards = opts.cardOnly and cardViewport.X >= cardViewport.Y
 		-- [카드 대전 실조작] 기존 종료 버튼을 카드판 최상위에 표시한다. 전투 판정과 종료 콜백은 그대로 사용한다.
 		if opts.cardOnly then
 			skip.Parent = g
@@ -2874,6 +3133,59 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			return stroke
 		end
 
+		-- Mare's engraved brass UI: two bevel lines, a subdued enamel face and readable numerals.
+		local function battlePlate(target, tone, emphasis, radius)
+			local stroke = target:FindFirstChildOfClass("UIStroke") or frameEdge(target, Color3.fromRGB(180, 137, 72), radius)
+			local curve = target:FindFirstChildOfClass("UICorner")
+			if curve then curve.CornerRadius = UDim.new(0, radius) end
+			stroke.Color = if emphasis then Color3.fromRGB(241, 200, 123) else Color3.fromRGB(132, 102, 64)
+			stroke.Thickness = if emphasis then 1.5 else 1
+			target.BackgroundColor3 = Color3.new(1, 1, 1)
+			target.BackgroundTransparency = 0
+			local face = Instance.new("UIGradient")
+			face.Rotation = 90
+			face.Color = ColorSequence.new({
+				ColorSequenceKeypoint.new(0, tone:Lerp(Color3.fromRGB(202, 168, 108), 0.14)),
+				ColorSequenceKeypoint.new(0.13, tone),
+				ColorSequenceKeypoint.new(0.87, tone:Lerp(Color3.new(0, 0, 0), 0.24)),
+				ColorSequenceKeypoint.new(1, tone:Lerp(Color3.fromRGB(168, 132, 71), 0.18)),
+			})
+			-- Apply the gradient to a separate face so it never darkens the numerals.
+			local surface = Instance.new("Frame")
+			surface.Name = "EngravedBevel"
+			surface.Size = UDim2.fromScale(1, 1)
+			surface.BorderSizePixel = 0
+			surface.BackgroundColor3 = Color3.new(1, 1, 1)
+			surface.ZIndex = math.max(1, target.ZIndex - 1)
+			surface.Parent = target
+			face.Parent = surface
+			local edge = Instance.new("UICorner")
+			edge.CornerRadius = UDim.new(0, radius)
+			edge.Parent = surface
+			target.BackgroundColor3 = tone
+			-- TextLabel children are drawn above the native glyphs in Sibling mode.
+			if target:IsA("TextLabel") then
+				local reading = Instance.new("TextLabel")
+				reading.Name = "EngravedNumeral"
+				reading.BackgroundTransparency = 1
+				reading.Size = UDim2.new(1, -4, 1, -2)
+				reading.Position = UDim2.fromOffset(2, 1)
+				reading.ZIndex = surface.ZIndex + 1
+				reading.Font = Enum.Font.GothamBold
+				reading.TextScaled = true
+				reading.TextColor3 = Color3.fromRGB(255, 239, 204)
+				reading.Text = target.Text
+				reading.Parent = target
+				target.TextTransparency = 1
+				target:GetPropertyChangedSignal("Text"):Connect(function() reading.Text = target.Text end)
+				target:GetPropertyChangedSignal("TextColor3"):Connect(function() reading.TextColor3 = target.TextColor3 end)
+				local size = Instance.new("UITextSizeConstraint")
+				size.MaxTextSize = if emphasis then 30 else 22
+				size.Parent = reading
+			end
+			return stroke
+		end
+
 		-- 공용 CC0 그림 아이콘(Menu/cc0_*)은 업로드 전이면 예전 단색 아이콘으로 대신한다.
 		local LEGACY_ICON = {
 			["Menu/cc0_sword"] = "Menu/battle", ["Menu/cc0_crossbow"] = "Menu/chart_compass",
@@ -2907,7 +3219,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		bg.Parent = g
 		TweenService:Create(bg, TweenInfo.new(0.6), { BackgroundColor3 = if opts.cardOnly then CardTheme.inset else Color3.fromRGB(38, 28, 22) }):Play()
 		if cfg then
-			bg.BackgroundTransparency = if opts.cardOnly then 0 else 0.42 -- 뒤로 3D 무대(두 배 또는 술집 탁자와 선원)가 비쳐 보인다
+			bg.BackgroundTransparency = if opts.cardOnly then 1 else 0.42 -- 카드판 원화는 전체 컷에서도 시스템 안전 영역 뒤까지 보인다.
 		end
 		-- 카드 대전판: 짙은 목재 탁자 위에 항해도 문양, 가운데 전선, 네 모서리 황동 장식
 		local wood = Instance.new("UIGradient")
@@ -2942,7 +3254,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		boardArt.ImageTransparency = if showDeckBoard or showDawn then 0 elseif opts.cardOnly then (if regionArtKey and AssetIds[regionArtKey] then 0.25 else 0.9)
 			elseif cfg then 0.64 elseif boardArtKey == "CardArt/battle_board" then 0.07 else 0.58
 		boardArt.ZIndex = 1
-		boardArt.Parent = bg
+		boardArt.Parent = if opts.cardOnly then gui.Parent:FindFirstChild("CardBattleBackdrop") or bg else bg
 		-- [가독성] 6개 카드 줄·손패·버튼은 이미지보다 위의 원래 UI 인스턴스를 사용한다.
 		local boardWash = Instance.new("Frame")
 		boardWash.Name = "BattleBoardContrast"
@@ -2951,7 +3263,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		boardWash.BackgroundTransparency = if showDeckBoard then 0.68 elseif showDawn then 0.82 elseif opts.cardOnly then 0.53 elseif cfg then 0.84 else 0.73
 		boardWash.BorderSizePixel = 0
 		boardWash.ZIndex = 1
-		boardWash.Parent = bg
+		boardWash.Parent = boardArt.Parent
 		local boardShade = Instance.new("UIGradient")
 		boardShade.Rotation = 90
 		boardShade.Transparency = NumberSequence.new({
@@ -2984,6 +3296,37 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		lineFade.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.9), NumberSequenceKeypoint.new(0.5, 0), NumberSequenceKeypoint.new(1, 0.9) })
 		lineFade.Parent = battleLine
 
+		-- 전투판·왼쪽 지도자·오른쪽 점수/패스·하단 손패의 실제 터치 영역을 분리한다.
+		local duelLayout = { top = 48, boardEnd = 0.720, handX = 0.025, handWidth = 0.742 }
+		if opts.cardOnly then
+			duelLayout.opening = m.round == 1 and not m.over and #m.hand.me > 0
+				and (m.played.me or 0) == 0 and (m.played.foe or 0) == 0
+			local w, h = math.max(320, cardViewport.X), math.max(240, cardViewport.Y)
+			duelLayout.top = math.clamp(math.round(h * 0.046), 13, 40)
+			duelLayout.boardEnd = if compactCards then math.clamp(1 - math.max(96, h * 0.315) / h, 0.58, 0.725) else 0.755
+			duelLayout.left = math.clamp(math.round(w * 0.111), 51, 165)
+			duelLayout.right = math.clamp(math.round(w * (if landscapeCards then 0.145 else 0.198)), 68, 225)
+			duelLayout.boardH = math.max(110, math.floor(h * duelLayout.boardEnd) - duelLayout.top - 4)
+			duelLayout.boardW = w - duelLayout.left - duelLayout.right
+			duelLayout.handTop = math.floor(h * duelLayout.boardEnd)
+			duelLayout.detailW = math.clamp(math.round(w * 0.204), 103, 310)
+			duelLayout.handX = duelLayout.left + 4
+			duelLayout.handWidth = math.max(101, w - duelLayout.handX - duelLayout.right - 5)
+			duelLayout.handLift = math.clamp(math.round(h * 0.07), 16, 51)
+			duelLayout.railX = math.floor(duelLayout.right * 0.58)
+			duelLayout.scoreWidth = math.floor(math.min(duelLayout.right - 14, h * 0.29))
+			duelLayout.scoreHeight = math.floor(duelLayout.scoreWidth * 296 / 560)
+			duelLayout.scoreSize = math.max(24, math.min(duelLayout.scoreHeight, 92))
+			duelLayout.passSize = math.clamp(math.round(h * 0.176), 44, math.min(duelLayout.right - 10, 128))
+			local radiusSum = math.ceil((duelLayout.scoreHeight + duelLayout.passSize) / 2)
+			duelLayout.enemyY = math.round(h * (if compactCards then 0.268 else 0.239))
+			duelLayout.passY = math.max(duelLayout.enemyY + radiusSum + 5, math.round(h * 0.45))
+			duelLayout.playerY = math.max(duelLayout.passY + radiusSum + 5, math.round(h * 0.643))
+			duelLayout.pileW = math.clamp(math.round(h * 0.103), 24, math.min(74, duelLayout.right - 25))
+			duelLayout.pileH = math.round(duelLayout.pileW / portraitCardRatio)
+			duelLayout.foePileY = math.max(duelLayout.pileH / 2 + 4, duelLayout.enemyY - duelLayout.scoreHeight / 2 - duelLayout.pileH / 2 - 6)
+			duelLayout.minePileY = math.min(h - duelLayout.pileH / 2 - 7, math.max(math.round(h * 0.84), duelLayout.playerY + duelLayout.scoreHeight / 2 + duelLayout.pileH / 2 + 7))
+		end
 		local titleBar = Instance.new("Frame")
 		titleBar.Position = UDim2.fromScale(0.02, 0.012)
 		titleBar.Size = UDim2.fromScale(0.96, 0.063)
@@ -3002,46 +3345,42 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		local headerLimit = Instance.new("UITextSizeConstraint")
 		headerLimit.MaxTextSize = 18
 		headerLimit.Parent = header
-		-- 카드 대결은 점수와 라운드 상태를 각각 고정된 칸에서 읽는다.
-		local battleScore, battleRound, battleTurn
+		local battleRound, battleTurn
 		local displayedScore, displayedRound, scorePulse
 		if opts.cardOnly then
-			header.Visible = false
-			local summary = Instance.new("Frame")
-			summary.Name = "BattleSummary"
-			summary.AnchorPoint = if compactCards then Vector2.zero else Vector2.new(0.5, 0)
-			summary.Position = UDim2.fromScale(if compactCards then 0.08 else 0.5, 0)
-			summary.Size = if compactCards then UDim2.new(0.92, -100, 1, 0) else UDim2.fromScale(0.65, 1)
-			summary.BackgroundTransparency = 1
-			summary.Parent = titleBar
-			for i, spec in { {"BattleRound", 0.25, 14}, {"BattleScore", 0.46, 24}, {"BattleTurn", 0.29, 14} } do
-				local part = label(summary, "", spec[3], ink, true)
-				part.Name = spec[1]
-				part.Position = UDim2.fromScale(if i == 1 then 0 elseif i == 2 then 0.25 else 0.71, 0)
-				part.Size = UDim2.fromScale(spec[2], 1)
-				part.TextScaled = true
-				part.TextStrokeTransparency = 1
-				local limit = Instance.new("UITextSizeConstraint")
-				limit.MaxTextSize = spec[3]
-				limit.Parent = part
-				if i == 1 then battleRound = part elseif i == 2 then battleScore = part else battleTurn = part end
-			end
+			titleBar.Visible = false
+			battleRound = label(g, "", 17, CardTheme.cream, true)
+			battleRound.Name = "BattleRound"
+			battleRound.Position = UDim2.fromOffset(6, 1)
+			battleRound.Size = UDim2.fromOffset(duelLayout.left - 9, duelLayout.top - 1)
+			battleRound.TextScaled = true
+			battleRound.ZIndex = 8
+			battleTurn = label(g, "", 15, CardTheme.cream, true)
+			battleTurn.Name = "BattleTurn"
+			battleTurn.Position = UDim2.fromOffset(5, duelLayout.handTop + 1)
+			battleTurn.Size = UDim2.fromOffset(duelLayout.left - 10, 18)
+			battleTurn.TextScaled = true
+			battleTurn.TextXAlignment = Enum.TextXAlignment.Left
+			battleTurn.ZIndex = 10
 		end
-		-- [카드 안내] 메뉴 버튼 너비와 여백을 확보해 작은 화면에서도 안내 영역을 침범하지 않는다.
-		local guidanceSize = UDim2.new(0.96, if opts.cardOnly then (if compactCards then -100 else -116) else 0, 0.05, 0)
+		-- 안내와 잠깐의 조언은 하단 좌측 여백을 공유한다. 네 전투줄을 가리지 않는다.
+		local guidanceSize = if opts.cardOnly then UDim2.fromOffset(duelLayout.detailW - 8, 32) else UDim2.fromScale(0.96, 0.05)
 		local info = label(g, "", 15, Color3.fromRGB(250, 236, 200))
 		info.Name = "CardBattleGuidance"
-		info.Position = UDim2.fromScale(0.02, 0.08)
+		info.Position = if opts.cardOnly then UDim2.fromOffset(5, duelLayout.handTop + 22)
+			else UDim2.fromScale(0.02, 0.08)
 		info.Size = guidanceSize
+		if opts.cardOnly then info.ZIndex, info.Visible = 12, false end
 		info.TextXAlignment = Enum.TextXAlignment.Left
 		info.TextTruncate = Enum.TextTruncate.AtEnd
-		info.BackgroundTransparency = 0.45
+		info.BackgroundTransparency = if opts.cardOnly then 1 else 0.45
+		if opts.cardOnly then info.TextWrapped, info.TextSize = true, 12 end
 		info.BackgroundColor3 = Color3.fromRGB(46, 40, 34)
 		local infoCorner = Instance.new("UICorner")
 		infoCorner.CornerRadius = UDim.new(0, 8)
 		infoCorner.Parent = info
 		local infoPad = Instance.new("UIPadding")
-		infoPad.PaddingLeft = UDim.new(0, 10)
+		infoPad.PaddingLeft = UDim.new(0, if opts.cardOnly then 0 else 10)
 		infoPad.Parent = info
 		-- [라운드 결과] 승리·무승부·패배 원화는 안내 문자 위에 짧게 표시한다.
 		local roundResult = Instance.new("ImageLabel")
@@ -3055,22 +3394,52 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		roundResult.Visible = false
 		roundResult.Parent = g
 		local roundResultTick = 0
+		local roundRevealUntil = 0
+		local passArmedAt = -math.huge
+		local reducedCardMotion = opts.cardOnly and game:GetService("GuiService").ReducedMotionEnabled
+		local roundBanner = label(g, "", 20, Color3.fromRGB(255, 236, 195), true)
+		roundBanner.Name = "CardRoundVerdict"
+		roundBanner.AnchorPoint = Vector2.new(0.5, 0.5)
+		roundBanner.Position = UDim2.fromScale(0.48, 0.44)
+		roundBanner.Size = UDim2.fromScale(0.62, 0.19)
+		roundBanner.BackgroundColor3 = Color3.fromRGB(16, 31, 43)
+		roundBanner.BackgroundTransparency = 0.06
+		roundBanner.BorderSizePixel = 0
+		roundBanner.TextScaled = true
+		roundBanner.TextWrapped = true
+		roundBanner.ZIndex = 28
+		roundBanner.Visible = false
+		local bannerSize = Instance.new("UITextSizeConstraint")
+		bannerSize.MaxTextSize = 22
+		bannerSize.Parent = roundBanner
+		frameEdge(roundBanner, brass, 7)
 
 		local boardFrame = Instance.new("Frame")
-		boardFrame.Position = if opts.cardOnly then UDim2.fromScale(0.14, 0.085) else UDim2.fromScale(0.2, 0.14)
-		boardFrame.Size = if opts.cardOnly then UDim2.fromScale(0.64, if compactCards then 0.605 else 0.665) else UDim2.fromScale(0.78, 0.56)
+		boardFrame.Position = if opts.cardOnly then UDim2.fromOffset(duelLayout.left, duelLayout.top) else UDim2.fromScale(0.2, 0.14)
+		boardFrame.Size = if opts.cardOnly then UDim2.fromOffset(duelLayout.boardW, duelLayout.boardH)
+			else UDim2.fromScale(0.78, 0.56)
 		boardFrame.BackgroundTransparency = 1
 		boardFrame.Parent = g
 		-- 왼쪽 정보판: 양쪽 합계 원, 목숨 보석, 멈춤 표시, 날씨
 		local panel = Instance.new("Frame")
-		panel.Position = if opts.cardOnly then UDim2.fromScale(0.012, 0.085) else UDim2.fromScale(0.02, 0.14)
-		panel.Size = if opts.cardOnly then UDim2.fromScale(0.12, if compactCards then 0.605 else 0.665) else UDim2.fromScale(0.17, 0.56)
+		panel.Position = if opts.cardOnly then UDim2.fromOffset(5, duelLayout.top) else UDim2.fromScale(0.02, 0.14)
+		panel.Size = if opts.cardOnly then UDim2.fromOffset(duelLayout.left - 10, duelLayout.boardH) else UDim2.fromScale(0.17, 0.56)
 		panel.BackgroundColor3 = if opts.cardOnly then CardTheme.leather else Color3.fromRGB(30, 23, 19)
 		panel.BorderSizePixel = 0
 		panel.Parent = g
-		frameEdge(panel, brass, 6)
-		local battleBack = opts.cardOnly and AssetIds["CardArt/ui_card_back_decks"]
-		local function sidePlate(y, color)
+		if opts.cardOnly then panel.BackgroundTransparency = 1 else frameEdge(panel, brass, 6) end
+		local function battleBack(side)
+			if not opts.cardOnly then return nil end
+			-- The same public side faction shown beside the score; never infer this from a hidden card.
+			local faction = m.faction and m.faction[side]
+			if faction and regionBattleArt[faction] then
+				local back = AssetIds["CardArt/ui_cardback_" .. faction]
+				if back then return back end
+			end
+			return AssetIds["CardArt/ui_card_back_decks"] or AssetIds["CardArt/battle_card_back"]
+		end
+		local function sidePlate(y, color, side)
+			local backId = battleBack(side)
 			local plate = Instance.new("Frame")
 			plate.Position = if compactCards then UDim2.fromScale(0.04, if y < 0.5 then 0.012 else 0.508) else UDim2.fromScale(0.05, y)
 			plate.Size = if compactCards then UDim2.fromScale(0.92, 0.48) else UDim2.fromScale(0.9, 0.4)
@@ -3078,36 +3447,27 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			plate.BorderSizePixel = 0
 			plate.Parent = panel
 			frameEdge(plate, brass, 5)
-			-- [실제 점수판 원화] 적은 벽돌색, 내 편은 남색 아카이브 판.
-			local scoreKey = if y < 0.5 then "CardArt/ui_score_enemy" else "CardArt/ui_score_player"
-			if opts.cardOnly and AssetIds[scoreKey] then
-				local scoreArt = Instance.new("ImageLabel")
-				scoreArt.Name = "BattleScoreArtwork"
-				scoreArt.Size = UDim2.fromScale(1, 1)
-				scoreArt.BackgroundTransparency = 1
-				scoreArt.Image = "rbxassetid://" .. tostring(AssetIds[scoreKey])
-				scoreArt.ImageTransparency = 0.22
-				scoreArt.ScaleType = Enum.ScaleType.Stretch
-				scoreArt.Parent = plate
-			end
 			local who = label(plate, "", 14, Color3.fromRGB(250, 236, 200), true)
 			who.Position = UDim2.fromScale(0.04, 0.02)
 			who.Size = UDim2.fromScale(0.92, 0.2)
 			who.TextScaled = true
+			if opts.cardOnly then who.ZIndex = 3 end
 			local total = label(plate, "0", 30, Color3.fromRGB(46, 33, 22), true)
 			total.AnchorPoint = Vector2.new(0.5, 0.5)
 			total.Position = UDim2.fromScale(0.5, 0.52)
 			total.Size = UDim2.fromScale(0.4, 0.42)
 			total.BackgroundColor3 = Color3.fromRGB(232, 194, 120)
-			if opts.cardOnly then total.Name = "SideHandCount" end
+			if opts.cardOnly then total.Name, total.ZIndex = "SideHandCount", 3 end
 			total.BackgroundTransparency = 0
 			total.TextScaled = true
 			total.TextStrokeTransparency = 1
-			frameEdge(total, Color3.fromRGB(255, 226, 150), 99)
+			if opts.cardOnly then battlePlate(total, Color3.fromRGB(28, 42, 49), false, 4)
+			else frameEdge(total, Color3.fromRGB(255, 226, 150), 99) end
 			local gems = label(plate, "", 18, Color3.fromRGB(255, 120, 96), true)
 			gems.Position = UDim2.fromScale(0.04, 0.78)
 			gems.Size = UDim2.fromScale(0.92, 0.2)
 			gems.TextScaled = true
+			if opts.cardOnly then gems.ZIndex = 3 end
 			-- [카드 전투] 옛 원형 지도자 초상 제거, 비카드 접현전은 기존 기능 유지.
 			local leader
 			if not opts.cardOnly then
@@ -3142,15 +3502,15 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				sheet.BorderSizePixel = 0
 				sheet.Parent = pile
 				pileSheets[k + 1] = sheet
-				if battleBack then sheet.BackgroundTransparency = 1 else frameEdge(sheet, brass, 3) end
-				-- [카드 뒷면] 등록된 갑판 덱 원화를 각 카드 층에서 재사용한다.
-				if battleBack then
+				if backId then sheet.BackgroundTransparency = 1 else frameEdge(sheet, brass, 3) end
+				-- [카드 뒷면] 등록된 진영 덱 원화를 각 카드 층에서 재사용한다.
+				if backId then
 					local backArt = Instance.new("ImageLabel")
 					backArt.Name = "CardBackArtwork"
 					backArt.Size = UDim2.fromScale(1, 1)
 					backArt.BackgroundTransparency = 1
-					backArt.ScaleType = Enum.ScaleType.Crop
-					backArt.Image = "rbxassetid://" .. tostring(battleBack)
+					backArt.ScaleType = if opts.cardOnly then Enum.ScaleType.Fit else Enum.ScaleType.Crop
+					backArt.Image = "rbxassetid://" .. tostring(backId)
 					backArt.Parent = sheet
 					local backCorner = Instance.new("UICorner")
 					backCorner.CornerRadius = UDim.new(0, 3)
@@ -3162,60 +3522,124 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			deckCount.TextScaled = true
 			deckCount.ZIndex = 5
 			if opts.cardOnly then
-				pile.AnchorPoint = Vector2.new(1, 0.5)
-				local pileHeight = 0.16
-				local centerY = if y < 0.5 then 0.225 else 0.60
-				if compactCards then
-					local h = math.max(1, if g.AbsoluteSize.Y > 0 then g.AbsoluteSize.Y else battleViewport.Y)
-					local touchHeight = math.max(44, math.floor(h * 0.128))
-					local actionTop = math.floor(h * 0.99) - 2 * touchHeight - 4
-					local menuBottom = h * 0.012 + 44
-					pileHeight = math.min(0.16, math.max(0, (actionTop - menuBottom - 12) / (2 * h)))
-					centerY = if y < 0.5 then math.max(0.225, (menuBottom + 4) / h + pileHeight / 2)
-						else math.min(0.60, (actionTop - 4) / h - pileHeight / 2)
+				pile.Name = if y < 0.5 then "RivalDrawPile" else "AlliedDrawPile"
+				pile.AnchorPoint = Vector2.new(0.5, 0.5)
+				local width, height = duelLayout.pileW, duelLayout.pileH
+				local step = math.max(2, math.round(width * 0.067))
+				local countWidth = math.max(20, math.min(48, duelLayout.right - width - step * 2 - 8))
+				local totalWidth = width + step * 2 + countWidth
+				local leftInset = math.clamp(duelLayout.right - totalWidth / 2 - duelLayout.railX - 3, 0,
+					math.clamp(math.floor(duelLayout.right * 0.15), 6, 32))
+				pile.Position = UDim2.new(1, -(duelLayout.railX + leftInset), 0, if y < 0.5 then duelLayout.foePileY else duelLayout.minePileY)
+				pile.Size = UDim2.fromOffset(totalWidth, height + step)
+				for index, sheet in pileSheets do
+					local offset = (index - 1) * step
+					sheet.Size = UDim2.fromOffset(width, height)
+					sheet.Position = UDim2.fromOffset(offset, offset / 2)
+					sheet.ZIndex = 5 - index
 				end
-				pile.Position = UDim2.fromScale(0.973, centerY)
-				pile.Size = UDim2.new(0.082, 0, pileHeight, 0)
+				deckCount.Name = "DrawCount"
+				deckCount.Position = UDim2.fromOffset(width + step * 2 + 2, 0)
+				deckCount.Size = UDim2.fromOffset(countWidth - 2, height)
+				deckCount.Font = Enum.Font.GothamBlack
+				deckCount.TextStrokeTransparency = 0.55
+				local limit = Instance.new("UITextSizeConstraint")
+				limit.MaxTextSize, limit.Parent = math.clamp(math.round(height * 0.30), 13, 30), deckCount
 			end
-			-- [궨트식 정보 칸] 좁은 화면은 왼쪽 세로 칸: 이름 → 지도자·총점 → 목숨 → 덱·손패 순서로 쌓는다.
 			local score, passMark
-			if compactCards then
-				who.Size = UDim2.fromScale(0.92, 0.15)
-				score = label(plate, "0", 26, Color3.fromRGB(46, 33, 22), true)
-				score.Name = "SideScore"
+			if opts.cardOnly then
+				-- 지도자는 좌측 카드, 점수는 우측 독립 메달. 좌측에 구형 점수 열을 남기지 않는다.
+				plate.Position = UDim2.fromScale(0, if y < 0.5 then 0.027 else 0.53)
+				plate.Size = UDim2.fromScale(1, 0.46)
+				plate.BackgroundTransparency = 1
+				plate:FindFirstChildOfClass("UIStroke").Transparency = 1
+				who.Position, who.Size = UDim2.fromScale(0.02, 0.80), UDim2.fromScale(0.96, 0.12)
+				who.TextTruncate = Enum.TextTruncate.AtEnd
+				gems.Position, gems.Size = UDim2.fromScale(0.10, 0.91), UDim2.fromScale(0.80, 0.13)
+
+				local foe = y < 0.5
+				local center = if foe then duelLayout.enemyY else duelLayout.playerY
+				local rim = if foe then Color3.fromRGB(229, 155, 121) else Color3.fromRGB(160, 226, 207)
+				score = label(g, "0", 30, rim, true)
+				score.Name = if foe then "RivalScoreMedallion" else "AlliedScoreMedallion"
 				score.AnchorPoint = Vector2.new(0.5, 0.5)
-				score.Position = UDim2.fromScale(0.74, 0.36)
-				score.Size = UDim2.fromScale(0.46, 0.34)
-				score.BackgroundColor3 = Color3.fromRGB(232, 194, 120)
-				score.BackgroundTransparency = 0
-				score.TextScaled = true
-				score.TextStrokeTransparency = 1
-				local scoreRatio = Instance.new("UIAspectRatioConstraint")
-				scoreRatio.Parent = score
-				frameEdge(score, Color3.fromRGB(255, 226, 150), 99)
-				gems.Position = UDim2.fromScale(0.04, 0.56)
-				gems.Size = UDim2.fromScale(0.92, 0.14)
-				total.AnchorPoint = Vector2.new(0, 0)
-				total.Position = UDim2.fromScale(0.44, 0.76)
-				total.Size = UDim2.fromScale(0.52, 0.2)
-				total.BackgroundTransparency = 0.35
-				passMark = label(plate, t("패스", "Passed"), 18, Color3.fromRGB(255, 236, 196), true)
+				score.Position = UDim2.new(1, -duelLayout.railX, 0, center)
+				score.Size = UDim2.fromOffset(duelLayout.scoreWidth, duelLayout.scoreSize)
+				score.BackgroundColor3, score.BackgroundTransparency = Color3.fromRGB(18, 31, 35), 0.12
+				score.TextScaled, score.TextStrokeTransparency, score.ZIndex = true, 0.75, 7
+				score.Font = Enum.Font.GothamBlack
+				frameEdge(score, rim, 99).Thickness = if compactCards then 1.4 else 2.1
+				local inner = Instance.new("Frame")
+				inner.AnchorPoint, inner.Position, inner.Size = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), UDim2.fromScale(0.86, 0.86)
+				inner.BackgroundTransparency, inner.Active, inner.ZIndex = 1, false, score.ZIndex
+				inner.Parent = score
+				frameEdge(inner, brass, 99).Transparency = 0.30
+
+				-- 오른쪽에는 진영 합계만. 손패/덱은 각각 실제 카드 더미 옆에 둔다.
+				total.Visible = false
+				local scoreArtId = AssetIds[if foe then "CardArt/ui_mare_score_rival" else "CardArt/ui_mare_score_allied"]
+				if scoreArtId then
+					local instrument = Instance.new("Frame")
+					instrument.Name = if foe then "RivalScoreInstrument" else "AlliedScoreInstrument"
+					instrument.AnchorPoint, instrument.Position = Vector2.new(0.5, 0.5), score.Position
+					instrument.Size = UDim2.fromOffset(duelLayout.scoreWidth, duelLayout.scoreHeight)
+					instrument.BackgroundTransparency, instrument.Active, instrument.ZIndex = 1, false, 7
+					instrument.Parent = g
+					local art = Instance.new("ImageLabel")
+					art.Name = "OriginalBrassScoreArtwork"
+					art.Size, art.BackgroundTransparency, art.ZIndex = UDim2.fromScale(1, 1), 1, 7
+					art.Image = "rbxassetid://" .. tostring(scoreArtId)
+					art.ScaleType, art.Active, art.Parent = Enum.ScaleType.Fit, false, instrument
+					for _, part in score:GetChildren() do part:Destroy() end
+					score.Parent = instrument
+					score.Position, score.Size = UDim2.fromScale(0.51, 0.61), UDim2.fromScale(0.53, 0.57)
+					score.BackgroundTransparency, score.ZIndex = 1, 9
+					local caption = label(instrument, if foe then t("상대", "Rival") else t("나", "You"), 13, CardTheme.cream, true)
+					caption.Name = "ScoreSideCaption"
+					caption.AnchorPoint, caption.Position = Vector2.new(0.5, 0.5), UDim2.fromScale(0.51, 0.26)
+					caption.Size, caption.TextScaled, caption.ZIndex = UDim2.fromScale(0.50, 0.23), true, 9
+					local cap = Instance.new("UITextSizeConstraint")
+					cap.MaxTextSize, cap.Parent = if compactCards then 11 else 16, caption
+				end
+				passMark = label(plate, t("패스", "Passed"), 12, Color3.fromRGB(255, 227, 190), true)
 				passMark.Name = "SidePassed"
-				passMark.AnchorPoint = Vector2.new(0.5, 0.5)
-				passMark.Position = UDim2.fromScale(0.5, 0.42)
-				passMark.Size = UDim2.fromScale(0.96, 0.22)
-				passMark.Rotation = -8
-				passMark.BackgroundColor3 = Color3.fromRGB(120, 36, 30)
-				passMark.BackgroundTransparency = 0.08
-				passMark.TextScaled = true
-				passMark.ZIndex = 12
-				passMark.Visible = false
-				frameEdge(passMark, Color3.fromRGB(255, 210, 150), 4)
+				passMark.Position, passMark.Size = UDim2.fromScale(0.05, 0.61), UDim2.fromScale(0.90, 0.16)
+				passMark.TextScaled, passMark.ZIndex, passMark.Visible = true, 12, false
 			end
-			return { who = who, total = total, gems = gems, plate = plate, leader = leader, deck = deckCount, deckSheets = pileSheets, score = score, passed = passMark }
+			return { who = who, total = total, gems = gems, plate = plate, leader = leader, deck = deckCount, deckSheets = pileSheets, score = score, passed = passMark, backId = backId }
 		end
-		local foePlate = sidePlate(0.02, if opts.cardOnly then CardTheme.rival else Color3.fromRGB(88, 58, 50))
-		local mePlate = sidePlate(0.58, if opts.cardOnly then CardTheme.allied else Color3.fromRGB(58, 74, 62))
+		local foePlate = sidePlate(0.02, if opts.cardOnly then CardTheme.rival else Color3.fromRGB(88, 58, 50), "foe")
+		local mePlate = sidePlate(0.58, if opts.cardOnly then CardTheme.allied else Color3.fromRGB(58, 74, 62), "me")
+		if opts.cardOnly and foePlate.backId then
+			-- 실제 상대 손패 수에 맞춘 카드 뒷면. 일부만 보이며 덱 더미와 혼동하지 않는다.
+			for index = 1, 3 do
+				local back = Instance.new("ImageLabel")
+				back.Name = "RivalHandBack" .. index
+				back.Image = "rbxassetid://" .. tostring(foePlate.backId)
+				back.AnchorPoint = Vector2.new(0.5, 1)
+				back.Position = UDim2.new(0.5, (index - 2) * math.max(23, math.floor(duelLayout.boardH * 0.17)), 0, duelLayout.top)
+				back.Size = UDim2.fromOffset(math.max(24, math.floor(duelLayout.boardH * 0.16)), math.max(34, math.floor(duelLayout.boardH * 0.23)))
+				back.Rotation = (index - 2) * 8
+				back.ScaleType, back.BackgroundTransparency, back.ZIndex = Enum.ScaleType.Fit, 1, 4
+				back.Parent = g
+			end
+		end
+		if opts.cardOnly then
+			for _, entry in { { "RivalHandCount", foePlate }, { "AlliedHandCount", mePlate } } do
+				local foe = entry[2] == foePlate
+				local count = label(g, "", 15, CardTheme.cream, true)
+				count.Name = entry[1]
+				count.AnchorPoint = Vector2.new(0, if foe then 0 else 0.5)
+				count.Position = if foe then UDim2.new(0.5, math.clamp(math.round(duelLayout.boardH * 0.23), 34, 122), 0, 2)
+					else UDim2.new(0, 6, 1, -19)
+				count.Size = UDim2.fromOffset(math.clamp(math.round(duelLayout.right * 0.24), 25, 48), if compactCards then 16 else 23)
+				count.TextScaled, count.TextXAlignment, count.ZIndex = true, Enum.TextXAlignment.Left, 8
+				count.TextStrokeTransparency = 0.52
+				local limit = Instance.new("UITextSizeConstraint")
+				limit.MaxTextSize, limit.Parent = if compactCards then 14 else 20, count
+				entry[2].handCount = count
+			end
+		end
 		local weatherTag = label(panel, "", 13, Color3.fromRGB(192, 212, 239), true)
 		weatherTag.Position = UDim2.fromScale(0.04, 0.435)
 		weatherTag.Size = UDim2.fromScale(0.92, 0.13)
@@ -3223,21 +3647,27 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		weatherTag.TextWrapped = true
 		weatherTag.Visible = not compactCards and not opts.cardOnly
 		-- 동료 조언·적 정찰 말풍선 (한 판에 한 번, 한 전투에 최대 3번)
-		-- [조언 표시] 기존 안내 줄과 같은 구역을 교대로 사용하며 두 문구를 동시에 표시하지 않는다.
+		-- [조언 표시] 카드 대전에선 중앙 통로의 짧은 알림만 사용하고 상시 안내판을 그리지 않는다.
 		local adviceTag = label(g, "", 14, Color3.fromRGB(255, 233, 170), true)
 		adviceTag.Name = "CardBattleAdvice"
 		adviceTag.Position = info.Position
 		adviceTag.Size = guidanceSize
+		if opts.cardOnly then
+			adviceTag.AnchorPoint = Vector2.new(0.5, 0.5)
+			adviceTag.Position = UDim2.fromOffset(duelLayout.left + duelLayout.boardW / 2, duelLayout.top + duelLayout.boardH * 0.498)
+			adviceTag.Size = UDim2.fromOffset(math.min(460, duelLayout.boardW - 8), math.min(30, math.floor(duelLayout.boardH * 0.056)))
+			adviceTag.TextTruncate = Enum.TextTruncate.AtEnd
+		end
 		adviceTag.TextScaled = true
-		adviceTag.TextWrapped = true
+		adviceTag.TextWrapped = not opts.cardOnly
 		adviceTag.BackgroundColor3 = Color3.fromRGB(40, 33, 26)
-		adviceTag.BackgroundTransparency = 0
+		adviceTag.BackgroundTransparency = if opts.cardOnly then 0.28 else 0
 		adviceTag.Visible = false
 		adviceTag.ZIndex = 20
 		local adviceRound, adviceCount, adviceToken = 0, 0, 0
 
-		local function sayAdvice(text, seconds)
-			if english then
+		local function sayAdvice(text, seconds, alreadyLocalized)
+			if english and not alreadyLocalized then
 				if string.find(text, "정찰:", 1, true) then
 					text = "Scout: counter the enemy's weakest row."
 				elseif string.find(text, "상대가 멈췄어요. 지금 멈추면", 1, true) then
@@ -3266,7 +3696,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				if finished or not g.Parent then return end
 				if adviceToken == mine and adviceTag.Parent and info.Parent then
 					adviceTag.Visible = false
-					info.Visible = true
+					info.Visible = not opts.cardOnly
 				end
 			end)] = true
 		end
@@ -3283,10 +3713,14 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		-- [손패 받침대] 카드 아이콘·터치 확대 기능은 기존 ScrollingFrame에서 처리한다.
 		local handTray = Instance.new("Frame")
 		handTray.Name = "NavalCardHandTray"
-		handTray.Position = if compactCards then UDim2.fromScale(0.012, 0.705) else UDim2.fromScale(if opts.cardOnly then 0.02 else 0.015, if opts.cardOnly then 0.765 else 0.715)
-		handTray.Size = if compactCards then UDim2.fromScale(0.776, 0.285) else UDim2.fromScale(if opts.cardOnly then 0.76 else 0.75, if opts.cardOnly then 0.225 else 0.275)
+		handTray.Position = if compactCards then UDim2.fromScale(0.012, 0.705) else UDim2.fromScale(if opts.cardOnly then 0.02 else 0.015, if opts.cardOnly then 0.735 else 0.715)
+		handTray.Size = if compactCards then UDim2.fromScale(0.776, 0.285) else UDim2.fromScale(if opts.cardOnly then 0.76 else 0.75, if opts.cardOnly then 0.255 else 0.275)
+		if opts.cardOnly then
+			handTray.Position = UDim2.fromOffset(duelLayout.handX - 4, duelLayout.handTop)
+			handTray.Size = UDim2.new(0, duelLayout.handWidth + 8, 1 - duelLayout.boardEnd, -3)
+		end
 		handTray.BackgroundColor3 = if opts.cardOnly then CardTheme.leather else Color3.fromRGB(18, 39, 58)
-		handTray.BackgroundTransparency = if opts.cardOnly then 0.6 else 0.27
+		handTray.BackgroundTransparency = if opts.cardOnly then 1 else 0.27
 		handTray.BorderSizePixel = 0
 		handTray.Parent = g
 		local trayStroke = frameEdge(handTray, Color3.fromRGB(203, 157, 86), 8)
@@ -3299,19 +3733,28 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		})
 		trayGradient.Rotation = 90
 		trayGradient.Parent = handTray
+		if opts.cardOnly then
+			local rim = handTray:FindFirstChildOfClass("UIStroke")
+			if rim then rim.Transparency = 1 end
+		end
 		local handFrame = Instance.new("ScrollingFrame")
-		handFrame.Position = if compactCards then UDim2.fromScale(0.018, 0.709) else UDim2.fromScale(if opts.cardOnly then 0.025 else 0.02, if opts.cardOnly then 0.769 else 0.72)
-		handFrame.Size = if compactCards then UDim2.fromScale(0.764, 0.279) else UDim2.fromScale(if opts.cardOnly then 0.75 else 0.74, if opts.cardOnly then 0.219 else 0.26)
+		handFrame.Position = if compactCards then UDim2.fromScale(0.018, 0.709) else UDim2.fromScale(if opts.cardOnly then 0.025 else 0.02, if opts.cardOnly then 0.739 else 0.72)
+		handFrame.Size = if compactCards then UDim2.fromScale(0.764, 0.279) else UDim2.fromScale(if opts.cardOnly then 0.75 else 0.74, if opts.cardOnly then 0.249 else 0.26)
+		if opts.cardOnly then
+			handFrame.Position = UDim2.fromOffset(duelLayout.handX, duelLayout.handTop - duelLayout.handLift)
+			handFrame.Size = UDim2.new(0, duelLayout.handWidth, 1 - duelLayout.boardEnd, duelLayout.handLift - 3)
+		end
 		handFrame.BackgroundTransparency = 1
 		handFrame.BorderSizePixel = 0
 		handFrame.ScrollingDirection = Enum.ScrollingDirection.X
 		handFrame.AutomaticCanvasSize = Enum.AutomaticSize.X
 		handFrame.CanvasSize = UDim2.fromOffset(0, 0)
-		handFrame.ScrollBarThickness = 4
+		handFrame.ScrollBarThickness = if landscapeCards then 2 elseif opts.cardOnly then 5 else 4
+		handFrame.ElasticBehavior = if opts.cardOnly then Enum.ElasticBehavior.Never else Enum.ElasticBehavior.WhenScrollable
 		handFrame.ScrollBarImageColor3 = Color3.fromRGB(186, 141, 73)
 		local handPadding = Instance.new("UIPadding")
-		handPadding.PaddingTop = UDim.new(0, if compactCards then 3 else 10)
-		handPadding.PaddingBottom = UDim.new(0, if compactCards then 3 else 8)
+		handPadding.PaddingTop = UDim.new(0, if opts.cardOnly then duelLayout.handLift else 10)
+		handPadding.PaddingBottom = UDim.new(0, if opts.cardOnly then 1 else 8)
 		handPadding.PaddingLeft = UDim.new(0, 3)
 		handPadding.Parent = handFrame
 		handFrame.Parent = g
@@ -3319,6 +3762,10 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		handLay.FillDirection = Enum.FillDirection.Horizontal
 		handLay.SortOrder = Enum.SortOrder.LayoutOrder
 		handLay.Padding = UDim.new(0, 5)
+		if opts.cardOnly then
+			handLay.VerticalAlignment = Enum.VerticalAlignment.Bottom
+			handLay.HorizontalAlignment = Enum.HorizontalAlignment.Center
+		end
 		handLay.Parent = handFrame
 
 		local showLeaderCard -- [전투 중 지도자 카드] 기존 카드 확대 UI를 사용한다.
@@ -3356,6 +3803,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			local icon = emblem(b, assetKey, UDim2.fromScale(0.05, 0.5), UDim2.fromScale(0.25, 0.78))
 			local title = label(b, text, 14, Color3.fromRGB(250, 236, 200))
 			title.Name = "Caption"
+			if opts.cardOnly then title.ZIndex = 5 end
 			title.Position = UDim2.fromScale(0.34, 0)
 			title.Size = UDim2.fromScale(0.62, 1)
 			title.TextScaled = true
@@ -3381,6 +3829,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		g.Destroying:Connect(function()
 			cardMotionStep:Disconnect()
 			if activeFlightTween then activeFlightTween:Cancel(); activeFlightTween = nil end
+			if duelLayout.liftTween then duelLayout.liftTween:Cancel(); duelLayout.liftTween:Destroy(); duelLayout.liftTween = nil end
 			-- [카드배틀 종료] 아직 실행되지 않은 화면·음향 예약만 취소한다.
 			for timer in cardTimers do task.cancel(timer) end
 			table.clear(cardTimers)
@@ -3394,33 +3843,55 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			cardAiThread = nil
 		end)
 		local rowTargets = { me = {}, foe = {} }
-		-- 카드를 고르면 그 카드가 놓일 줄(특수 카드는 판 전체)이 금빛으로 깜빡여 어디에 놓이는지 바로 보이게 한다.
+		-- 손패 선택·터치 배치·드래그는 모두 동일한 실제 배치 목표를 사용한다.
 		local dropGlow
 		local forecastGlows = {}
 		local function clearDropHint()
 			for _, glow in forecastGlows do glow:Destroy() end
 			table.clear(forecastGlows)
 			if dropGlow then
-				dropGlow.tween:Cancel()
-				dropGlow.tween:Destroy()
-				pcall(function() dropGlow.stroke:Destroy() end)
+				if dropGlow.tween then
+					dropGlow.tween:Cancel()
+					dropGlow.tween:Destroy()
+				end
+				if dropGlow.target.Parent then dropGlow.target:SetAttribute("CardDropCandidate", nil) end
+				dropGlow.surface:Destroy()
 				dropGlow = nil
 			end
 		end
 		g.Destroying:Connect(clearDropHint)
-		local function dropHint(c)
+		function duelLayout.targetFor(c)
+			if c.special then return boardFrame end
 			local side = if c.ability == "spy" or c.ability == "defect" or c.ability == "feigned" then "foe" else "me"
-			local target = if c.special then boardFrame else (rowTargets[side][BC.lane(c)] and rowTargets[side][BC.lane(c)].Parent)
+			local cards = rowTargets[side][BC.lane(c)]
+			return cards and cards.Parent
+		end
+		function duelLayout.contains(target, pos)
+			if not target or not target.Parent or not pos then return false end
+			local p, size = target.AbsolutePosition, target.AbsoluteSize
+			return pos.X >= p.X and pos.X < p.X + size.X and pos.Y >= p.Y and pos.Y < p.Y + size.Y
+		end
+		local function dropHint(c)
+			local target = duelLayout.targetFor(c)
 			if not target then return end
+			local tint = if opts.cardOnly then Color3.fromRGB(122, 215, 176) else Color3.fromRGB(255, 218, 120)
+			local surface = Instance.new("Frame")
+			surface.Name = "DropLaneHighlight"
+			surface.Size, surface.BorderSizePixel, surface.Active = UDim2.fromScale(1, 1), 0, false
+			surface.BackgroundColor3 = tint
+			surface.BackgroundTransparency = if opts.cardOnly and not c.special then 0.87 else 1
+			surface.Parent = target
 			local st = Instance.new("UIStroke")
-			st.Name = "DropHint"
-			st.Color = if opts.cardOnly then CardTheme.gold else Color3.fromRGB(255, 218, 120)
-			st.Thickness = 3
+			st.Name, st.Color = "DropHint", tint
+			st.Thickness = if opts.cardOnly then 2 else 3
+			st.Transparency = if opts.cardOnly then 0.34 else 0
 			st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-			st.Parent = target
-			local tween = TweenService:Create(st, TweenInfo.new(0.55, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Transparency = 0.7 })
-			dropGlow = { stroke = st, tween = tween }
-			tween:Play()
+			st.Parent = surface
+			local tween = if reducedCardMotion then nil else TweenService:Create(st,
+				TweenInfo.new(0.55, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Transparency = 0.72 })
+			if opts.cardOnly then target:SetAttribute("CardDropCandidate", true) end
+			dropGlow = { tween = tween, target = target, surface = surface }
+			if tween then tween:Play() end
 		end
 		local boardCards, previousBoard, previousOrder, previousLeaders = {}, {}, {}, {}
 		local deployAbilities = {
@@ -3463,22 +3934,14 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			end
 			return rowName(BC.lane(c))
 		end
-		local function cardBadge(c)
-			if c.hero then return t("영웅", "Hero"), Color3.fromRGB(111, 77, 35) end
-			if c.fuse then return t("합치기", "Fuse"), Color3.fromRGB(90, 58, 116) end
-			if c.cause then return t("연쇄", "Chain"), Color3.fromRGB(90, 58, 116) end
-			if c.special then return t("전술", "Tactic"), Color3.fromRGB(126, 70, 40) end
-			if BC.StorySeries[c.id] then return t("이야기", "Story"), Color3.fromRGB(46, 78, 107) end
-			if c.starterRole == "rearGuard" or c.ability == "armor" then
-				return t("엄호", "Guard"), Color3.fromRGB(78, 79, 42)
-			end
-			return nil
-		end
-		local function cardStatus(c)
-			local symbols, names = {}, {}
+		local function cardStatus(c, activeChain)
+			local states, names = {}, {}
+			local eventStatus
 			local function add(symbol, name)
-				table.insert(symbols, symbol .. (if symbol == "⏳" then " " .. tostring(c.charges or 0) .. "/3" else ""))
-				table.insert(names, symbol .. " " .. name)
+				table.insert(states, { symbol = symbol, name = name })
+				table.insert(names, name)
+				-- A chain transition already has its own board notification.
+				if not eventStatus and symbol ~= "🔗" then eventStatus = name end
 			end
 			if c.pigForm then add("🐷", t("변신", "Transformed")) end
 			if c.sealedAbility then add("🔒", t("봉인", "Sealed")) end
@@ -3487,17 +3950,15 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			if c.shaken then add("🚫", t("강화 차단", "Boost blocked")) end
 			if c.pendingReturn then add("↩️", t("복귀 대기", "Return pending")) end
 			if c.cover or c.deployCover then add("🛡️", t("엄호", "Guard")) end
+			if activeChain then add("🔗", t("연쇄 발동", "Chain active")) end
 			if c.reorganize then add("🔄", t("재정비", "Regrouping")) end
 			local power = c.tacticPower or 0
 			if power < 0 then add("⬇️", t("약화 ", "Weakened ") .. tostring(power)) end
 			if power > 0 then add("⬆️", t("강화 +", "Boosted +") .. tostring(power)) end
-			if c.ability == "charge" then
+			if c.ability == "charge" and (not opts.cardOnly or ((c.charges or 0) > 0 and not c.sealedAbility)) then
 				add("⏳", t("충전 ", "Charge ") .. tostring(c.charges or 0) .. "/3")
 			end
-			if #symbols == 0 then return nil, nil, nil end
-			local badge = table.concat(symbols, " ", 1, math.min(#symbols, 2))
-			if #symbols > 2 then badge ..= " +" .. tostring(#symbols - 2) end
-			return badge, table.concat(names, " · "), names[1]
+			return states, if #names > 0 then table.concat(names, " · ") else nil, eventStatus
 		end
 		local function effectTrace(from, to, tint, at)
 			local delta = to - from
@@ -3569,17 +4030,52 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				TweenService:Create(burst, TweenInfo.new(0.42), {
 					Size = if style == "hit" then UDim2.fromOffset(size.X + 16, 2) else UDim2.fromOffset(size.X + 10, size.Y + 10), BackgroundTransparency = 1,
 				}):Play()
-				local flash = label(bg, caption, 15, tint, true)
+				local flash
+				if caption == nil then
+					local iconKey = if style == "guard" then "CardArt/ui_icon_shield" elseif style == "chain" then "CardArt/ui_card_tactics_clear" else "CardArt/ui_card_trigger_family"
+					local assetId = (style == "guard" or style == "chain" or style == "hold" or style == "turn"
+						or style == "reaction" or style == "tactic" or style == "leader") and AssetIds[iconKey]
+					if assetId then
+						local art = Instance.new("ImageLabel")
+						art.Name = "ActualBattleCue"
+						art.Image, art.BackgroundTransparency, art.ScaleType = "rbxassetid://" .. tostring(assetId), 1, Enum.ScaleType.Fit
+						local cell = if style == "hold" or style == "chain" then 0 elseif style == "turn" then 1
+							elseif style == "reaction" then 2 elseif style == "tactic" then 3 elseif style == "leader" then 4 else nil
+						if cell ~= nil then
+							art.ImageRectSize, art.ImageRectOffset = Vector2.new(128, 128), Vector2.new(cell * 128, 0)
+						end
+						local iconSize = math.max(14, math.min(33, math.min(size.X, size.Y) * 0.46))
+						art.AnchorPoint, art.Position = Vector2.new(0.5, 0.5), UDim2.fromOffset(position.X, position.Y - size.Y * 0.18)
+						art.Size, art.ZIndex, art.Parent = UDim2.fromOffset(iconSize, iconSize), 36, bg
+						TweenService:Create(art, TweenInfo.new(0.42), { ImageTransparency = 1,
+							Position = UDim2.fromOffset(position.X, position.Y - size.Y * 0.18 - 12) }):Play()
+						flash = art
+					end
+					cardTimers[task.delay(0.44, function()
+						cardTimers[coroutine.running()] = nil
+						if flash and flash.Parent then flash:Destroy() end
+						if burst.Parent then burst:Destroy() end
+					end)] = true
+					return
+				end
+				flash = label(bg, caption, 15, tint, true)
 				local captionY = position.Y + (if style == "guard" then 12 elseif style == "hit" then -12 else 0)
 				flash.AnchorPoint = Vector2.new(0.5, 0.5)
 				flash.Position = UDim2.fromOffset(position.X, captionY)
-				flash.Size = UDim2.fromOffset(math.max(62, size.X, (utf8.len(caption) or #caption) * 10), math.max(22, math.min(32, size.Y)))
+				local captionLength = utf8.len(caption) or #caption
+				flash.Size = if opts.cardOnly then UDim2.fromOffset(math.clamp(captionLength * 9 + 8, 28, if compactCards then 58 else 100),
+					math.clamp(math.floor(size.Y * 0.33), 15, 23))
+					else UDim2.fromOffset(math.max(62, size.X, captionLength * 10), math.max(22, math.min(32, size.Y)))
 				flash.BackgroundColor3 = Color3.fromRGB(38, 28, 22)
 				flash.BackgroundTransparency = 0.15
 				flash.ZIndex = 36
-				flash.TextStrokeTransparency = 0.7
-				frameEdge(flash, tint, 5)
-				if opts.cardOnly and (style == "hit" or style == "guard" or style == "stakes") then CardSymbols.apply(flash, caption) end
+				flash.TextStrokeTransparency = if opts.cardOnly then 0.28 else 0.7
+				if opts.cardOnly then
+					flash.BackgroundTransparency = 0.38
+					flash.TextSize = if compactCards then 12 else 15
+					flash.TextTruncate = Enum.TextTruncate.AtEnd
+				end
+				frameEdge(flash, tint, 5).Transparency = if opts.cardOnly then 0.54 else 0
 				TweenService:Create(flash, TweenInfo.new(0.48, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
 					Position = UDim2.fromOffset(position.X, captionY - 17), BackgroundTransparency = 1, TextTransparency = 1,
 				}):Play()
@@ -3597,12 +4093,82 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			if center.X < lane.AbsolutePosition.X or center.X > lane.AbsolutePosition.X + lane.AbsoluteSize.X then return nil end
 			return center - bg.AbsolutePosition
 		end
-		local function playBoardEffects(before, order, card, leader)
+		-- Interaction cues use real objects that were in a deck, never guessed cards from score changes.
+		function duelLayout.drawsSinceRender()
+			local draws = { me = {}, foe = {} }
+			if not opts.cardOnly or not duelLayout.drawSnapshot then return draws end
+			for _, side in { "me", "foe" } do
+				for _, card in m.hand[side] do
+					if duelLayout.drawSnapshot[side][card] then table.insert(draws[side], card) end
+				end
+			end
+			return draws
+		end
+		function duelLayout.moveCardVisual(ghost, start, goal, fromSize, goalSize, seconds, done)
+			if not ghost or not g.Parent then if done then done() end; return end
+			ghost.Name, ghost.Active, ghost.Interactable, ghost.Selectable = "MareBattleTransientCard", false, false, false
+			ghost.AnchorPoint, ghost.Visible = Vector2.new(0.5, 0.5), true
+			ghost.Size, ghost.Position = UDim2.fromOffset(fromSize.X, fromSize.Y), UDim2.fromOffset(start.X, start.Y)
+			ghost.Rotation, ghost.ZIndex, ghost.Parent = 0, 31, bg
+			for _, part in ghost:GetDescendants() do
+				if part:IsA("GuiObject") then part.Active = false; part.ZIndex = math.max(part.ZIndex, 32) end
+			end
+			local spring = TweenService:Create(ghost, TweenInfo.new(seconds, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {
+				Position = UDim2.fromOffset(goal.X, goal.Y), Size = UDim2.fromOffset(goalSize.X, goalSize.Y), Rotation = 0,
+			})
+			spring.Completed:Once(function()
+				spring:Destroy()
+				if ghost.Parent then ghost:Destroy() end
+				if done and not finished and g.Parent then done() end
+			end)
+			ghost.Destroying:Once(function()
+				if spring.PlaybackState == Enum.PlaybackState.Playing then spring:Cancel() end
+			end)
+			spring:Play()
+		end
+		function duelLayout.showDraws(draws)
+			if reducedCardMotion or finished or not g.Parent then return end
+			for _, side in { "me", "foe" } do
+				local pile = g:FindFirstChild(if side == "me" then "AlliedDrawPile" else "RivalDrawPile")
+				if not pile then continue end
+				for i, card in draws[side] do
+					local target = if side == "me" then duelLayout.handWidgets[card] else g:FindFirstChild("RivalHandBack" .. math.min(i, #m.hand.foe, 3))
+					if not target or not target.Parent or not target.Visible then continue end
+					local size = target.AbsoluteSize
+					local center = target.AbsolutePosition + size / 2
+					if side == "me" and (center.X < handFrame.AbsolutePosition.X
+						or center.X > handFrame.AbsolutePosition.X + handFrame.AbsoluteSize.X) then continue end
+					if side == "me" then target.Visible = false end
+					local source = pile.AbsolutePosition + Vector2.new(duelLayout.pileW / 2, duelLayout.pileH / 2) - bg.AbsolutePosition
+					local goal = center - bg.AbsolutePosition
+					cardTimers[task.delay((i - 1) * 0.06, function()
+						cardTimers[coroutine.running()] = nil
+						if finished or not g.Parent or not target.Parent then return end
+						local ghost = target:Clone()
+						local from = Vector2.new(duelLayout.pileW, duelLayout.pileH)
+						if ghost:IsA("GuiButton") then
+							duelLayout.moveCardVisual(ghost, source, goal, from, size, 0.27, function()
+								if target.Parent then target.Visible = true end
+							end)
+						else
+							-- Only the public faction card back may travel for the opponent.
+							local display = Instance.new("TextButton")
+							display.Text, display.BackgroundTransparency = "", 1
+							ghost.AnchorPoint, ghost.Position, ghost.Size, ghost.Rotation = Vector2.zero, UDim2.new(), UDim2.fromScale(1, 1), 0
+							ghost.Parent = display
+							duelLayout.moveCardVisual(display, source, goal, from, size, 0.24)
+						end
+					end)] = true
+				end
+			end
+		end
+		local function playBoardEffects(before, order, card, leader, side, cues)
 			local damage, aid, other = {}, {}, {}
 			local volley = {}
 			local source = card and boardCards[card]
 			local sourceCenter = cardCenter(source)
-			if sourceCenter then
+			if sourceCenter and not reducedCardMotion then
+				effectAt(sourceCenter, source.AbsoluteSize, nil, brass, 0, "deploy")
 				local scale = Instance.new("UIScale")
 				scale.Scale = 0.9
 				scale.Parent = source
@@ -3612,6 +4178,47 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					cardTimers[coroutine.running()] = nil
 					if scale.Parent then scale:Destroy() end
 				end)] = true
+			end
+			local placedEffect = 0
+			local shown = {}
+			for _, cue in cues or {} do
+				if placedEffect >= (if compactCards then 5 else 8) then break end
+				local anchor = cue.source or cue.target
+				if not anchor then continue end
+				local widget = boardCards[anchor]
+				local at = cardCenter(widget)
+				if not at then continue end
+				local kind = cue.kind
+				if kind == "quixote" then
+					local able = cue.ally and boardCards[cue.ally]
+					local linkedAt = cardCenter(able)
+					if linkedAt then
+						effectAt(linkedAt, able.AbsoluteSize, nil, Color3.fromRGB(226, 193, 252), 0.06, "chain")
+						if not reducedCardMotion then effectTrace(linkedAt, at, Color3.fromRGB(195, 164, 228), 0.02) end
+						placedEffect += 1
+					end
+				elseif not shown[anchor] then
+					shown[anchor] = true
+					local tint = if kind == "reaction" then Color3.fromRGB(233, 174, 125)
+						elseif kind == "hold" or kind == "pass" then Color3.fromRGB(169, 221, 178)
+						else Color3.fromRGB(159, 210, 237)
+					effectAt(at, widget.AbsoluteSize, nil, tint, 0.04, if kind == "pass" then "hold" else kind)
+					placedEffect += 1
+				end
+			end
+			if card and card.special and not reducedCardMotion and side then
+				local marker = if side == "me" then g:FindFirstChild("AlliedHandCount") else g:FindFirstChild("RivalHandCount")
+				if marker then
+					local at = marker.AbsolutePosition + marker.AbsoluteSize / 2 - bg.AbsolutePosition
+					effectAt(at, Vector2.new(38, 38), nil, Color3.fromRGB(221, 181, 122), 0, "tactic")
+				end
+			end
+			if leader and side and not reducedCardMotion then
+				local widget = g:FindFirstChild(if side == "me" then "PlayerLeader" else "OpponentLeader", true)
+				if widget then
+					local at = widget.AbsolutePosition + widget.AbsoluteSize / 2 - bg.AbsolutePosition
+					effectAt(at, widget.AbsoluteSize, nil, Color3.fromRGB(238, 203, 136), 0, "leader")
+				end
 			end
 			if leader == "elizabeth" and m.armadaShots then
 				for i, shot in m.armadaShots do
@@ -3641,10 +4248,10 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				if now then
 					local delta = now.power - old.power
 					local blocked = now.blocked - old.blocked
-					if blocked > 0 then add(aid, (if opts.cardOnly then "🛡️ " else "") .. t("막음 ", "Block ") .. tostring(blocked), Color3.fromRGB(253, 212, 124), "guard") end
+					if blocked > 0 then add(aid, nil, Color3.fromRGB(253, 212, 124), "guard") end
 					if delta < 0 then
 						local tag = if card and card.id == "sa_36" then t("말뚝 ", "Stakes ") elseif leader == "elizabeth" then t("포격 ", "Volley ") else ""
-						local caption = (if opts.cardOnly then "⚔️ " else "") .. tag .. "−" .. tostring(-delta)
+						local caption = tag .. "−" .. tostring(-delta)
 						local stain = if card and card.id == "sa_36" then "stakes" else "hit"
 						local tint = Color3.fromRGB(255, 143, 120)
 						if volley[unit] then effectAt(pos, size, caption, tint, volley[unit], "hit") else add(damage, caption, tint, stain) end
@@ -3656,7 +4263,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 						add(other, now.status, Color3.fromRGB(200, 166, 242))
 					end
 					if now.chain and not old.chain then
-						add(other, t("연쇄 발동", "Chain active"), Color3.fromRGB(226, 186, 249))
+						add(other, nil, Color3.fromRGB(226, 186, 249), "chain")
 					end
 					if old.row ~= now.row or old.side ~= now.side then
 						if pos and old.pos and old.visible then effectTrace(old.pos, pos, Color3.fromRGB(140, 211, 242), 0.1) end
@@ -3682,6 +4289,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		local cardLineTurn = 0
 		local function afterAction(ok, msg, res, card, side)
 			cardLineTurn += 1
+			passArmedAt = -math.huge
 			if ok and card and not card.special then lastPlayed[side] = card end
 			if ok and card and onPlay then onPlay(side, card) end
 			if not ok then
@@ -3709,21 +4317,42 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					end
 				end)] = true
 			end
+			local drawn = if opts.cardOnly then duelLayout.drawsSinceRender() else nil
+			local cues = if opts.cardOnly then BC.takeVisualCues(m) else nil
 			if res then
 				if opts.cardOnly then
 					local resultName = if res.winner == "me" then "ui_result_win" elseif res.winner == "foe" then "ui_result_loss" else "ui_result_draw"
 					local resultArtId = AssetIds["CardArt/" .. resultName]
-					if resultArtId then
-						roundResultTick += 1
-						local currentResult = roundResultTick
-						roundResult.Image = "rbxassetid://" .. tostring(resultArtId)
-						roundResult.Visible = true
-						cardTimers[task.delay(1.6, function()
-							cardTimers[coroutine.running()] = nil
-							if finished or not g.Parent then return end
-							if currentResult == roundResultTick and roundResult.Parent then roundResult.Visible = false end
-						end)] = true
+					roundResultTick += 1
+					local currentResult = roundResultTick
+					roundRevealUntil = os.clock() + 1.6
+					local verdict = if res.winner == "me" then t("라운드 승리", "Round won") elseif res.winner == "foe" then t("라운드 패배", "Round lost") else t("라운드 무승부", "Round drawn")
+					roundBanner.Text = string.format("%s  ·  %d : %d", verdict, res.me, res.foe)
+					roundBanner.Visible = true
+					roundResult.Image = if resultArtId then "rbxassetid://" .. tostring(resultArtId) else ""
+					roundResult.Visible = resultArtId ~= nil
+					roundResult.ImageTransparency = if reducedCardMotion then 0 else 1
+					if not reducedCardMotion and roundResult.Visible then
+						TweenService:Create(roundResult, TweenInfo.new(0.18, Enum.EasingStyle.Sine), { ImageTransparency = 0 }):Play()
 					end
+					cardTimers[task.delay(1.6, function()
+						cardTimers[coroutine.running()] = nil
+						if finished or not g.Parent then return end
+						if currentResult ~= roundResultTick then return end
+						roundResult.Visible, roundBanner.Visible = false, false
+						roundRevealUntil = 0
+						if not m.over then
+							info.Text = t("다음 라운드 · 손패 보충", "Next round · cards drawn")
+							render()
+							if drawn then
+								local rendered = previousBoard
+								cardTimers[task.defer(function()
+									cardTimers[coroutine.running()] = nil
+									if not finished and g.Parent and rendered == previousBoard then duelLayout.showDraws(drawn) end
+								end)] = true
+							end
+						end
+					end)] = true
 				end
 				info.Text = if english then string.format("Round %d — You %d : Pirates %d %s", res.round, res.me, res.foe,
 					if res.winner == "me" then "(Victory!)" elseif res.winner == "foe" then "(Defeat)" else "(Draw)")
@@ -3749,28 +4378,85 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				local rendered = previousBoard
 				cardTimers[task.defer(function()
 					cardTimers[coroutine.running()] = nil
-					if not finished and g.Parent and rendered == previousBoard then playBoardEffects(before, order, card, leader) end
+					if not finished and g.Parent and rendered == previousBoard then playBoardEffects(before, order, card, leader, side, cues) end
+					if drawn and not finished and g.Parent and rendered == previousBoard then duelLayout.showDraws(drawn) end
 				end)] = true
 			end
 		end
-		local passArmedAt = 0
-		local passBtn = mkSide(t(if opts.cardOnly then "패스" else "멈추기", "Pass"), 0.765, Color3.fromRGB(97, 55, 42), if opts.cardOnly and AssetIds["CardArt/ui_icon_hourglass"] then "CardArt/ui_icon_hourglass" else "Menu/cc0_shield", function()
-			if not playing and not auto and not finished and m.turn == "me" and not m.over then
+		local passBtn, passIcon
+		passBtn, passIcon = mkSide(t(if opts.cardOnly then "패스" else "멈추기", "Pass"), 0.765, Color3.fromRGB(97, 55, 42), if opts.cardOnly and AssetIds["CardArt/ui_icon_hourglass"] then "CardArt/ui_icon_hourglass" else "Menu/cc0_shield", function()
+			if not duelLayout.opening and not playing and not auto and not finished and m.turn == "me" and not m.over then
+				if os.clock() < roundRevealUntil then return end
 				-- [패스 오조작 방지] 카드전은 2.5초 안에 한 번 더 눌러야 이번 라운드를 넘긴다.
 				if opts.cardOnly and os.clock() - passArmedAt > 2.5 then
 					passArmedAt = os.clock()
+					local armedAt = passArmedAt
+					passBtn.Caption.Text = t("패스 확인", "Confirm pass")
+					cardTimers[task.delay(2.5, function()
+						cardTimers[coroutine.running()] = nil
+						if not finished and g.Parent and passArmedAt == armedAt then
+							passArmedAt = -math.huge
+							passBtn.Caption.Text = t("패스", "Pass")
+						end
+					end)] = true
 					info.Text = t("한 번 더 누르면 이번 라운드를 패스합니다 · 패스하면 이 라운드에 카드를 더 낼 수 없습니다",
 						"Tap again to pass this round · you cannot play more cards this round")
+					sayAdvice(t("한 번 더 누르면 이번 라운드를 패스합니다", "Tap again to pass this round"), 2.5, true)
 					return
 				end
 				passArmedAt = 0
 				Sfx.play("sfx_anchor_lower", 0.55, 1.1, "sfx_rope_pull")
-				afterAction(mine(BC.pass(m, "me")))
+				local ok, msg, result, card, side = mine(BC.pass(m, "me"))
+				if opts.cardOnly and ok and not reducedCardMotion and g.Parent then
+					local halo = Instance.new("Frame")
+					halo.Name, halo.BackgroundTransparency, halo.ZIndex = "PassConfirmedRim", 1, 6
+					halo.AnchorPoint, halo.Position, halo.Size = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), UDim2.fromScale(0.9, 0.9)
+					halo.Parent = passBtn
+					local rim = frameEdge(halo, Color3.fromRGB(146, 225, 189), 99)
+					rim.Thickness = 2
+					TweenService:Create(halo, TweenInfo.new(0.28), { Size = UDim2.fromScale(1.10, 1.10) }):Play()
+					TweenService:Create(rim, TweenInfo.new(0.28), { Transparency = 1 }):Play()
+					cardTimers[task.delay(0.3, function()
+						cardTimers[coroutine.running()] = nil
+						if halo.Parent then halo:Destroy() end
+					end)] = true
+				end
+				afterAction(ok, msg, result, card, side)
 			elseif opts.cardOnly then
 				info.Text = if m.turn ~= "me" then t("상대 차례에는 패스할 수 없습니다", "You cannot pass on the opponent's turn")
 					elseif auto then t("자동 진행 중입니다", "Auto play is on") else t("지금은 패스할 수 없습니다", "You cannot pass now")
 			end
 		end)
+		if opts.cardOnly then
+			passBtn.Name = "CardBattlePass"
+			passBtn.AnchorPoint = Vector2.new(0.5, 0.5)
+			passBtn.Position = UDim2.new(1, -duelLayout.railX, 0, duelLayout.passY)
+			passBtn.Size = UDim2.fromOffset(duelLayout.passSize, duelLayout.passSize)
+			passBtn.BackgroundColor3 = Color3.fromRGB(39, 33, 26)
+			passBtn:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(1, 0)
+			local fill = passBtn:FindFirstChild("CardBattleButtonArtwork")
+			if fill then fill.Visible = false end
+			passIcon.Visible = false
+			passBtn.Caption.Position, passBtn.Caption.Size = UDim2.fromScale(0.12, 0.22), UDim2.fromScale(0.76, 0.56)
+			passBtn.Caption.TextXAlignment = Enum.TextXAlignment.Center
+			passBtn.Caption.TextWrapped = true
+			passBtn.Caption.Font = Enum.Font.GothamBold
+			passBtn.Caption:FindFirstChildOfClass("UITextSizeConstraint").MaxTextSize = math.clamp(math.floor(duelLayout.passSize * 0.24), 13, 24)
+			passBtn.AutoButtonColor = false
+			local rim = passBtn:FindFirstChildOfClass("UIStroke")
+			local roundAsset = AssetIds["CardArt/ui_mare_pass_round"]
+			if rim then
+				rim.Color, rim.Thickness = Color3.fromRGB(102, 211, 184), if compactCards then 2 else 3
+				rim.Transparency = if roundAsset then 1 else 0.08
+			end
+			if roundAsset then
+				local art = Instance.new("ImageLabel")
+				art.Name = "ApprovedRoundPassArtwork"
+				art.Image = "rbxassetid://" .. tostring(roundAsset)
+				art.Size, art.BackgroundTransparency, art.ZIndex = UDim2.fromScale(1, 1), 1, 4
+				art.ScaleType, art.Active, art.Parent = Enum.ScaleType.Fit, false, passBtn
+			end
+		end
 		local leaderBtn, leaderIcon = mkSide(t(if opts.cardOnly then "지도자 카드" else "지도자 능력", if opts.cardOnly then "Leader Card" else "Leader Ability"), 0.83, Color3.fromRGB(89, 67, 46), "Menu/cc0_helmet", function()
 			if opts.cardOnly then
 				if not finished and showLeaderCard then showLeaderCard("me") end
@@ -3781,7 +4467,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			end
 		end)
 		local leaderPortrait, foePortrait
-		local leaderFrameId = AssetIds["Menu/ui_frame_leader"]
+		local leaderFrameId = AssetIds["CardArt/ui_ops_leader_frame"] or AssetIds["CardArt/ui_frame_hero"]
 		if opts.cardOnly then
 			local foeBtn, foeIcon = mkSide(t("상대 지도자", "Opponent Leader"), 0.83, Color3.fromRGB(89, 67, 46), "Menu/cc0_helmet", function()
 				if not finished and showLeaderCard then showLeaderCard("foe") end
@@ -3789,58 +4475,157 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			for _, entry in { { "me", leaderBtn, leaderIcon, mePlate.plate }, { "foe", foeBtn, foeIcon, foePlate.plate } } do
 				local side, control, icon, scorePlate = table.unpack(entry)
 				control.Name = if side == "me" then "PlayerLeader" else "OpponentLeader"
-				control.AnchorPoint = Vector2.new(0, 0.5)
-				control.Position = UDim2.fromScale(0.035, if compactCards then 0.36 else 0.52)
-				control.Size = UDim2.fromScale(if compactCards then 0.46 else 0.34, if compactCards then 0.36 else 0.65)
+				control.AnchorPoint = Vector2.new(0.5, 0)
+				control.Position = UDim2.fromScale(0.5, 0.04)
+				control.Size = UDim2.fromScale(0.96, 0.75)
 				control.Parent = scorePlate
+				control.BackgroundTransparency = 1
 				control.Caption.Visible = false
-				icon.Position = UDim2.fromScale(0.05, 0.5)
-				icon.Size = UDim2.fromScale(0.90, 0.96)
+				control:FindFirstChildOfClass("UIStroke").Transparency = 1
+				local fill = control:FindFirstChild("CardBattleButtonArtwork")
+				if fill then fill.Visible = false end
+				icon.AnchorPoint, icon.Position = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5)
+				icon.Size = UDim2.fromScale(0.94, 1)
+				local ratio = Instance.new("UIAspectRatioConstraint")
+				ratio.AspectRatio, ratio.AspectType = portraitCardRatio, Enum.AspectType.FitWithinMaxSize
+				ratio.Parent = icon
 				local leaderId = m.leader[side]
-				local portraitKey = NEW_LEADER_ART[leaderId]
-				local fallbackKey = LEADER_FACE[leaderId]
-				local portraitId = (portraitKey and AssetIds[portraitKey]) or AssetIds["CardArt/leader_" .. leaderId]
-					or (fallbackKey and AssetIds[fallbackKey])
+				local portraitId = AssetIds[NavalBattle.leaderArtworkKey(leaderId)]
 				if portraitId then
 					icon.Image = "rbxassetid://" .. tostring(portraitId)
-					icon.ScaleType = Enum.ScaleType.Fit
+					icon.ScaleType = Enum.ScaleType.Crop
 				end
+				local edge = frameEdge(icon, if side == "me" then Color3.fromRGB(148, 211, 194) else Color3.fromRGB(218, 150, 116), 4)
+				edge.Thickness = if compactCards then 1.25 else 2.2
 				if leaderFrameId then
-					local border = Instance.new("ImageLabel")
-					border.Name = "LeaderCardFrame"
-					border.BackgroundTransparency = 1
-					border.Size = UDim2.fromScale(1, 1)
-					border.ScaleType = Enum.ScaleType.Fit
-					border.Image = "rbxassetid://" .. tostring(leaderFrameId)
-					border.ZIndex = icon.ZIndex + 1
-					border.Parent = control
+					local frame = Instance.new("ImageLabel")
+					frame.Name = "OriginalLeaderFrame"
+					frame.BackgroundTransparency, frame.ZIndex = 1, icon.ZIndex + 1
+					frame.Size, frame.ScaleType, frame.Image = UDim2.fromScale(1, 1), Enum.ScaleType.Stretch, "rbxassetid://" .. tostring(leaderFrameId)
+					frame.Parent = icon
+					edge.Transparency = 0.30
 				end
 				if side == "me" then leaderPortrait = icon else foePortrait = icon end
 			end
 		end
 		local mullBtn
 		mullBtn = mkSide(t("손패 교체", "Swap Card"), 0.70, Color3.fromRGB(70, 58, 38), "Menu/cc0_glove", function()
-			if playing or auto or finished or m.turn ~= "me" or m.over then return end
+			if duelLayout.opening or playing or auto or finished or m.turn ~= "me" or m.over then return end
+			if os.clock() < roundRevealUntil then return end
 			local idx = selected and selected.Parent and selected:GetAttribute("HandIdx")
 			if not idx then
 				info.Text = t("바꿀 카드를 먼저 눌러 고르세요", "Tap a card to swap first")
+				if opts.cardOnly then sayAdvice(info.Text, 2, true) end
 				return
 			end
 			local ok, msg, _res, act = BC.mulligan(m, "me", idx)
+			duelLayout.resetVisual()
 			selected = nil
 			if ok and act then table.insert(actions, act) end
 			if not ok then
 				info.Text = if english then "Cannot swap now" else msg or ""
+				if opts.cardOnly then render() end
 				return
 			end
 			info.Text = if english then "Swapped one card" else msg or ""
 			Sfx.play("sfx_card_deal", 0.6, 1, "sfx_book_turn")
 			render()
 		end)
+		if opts.cardOnly then
+			mullBtn.Name = "CardBattleMulligan"
+			mullBtn.AnchorPoint = Vector2.new(0, 1)
+			mullBtn.Position = UDim2.new(0, 4, 1, -5)
+			mullBtn.Size = UDim2.fromOffset(duelLayout.left - 9, 44)
+			mullBtn.Caption.TextWrapped = true
+		end
 		local autoBtn = mkSide(t("자동 진행", "Auto Play"), 0.895, Color3.fromRGB(46, 72, 69), if opts.cardOnly and AssetIds["CardArt/ui_icon_victory"] then "CardArt/ui_icon_victory" else "Menu/cc0_yes", function()
 			Sfx.play("sfx_ui_confirm", 0.5, 1, "sfx_click")
 			auto = true
 		end)
+
+		-- 승인되어 연결된 그림과 아직 연결할 수 없는 그림을 구분한다. 다른 카드의 원화는 대신 쓰지 않는다.
+		local cardArtworkBindings = setmetatable({}, { __mode = "k" })
+		function duelLayout.bindArtwork(image, key, unavailable)
+			local id = key and AssetIds[key]
+			local uri = if id then "rbxassetid://" .. tostring(id) else ""
+			local old = cardArtworkBindings[image]
+			if old and old.connection then old.connection:Disconnect() end
+			image.Image = uri
+			if not opts.cardOnly then return end
+			local binding = {}
+			cardArtworkBindings[image] = binding
+			image:SetAttribute("CardArtworkKey", if id then key else nil)
+			local function showStatus(state)
+				image:SetAttribute("CardArtworkState", state)
+				local notice = image:FindFirstChild("CardArtworkNotice")
+				if state ~= "held" and state ~= "missing" and state ~= "load_unconfirmed" then
+					if notice then notice.Visible = false end
+					return
+				end
+				if not notice then
+					notice = label(image, "", 12, CardTheme.cream, true)
+					notice.Name = "CardArtworkNotice"
+					notice.Position, notice.Size = UDim2.fromScale(0.09, 0.36), UDim2.fromScale(0.82, 0.34)
+					notice.ZIndex, notice.TextScaled, notice.TextWrapped = image.ZIndex, true, true
+					notice.TextStrokeTransparency = 0.65
+					Instance.new("UITextSizeConstraint", notice).MaxTextSize = 13
+				end
+				notice.Text = if state == "held" then t("원화 보류", "Artwork on hold")
+					elseif state == "load_unconfirmed" then t("원화 불러오기 지연", "Artwork load delayed")
+					else t("원화 미등록", "Artwork unavailable")
+				notice.Visible = true
+			end
+			if not id then showStatus(unavailable or "missing"); return end
+			if image.IsLoaded then showStatus("loaded"); return end
+			showStatus("loading")
+			binding.connection = image:GetPropertyChangedSignal("IsLoaded"):Connect(function()
+				if cardArtworkBindings[image] ~= binding or image.Image ~= uri or not image.IsLoaded then return end
+				binding.connection:Disconnect()
+				binding.connection = nil
+				showStatus("loaded")
+			end)
+			task.delay(5, function()
+				if not image.Parent or cardArtworkBindings[image] ~= binding or image.Image ~= uri then return end
+				showStatus(if image.IsLoaded then "loaded" else "load_unconfirmed")
+			end)
+		end
+
+		-- 불투명한 중립 공용 틀(256×256)은 장식 모서리 및 가장자리만 이용한다.
+		local function cardRegionBorder(parent, name, frameId, opaque, z)
+			if not frameId then return end
+			local function strip(x, y, w, h, ox, oy, ow, oh)
+				local art = Instance.new("ImageLabel")
+				art.Name, art.BackgroundTransparency = name, 1
+				art.Image = "rbxassetid://" .. tostring(frameId)
+				art.Position, art.Size = UDim2.fromScale(x, y), UDim2.fromScale(w, h)
+				if ox then art.ImageRectOffset, art.ImageRectSize = Vector2.new(ox, oy), Vector2.new(ow, oh) end
+				art.ScaleType, art.ZIndex, art.Active = Enum.ScaleType.Stretch, z, false
+				art.Parent = parent
+			end
+			if not opaque then strip(0, 0, 1, 1); return end
+			local x, y = 0.14, 0.10
+			strip(0, 0, x, y, 0, 0, 38, 38)
+			strip(1 - x, 0, x, y, 218, 0, 38, 38)
+			strip(0, 1 - y, x, y, 0, 218, 38, 38)
+			strip(1 - x, 1 - y, x, y, 218, 218, 38, 38)
+			strip(x, 0, 1 - x * 2, 0.033, 38, 0, 180, 12)
+			strip(x, 0.967, 1 - x * 2, 0.033, 38, 244, 180, 12)
+			strip(0, y, 0.044, 1 - y * 2, 0, 38, 12, 180)
+			strip(0.956, y, 0.044, 1 - y * 2, 244, 38, 12, 180)
+		end
+
+		-- 기존 유럽 원화 프레임의 빈 점수 홈에 실제 계산 숫자를 그린다.
+		local function framePower(label, integrated)
+			label.AnchorPoint = Vector2.new(0.5, 0.5)
+			label.Position = UDim2.fromScale(if integrated then 0.106 else 0.15, if integrated then 0.058 else 0.105)
+			label.Size = UDim2.fromScale(if integrated then 0.19 else 0.22, if integrated then 0.103 else 0.135)
+			if integrated then
+				label.FontFace = Font.new("rbxasset://fonts/families/Guru.json", Enum.FontWeight.Bold)
+				label.BackgroundTransparency, label.TextStrokeTransparency = 1, 0.25
+				local rim = label:FindFirstChildOfClass("UIStroke")
+				if rim then rim.Transparency = 1 end
+			end
+		end
 
 		-- 전투판에 내려놓은 카드는 손패와 같은 판화·금박·점수 인장을 쓴다.
 		local animateCardArt
@@ -3864,7 +4649,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			local regionDeck = if regionId then CARD_DECK[regionId] else nil
 			frameEdge(f, if c.hero then Color3.fromRGB(246, 209, 120) elseif regionDeck then regionDeck.color else brass, 4)
 			local plate = Instance.new("Frame")
-			plate.Size = UDim2.fromScale(1, 0.8)
+			plate.Size = UDim2.fromScale(1, if opts.cardOnly then 1 else 0.8)
 			plate.BackgroundColor3 = Color3.fromRGB(90, 68, 46)
 			plate.ClipsDescendants = true
 			plate.BorderSizePixel = 0
@@ -3873,40 +4658,36 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			painting.Name = "EncyclopediaPlate"
 			painting.AnchorPoint = Vector2.new(0.5, 0.5)
 			painting.Position = UDim2.fromScale(0.5, 0.5)
-			painting.Size = UDim2.fromScale(0.92, 0.92)
+			painting.Size = if opts.cardOnly then UDim2.fromScale(0.99, 0.99) else UDim2.fromScale(0.92, 0.92)
 			painting.BackgroundTransparency = 1
 			painting.ScaleType = Enum.ScaleType.Fit
 			painting.ImageColor3 = if type(c.id) == "string" and AssetIds["CardArt/" .. c.id] then Color3.new(1, 1, 1) else Color3.fromRGB(236, 211, 165)
-			local artKey = cardArtworkKey(c)
-			painting.Image = if AssetIds[artKey] then "rbxassetid://" .. tostring(AssetIds[artKey]) else ""
+			local artKey, unavailable = (if opts.cardOnly then cardArtworkKey else encounterArtworkKey)(c)
+			duelLayout.bindArtwork(painting, artKey, unavailable)
 			painting.Parent = plate
 			local frameArtId = regionId and REGION_FRAME[regionId] and AssetIds[REGION_FRAME[regionId]]
-			if opts.cardOnly and frameArtId then
-				local regionBorder = Instance.new("ImageLabel")
-				regionBorder.Name = "PlayedCardRegionFrame"
-				regionBorder.Size = UDim2.fromScale(1, 1)
-				regionBorder.BackgroundTransparency = 1
-				regionBorder.Image = "rbxassetid://" .. tostring(frameArtId)
-				regionBorder.ScaleType = Enum.ScaleType.Stretch
-				regionBorder.ZIndex = 4
-				regionBorder.Parent = f
+			local powerFrameId = if opts.cardOnly and regionId == "eu" and not c.special and type(power or c.power) == "number"
+				then AssetIds["CardArt/ui_frame_power_europe"] else nil
+			if opts.cardOnly then cardRegionBorder(f, "PlayedCardRegionFrame", powerFrameId or frameArtId, regionId == "lo", 4) end
+			if moving and CARD_ART_MOTION and not reducedCardMotion then table.insert(cardMotions, animateCardArt(plate, painting, c)) end
+			-- 카드전은 삽화 중심이 판 위에서 그대로 읽혀야 한다. 기존 접현 명암만 남긴다.
+			if not opts.cardOnly then
+				local blackWash = Instance.new("UIGradient")
+				blackWash.Rotation = 90
+				blackWash.Transparency = NumberSequence.new({
+					NumberSequenceKeypoint.new(0, 0.35),
+					NumberSequenceKeypoint.new(0.48, 1),
+					NumberSequenceKeypoint.new(1, 0.3),
+				})
+				blackWash.Parent = painting
 			end
-			if moving and CARD_ART_MOTION then table.insert(cardMotions, animateCardArt(plate, painting, c)) end
-			local blackWash = Instance.new("UIGradient")
-			blackWash.Rotation = 90
-			blackWash.Transparency = NumberSequence.new({
-				NumberSequenceKeypoint.new(0, 0.35),
-				NumberSequenceKeypoint.new(0.48, 1),
-				NumberSequenceKeypoint.new(1, 0.3),
-			})
-			blackWash.Parent = painting
 			local tag = label(f, cardName(c), 11, Color3.fromRGB(255, 237, 188), true)
 			tag.Position = UDim2.fromScale(0.03, 0.04)
 			tag.Size = UDim2.fromScale(0.94, 0.38)
 			tag.TextScaled = true
 			-- [배치 카드 식별] 작은 카드도 5대륙과 선박·유물·동물·원더를 원화 위에서 구분한다.
 			local category = if c.category then (if english then englishCategories[c.category] or c.category else c.category)
-				elseif c.special then t("전술", "Tactic") elseif c.hero then t("영웅", "Hero") else rowName(c.row)
+				elseif c.special then t("전술", "Tactic") elseif c.hero and not opts.cardOnly then t("영웅", "Hero") else rowName(c.row)
 			local origin = if regionDeck then (if english then string.upper(regionId) else regionDeck.ko) .. " · " else ""
 			local identity = label(f, origin .. category, 9, Color3.fromRGB(255, 245, 218), true)
 			identity.Name = "PlayedCardIdentity"
@@ -3931,20 +4712,24 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				sizeLimit.MaxTextSize = boardPowerTextSize
 				sizeLimit.Parent = stamp
 			end
-			if compactCards then
-				-- [궨트식 전장 카드] 작은 카드는 원화를 크게, 점수는 왼쪽 위 원 하나로. 이름·출신은 눌러서 확대창에서 본다.
+			if opts.cardOnly then
+				-- 배치 카드는 원화와 모서리 전투력 인장만 유지한다.
 				plate.Size = UDim2.fromScale(1, 1)
 				tag.Visible = false
 				identity.Visible = false
+				stamp.Visible = not c.special and type(power or c.power) == "number"
 				stamp.AnchorPoint = Vector2.zero
-				stamp.Position = UDim2.fromScale(0.02, 0.02)
-				stamp.Size = UDim2.fromScale(0.5, 0.34)
+				stamp.Position = UDim2.fromScale(0.038, 0.039)
+				stamp.Size = UDim2.fromScale(0.37, 0.25)
 				stamp.BackgroundColor3 = if c.hero then Color3.fromRGB(246, 209, 120) else paper
 				stamp.ZIndex = 9
-				local stampCurve = stamp:FindFirstChildOfClass("UICorner")
-				if stampCurve then stampCurve.CornerRadius = UDim.new(1, 0) end
-				local stampRatio = Instance.new("UIAspectRatioConstraint")
-				stampRatio.Parent = stamp
+			end
+			if opts.cardOnly then
+				stamp.Font = Enum.Font.GothamBlack
+				stamp.TextColor3 = CardTheme.cream
+				stamp.BackgroundColor3 = Color3.fromRGB(19, 29, 31)
+				stamp:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(0, 3)
+				framePower(stamp, powerFrameId ~= nil)
 			end
 			return f
 		end
@@ -4217,10 +5002,13 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		focusFrame.ClipsDescendants = true
 		focusFrame.Visible = false
 		focusFrame.ZIndex = 50
-		-- 카드 대전은 전투판 위에 원화와 설명을 중앙으로 띄운다.
+		-- 카드 대전은 하단 왼쪽만 사용한다. 전투판 위의 모달은 접현전에만 유지한다.
 		if opts.cardOnly then
 			focusBounds.MinSize = Vector2.zero
-			focusFrame.Position = UDim2.fromScale(boardFrame.Position.X.Scale + boardFrame.Size.X.Scale / 2, 0.5)
+			focusRatio:Destroy()
+			focusFrame.AnchorPoint = Vector2.zero
+			focusFrame.Position = UDim2.fromOffset(5, duelLayout.handTop + 19)
+			focusFrame.BackgroundTransparency = 0.25
 			-- 넓은 전투판에서는 조작 열에서 최근 전황을 펼쳐 본다.
 			local logBox = Instance.new("TextLabel")
 			logBox.Name = "BattleLog"
@@ -4253,8 +5041,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			local lines = {}
 			local logMode = "log"
 			local RULES_TEXT = t(
-				"· 3판 2선승. 판마다 점수가 높은 쪽이 이긴다.\n· 줄: 위 2줄은 상대, 아래 2줄은 나 (전열·후열).\n· 카드를 눌러 고르고, 한 번 더 누르거나 줄로 끌어 놓는다.\n· 패스하면 이번 판에 카드를 더 낼 수 없다. 둘 다 패스하면 판 종료.\n· 판마다 손패 교체: 첫 판 3장, 다음 판부터 1장씩 추가(최대 3).\n· 판이 끝나면 카드 3장을 더 뽑는다. 아끼는 것도 전략.",
-				"· Best of 3 rounds. Higher score wins each round.\n· Top 2 rows: opponent. Bottom 2 rows: you.\n· Tap a card, tap again or drag it to a row.\n· Passing ends your round. When both pass, the round ends.\n· Swaps: 3 in round 1, +1 each later round (max 3).\n· Draw 3 cards after each round. Saving cards is a strategy.")
+				"· 3판 2선승. 판마다 점수가 높은 쪽이 이긴다.\n· 줄: 위 2줄은 상대, 아래 2줄은 나 (전열·후열).\n· 카드를 고른 뒤 강조된 줄을 누르거나 그 줄로 끌어 놓는다.\n· 패스하면 이번 판에 카드를 더 낼 수 없다. 둘 다 패스하면 판 종료.\n· 판마다 손패 교체: 첫 판 3장, 다음 판부터 1장씩 추가(최대 3).\n· 판이 끝나면 카드 3장을 더 뽑는다. 아끼는 것도 전략.",
+				"· Best of 3 rounds. Higher score wins each round.\n· Top 2 rows: opponent. Bottom 2 rows: you.\n· Choose a card, then tap the highlighted lane or drag the card there.\n· Passing ends your round. When both pass, the round ends.\n· Swaps: 3 in round 1, +1 each later round (max 3).\n· Draw 3 cards after each round. Saving cards is a strategy.")
 			local function showLog(modeName)
 				menu.Visible = false
 				if logBox.Visible and logMode == modeName then logBox.Visible = false; return end
@@ -4292,15 +5080,35 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				y += 46
 			end
 			skip.BackgroundColor3 = Color3.fromRGB(110, 44, 36)
-			local menuBtn = mkSide(t("메뉴", "Menu"), 0.895, CardTheme.leather, "Menu/codex", function()
+			local menuBtn, menuIcon = mkSide(t("메뉴", "Menu"), 0.895, CardTheme.leather, "Menu/codex", function()
 				if logBox.Visible then logBox.Visible = false; return end
 				menu.Visible = not menu.Visible
 			end)
-			menuBtn.Position = UDim2.new(0.98, if compactCards then -96 else -112, 0.012, 0)
-			menuBtn.Size = UDim2.fromOffset(if compactCards then 96 else 112, 44)
+			menuBtn.Name = "CardBattleMenu"
+			menuBtn.Active, menuBtn.Interactable = true, true
+			menuBtn.Position = UDim2.new(1, -47, 0, 2)
+			menuBtn.Size = UDim2.fromOffset(44, 44)
+			menuIcon:Destroy()
+			menuBtn.Caption.Position = UDim2.fromScale(0.08, 0)
+			menuBtn.Caption.Size = UDim2.fromScale(0.84, 1)
+			duelLayout.menu, duelLayout.logBox = menu, logBox
 			menuBtn.ZIndex = 39
 			for _, child in menuBtn:GetDescendants() do
 				if child:IsA("GuiObject") then child.ZIndex = 40 end
+			end
+			-- The active opening-hand backdrop covers the whole board. Keep only the
+			-- existing menu, its controls (including Leave), and its log reachable above it.
+			do
+				local original = {}
+				for _, root in { menuBtn, menu, logBox } do
+					original[root] = root.ZIndex
+					for _, child in root:GetDescendants() do
+						if child:IsA("GuiObject") then original[child] = child.ZIndex end
+					end
+				end
+				duelLayout.openingMenuLayer = function(opening)
+					for item, z in original do item.ZIndex = z + (if opening then 100 else 0) end
+				end
 			end
 			autoBtn.Activated:Connect(function() menu.Visible = false end)
 			local logPad = Instance.new("UIPadding")
@@ -4388,19 +5196,21 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		focusImage.ImageColor3 = Color3.fromRGB(239, 214, 174)
 		focusImage.ZIndex = 52
 		focusImage.Parent = focusArtwork
-		local focusMarks = {}
+		local inspectLabels
 		if opts.cardOnly then
-			for index = 1, 3 do
-				local mark = Instance.new("ImageLabel")
-				mark.BackgroundTransparency = 1
-				mark.Position = UDim2.new(0, 5 + (index - 1) * 26, 1, -28)
-				mark.Size = UDim2.fromOffset(24, 24)
-				mark.ImageRectSize = Vector2.new(192, 192)
-				mark.ZIndex = 56
-				mark.Visible = false
-				mark.Parent = focusArtwork
-				focusMarks[index] = mark
-			end
+			local timing = label(focusFrame, "", 16, Color3.fromRGB(234, 184, 111), true)
+			timing.Name, timing.Visible, timing.ZIndex = "InspectTrigger", false, 56
+			timing.TextScaled, timing.TextXAlignment = true, Enum.TextXAlignment.Left
+			local cap = Instance.new("UITextSizeConstraint")
+			cap.MaxTextSize, cap.Parent = 19, timing
+			inspectLabels = { timing = timing }
+			local stat = label(focusArtwork, "", 23, CardTheme.cream, true)
+			stat.Name, stat.Visible, stat.ZIndex = "InspectPower", false, 56
+			stat.Position, stat.Size = UDim2.fromScale(0.04, 0.035), UDim2.fromScale(0.16, 0.13)
+			stat.BackgroundColor3, stat.BackgroundTransparency = Color3.fromRGB(21, 35, 37), 0.08
+			stat.Font, stat.TextScaled = Enum.Font.GothamBlack, true
+			frameEdge(stat, brass, 99)
+			inspectLabels.power = stat
 		end
 		local focusName = label(focusFrame, "", 17, Color3.fromRGB(247, 211, 151), true)
 		focusName.Position = UDim2.fromScale(0.045, 0.017)
@@ -4420,6 +5230,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		focusRule.Font = Enum.Font.Antique
 		focusRule.ZIndex = 52
 		local ruleScroll
+		local inspectRows, inspectTimingGlyph
 		if opts.cardOnly then
 			ruleScroll = Instance.new("ScrollingFrame")
 			ruleScroll.Name = "CardEffectDescription"
@@ -4434,6 +5245,13 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			ruleScroll.ScrollBarThickness = 4
 			ruleScroll.Parent = focusFrame
 			frameEdge(ruleScroll, brass, 4)
+			inspectRows = Instance.new("Frame")
+			inspectRows.Name = "DetailedEffectRows"
+			inspectRows.BackgroundTransparency, inspectRows.Visible = 1, false
+			inspectRows.Position, inspectRows.Size = UDim2.fromOffset(0, 1), UDim2.new(1, -9, 0, 0)
+			inspectRows.AutomaticSize, inspectRows.ZIndex, inspectRows.Parent = Enum.AutomaticSize.Y, 55, ruleScroll
+			local rowsLayout = Instance.new("UIListLayout")
+			rowsLayout.SortOrder, rowsLayout.Padding, rowsLayout.Parent = Enum.SortOrder.LayoutOrder, UDim.new(0, 7), inspectRows
 			focusRule.Parent = ruleScroll
 			focusRule.Position = UDim2.fromOffset(6, 5)
 			focusRule.Size = UDim2.new(1, -17, 0, 0)
@@ -4460,8 +5278,30 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		focusUse.TextColor3 = Color3.fromRGB(51, 36, 24)
 		focusUse.BackgroundColor3 = Color3.fromRGB(232, 194, 120)
 		focusUse.ZIndex = 55
-		focusUse.Parent = focusFrame
+		focusUse.Parent = if opts.cardOnly then g else focusFrame
+		focusUse.Visible = not opts.cardOnly
 		frameEdge(focusUse, brass, 4)
+		local openSelectedInspect
+		if opts.cardOnly then
+			local more = Instance.new("TextButton")
+			more.Name, more.Text = "CardRulesToggle", t("자세히", "Details")
+			more.TextSize, more.Font = 15, Enum.Font.GothamBold
+			more.TextColor3 = CardTheme.cream
+			more.BackgroundColor3, more.BorderSizePixel = Color3.fromRGB(42, 65, 74), 0
+			more.ZIndex = 55
+			more.Visible = false
+			more.Parent = focusFrame
+			frameEdge(more, brass, 4)
+			more.Activated:Connect(function()
+				if openSelectedInspect then openSelectedInspect(); return end
+				local show = focusRule:GetAttribute("FullRulesOpen") ~= true
+				focusRule:SetAttribute("FullRulesOpen", show)
+				focusRule.RichText = show
+				focusRule.Text = focusRule:GetAttribute(if show then "FullRulesText" else "ShortRulesText") or ""
+				more.Text = if show then t("요약", "Summary") else t("자세히", "Details")
+				if ruleScroll then ruleScroll.CanvasPosition = Vector2.zero end
+			end)
+		end
 		local focusClose = Instance.new("TextButton")
 		focusClose.Name = "CloseCard"
 		focusClose.Position = UDim2.fromScale(0.85, 0.017)
@@ -4502,13 +5342,27 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				local widget = boardCards[target.card]
 				local tint = if target.left or (target.delta or 0) < 0 then Color3.fromRGB(245, 130, 112)
 					elseif (target.delta or 0) > 0 then Color3.fromRGB(146, 222, 175) else Color3.fromRGB(144, 208, 242)
-				if not opts.cardOnly and #forecastGlows < 8 and cardCenter(widget) then
-					local glow = Instance.new("UIStroke")
+				if #forecastGlows < 8 and widget and widget.Parent then
+					local glow = Instance.new("Frame")
 					glow.Name = "ForecastTarget"
-					glow.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-					glow.Thickness = 2
-					glow.Color = tint
+					glow.Size = UDim2.fromScale(1, 1)
+					glow.BackgroundTransparency = 1
+					glow.BorderSizePixel = 0
+					glow.Active = false
+					glow.ZIndex = 14
 					glow.Parent = widget
+					local stroke = frameEdge(glow, tint, 4)
+					stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+					stroke.Thickness = 2
+					if target.delta and target.delta ~= 0 then
+						local amount = label(glow, string.format("%+d", target.delta), 14, tint, true)
+						amount.Name = "ForecastDelta"
+						amount.AnchorPoint = Vector2.new(1, 0.5)
+						amount.Position, amount.Size = UDim2.fromScale(0.97, 0.63), UDim2.fromOffset(24, 16)
+						amount.BackgroundColor3, amount.BackgroundTransparency = Color3.fromRGB(19, 25, 27), 0.20
+						amount.ZIndex = 16
+						frameEdge(amount, tint, 3).Transparency = 0.35
+					end
 					table.insert(forecastGlows, glow)
 				end
 				if #items < 3 then
@@ -4524,7 +5378,106 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			return t("예상 · ", "Preview · ") .. table.concat(items, " / ")
 				.. (if #result.targets > #items then t(" 외 ", " +") .. tostring(#result.targets - #items) else "")
 		end
-		local function showCardCodex(card, readOnly)
+		-- Only detailed text rows use semantic ability art. Sprite names are not taken from card prose.
+		local inspectSprite = {
+			move = 0, sword = 1, shield = 2, clean = 3, lock = 4, pin = 5, no = 6, pig = 7,
+			returnCard = 8, wait = 9, up = 10, down = 11,
+			chain = 100, draw = 101, recall = 102, fire = 103, weather = 104,
+		}
+		local inspectTriggerSprite = { hold = 0, turn = 1, react = 2, tactic = 3, manual = 4 }
+		local inspectSpecific = {
+			deploy = "CardArt/ui_card_trigger_deploy",
+			turn = "CardArt/ui_icon_hourglass",
+			horn = "CardArt/ui_card_effect_horn",
+			heal = "CardArt/ui_card_effect_heal",
+			steal = "CardArt/ui_card_effect_steal",
+		}
+		local function detailGlyph(parent, key, size)
+			if not key then return nil end
+			if key == "target" then
+				local mark = Instance.new("Frame")
+				mark.BackgroundTransparency, mark.Size, mark.ZIndex = 1, UDim2.fromOffset(size, size), 57
+				mark.Name, mark.Parent = "InspectTargetReticle", parent
+				local reticle = Instance.new("Frame")
+				reticle.AnchorPoint, reticle.Position, reticle.Size = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), UDim2.fromScale(0.59, 0.59)
+				reticle.BackgroundTransparency, reticle.ZIndex, reticle.Parent = 1, 58, mark
+				frameEdge(reticle, CardTheme.gold, 99).Thickness = 1.15
+				for _, p in { { 0.5, 0.13, 0.05, 0.20 }, { 0.5, 0.87, 0.05, 0.20 },
+					{ 0.13, 0.5, 0.20, 0.05 }, { 0.87, 0.5, 0.20, 0.05 } } do
+					local tick = Instance.new("Frame")
+					tick.AnchorPoint, tick.Position = Vector2.new(0.5, 0.5), UDim2.fromScale(p[1], p[2])
+					tick.Size, tick.BackgroundColor3 = UDim2.fromScale(p[3], p[4]), CardTheme.gold
+					tick.BorderSizePixel, tick.ZIndex, tick.Parent = 0, 58, mark
+				end
+				return mark
+			end
+			local cell = inspectSprite[key]
+			local timingCell = inspectTriggerSprite[key]
+			local columns, id
+			if timingCell ~= nil and AssetIds["CardArt/ui_card_trigger_family"] then
+				cell, columns, id = timingCell, 5, AssetIds["CardArt/ui_card_trigger_family"]
+			elseif cell ~= nil then
+				local tactic = cell >= 100
+				columns = if tactic then 3 else 4
+				if tactic then cell -= 100 end
+				id = AssetIds[if tactic then "CardArt/ui_card_tactics_clear" else "CardArt/ui_card_symbols_clear"]
+				-- These exactly matching original images are already registered and background-free.
+				if not id and (key == "wait" or key == "shield") then
+					cell = nil
+					id = AssetIds[if key == "wait" then "CardArt/ui_icon_hourglass" else "CardArt/ui_icon_shield"]
+				end
+			else
+				local assetKey = inspectSpecific[key]
+				id = if assetKey then AssetIds[assetKey] else nil
+			end
+			if not id then return nil end
+			local image = Instance.new("ImageLabel")
+			image.Name = "InspectGlyph_" .. key
+			image.BackgroundTransparency, image.ScaleType = 1, Enum.ScaleType.Fit
+			image.Size, image.ZIndex = UDim2.fromOffset(size, size), 57
+			image.Image = "rbxassetid://" .. tostring(id)
+			if cell ~= nil then
+				image.ImageRectSize = Vector2.new(128, 128)
+				image.ImageRectOffset = Vector2.new((cell % columns) * 128, math.floor(cell / columns) * 128)
+			end
+			image.Parent = parent
+			return image
+		end
+		local function addDetailRow(i, section, textSize)
+			local row = Instance.new("Frame")
+			row.BackgroundTransparency, row.AutomaticSize, row.LayoutOrder = 1, Enum.AutomaticSize.Y, i
+			row.Size, row.ZIndex, row.Parent = UDim2.new(1, 0, 0, textSize + 3), 56, inspectRows
+			local iconSize = math.clamp(textSize + 3, 16, 32)
+			local icon = detailGlyph(row, section.glyph, iconSize)
+			local inset = if icon then iconSize + 8 else 0
+			if icon then
+				icon.AnchorPoint, icon.Position = Vector2.new(0, 0.5), UDim2.fromOffset(0, (textSize + 3) / 2)
+			end
+			local line = label(row, "", textSize, if section.tone == "quote" then Color3.fromRGB(182, 156, 125) else CardTheme.cream, section.tone == "effect")
+			line.Font = if section.tone == "quote" then Enum.Font.Antique else line.Font
+			line.Position, line.Size = UDim2.fromOffset(inset, 0), UDim2.new(1, -inset, 0, 0)
+			line.AutomaticSize, line.TextWrapped, line.ZIndex = Enum.AutomaticSize.Y, true, 56
+			line.TextXAlignment, line.TextYAlignment = Enum.TextXAlignment.Left, Enum.TextYAlignment.Top
+			line.RichText = true
+			line.Text = (if section.heading then '<font color="#e6bf87"><b>' .. escapeDetail(section.heading) .. '</b></font>  ' else "")
+				.. escapeDetail(section.text)
+		end
+		local function showCardCodex(card, readOnly, currentPower, viewedSide)
+			duelLayout.detailVersion = (duelLayout.detailVersion or 0) + 1
+			clearDropHint()
+			openSelectedInspect = nil
+			focusRule.Visible = true
+			if inspectRows then
+				inspectRows.Visible = false
+				for _, child in inspectRows:GetChildren() do if child:IsA("Frame") then child:Destroy() end end
+			end
+			if inspectTimingGlyph then inspectTimingGlyph:Destroy(); inspectTimingGlyph = nil end
+			if inspectLabels then
+				for _, item in inspectLabels do
+					item.Visible = false
+					item.Text = ""
+				end
+			end
 			if ruleScroll then ruleScroll.CanvasPosition = Vector2.zero end
 			if focusMotion then
 				focusMotion.stop()
@@ -4539,51 +5492,111 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				focusArtwork:SetAttribute("ArtFocused", false)
 				focusFrame.Visible = false
 				focusShade.Visible = false
+				if opts.cardOnly then focusUse.Visible = false end
 				return
 			end
 			-- [지도자 카드] 원화와 능력을 카드 형태로 보여 주고, 사용은 기존 BC.useLeader 흐름을 따른다.
-			for _, mark in focusMarks do mark.Visible = false end
 			local leaderProfile = card.leaderId and BC.Leaders[card.leaderId]
+			local inspectOpening = opts.cardOnly and readOnly == true
+			if opts.cardOnly and not readOnly then
+				openSelectedInspect = function() showCardCodex(card, true) end
+			end
 			leaderPreviewId = if leaderProfile and card.leaderSide == "me" then card.leaderId else nil
 			focusUse.Visible = if leaderProfile then (leaderPreviewId ~= nil and m.turn == "me" and not m.over and not m.leaderUsed.me and not playing and not auto)
-				else not readOnly
+				else not opts.cardOnly and not readOnly
 			focusUse.Text = if leaderProfile then t("지도자 능력 사용", "Use Leader Ability") else t("카드 사용", "Play Card")
 			-- [크기] 카드 대전 확대창은 새 세로 7:10 틀을 그대로 사용한다.
 			local screenSize = bg.AbsoluteSize
 			local ratio = if opts.cardOnly then 1.52 else 0.69
 			local height = math.floor(math.max(210, math.min(screenSize.Y * 0.86, screenSize.X * 0.9 / ratio, 620)))
-			if opts.cardOnly then
-				height = math.floor(math.max(1, math.min(screenSize.Y * 0.88, screenSize.X * 0.94 / ratio, 620, 870 / ratio)))
-				local width = math.floor(height * ratio)
-				local panelHeight = math.max(1, height - 58)
-				local panelWidth = math.max(1, math.floor(math.min((width - 24) / 2, panelHeight * portraitCardRatio)))
-				local left = math.floor((width - panelWidth * 2 - 8) / 2)
-				local right = left + panelWidth + 8
-				focusArtwork.Position = UDim2.fromOffset(left, 8)
-				focusArtwork.Size = UDim2.fromOffset(panelWidth, panelHeight)
-				focusName.Position = UDim2.fromOffset(right + 6, 7)
-				focusName.Size = UDim2.fromOffset(math.max(1, panelWidth - 39), 28)
-				focusClose.Position = UDim2.fromOffset(right + panelWidth - 30, 8)
-				focusClose.Size = UDim2.fromOffset(30, 28)
-				ruleScroll.Position = UDim2.fromOffset(right, 39)
-				ruleScroll.Size = UDim2.fromOffset(panelWidth, math.max(1, panelHeight - 31))
-				focusUse.Position = UDim2.fromOffset(right, height - 45)
-				focusUse.Size = UDim2.fromOffset(panelWidth, 38)
+			if inspectOpening then
+				-- 눌러서 고르는 플레이 상태와 분리된 읽기. 현재 판은 뒤에 그대로 두고 아이콘·원화·효과만 펼친다.
+				height = math.max(160, math.min(screenSize.Y - 24, 486))
+				local width = math.max(259, math.min(screenSize.X - 18, math.floor(height * 1.58), 760))
+				local portraitTop = 12
+				local portraitH = math.max(126, height - 24)
+				local portraitW = math.max(94, math.min(math.floor(portraitH * portraitCardRatio), math.floor(width * 0.40)))
+				local right = 17 + portraitW
+				local paneW = width - right - 8
+				focusFrame.AnchorPoint, focusFrame.Position = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5)
+				focusFrame.Size = UDim2.fromOffset(width, height)
+				focusFrame.BackgroundTransparency = 1
+				focusFrame:FindFirstChildOfClass("UIStroke").Transparency = 1
+				focusArtwork.Visible = true
+				focusArtwork.Position, focusArtwork.Size = UDim2.fromOffset(8, portraitTop), UDim2.fromOffset(portraitW, portraitH)
+				local power = if type(currentPower) == "number" then currentPower else card.power
+				inspectLabels.power.Text = tostring(power or "")
+				inspectLabels.power.Visible = not leaderProfile and not card.special and type(power) == "number"
+				local headingTop = portraitTop
+				local headlineH = math.clamp(math.floor(height * 0.13), 26, 53)
+				local triggerTop = headingTop + headlineH + 3
+				local triggerH = math.clamp(math.floor(height * 0.09), 19, 34)
+				local ruleTop = triggerTop + triggerH + 4
+				focusName.Position, focusName.Size = UDim2.fromOffset(right, headingTop), UDim2.fromOffset(paneW - 40, headlineH)
+				focusName.Font, focusName.TextColor3, focusName.TextSize = Enum.Font.GothamBlack, CardTheme.cream, math.min(47, math.floor(headlineH * 0.88))
+				focusName.TextWrapped, focusName.TextTruncate, focusName.TextXAlignment = false, Enum.TextTruncate.AtEnd, Enum.TextXAlignment.Left
+				focusName.TextYAlignment = Enum.TextYAlignment.Top
+				focusClose.Position, focusClose.Size = UDim2.fromOffset(width - 48, 2), UDim2.fromOffset(44, 44)
+				focusClose:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(1, 0)
+				ruleScroll.Position, ruleScroll.Size = UDim2.fromOffset(right, ruleTop), UDim2.fromOffset(paneW, math.max(45, height - ruleTop - (if leaderProfile then 49 else 8)))
+				ruleScroll.BackgroundTransparency = 1
+				focusRule.TextColor3, focusRule.TextSize = CardTheme.cream, math.clamp(math.floor(height * 0.058), 13, 28)
+				focusUse.Parent = focusFrame
+				focusUse.Position, focusUse.Size = UDim2.fromOffset(right, height - 43), UDim2.fromOffset(paneW, 39)
+				local trigger = inspectLabels.timing
+				trigger.Position, trigger.Size = UDim2.fromOffset(right, triggerTop), UDim2.fromOffset(paneW, triggerH)
+				trigger.TextXAlignment = Enum.TextXAlignment.Left
+				local toggle = focusFrame:FindFirstChild("CardRulesToggle")
+				if toggle then toggle.Visible = false end
+			elseif opts.cardOnly then
+				local width = duelLayout.detailW - 5
+				height = math.max(71, math.floor(cardViewport.Y) - duelLayout.handTop - 23)
+				focusFrame.AnchorPoint, focusFrame.Position = Vector2.zero, UDim2.fromOffset(5, duelLayout.handTop + 19)
+				focusFrame.BackgroundTransparency = 0.25
+				focusFrame:FindFirstChildOfClass("UIStroke").Transparency = 0
+				focusArtwork.Visible = false
+				focusUse.Parent = g
+				focusName.Position, focusName.Size = UDim2.fromOffset(5, 1), UDim2.fromOffset(width - 40, 23)
+				focusName.Font, focusName.TextColor3, focusName.TextSize = Enum.Font.Antique, Color3.fromRGB(247, 211, 151), 17
+				focusName.TextWrapped, focusName.TextTruncate = false, Enum.TextTruncate.AtEnd
+				focusName.TextYAlignment = Enum.TextYAlignment.Center
+				focusClose.Position, focusClose.Size = UDim2.fromOffset(width - 36, 1), UDim2.fromOffset(34, 23)
+				focusClose:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(0, 4)
+				local tight = duelLayout.boardH < 172
+				local footer = if tight then 33 else 25
+				ruleScroll.Position, ruleScroll.Size = UDim2.fromOffset(1, 25), UDim2.fromOffset(width - 2, math.max(9, height - 25 - footer))
+				ruleScroll.BackgroundColor3, ruleScroll.BackgroundTransparency = Color3.fromRGB(20, 36, 45), 0.43
+				focusRule.TextColor3, focusRule.TextSize = CardTheme.cream, if compactCards then 11 else 13
+				focusUse.Position = if tight then UDim2.fromOffset(8, duelLayout.handTop + 19 + height - 31)
+					else UDim2.new(1, -duelLayout.right + 4, 0, math.max(duelLayout.handTop + 4, duelLayout.playerY + math.floor(duelLayout.scoreSize / 2) + 17))
+				focusUse.Size = if tight then UDim2.fromOffset(46, 30) else UDim2.fromOffset(duelLayout.right - 8, 44)
+				local ruleToggle = focusFrame:FindFirstChild("CardRulesToggle")
+				if ruleToggle then
+					ruleToggle.Position, ruleToggle.Size = UDim2.fromOffset(width - 48, height - footer), UDim2.fromOffset(46, footer - 2)
+					ruleToggle.Visible = not leaderProfile
+					ruleToggle.Text = t("자세히", "Details")
+				end
+				focusFrame.Size = UDim2.fromOffset(width, height)
+			else
+				focusFrame.Size = UDim2.fromOffset(math.floor(height * ratio), height)
 			end
-			focusFrame.Size = UDim2.fromOffset(math.floor(height * ratio), height)
-			focusScale.Scale = 0.78
-			focusShade.BackgroundTransparency = 1
-			focusShade.Visible = true
+			focusScale.Scale = if opts.cardOnly and reducedCardMotion then 1 elseif opts.cardOnly then 0.96 else 0.78
+			focusShade.BackgroundTransparency = if opts.cardOnly and reducedCardMotion then 0.38 else 1
+			focusShade.Visible = not opts.cardOnly or inspectOpening
 			focusArtwork:SetAttribute("ArtFocused", true)
 			focusFrame.Visible = true
-			TweenService:Create(focusShade, TweenInfo.new(0.2), { BackgroundTransparency = if opts.cardOnly then 0.48 else 0.3 }):Play()
-			focusTween = TweenService:Create(focusScale, TweenInfo.new(0.26, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), { Scale = 1 })
-			focusTween:Play()
-			local artKey = if leaderProfile then (NEW_LEADER_ART[card.leaderId] and AssetIds[NEW_LEADER_ART[card.leaderId]] and NEW_LEADER_ART[card.leaderId]) or (AssetIds["CardArt/leader_" .. card.leaderId] and "CardArt/leader_" .. card.leaderId) or LEADER_FACE[card.leaderId] else cardArtworkKey(card)
-			if opts.cardOnly and not leaderProfile then
-				artKey = if CardArt[card.id] then "CardArt/" .. card.id else nil
+			if not opts.cardOnly or not reducedCardMotion then
+				if focusShade.Visible then TweenService:Create(focusShade, TweenInfo.new(0.2), { BackgroundTransparency = if inspectOpening then 0.38 else 0.3 }):Play() end
+				focusTween = TweenService:Create(focusScale, TweenInfo.new(0.26, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), { Scale = 1 })
+				focusTween:Play()
 			end
-			focusImage.Image = if artKey and AssetIds[artKey] then "rbxassetid://" .. tostring(AssetIds[artKey]) else ""
+			local artKey, unavailable
+			if leaderProfile then
+				artKey = NavalBattle.leaderArtworkKey(card.leaderId)
+			else
+				artKey, unavailable = (if opts.cardOnly then cardArtworkKey else encounterArtworkKey)(card)
+			end
+			duelLayout.bindArtwork(focusImage, artKey, unavailable)
 			focusImage.ImageColor3 = if leaderProfile or (type(card.id) == "string" and AssetIds["CardArt/" .. card.id]) then Color3.new(1, 1, 1) else Color3.fromRGB(239, 214, 174)
 			-- [등록 원화] 전투판·손패·확대창에서 정사각형과 7:10 원화를 전부 보이고 자르지 않는다.
 			focusImage.ScaleType = Enum.ScaleType.Fit
@@ -4591,16 +5604,95 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			local regionId = if leaderProfile then m.faction[card.leaderSide] elseif type(card.id) == "string" then BC.cardRegionPrefix(card.id) else nil
 			local regionDeck = if regionId then CARD_DECK[regionId] else nil
 			local regionFrameId = regionId and REGION_FRAME[regionId] and AssetIds[REGION_FRAME[regionId]]
-			local focusFrameArtId = (leaderProfile and leaderFrameId) or regionFrameId
+			local powerFrameId = if inspectOpening and not leaderProfile and regionId == "eu" and inspectLabels.power.Visible
+				then AssetIds["CardArt/ui_frame_power_europe"] else nil
+			local focusFrameArtId = powerFrameId or (leaderProfile and leaderFrameId) or regionFrameId
 			focusBorder.Image = if focusFrameArtId then "rbxassetid://" .. tostring(focusFrameArtId) else ""
-			focusBorder.Visible = focusFrameArtId ~= nil
+			focusBorder.Visible = focusFrameArtId ~= nil and (not opts.cardOnly or (inspectOpening and regionId ~= "lo"))
+			if opts.cardOnly then
+				for _, child in focusArtwork:GetChildren() do
+					if child.Name == "InspectNeutralFrameEdge" or child.Name == "InspectPowerTierTrim" then child:Destroy() end
+				end
+				if inspectOpening and regionId == "lo" then
+					cardRegionBorder(focusArtwork, "InspectNeutralFrameEdge", focusFrameArtId, true, 54)
+				end
+				if inspectOpening and inspectLabels.power.Visible then
+					local stat = inspectLabels.power
+					local rim = stat:FindFirstChildOfClass("UIStroke")
+					if powerFrameId then
+						local tierKey = ({ "CardArt/ui_frame_tier_bronze", "CardArt/ui_frame_tier_silver", "CardArt/ui_frame_tier_gold" })[card.tier or 1]
+						cardRegionBorder(focusArtwork, "InspectPowerTierTrim", tierKey and AssetIds[tierKey], false, 55)
+						stat.AnchorPoint = Vector2.new(0.5, 0.5)
+						stat.Position, stat.Size = UDim2.fromScale(0.106, 0.058), UDim2.fromScale(0.20, 0.12)
+						stat.FontFace = Font.new("rbxasset://fonts/families/Guru.json", Enum.FontWeight.Bold)
+						stat.BackgroundTransparency, stat.TextStrokeTransparency = 1, 0.25
+						if rim then rim.Transparency = 1 end
+					else
+						stat.AnchorPoint = Vector2.zero
+						stat.Position, stat.Size = UDim2.fromScale(0.04, 0.035), UDim2.fromScale(0.16, 0.13)
+						stat.Font, stat.BackgroundTransparency, stat.TextStrokeTransparency = Enum.Font.GothamBlack, 0.08, 1
+						if rim then rim.Transparency = 0 end
+					end
+				end
+			end
 			focusEdge.Color = if regionDeck then regionDeck.color else brass
+			if inspectOpening then
+				-- The same portrait, timing, and scrollable text column reads every card type.
+				focusName.Text = if leaderProfile then (if english then englishLeaders[card.leaderId] or leaderProfile.name else leaderProfile.name) else cardName(card)
+				local leaderState
+				if leaderProfile then
+					leaderState = if m.leaderUsed[card.leaderSide] then t("이번 대결에서 사용함", "Used in this match")
+						elseif card.leaderSide ~= "me" then t("상대 지도자 · 미사용", "Opponent leader · unused")
+						elseif focusUse.Visible then t("사용 가능", "Available")
+						else t("현재 사용할 수 없음", "Currently unavailable")
+				end
+				local states
+				if viewedSide then states = cardStatus(card, card.cause ~= nil and BC.chainActive(m, viewedSide, card)) end
+				local model = CardBattleInspect.describe(card, {
+					english = english,
+					leader = leaderProfile,
+					leaderState = leaderState,
+					abilityCopy = if english then englishDetails else ABIL_DETAIL,
+					timing = if leaderProfile then nil else cardTiming(card),
+					fallbackDescription = if card.knowledge then cardDescription(card) else nil,
+					states = states,
+				})
+				local timing = inspectLabels.timing
+				local deployLabel = model.timing == t("배치", "Deploy")
+				timing.Text = if deployLabel then t("배치 카드", "Deploy Card") else model.timing or ""
+				timing.Visible = model.timing ~= nil
+				if timing.Visible and model.timingGlyph then
+					local size = math.clamp(timing.Size.Y.Offset - 2, 17, 29)
+					inspectTimingGlyph = detailGlyph(focusFrame, model.timingGlyph, size)
+					if inspectTimingGlyph then
+						local x, y, rowH, inset = timing.Position.X.Offset, timing.Position.Y.Offset, timing.Size.Y.Offset, size + 8
+						inspectTimingGlyph.AnchorPoint, inspectTimingGlyph.Position = Vector2.new(0, 0.5), UDim2.fromOffset(x, y + rowH / 2)
+						timing.Position, timing.Size = UDim2.fromOffset(x + inset, y), UDim2.fromOffset(timing.Size.X.Offset - inset, rowH)
+					end
+				end
+				if not timing.Visible then
+					local gap = ruleScroll.Position.Y.Offset - timing.Position.Y.Offset
+					ruleScroll.Position = UDim2.fromOffset(ruleScroll.Position.X.Offset, timing.Position.Y.Offset)
+					ruleScroll.Size = UDim2.fromOffset(ruleScroll.Size.X.Offset, ruleScroll.Size.Y.Offset + gap)
+				end
+				focusRule.Visible, inspectRows.Visible = false, true
+				local fontSize = math.clamp(math.floor(height * 0.058), 13, 25)
+				for i, section in model.sections do
+					addDetailRow(i, section, if section.tone == "effect" then fontSize else math.max(12, fontSize - 2))
+				end
+				local key = card.leaderId or card.id
+				local quote = detailLines[key] or BC.CardLines[key]
+				if quote then addDetailRow(#model.sections + 1, { text = "“" .. quote[if english then 2 else 1] .. "”", tone = "quote" }, math.max(12, fontSize - 4)) end
+				return
+			end
 			if leaderProfile then
 				focusName.Text = t("지도자 · ", "Leader · ") .. leaderProfile.name
 				local leaderLine = detailLines[card.leaderId] or BC.CardLines[card.leaderId]
+				local leaderAccent = "#d6bdeb"
+				local conditionAccent = "#a7d3ce"
 				local faction = BC.Factions[leaderProfile.faction]
 				local region = if faction then (if english then faction.nameEn or faction.name else faction.name) else ""
-				local symbol = BC.cardAbilitySymbol(leaderProfile) or "◆"
+				local symbol = BC.cardAbilitySymbol(leaderProfile)
 				local effect = if english then leaderProfile.textEn or leaderProfile.text else leaderProfile.text
 				local used = m.leaderUsed[card.leaderSide]
 				local status = if used then t("이번 대결에서 사용함", "Used in this match")
@@ -4613,19 +5705,17 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				focusRule.RichText = opts.cardOnly == true
 				if opts.cardOnly then
 					focusRule.Text = escapeDetail(region)
-						.. '\n\n<font color="#d6bdeb"><b>' .. escapeDetail(symbol .. " " .. t("지도자 능력", "Leader ability"))
+						.. '\n\n<font color="' .. leaderAccent .. '"><b>' .. escapeDetail(t("지도자 능력", "Leader ability"))
 						.. "</b></font>\n" .. escapeDetail(effect)
-						.. '\n\n<font color="#a7d3ce"><b>' .. t("발동 조건", "Activation")
+						.. '\n\n<font color="' .. conditionAccent .. '"><b>' .. t("발동 조건", "Activation")
 						.. "</b></font>\n" .. escapeDetail(condition) .. "\n" .. escapeDetail(status)
-						.. '\n\n<font color="#e6c987"><b>' .. t("보급", "Provision")
-						.. "</b></font>\n" .. escapeDetail(provision)
 						.. (if leaderLine then "\n\n「" .. escapeDetail(leaderLine[if english then 2 else 1]) .. "」" else "")
 				else
-					focusRule.Text = symbol .. " " .. effect .. "\n" .. provision .. "\n" .. status
+					focusRule.Text = (symbol or "◆") .. " " .. effect .. "\n" .. provision .. "\n" .. status
 						.. (if leaderLine then "\n「" .. leaderLine[if english then 2 else 1] .. "」" else "")
 				end
 			else
-				focusName.Text = if regionDeck then (if english then regionDeck.en else regionDeck.ko) .. " · " .. cardName(card) else cardName(card)
+				focusName.Text = if opts.cardOnly then cardName(card) elseif regionDeck then (if english then regionDeck.en else regionDeck.ko) .. " · " .. cardName(card) else cardName(card)
 				local row = cardPlacement(card)
 				local timing = cardTiming(card)
 				local category = if card.category then (if english then englishCategories[card.category] or card.category else card.category) .. " · " else ""
@@ -4635,9 +5725,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				local lore = cardLore(card)
 				local series = BC.StorySeries[card.id]
 				local kind = if card.cause or card.fuse then t("연쇄·조합", "Combo")
-					elseif card.special then t("전술", "Tactic") elseif card.hero then t("영웅", "Hero") else t("능력", "Ability")
-				local _, status = cardStatus(card)
-				local ability = BC.cardAbilitySymbol(card)
+					elseif card.special then t("전술", "Tactic") elseif card.hero and not opts.cardOnly then t("영웅", "Hero") else t("능력", "Ability")
+				local _, _, status = cardStatus(card)
 				if opts.cardOnly then
 					local hasTiming = string.match(description, "^낼 때:") or string.match(description, "^낼 때：") or string.match(description, "^On play:")
 						or string.match(description, "^Deploy:")
@@ -4658,36 +5747,11 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 							end
 						end
 					end
-					local abilityCells = {
-						["⚔️"] = 6, ["🛡️"] = 10, ["✨"] = 11, ["🔒"] = 19,
-						["⚓"] = 20, ["🚫"] = 21, ["🐷"] = 24, ["↩️"] = 26,
-						["⏳"] = 22, ["⬆️"] = 27, ["⬇️"] = 28, ["🔗"] = 17,
-						["🃏"] = 14, ["🤲"] = 15, ["↔️"] = 16, ["🌫️"] = 23,
-						["⛈️"] = 23, ["🌦️"] = 23, ["➕"] = 8, ["💥"] = 13,
-					}
-					local placementCell = if card.special then 4 elseif card.row == "cannon" then 3
-						elseif BC.lane(card) == "melee" then 1 else 2
-					local effectCell = if card.ability == "witchCurse" then 7 else (ability and abilityCells[ability])
 					local witchName = ({
 						witchCurse = t("마녀의 저주", "Witch’s Curse"),
 						witchBind = t("마녀의 봉인", "Witch’s Seal"),
 						witchGuard = t("마녀의 엄호", "Witch’s Cover"),
 					})[card.ability or ""]
-					local comboCell = if combo and card.id ~= "lo_51" then 29
-						elseif combo or series or card.fuse or card.cause then 18 else nil
-					local slots = { placementCell, effectCell, comboCell }
-					for index, mark in focusMarks do
-						local slot = slots[index]
-						local sheet = if slot and slot > 16 then 2 else 1
-						local key = "ui_icon_card_battle_" .. tostring(sheet)
-						local icon = AssetIds["Icons/" .. key] or AssetIds["Menu/" .. key]
-						if slot and icon then
-							local cell = (slot - 1) % 16
-							mark.Image = "rbxassetid://" .. tostring(icon)
-							mark.ImageRectOffset = Vector2.new(cell % 4 * 192, math.floor(cell / 4) * 192)
-							mark.Visible = true
-						end
-					end
 					local placement = if card.special then row else row .. t(" 배치", " Deployment")
 					local placementText = if card.special then ""
 						elseif card.ability == "spy" or card.ability == "defect" or card.ability == "feigned"
@@ -4699,18 +5763,31 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					end
 					local line = detailLines[card.id] or BC.CardLines[card.id]
 					local abilityName = witchName or kind
+					local effectInk = if inspectOpening then "#60335f" else "#d6bdeb"
+					local laneInk = if inspectOpening then "#214c4d" else "#a7d3ce"
+					local comboInk = if inspectOpening then "#6e4e1b" else "#e6c987"
 					focusRule.RichText = true
-					focusRule.Text = '<font color="#a7d3ce"><b>' .. escapeDetail(placement .. strength) .. '</b></font>'
+					focusRule.Text = '<font color="' .. laneInk .. '"><b>' .. escapeDetail(placement .. strength) .. '</b></font>'
 						.. (if placementText ~= "" then "\n" .. placementText else "")
-						.. '\n\n<font color="#d6bdeb"><b>' .. escapeDetail(abilityName) .. '</b></font>'
+						.. '\n\n<font color="' .. effectInk .. '"><b>' .. escapeDetail(abilityName) .. '</b></font>'
 						.. (if trigger then "\n" .. escapeDetail(trigger) else "") .. "\n" .. escapeDetail(rule)
-						.. (if combo then '\n\n<font color="#e6c987"><b>'
+						.. (if combo then '\n\n<font color="' .. comboInk .. '"><b>'
 							.. (if witchName then t("세 마녀의 회합", "The Witches’ Meeting") else t("연계", "Combo"))
 							.. '</b></font>\n' .. escapeDetail(combo)
 							elseif series then "\n\n" .. t("이야기 · ", "Story · ") .. escapeDetail(series[if english then 2 else 1]) else "")
 						.. (if status then "\n" .. t("상태 · ", "Status · ") .. escapeDetail(status) else "")
 						.. (if forecast then "\n" .. escapeDetail(forecast) else "")
 						.. (if line then "\n\n「" .. escapeDetail(line[if english then 2 else 1]) .. "」" else "")
+					local summary = CardTheme.cardLine(card, if card.special then nil else BC.lane(card), card.power, english)
+					if trigger then summary ..= "\n" .. trigger end
+					if forecast then summary ..= "\n" .. forecast end
+					focusRule:SetAttribute("FullRulesText", focusRule.Text)
+					focusRule:SetAttribute("ShortRulesText", summary)
+					focusRule:SetAttribute("FullRulesOpen", false)
+					if not inspectOpening then
+						focusRule.RichText = false
+						focusRule.Text = summary
+					end
 				else
 					focusRule.Text = category .. row .. strength .. (if timing then " · " .. timing else "") .. "\n" .. kind .. " · " .. description
 						.. (if series then "\n" .. t("이야기 · ", "Story · ") .. series[if english then 2 else 1] elseif lore then "\n" .. t("이야기 · ", "Story · ") .. lore else "")
@@ -4718,29 +5795,90 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 						.. (if status then "\n" .. t("상태 · ", "Status · ") .. status else "")
 						.. (if BC.CardLines[card.id] then "\n「" .. BC.CardLines[card.id][if english then 2 else 1] .. "」" else "")
 				end
-				if CARD_ART_MOTION then
+				if CARD_ART_MOTION and not opts.cardOnly then
 					focusMotion = animateCardArt(focusArtwork, focusImage, card)
 					table.insert(cardMotions, focusMotion)
 				end
 			end
 		end
+		function duelLayout.resetVisual()
+			if duelLayout.liftTween then duelLayout.liftTween:Cancel(); duelLayout.liftTween:Destroy(); duelLayout.liftTween = nil end
+			if not selected or not selected.Parent then return end
+			selected.Rotation = if opts.cardOnly then selected:GetAttribute("RestAngle") or 0 else 0
+			selected.SelectedCardScale.Scale = 1
+			selected.UIStroke.Color = selected:GetAttribute("RestRim") or brass
+			selected:SetAttribute("ArtFocused", false)
+			if opts.cardOnly then
+				selected.Position = UDim2.fromScale(0.5, 1)
+			end
+		end
+		function duelLayout.tryDrop(target)
+			if not opts.cardOnly or duelLayout.opening or not target or not selectedPlay or not duelLayout.selection or not selected or not selected.Parent
+				or m.turn ~= "me" or auto or playing or finished or m.over or m.passed.me or focusFrame.Visible
+				or duelLayout.menu.Visible or duelLayout.logBox.Visible or os.clock() < roundRevealUntil
+				or target ~= duelLayout.targetFor(duelLayout.selection) or m.hand.me[selected:GetAttribute("HandIdx")] ~= duelLayout.selection then return false end
+			local commit = selectedPlay
+			-- Consume before invoking the existing animation/action, including overlapping GUI events.
+			duelLayout.selection, duelLayout.press, selectedPlay = nil, nil, nil
+			commit()
+			return true
+		end
 		local function closeCardCodex()
 			clearDropHint()
-			if selected and selected.Parent then
-				selected.Rotation = 0
-				selected.SelectedCardScale.Scale = 1
-				selected.UIStroke.Color = brass
-				selected:SetAttribute("ArtFocused", false)
-			end
-			selected = nil
-			selectedPlay = nil
+			duelLayout.resetVisual()
+			selected, selectedPlay = nil, nil
+			duelLayout.selection, duelLayout.press = nil, nil
 			showCardCodex(nil)
 		end
-		focusClose.Activated:Connect(closeCardCodex)
+		if opts.cardOnly then
+			-- The same input must start and finish in the real lane. A horizontal scroll is not a placement.
+			local begin = UIS.InputBegan:Connect(function(input)
+				if duelLayout.press or not duelLayout.selection or focusFrame.Visible or playing or duelLayout.menu.Visible or duelLayout.logBox.Visible then return end
+				if input.UserInputType ~= Enum.UserInputType.Touch and input.UserInputType ~= Enum.UserInputType.MouseButton1 then return end
+				local target = duelLayout.targetFor(duelLayout.selection)
+				local p = Vector2.new(input.Position.X, input.Position.Y)
+				if not duelLayout.contains(target, p) then return end
+				for _, slot in handFrame:GetChildren() do
+					if slot.Name == "HandCardSlot" then
+						local button = slot:FindFirstChildOfClass("TextButton")
+						if button and button.Visible and duelLayout.contains(button, p) then return end
+					end
+				end
+				duelLayout.press = { input = input, target = target, point = p, card = duelLayout.selection, time = os.clock() }
+			end)
+			local ended = UIS.InputEnded:Connect(function(input)
+				local press = duelLayout.press
+				if not press or (press.input ~= input and not (press.input.UserInputType == Enum.UserInputType.MouseButton1
+					and input.UserInputType == Enum.UserInputType.MouseButton1)) then return end
+				duelLayout.press = nil
+				local p = Vector2.new(input.Position.X, input.Position.Y)
+				if press.card == duelLayout.selection and (p - press.point).Magnitude <= 12 and os.clock() - press.time < 0.50
+					and duelLayout.contains(press.target, p) then
+					duelLayout.tryDrop(press.target)
+				end
+			end)
+			g.Destroying:Connect(function() begin:Disconnect(); ended:Disconnect() end)
+		end
+		function duelLayout.dismissDetails()
+			if not opts.cardOnly or reducedCardMotion or not focusFrame.Visible then closeCardCodex(); return end
+			if duelLayout.detailClosing then return end
+			duelLayout.detailClosing = true
+			local version = duelLayout.detailVersion
+			local scaleOut = TweenService:Create(focusScale, TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Scale = 0.96 })
+			local shadeOut = TweenService:Create(focusShade, TweenInfo.new(0.15), { BackgroundTransparency = 1 })
+			scaleOut.Completed:Once(function(state)
+				scaleOut:Destroy(); shadeOut:Destroy()
+				if state == Enum.PlaybackState.Completed and not finished and g.Parent and version == duelLayout.detailVersion then closeCardCodex() end
+				duelLayout.detailClosing = false
+			end)
+			shadeOut:Play()
+			scaleOut:Play()
+		end
+		focusClose.Activated:Connect(duelLayout.dismissDetails)
 		-- [다시 눌러 사용] 확대창 배경이 화면 전체를 덮어 선택한 손패를 다시 눌러도 창만 닫히고 선택이 풀렸다
 		-- (Studio 카드배틀 44979385067: 두 번째 클릭 뒤 손패 10→10). 배경 클릭이 선택 카드 위면 기존 사용 흐름으로 낸다.
 		focusShade.Activated:Connect(function(input)
-			if selectedPlay and selected and selected.Parent and selected.Visible and input then
+			if not opts.cardOnly and selectedPlay and selected and selected.Parent and selected.Visible and input then
 				local p = Vector2.new(input.Position.X, input.Position.Y)
 				local a, size = selected.AbsolutePosition, selected.AbsoluteSize
 				local inset = game:GetService("GuiService"):GetGuiInset()
@@ -4751,14 +5889,14 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					end
 				end
 			end
-			closeCardCodex()
+			duelLayout.dismissDetails()
 		end)
 		focusUse.Activated:Connect(function()
 			if leaderPreviewId then
-				if playing or auto or finished or m.over or m.turn ~= "me" or m.leaderUsed.me or leaderPreviewId ~= m.leader.me then return end
+				if duelLayout.opening or playing or auto or finished or m.over or m.turn ~= "me" or m.leaderUsed.me or leaderPreviewId ~= m.leader.me or os.clock() < roundRevealUntil then return end
 				Sfx.play("sfx_card_spell", 0.7, 1, "sfx_horn")
 				afterAction(mine(BC.useLeader(m, "me")))
-			elseif selectedPlay then
+			elseif not opts.cardOnly and selectedPlay then
 				selectedPlay()
 			end
 		end)
@@ -4767,13 +5905,22 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			showCardCodex({ leaderId = m.leader[side], leaderSide = side }, true)
 		end
 		focusTap.Activated:Connect(function()
-			if selectedPlay then selectedPlay() else closeCardCodex() end
+			if not opts.cardOnly and selectedPlay then selectedPlay()
+			elseif not opts.cardOnly then closeCardCodex() end
 		end)
 		render = function()
+			if opts.cardOnly then
+				duelLayout.handWidgets, duelLayout.drawSnapshot = {}, { me = {}, foe = {} }
+				for _, side in { "me", "foe" } do
+					for _, card in m.deck[side] do duelLayout.drawSnapshot[side][card] = true end
+				end
+			end
 			boardCards, previousBoard, previousOrder = {}, {}, {}
 			previousLeaders = { me = m.leaderUsed.me, foe = m.leaderUsed.foe }
 			clearDropHint()
+			duelLayout.resetVisual()
 			selectedPlay = nil
+			duelLayout.selection, duelLayout.press = nil, nil
 			showCardCodex(nil)
 			-- [실전 검증 표시] 판정과 무관한 읽기 전용 상태. Studio 검사가 실제 카드 사용 결과를 확인한다.
 			local boardMine = 0
@@ -4788,9 +5935,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				ch:Destroy()
 			end
 			for _, ch in handFrame:GetChildren() do
-				if ch:IsA("TextButton") then
-					ch:Destroy()
-				end
+				if ch:IsA("TextButton") or ch.Name == "HandCardSlot" then ch:Destroy() end
 			end
 			local weather = {}
 			for _, row in BC.ROWS do
@@ -4867,40 +6012,55 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				end
 			end
 			local myScore, foeScore = BC.total(m, "me"), BC.total(m, "foe")
-			foePlate.total.Text = if opts.cardOnly then t("손패 ", "Hand ") .. tostring(#m.hand.foe) else tostring(foeScore)
-			mePlate.total.Text = if opts.cardOnly then t("손패 ", "Hand ") .. tostring(#m.hand.me) else tostring(myScore)
 			if opts.cardOnly then
-				battleRound.Text = t(tostring(m.round) .. "판", "Round " .. tostring(m.round))
-				local score = t("나 ", "You ") .. tostring(myScore) .. " : " .. tostring(foeScore) .. t(" 상대", " Rival")
-				battleScore.Text = score
+				foePlate.handCount.Text = string.format("%d/%d", #m.hand.foe, BC.HAND_MAX)
+				mePlate.handCount.Text = string.format("%d/%d", #m.hand.me, BC.HAND_MAX)
+			else
+				foePlate.total.Text, mePlate.total.Text = tostring(foeScore), tostring(myScore)
+			end
+			if opts.cardOnly then
+				battleRound.Text = t(tostring(m.round) .. "라운드", "Round " .. tostring(m.round))
+				local score = tostring(myScore) .. ":" .. tostring(foeScore)
 				if displayedScore and displayedRound == m.round and displayedScore ~= score then
 					if scorePulse then scorePulse:Cancel() end
+					local targetScore = if myScore >= foeScore then mePlate.score else foePlate.score
 					local scoreRound = m.round
 					cardTimers[task.delay(0.34, function()
 						cardTimers[coroutine.running()] = nil
-						if finished or not g.Parent then return end
-						if not g.Parent or battleScore.Text ~= score or m.round ~= scoreRound then return end
+						if finished or not g.Parent or displayedScore ~= score or m.round ~= scoreRound or not targetScore.Parent then return end
 						if scorePulse then scorePulse:Cancel() end
-						battleScore.TextColor3 = CardTheme.confirm
-						scorePulse = TweenService:Create(battleScore, TweenInfo.new(0.45), { TextColor3 = ink })
+						targetScore.TextTransparency = 0.20
+						scorePulse = TweenService:Create(targetScore, TweenInfo.new(0.35), { TextTransparency = 0 })
 						scorePulse:Play()
 					end)] = true
 				end
 				displayedScore, displayedRound = score, m.round
-				battleTurn.Text = if m.over then t("종료", "Over") elseif m.turn == "me" then t("내 차례", "Your turn") else t("상대 차례", "Enemy turn")
-				battleTurn.TextColor3 = if m.over then ink elseif m.turn == "me" then Color3.fromRGB(36, 84, 59) else Color3.fromRGB(121, 54, 42)
+				for index = 1, 3 do
+					local back = g:FindFirstChild("RivalHandBack" .. index)
+					if back then back.Visible = index <= #m.hand.foe end
+				end
+				battleTurn.Text = if duelLayout.opening then t("첫 손패 선택", "Opening hand") elseif os.clock() < roundRevealUntil then t("라운드 정산", "Round scoring") elseif m.over then t("종료", "Over") elseif m.turn == "me" then t("내 차례", "Your turn") else t("상대 차례", "Enemy turn")
+				battleTurn.TextColor3 = if m.over then Color3.fromRGB(255, 239, 204) elseif m.turn == "me" then Color3.fromRGB(168, 232, 204) else Color3.fromRGB(255, 186, 167)
 			end
 			for _, pair in { { mePlate, "me", myScore, foeScore }, { foePlate, "foe", foeScore, myScore } } do
 				local plate, side, own, rival = pair[1], pair[2], pair[3], pair[4]
 				if plate.score then
 					plate.score.Text = tostring(own)
 					-- 앞선 쪽 총점은 금색, 뒤진 쪽은 흐린 양피지색 (궨트 총점 표시)
-					plate.score.BackgroundColor3 = if own > rival then Color3.fromRGB(255, 206, 96) else Color3.fromRGB(196, 176, 140)
+					plate.score.TextColor3 = if side == "me" then (if own > rival then Color3.fromRGB(205, 250, 233) else Color3.fromRGB(164, 221, 207))
+						else (if own > rival then Color3.fromRGB(255, 218, 180) else Color3.fromRGB(239, 174, 140))
 				end
 				if plate.passed then plate.passed.Visible = m.passed[side] == true and not m.over end
 			end
-			foePlate.gems.Text = string.rep("◆", 2 - m.wins.me) .. string.rep("◇", m.wins.me)
-			mePlate.gems.Text = string.rep("◆", 2 - m.wins.foe) .. string.rep("◇", m.wins.foe)
+			foePlate.gems.Text = if opts.cardOnly then string.rep("◆", m.wins.foe) .. string.rep("◇", 2 - m.wins.foe)
+				else string.rep("◆", 2 - m.wins.me) .. string.rep("◇", m.wins.me)
+			mePlate.gems.Text = if opts.cardOnly then string.rep("◆", m.wins.me) .. string.rep("◇", 2 - m.wins.me)
+				else string.rep("◆", 2 - m.wins.foe) .. string.rep("◇", m.wins.foe)
+			if opts.cardOnly then
+				local foeLead, meLead = BC.Leaders[m.leader.foe], BC.Leaders[m.leader.me]
+				foePlate.who.Text = if english then englishLeaders[m.leader.foe] or "Rival leader" else (foeLead and foeLead.name or "상대 지도자")
+				mePlate.who.Text = if english then englishLeaders[m.leader.me] or "Your leader" else (meLead and meLead.name or "내 지도자")
+			end
 			mePlate.gems.TextColor3 = Color3.fromRGB(120, 220, 140)
 			weatherTag.Text = (if #weather > 0 then table.concat(weather, " · ") else t(string.format("%d판째", m.round), string.format("Round %d", m.round)))
 				.. (if m.sea and m.sea.id ~= "calm" and not english then " · " .. m.sea.name else "")
@@ -4915,7 +6075,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			info.BackgroundColor3 = if m.over then Color3.fromRGB(54, 46, 38)
 				elseif m.turn == "me" then Color3.fromRGB(34, 84, 52) else Color3.fromRGB(96, 42, 36)
 			if info.Text == "" and not m.over then
-				info.Text = if m.turn == "me" then t("내 차례 — 카드를 눌러 고르세요 (한 번 더 누르면 냅니다)", "Your turn — tap a card, tap again to play")
+				info.Text = if m.turn == "me" then (if opts.cardOnly then t("카드를 고르고 밝혀진 줄을 누르세요", "Choose a card, then tap its highlighted row")
+					else t("내 차례 — 카드를 눌러 고르세요 (한 번 더 누르면 냅니다)", "Your turn — tap a card, tap again to play"))
 					else t("해적이 생각 중…", "Pirates are thinking…")
 			end
 			if not opts.cardOnly then
@@ -4937,17 +6098,17 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				local rf = Instance.new("Frame")
 				if opts.cardOnly then
 					-- 전열 사이에는 양쪽 진영을 구분하는 중앙 통로를 둔다.
-					local laneTop = ({ 0, 0.208, 0.565, 0.776 })[k]
+					local laneTop = ({ 0, 0.235, 0.527, 0.765 })[k]
 					rf.Position = UDim2.fromScale(0, laneTop)
-					rf.Size = UDim2.fromScale(1, 0.205)
+					rf.Size = UDim2.fromScale(1, 0.231)
 				else
 					rf.Position = UDim2.fromScale(0, (k - 1) / 4)
 					rf.Size = UDim2.fromScale(1, 1 / 4 - 0.016)
 				end
-				-- [6열 고급 전장] 적은 진홍, 아군은 남청으로 표시한다. 전투 위치와 계산은 불변.
+				-- [4열 고급 전장] 적은 진홍, 아군은 남청으로 표시한다. 전투 위치와 계산은 불변.
 				rf.BackgroundColor3 = if opts.cardOnly then (if side == "me" then CardTheme.allied else CardTheme.rival)
 					elseif side == "me" then Color3.fromRGB(18, 57, 74) else Color3.fromRGB(65, 35, 54)
-				rf.BackgroundTransparency = if opts.cardOnly then 0.83 elseif cfg then 0.53 else 0.32
+				rf.BackgroundTransparency = if opts.cardOnly then 0.96 elseif cfg then 0.53 else 0.32
 				rf.BorderSizePixel = 0
 				rf.Parent = boardFrame
 				local laneGradient = Instance.new("UIGradient")
@@ -4963,13 +6124,14 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				laneGradient.Rotation = 0
 				laneGradient.Parent = rf
 				local laneStroke = frameEdge(rf, if opts.cardOnly then CardTheme.brass else Color3.fromRGB(188, 142, 79), 4)
-				laneStroke.Transparency = if opts.cardOnly then 0.6 else 0.14
+				laneStroke.Transparency = if opts.cardOnly then 0.87 else 0.14
 				laneStroke.Thickness = 1
 				local laneAccent = Instance.new("Frame")
 				laneAccent.Name = "SideLaneAccent"
 				laneAccent.Size = UDim2.new(0, 3, 1, 0)
 				laneAccent.BackgroundColor3 = if side == "me" then Color3.fromRGB(88, 170, 212) else Color3.fromRGB(214, 115, 110)
 				laneAccent.BorderSizePixel = 0
+				laneAccent.Visible = not opts.cardOnly
 				laneAccent.Parent = rf
 				if opts.cardOnly then
 					local route = Instance.new("Frame")
@@ -4977,11 +6139,11 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					route.Position = UDim2.new(0, 6, 1, -2)
 					route.Size = UDim2.new(1, -12, 0, 1)
 					route.BackgroundColor3 = CardTheme.brass
-					route.BackgroundTransparency = 0.40
+					route.BackgroundTransparency = 0.86
 					route.BorderSizePixel = 0
 					route.Parent = rf
 				end
-				if not compactCards then emblem(rf, rowIcons[row], UDim2.new(0, 4, 0.5, 0), UDim2.new(0, 21, 0.8, 0)) end
+				if not opts.cardOnly and not compactCards then emblem(rf, rowIcons[row], UDim2.new(0, 4, 0.5, 0), UDim2.new(0, 21, 0.8, 0)) end
 				local mult, adv, dis = BC.rowMatchup(m, side, row)
 				local tag = label(rf, string.format("%s\n%d%s", rowName(row), BC.rowTotal(m, side, row), if adv and dis then " ▲▼" elseif adv then t(" ▲상성", " ▲Adv") elseif dis then t(" ▼불리", " ▼Dis") else "") .. (if BC.activeTactic(m.rows[side][row]) then "\n" .. BC.activeTactic(m.rows[side][row]) else ""), 13, Color3.fromRGB(246, 208, 130))
 				tag.Position = if compactCards then UDim2.fromOffset(6, 0) else UDim2.fromOffset(29, 0)
@@ -4991,14 +6153,25 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					tag.Text = rowName(row)
 					tag.TextSize = 11
 					tag.TextWrapped = true
-					tag.TextTransparency = 0.35
+					tag.TextTransparency = 0.08
 				end
-				if opts.cardOnly and m.weather[row] then tag.Text = "🌦️ " .. tag.Text end
-				tag.TextXAlignment = Enum.TextXAlignment.Left
+				if opts.cardOnly and not compactCards then
+					tag.Text = rowName(row) .. (if BC.activeTactic(m.rows[side][row]) then "\n" .. BC.activeTactic(m.rows[side][row]) else "")
+					tag.TextWrapped = true
+				end
+				if opts.cardOnly then
+					tag.AnchorPoint = Vector2.new(1, 0.5)
+					tag.Position = UDim2.new(1, if compactCards then -35 else -51, 0.5, 0)
+					tag.Size = UDim2.fromOffset(if compactCards then 31 else 56, if compactCards then 15 else 20)
+					tag.Text = (if m.weather[row] then "🌦️ " else "") .. rowName(row)
+					tag.TextWrapped = false
+				end
+				tag.Visible = not opts.cardOnly
+				tag.TextXAlignment = if opts.cardOnly then Enum.TextXAlignment.Right else Enum.TextXAlignment.Left
 				tag.TextColor3 = if adv and not dis then Color3.fromRGB(150, 235, 150) elseif dis and not adv then Color3.fromRGB(240, 150, 130) else Color3.fromRGB(246, 208, 130)
 				local cards = if opts.cardOnly then Instance.new("ScrollingFrame") else Instance.new("Frame")
-				cards.Position = UDim2.fromOffset(if compactCards then 44 else 104, if compactCards then 2 else 3)
-				cards.Size = UDim2.new(1, if compactCards then -88 elseif opts.cardOnly then -160 else -108, 1, if compactCards then -4 else -6)
+				cards.Position = UDim2.fromOffset(if opts.cardOnly then 4 else 104, if opts.cardOnly then 2 else 3)
+				cards.Size = UDim2.new(1, if opts.cardOnly then -8 else -108, 1, if opts.cardOnly then -4 else -6)
 				if cards:IsA("ScrollingFrame") then
 					cards.BorderSizePixel = 0
 					cards.ScrollingDirection = Enum.ScrollingDirection.X
@@ -5009,37 +6182,15 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				cards.BackgroundTransparency = 1
 				cards.Parent = rf
 				rowTargets[side][row] = cards
-				if opts.cardOnly then
-					-- 줄 점수 원형 배지 (퀜트식)
-					local badge = Instance.new("TextLabel")
-					badge.Name = "RowScoreBadge"
-					badge.AnchorPoint = Vector2.new(1, 0.5)
-					badge.Position = UDim2.new(1, -6, 0.5, 0)
-					badge.Size = if compactCards then UDim2.fromOffset(34, 34) else UDim2.fromOffset(44, 44)
-					badge.BackgroundColor3 = if adv and not dis then Color3.fromRGB(60, 120, 70) elseif dis and not adv then Color3.fromRGB(130, 60, 50) else Color3.fromRGB(32, 24, 18)
-					badge.BorderSizePixel = 0
-					badge.Font = Enum.Font.GothamBlack
-					badge.TextScaled = true
-					badge.TextColor3 = Color3.fromRGB(255, 232, 170)
-					badge.Text = tostring(BC.rowTotal(m, side, row))
-					badge.Parent = rf
-					local bc = Instance.new("UICorner")
-					bc.CornerRadius = UDim.new(1, 0)
-					bc.Parent = badge
-					local bs = Instance.new("UIStroke")
-					bs.Color = Color3.fromRGB(203, 157, 86)
-					bs.Thickness = 2
-					bs.Parent = badge
-					local bt = Instance.new("UITextSizeConstraint")
-					bt.MaxTextSize = 24
-					bt.Parent = badge
-				end
 				local lay = Instance.new("UIListLayout")
 				lay.FillDirection = Enum.FillDirection.Horizontal
-				lay.Padding = UDim.new(0, 4)
+				lay.Padding = UDim.new(0, if opts.cardOnly then 5 else 4)
 				if opts.cardOnly then
-					-- 궨트식: 줄의 카드는 가운데부터 양옆으로 놓인다
-					lay.HorizontalAlignment = Enum.HorizontalAlignment.Center
+					-- A stable leading edge makes new cards and overflow readable in the same order.
+					lay.SortOrder = Enum.SortOrder.LayoutOrder
+					local space = duelLayout.boardW - 8
+					local fitted = math.min(boardCardWidth, duelLayout.boardH * 0.231 * portraitCardRatio)
+					lay.HorizontalAlignment = if #m.rows[side][row] * (fitted + 5) <= space then Enum.HorizontalAlignment.Center else Enum.HorizontalAlignment.Left
 					lay.VerticalAlignment = Enum.VerticalAlignment.Center
 				end
 				lay.Parent = cards
@@ -5047,51 +6198,82 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					local power = BC.cardPower(m, side, row, idx)
 					local playedCard = chip(cards, c, 62, power, c == lastPlayed.me or c == lastPlayed.foe)
 					if opts.cardOnly then
+						playedCard.LayoutOrder = idx
 						boardCards[c] = playedCard
-						local statusBadge, _, status = cardStatus(c)
 						local chain = c.cause ~= nil and BC.chainActive(m, side, c)
+						local states, _, status = cardStatus(c, chain)
 						previousBoard[c] = { power = power, penalty = c.tacticPower or 0, blocked = c.blockedPower or 0, row = row, side = side, status = status, chain = chain, size = Vector2.zero, pos = Vector2.zero }
 						table.insert(previousOrder, c)
-						local badge, badgeColor = cardBadge(c)
-						local caption = statusBadge or (if chain then "🔗" else BC.cardAbilitySymbol(c) or badge)
-						if caption then
-							playedCard.PlayedCardIdentity.Visible = false
-							local mark = label(playedCard, caption, 10, Color3.fromRGB(255, 243, 221), true)
-							mark.Name = if status then "CardStatus" else "CardRole"
-							mark.Size = UDim2.fromScale(0.94, 0.17)
-							mark.Position = UDim2.fromScale(0.03, 0.47)
-							mark.BackgroundColor3 = if statusBadge then Color3.fromRGB(88, 56, 74) else badgeColor or Color3.fromRGB(63, 61, 49)
-							mark.BackgroundTransparency = 0.05
-							mark.TextScaled = true
-							mark.ZIndex = 11
-							local limit = Instance.new("UITextSizeConstraint")
-							limit.MaxTextSize = 11
-							limit.Parent = mark
-							frameEdge(mark, Color3.fromRGB(203, 173, 118), 3)
-							CardSymbols.apply(mark, caption)
+						-- Registered art only: without a background-free sprite, keep the real state in words.
+						local shown = math.min(2, #states)
+						for i = 1, shown do
+							local state = states[i]
+							local mark = label(playedCard, state.name, 10, Color3.fromRGB(255, 243, 221), true)
+							mark.Name = "CardStatus"
+							mark.TextStrokeTransparency, mark.TextScaled, mark.ZIndex = 0.48, true, 11
+							local slotWidth = if shown == 1 then 0.90 else 0.44
+							mark.Size, mark.Position = UDim2.fromScale(slotWidth, 0.19), UDim2.fromScale(0.05 + (i - 1) * 0.46, 0.76)
+							if state.symbol == "🛡️" and AssetIds["CardArt/ui_icon_shield"] then
+								mark.Text = ""
+								local shield = Instance.new("ImageLabel")
+								shield.BackgroundTransparency, shield.ScaleType = 1, Enum.ScaleType.Fit
+								shield.Image = "rbxassetid://" .. tostring(AssetIds["CardArt/ui_icon_shield"])
+								shield.Size, shield.ZIndex, shield.Parent = UDim2.fromScale(1, 1), mark.ZIndex + 1, mark
+							elseif state.symbol ~= "⏳" and CardSymbols.apply(mark, state.symbol, true) and not mark:FindFirstChildOfClass("ImageLabel") then
+								for _, fallback in mark:GetChildren() do fallback:Destroy() end
+								mark.Text = state.name
+							end
 						end
 					end
-					playedCard.Activated:Connect(function()
-						if playing or finished then return end
+					playedCard.Activated:Connect(function(input)
+						if playing or finished or (opts.cardOnly and boardCards[c] ~= playedCard) then return end
+						if opts.cardOnly and duelLayout.selection then
+							local target = duelLayout.targetFor(duelLayout.selection)
+							if target == rf or target == boardFrame then
+								-- Pointer gesture is handled by the shared lane input; controller activation needs no drag.
+								if input and input.UserInputType == Enum.UserInputType.Gamepad1 then duelLayout.tryDrop(target) end
+								return
+							end
+						end
 						closeCardCodex()
-						showCardCodex(c, true)
+						showCardCodex(c, true, power, side)
 					end)
 				end
 			end
 			-- 손패 (내 차례에는 카드마다 '추천 수' 점수 변화를 보여 준다)
 			local hints, bestHint = {}, nil
-			if m.turn == "me" and not m.over then
+			if not opts.cardOnly and m.turn == "me" and not m.over then
 				hints, bestHint = BC.hint(m, "me")
 			end
-			for i, c in m.hand.me do
+			local shownHand = m.hand.me
+			if opts.cardOnly and duelLayout.handVisualOrder then
+				local order = {}
+				for _, card in duelLayout.handVisualOrder do if table.find(m.hand.me, card) then table.insert(order, card) end end
+				for _, card in m.hand.me do if not table.find(order, card) then table.insert(order, card) end end
+				duelLayout.handVisualOrder = order
+				shownHand = order
+			end
+			for displayIndex, c in shownHand do
+				local i = if shownHand == m.hand.me then displayIndex else table.find(m.hand.me, c)
 				local b = Instance.new("TextButton")
-				b.Size = UDim2.new(0, if opts.cardOnly then handCardWidth else 140, 1, if opts.cardOnly then -(handPadding.PaddingTop.Offset + handPadding.PaddingBottom.Offset + handFrame.ScrollBarThickness) elseif compactCards then -3 else -10)
+				local handInset = handPadding.PaddingTop.Offset + handPadding.PaddingBottom.Offset + handFrame.ScrollBarThickness
+				local trayHeight = if handFrame.AbsoluteSize.Y > 0 then handFrame.AbsoluteSize.Y
+					else cardViewport.Y * handFrame.Size.Y.Scale + handFrame.Size.Y.Offset
+				-- Fit a whole hand when the screen permits readable cards; tiny screens still scroll without overlap.
+				local availableHeight = math.max(51, math.floor(trayHeight - handInset - 3))
+				local idealWidth = math.clamp(math.floor(availableHeight * portraitCardRatio), 44, 190)
+				local visibleCount = math.max(1, #shownHand)
+				local fitWidth = math.floor((duelLayout.handWidth - 8 - (visibleCount - 1) * 5) / visibleCount)
+				local fittedWidth = if opts.cardOnly then math.min(idealWidth, math.max(44, fitWidth)) else idealWidth
+				local handHeight = math.floor(fittedWidth / portraitCardRatio)
+				b.Size = if opts.cardOnly then UDim2.fromOffset(fittedWidth, handHeight)
+					else UDim2.new(0, 140, 1, if compactCards then -3 else -10)
 				local cardRatio = Instance.new("UIAspectRatioConstraint")
 				cardRatio.AspectRatio = if opts.cardOnly then portraitCardRatio else 0.69
 				cardRatio.DominantAxis = Enum.DominantAxis.Height
 				if opts.cardOnly then cardRatio.AspectType = Enum.AspectType.FitWithinMaxSize end
 				cardRatio.Parent = b
-				b.LayoutOrder = i
+				b.LayoutOrder = displayIndex
 				local regionId = if type(c.id) == "string" then BC.cardRegionPrefix(c.id) else nil
 				local regionDeck = if regionId then CARD_DECK[regionId] else nil
 				b.BackgroundColor3 = if c.hero then Color3.fromRGB(107, 72, 40)
@@ -5105,9 +6287,9 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				b.Text = ""
 				local art = Instance.new("Frame")
 				art.Name = "Artwork"
-				art.Archivable = false
+				art.Archivable = opts.cardOnly == true
 				art.Position = UDim2.fromOffset(3, 3)
-				art.Size = UDim2.new(1, -6, 0.69, -3)
+				art.Size = if opts.cardOnly then UDim2.new(1, -6, 1, -6) else UDim2.new(1, -6, 0.69, -3)
 				art.BackgroundColor3 = Color3.fromRGB(88, 67, 46)
 				art.BorderSizePixel = 0
 				art.ClipsDescendants = true
@@ -5139,10 +6321,11 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				-- 정보부는 낡은 양피지 띠, 그림부는 움직이는 판화로 분리한다.
 				local parchmentBand = Instance.new("Frame")
 				parchmentBand.Name = "ParchmentCaption"
-				parchmentBand.Position = UDim2.fromScale(0.025, 0.69)
-				parchmentBand.Size = UDim2.fromScale(0.95, 0.29)
+				parchmentBand.Position = UDim2.fromScale(0.025, if opts.cardOnly then 0.76 else 0.69)
+				parchmentBand.Size = UDim2.fromScale(0.95, if opts.cardOnly then 0.22 else 0.29)
 				parchmentBand.BackgroundColor3 = if c.hero then Color3.fromRGB(243, 215, 153) else paper
 				parchmentBand.BorderSizePixel = 0
+				parchmentBand.Visible = not opts.cardOnly
 				parchmentBand.Parent = b
 				frameEdge(parchmentBand, brass, 3)
 				local image = Instance.new("ImageLabel")
@@ -5151,50 +6334,24 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				image.Size = UDim2.fromScale(0.92, 0.92)
 				image.BackgroundTransparency = 1
 				image.ScaleType = Enum.ScaleType.Fit
-				local artKey = cardArtworkKey(c)
-				image.Image = if AssetIds[artKey] then "rbxassetid://" .. tostring(AssetIds[artKey]) else ""
+				local artKey, unavailable = (if opts.cardOnly then cardArtworkKey else encounterArtworkKey)(c)
+				duelLayout.bindArtwork(image, artKey, unavailable)
 				image.ImageColor3 = if type(c.id) == "string" and AssetIds["CardArt/" .. c.id] then Color3.new(1, 1, 1) else Color3.fromRGB(236, 214, 175)
 				image.Parent = art
 				local handFrameId = regionId and REGION_FRAME[regionId] and AssetIds[REGION_FRAME[regionId]]
-				if opts.cardOnly and handFrameId then
-					local handBorder = Instance.new("ImageLabel")
-					handBorder.Name = "HandCardRegionFrame"
-					handBorder.Size = UDim2.fromScale(1, 1)
-					handBorder.BackgroundTransparency = 1
-					handBorder.Image = "rbxassetid://" .. tostring(handFrameId)
-					handBorder.ScaleType = Enum.ScaleType.Stretch
-					handBorder.ZIndex = 3
-					handBorder.Parent = b
-				end
-				if CARD_ART_MOTION then table.insert(cardMotions, animateCardArt(art, image, c)) end
-				local caption = label(b, cardName(c), 13, ink, true)
-				caption.Position = UDim2.fromScale(0.25, 0.7)
-				caption.Size = UDim2.fromScale(0.71, 0.27)
+				local powerFrameId = if opts.cardOnly and regionId == "eu" and not c.special and type(c.power) == "number"
+					then AssetIds["CardArt/ui_frame_power_europe"] else nil
+				if opts.cardOnly then cardRegionBorder(b, "HandCardRegionFrame", powerFrameId or handFrameId, regionId == "lo", 3) end
+				if CARD_ART_MOTION and not opts.cardOnly then table.insert(cardMotions, animateCardArt(art, image, c)) end
+				local caption = label(b, cardName(c), 16, ink, true)
+				caption.Position = UDim2.fromScale(if opts.cardOnly then 0.04 else 0.25, if opts.cardOnly then 0.765 else 0.70)
+				caption.Size = if opts.cardOnly then UDim2.fromScale(0.92, 0.12) else UDim2.fromScale(0.71, 0.27)
 				caption.TextScaled = true
 				caption.TextStrokeTransparency = 1
 				caption.Font = Enum.Font.Antique
-				if opts.cardOnly then
-					caption.TextWrapped = true
-					local nameSize = Instance.new("UITextSizeConstraint")
-					nameSize.MaxTextSize = 14
-					nameSize.Parent = caption
-				end
+				caption.Visible = not opts.cardOnly
 				local iconKey = if c.special then "Menu/cc0_book" elseif c.ability == "spy" then "Menu/explore" else rowIcons[c.row]
-				emblem(b, iconKey, UDim2.fromScale(0.035, 0.83), UDim2.fromScale(0.20, 0.22))
-				local ability = if opts.cardOnly then BC.cardAbilitySymbol(c) else nil
-				if ability then
-					local mark = label(b, ability, 12, Color3.fromRGB(255, 239, 204), true)
-					mark.Name = "CardAbilitySymbol"
-					mark.AnchorPoint = Vector2.new(1, 1)
-					mark.Position = UDim2.fromScale(0.97, 0.68)
-					mark.Size = UDim2.fromScale(0.58, 0.22)
-					mark.BackgroundColor3 = Color3.fromRGB(32, 24, 18)
-					mark.BackgroundTransparency = 0.15
-					mark.TextScaled = true
-					mark.ZIndex = 9
-					frameEdge(mark, brass, 3)
-					CardSymbols.apply(mark, ability)
-				end
+				if not opts.cardOnly then emblem(b, iconKey, UDim2.fromScale(0.035, 0.83), UDim2.fromScale(0.20, 0.22)) end
 				local power = label(b, if c.special then "◆" else tostring(c.power or ""), 13, ink, true)
 				power.Position = UDim2.fromOffset(5, 5)
 				power.Size = UDim2.fromOffset(21, 20)
@@ -5204,12 +6361,17 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				power.ZIndex = 4
 				frameEdge(power, brass, 5)
 				if opts.cardOnly then
+					power.Visible = not c.special and type(c.power) == "number"
 					power.Position = UDim2.fromScale(0.05, 0.04)
-					power.Size = UDim2.fromScale(0.38, 0.26)
+					power.Size = UDim2.fromScale(0.33, 0.23)
 					power.TextScaled = true
 					local sizeLimit = Instance.new("UITextSizeConstraint")
 					sizeLimit.MaxTextSize = handPowerTextSize
 					sizeLimit.Parent = power
+					power.Font, power.TextColor3 = Enum.Font.GothamBlack, CardTheme.cream
+					power.BackgroundColor3 = Color3.fromRGB(18, 30, 33)
+					power:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(0, 3)
+					framePower(power, powerFrameId ~= nil)
 				end
 				if hints[i] then
 					local g = hints[i]
@@ -5226,15 +6388,32 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					tipLabel.BackgroundTransparency = 0.2
 					tipLabel.ZIndex = 8
 				end
-				b.Parent = handFrame
+				if opts.cardOnly then
+					local slot = Instance.new("Frame")
+					slot.Name, slot.LayoutOrder = "HandCardSlot", displayIndex
+					slot.Size, slot.BackgroundTransparency, slot.Parent = b.Size, 1, handFrame
+					b.AnchorPoint, b.Position, b.Size = Vector2.new(0.5, 1), UDim2.fromScale(0.5, 1), UDim2.fromScale(1, 1)
+					b.Parent = slot
+					duelLayout.handWidgets[c] = b
+				else
+					b.Parent = handFrame
+				end
 				b:SetAttribute("HandIdx", i)
 				local lift = Instance.new("UIScale")
 				lift.Name = "SelectedCardScale"
 				lift.Parent = b
 				local edge = frameEdge(b, if c.hero then Color3.fromRGB(243, 206, 118) else brass, 6)
+				b:SetAttribute("RestRim", edge.Color)
 
 				local function playChosenCard()
-					if playing or auto or finished or m.turn ~= "me" or m.over or selected ~= b or not b.Parent then return end
+					if duelLayout.opening or playing or auto or finished or m.turn ~= "me" or m.over or selected ~= b or not b.Parent
+						or m.hand.me[i] ~= c or os.clock() < roundRevealUntil then return end
+					duelLayout.selection, duelLayout.press = nil, nil
+					if reducedCardMotion then
+						showCardCodex(nil)
+						afterAction(mine(BC.play(m, "me", i)))
+						return
+					end
 					playing = true
 					showCardCodex(nil)
 					local side = if c.ability == "spy" or c.ability == "defect" or c.ability == "feigned" then "foe" else "me"
@@ -5248,8 +6427,11 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					local start = b.AbsolutePosition + b.AbsoluteSize / 2 - bg.AbsolutePosition
 					local rowWidth = if opts.cardOnly then math.min(boardCardWidth, target.AbsoluteSize.Y * portraitCardRatio) else 62
 					local canvasOffset = if target:IsA("ScrollingFrame") then target.CanvasPosition.X else 0
+					local placed = if c.special then 0 else #m.rows[side][BC.lane(c)]
+					local centerInset = if opts.cardOnly and not c.special
+						then math.max(0, (target.AbsoluteSize.X - (placed + 1) * rowWidth - placed * 5) / 2) else 0
 					local finishAt = target.AbsolutePosition - bg.AbsolutePosition + Vector2.new(
-						if c.special then target.AbsoluteSize.X / 2 else math.clamp(rowWidth / 2 + (rowWidth + 4) * #m.rows[side][BC.lane(c)] - canvasOffset, 0, target.AbsoluteSize.X),
+						if c.special then target.AbsoluteSize.X / 2 else math.clamp(centerInset + rowWidth / 2 + (rowWidth + (if opts.cardOnly then 5 else 4)) * placed - canvasOffset, 0, target.AbsoluteSize.X),
 						target.AbsoluteSize.Y / 2
 					)
 					flight.Position = UDim2.fromOffset(start.X, start.Y)
@@ -5276,79 +6458,106 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				end
 				-- [카드 터치] 사용할 수 없는 상태는 이유를 보여 준다. 판정은 기존 BC.play만 사용한다.
 				local function blockedReason()
+					if duelLayout.opening then return t("첫 손패 선택 중", "Opening hand selection") end
+					if os.clock() < roundRevealUntil then return t("라운드 정산 중", "Round scoring") end
 					if finished or m.over then return t("대전이 끝났습니다", "The duel is over") end
+					if m.passed.me then return t("이미 패스했습니다", "You already passed") end
 					if m.turn ~= "me" then return t("상대 차례입니다 · 잠시 기다리세요", "Opponent's turn · please wait") end
 					if auto then return t("자동 진행 중에는 카드를 낼 수 없습니다", "Auto play is on") end
 					if playing then return t("카드를 내는 중입니다", "Playing a card") end
 					return nil
 				end
 				local function selectCard()
-					if selected and selected.Parent then
-						selected.Rotation = 0
-						selected.SelectedCardScale.Scale = 1
-						selected.UIStroke.Color = brass
-						selected:SetAttribute("ArtFocused", false)
-					end
+					duelLayout.resetVisual()
 					b:SetAttribute("ArtFocused", true)
 					Sfx.play("sfx_ui_select", 0.5, 1, "sfx_click")
 					clearDropHint()
-					showCardCodex(c)
+					duelLayout.press = nil
+					if opts.cardOnly then
+						duelLayout.selection = c
+						selectionForecast(c)
+					else
+						showCardCodex(c)
+					end
 					dropHint(c)
 					selected = b
 					selectedPlay = playChosenCard
 					edge.Color = Color3.fromRGB(255, 215, 126)
-					if opts.cardOnly then lift.Scale = 1.04 end
-					TweenService:Create(b, TweenInfo.new(0.18, Enum.EasingStyle.Back), { Rotation = if opts.cardOnly then 0 else -4 }):Play()
-					info.Text = cardName(c) .. " · " .. cardDescription(c)
-						.. (if c.hero then t(" · 영웅: 날씨·소각 면역", " · Hero: weather and Scorch immune") else "")
-						.. t(" · 크게 보고 사용 버튼 또는 다시 눌러 사용", " · Enlarge to inspect; tap again or Play Card")
+					local goal = { Rotation = if opts.cardOnly then 0 else -4 }
+					if opts.cardOnly then
+						goal.Position = UDim2.new(0.5, 0, 1, -duelLayout.handLift)
+					end
+					if reducedCardMotion then
+						b.Rotation = goal.Rotation
+						if goal.Position then b.Position = goal.Position end
+					else
+						if duelLayout.liftTween then duelLayout.liftTween:Cancel(); duelLayout.liftTween:Destroy() end
+						duelLayout.liftTween = TweenService:Create(b, TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), goal)
+						duelLayout.liftTween:Play()
+					end
+					info.Text = cardName(c) .. " · " .. CardTheme.cardLine(c, if c.special then nil else BC.lane(c), c.power, english)
 				end
 				-- [드래그 클릭 억제] 예약 스레드 없이 기존 0.25초 유효시간을 유지한다.
 				local dragSuppressUntil = 0
+				local inspectPressAt
 				b.Activated:Connect(function()
+					local since = inspectPressAt
+					inspectPressAt = nil
 					if os.clock() < dragSuppressUntil then dragSuppressUntil = 0 return end
+					if opts.cardOnly and since and os.clock() - since >= 0.50 and not playing and not finished and b.Parent then
+						closeCardCodex()
+						showCardCodex(c, true)
+						return
+					end
 					local reason = blockedReason()
 					if reason then info.Text = reason return end
 					if selected ~= b then
 						selectCard()
 						return
 					end
-					playChosenCard()
+					if opts.cardOnly then closeCardCodex() else playChosenCard() end
 				end)
 				-- [끌어서 놓기] 위로 끌면 카드가 손가락을 따라오고, 놓일 줄이 강조된다.
 				-- 맞는 줄에 놓으면 기존 사용 흐름(playChosenCard)을 그대로 호출, 아니면 손패로 돌아간다.
 				-- 가로 끌기는 손패 스크롤로 남겨 두어 기존 넘기기와 충돌하지 않는다.
 				local dragInput, dragStart, ghost, dragConns = nil, nil, nil, {}
-				local function dropTarget()
-					local side = if c.ability == "spy" or c.ability == "defect" or c.ability == "feigned" then "foe" else "me"
-					return if c.special then boardFrame else (rowTargets[side][BC.lane(c)] and rowTargets[side][BC.lane(c)].Parent)
-				end
 				local function endDrag(pos)
 					for _, cn in dragConns do cn:Disconnect() end
 					table.clear(dragConns)
-					local wasDragging = ghost ~= nil
-					if ghost then ghost:Destroy() ghost = nil end
-					dragInput, dragStart = nil, nil
+					local flightGhost = ghost
+					ghost, dragInput, dragStart = nil, nil, nil
 					-- 카드가 제거되는 경우 연결과 복제본만 정리한다.
-					if not pos or not wasDragging or not b.Parent or finished or not g.Parent then return end
+					if not pos or not flightGhost or not b.Parent or finished or not g.Parent then
+						if flightGhost then flightGhost:Destroy() end
+						return
+					end
 					b.Visible = true
 					dragSuppressUntil = os.clock() + 0.25
-					local target = dropTarget()
-					local inside = false
-					if target and pos then
-						local p, size = target.AbsolutePosition, target.AbsoluteSize
-						inside = pos.X >= p.X and pos.X <= p.X + size.X and pos.Y >= p.Y and pos.Y <= p.Y + size.Y
-					end
+					local target = duelLayout.targetFor(c)
 					local reason = blockedReason()
-					if inside and not reason then
+					if duelLayout.contains(target, pos) and not reason then
+						flightGhost:Destroy()
 						if selected ~= b then selectCard() end
-						playChosenCard()
+						if opts.cardOnly then duelLayout.tryDrop(target) else playChosenCard() end
 					else
+						if opts.cardOnly then closeCardCodex() end
+						if opts.cardOnly and not reducedCardMotion then
+							local size = b.AbsoluteSize
+							b.Visible = false
+							duelLayout.moveCardVisual(flightGhost, pos - bg.AbsolutePosition,
+								b.AbsolutePosition + size / 2 - bg.AbsolutePosition, size, size, 0.23, function()
+									if b.Parent then b.Visible = true end
+								end)
+						else
+							flightGhost:Destroy()
+						end
 						info.Text = reason or t("놓을 수 있는 줄이 아닙니다 · 카드는 손패로 돌아왔습니다", "Not a valid row · card returned to hand")
+						if opts.cardOnly then sayAdvice(info.Text, 2, true) end
 					end
 				end
 				b.InputBegan:Connect(function(input)
 					if input.UserInputType ~= Enum.UserInputType.Touch and input.UserInputType ~= Enum.UserInputType.MouseButton1 then return end
+					inspectPressAt = os.clock()
 					if dragInput or blockedReason() then return end
 					dragInput, dragStart = input, input.Position
 					table.insert(dragConns, UIS.InputChanged:Connect(function(move)
@@ -5389,34 +6598,60 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			do
 				local cards = {}
 				for _, ch in handFrame:GetChildren() do
-					if ch:IsA("TextButton") then
-						table.insert(cards, ch)
+					local button = if ch:IsA("TextButton") then ch elseif ch.Name == "HandCardSlot" then ch:FindFirstChildOfClass("TextButton") else nil
+					if button then table.insert(cards, button) end
+				end
+				if opts.cardOnly then
+					local naturalWidth, minWidth = 0, math.huge
+					for _, card in cards do
+						local width = card.Parent.Size.X.Offset
+						naturalWidth += width
+						minWidth = math.min(minWidth, width)
 					end
+					local viewWidth = duelLayout.handWidth - handPadding.PaddingLeft.Offset
+					local gap = 5
+					-- Never cover an adjacent card's power or crop its portrait with negative overlap.
+					handLay.Padding = UDim.new(0, gap)
+					handLay.HorizontalAlignment = if naturalWidth + math.max(0, #cards - 1) * gap <= viewWidth
+						then Enum.HorizontalAlignment.Center else Enum.HorizontalAlignment.Left
 				end
 				table.sort(cards, function(a, b2) return a.LayoutOrder < b2.LayoutOrder end)
 				local mid = (#cards + 1) / 2
 				for idx, ch in cards do
 					if ch ~= selected then
 						ch.Rotation = if opts.cardOnly then 0 else math.clamp((idx - mid) * 2.2, -9, 9)
+						if opts.cardOnly then ch:SetAttribute("RestAngle", ch.Rotation) end
 					end
 				end
 			end
 			passBtn.BackgroundTransparency = if m.turn == "me" then 0 else 0.5
 			if opts.cardOnly then
-				passBtn.Interactable = m.turn == "me" and not m.over and not m.passed.me and not auto
+				local roundArt = passBtn:FindFirstChild("ApprovedRoundPassArtwork")
+				local canPass = not duelLayout.opening and m.turn == "me" and not m.over and not m.passed.me and not auto and os.clock() >= roundRevealUntil
+				passBtn.Interactable = canPass
+				if roundArt then
+					passBtn.BackgroundTransparency = 1
+					roundArt.ImageTransparency = if canPass then 0 else 0.43
+				else
+					local rim = passBtn:FindFirstChildOfClass("UIStroke")
+					if rim then rim.Transparency = if canPass then 0.08 else 0.60 end
+				end
+				if not canPass then passArmedAt = -math.huge end
+				passBtn.Caption.Text = if canPass and os.clock() - passArmedAt <= 2.5 then t("패스 확인", "Confirm pass") else t("패스", "Pass")
+				passBtn.Caption.TextColor3 = if canPass then Color3.fromRGB(255, 236, 190) else Color3.fromRGB(163, 162, 155)
 			end
 			do
 				local left = if (m.played.me or 0) == 0 then (m.mulligan and m.mulligan.me or 0) else 0
 				mullBtn.Caption.Text = if left > 0 then t(string.format("손패 교체 (%d)", left), string.format("Swap Card (%d)", left)) else t("손패 교체 (끝)", "Swap Card (done)")
 				mullBtn.BackgroundTransparency = if left > 0 then 0 else 0.6
-				if opts.cardOnly then mullBtn.Visible = left > 0 and m.turn == "me" and not m.over and not auto end
+				if opts.cardOnly then mullBtn.Visible = not duelLayout.opening and left > 0 and m.turn == "me" and not m.over and not auto end
 			end
 			leaderBtn.Caption.Text = if opts.cardOnly then
 				(if m.leaderUsed.me then t("지도자 카드 (사용함)", "Leader Card (Used)")
 				else t("지도자 카드 · ", "Leader Card · ") .. (if english then englishLeaders[m.leader.me] or "" else BC.Leaders[m.leader.me].name))
 				elseif m.leaderUsed.me then t("지도자 (사용함)", "Leader (Used)")
 				else t("지도자: ", "Leader: ") .. (if english then englishLeaders[m.leader.me] or "" else BC.Leaders[m.leader.me].name)
-			leaderBtn.BackgroundTransparency = if m.leaderUsed.me then (if opts.cardOnly then 0.34 else 0.6) else 0
+			leaderBtn.BackgroundTransparency = if opts.cardOnly then 1 elseif m.leaderUsed.me then 0.6 else 0
 			if leaderPortrait then
 				leaderBtn.Caption.Text = if english then englishLeaders[m.leader.me] or "Leader" else BC.Leaders[m.leader.me].name
 				leaderPortrait.ImageColor3 = if m.leaderUsed.me then Color3.fromRGB(165, 165, 165) else Color3.new(1, 1, 1)
@@ -5426,6 +6661,54 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			end
 		end
 		render()
+		if duelLayout.opening then
+			local function ready(visualOrder)
+				if finished or not g.Parent or not duelLayout.opening then return end
+				duelLayout.opening, duelLayout.handVisualOrder = false, visualOrder
+				duelLayout.openingMenuLayer(false)
+				g:SetAttribute("CardOpeningHand", nil)
+				render()
+			end
+			g:SetAttribute("CardOpeningHand", true)
+			duelLayout.openingMenuLayer(true)
+			local presented, why = pcall(function()
+				local source = script.Parent:FindFirstChild("CardBattleOpening")
+				if not source or not source:IsA("ModuleScript") then error("Opening hand presenter unavailable") end
+				local opening = require(source)
+				opening.show({
+					platform = { TweenService = TweenService, TweenInfo = TweenInfo, Instance = Instance, Enum = Enum, task = task,
+						UDim = UDim, UDim2 = UDim2, Vector2 = Vector2, Color3 = Color3, ColorSequence = ColorSequence },
+					parent = g, viewport = cardViewport, assets = AssetIds, t = t, round = m.round,
+					hand = m.hand.me, cardName = cardName, reduced = reducedCardMotion,
+					makeCard = function(parent, card) return chip(parent, card, 100, card.power, false) end,
+					remaining = function() return (m.mulligan and m.mulligan.me) or 0 end,
+					canSwap = function() return not finished and not m.over and #m.deck.me > 0 and duelLayout.opening end,
+					deckCenter = function(overlay)
+						local pile = g:FindFirstChild("AlliedDrawPile")
+						return if pile then pile.AbsolutePosition + Vector2.new(duelLayout.pileW / 2, pile.AbsoluteSize.Y / 2) - overlay.AbsolutePosition
+							else Vector2.new(overlay.AbsoluteSize.X * 0.92, overlay.AbsoluteSize.Y * 0.83)
+					end,
+					swap = function(original)
+						if not duelLayout.opening or finished or not g.Parent then return nil end
+						local index = table.find(m.hand.me, original)
+						if not index then return nil end
+						local ok, _, _, action = BC.mulligan(m, "me", index)
+						if not ok or not action then return nil end
+						action[3] = "opening"
+						table.insert(actions, action)
+						Sfx.play("sfx_card_deal", 0.55, 0.98, "sfx_book_turn")
+						return m.hand.me[#m.hand.me]
+					end,
+					ready = ready,
+				})
+			end)
+			if not presented then
+				warn("[MareEssentia] 카드 첫 손패 연출을 건너뜁니다", why)
+				local partial = g:FindFirstChild("MareOpeningHand")
+				if partial then partial:Destroy() end
+				ready(nil) -- Never submit or alter the match; the real hand and turn already exist.
+			end
+		end
 		info.Text = if english then string.format("Row advantage: Melee > Cannon > Ranged > Melee. Leader: %s",
 			englishLeaders[m.leader.me] or "Command")
 			else string.format("전열(근접)·후열(사격·포), 한 판 5장. 지도자: %s (%s)", BC.Leaders[m.leader.me].name, BC.Leaders[m.leader.me].text)
@@ -5440,17 +6723,19 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		end
 
 		cardAiThread = task.spawn(function()
+			while duelLayout.opening and not finished and g.Parent do task.wait(0.10) end
+			if finished or not g.Parent then cardAiThread = nil; return end
 			task.wait(1.0)
 			local guard = 0 -- 실제로 낸 수만 센다 (생각하는 시간은 세지 않는다: 예전엔 60초가 지나면 판이 갑자기 끝났다)
 			-- 연습전은 시간제한 없음. 그 밖의 대결은 한 판 10분을 넘기면 "물러남"으로 끝낸다.
 			local deadline = if opts.enemyName == "연습전" then math.huge else os.clock() + 600
 			while not m.over and not finished and g.Parent and guard < 400 and os.clock() < deadline do
-				if playing then
+				if playing or os.clock() < roundRevealUntil then
 					task.wait(0.1)
 				elseif m.turn == "foe" then
 					task.wait(0.9)
 					if finished or not g.Parent then break end
-					if playing or m.turn ~= "foe" or m.over then continue end
+					if playing or m.turn ~= "foe" or m.over or os.clock() < roundRevealUntil then continue end
 					local ok, msg, res, _, playedCard = BC.ai(m, "foe")
 					guard += 1
 					if ok then
@@ -5459,7 +6744,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				elseif auto then
 					task.wait(0.5)
 					if finished or not g.Parent then break end
-					if not auto or playing or m.turn ~= "me" or m.over then continue end
+					if not auto or playing or m.turn ~= "me" or m.over or os.clock() < roundRevealUntil then continue end
 					local ok, msg, res, act, playedCard = BC.ai(m, "me")
 					guard += 1
 					if ok then
@@ -5489,8 +6774,10 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			end
 			task.wait(1.8)
 			if finished or not g.Parent then return end
-			TweenService:Create(bg, TweenInfo.new(0.5), { BackgroundTransparency = 1 }):Play()
-			task.wait(0.5)
+			if not opts.cardOnly then
+				TweenService:Create(bg, TweenInfo.new(0.5), { BackgroundTransparency = 1 }):Play()
+				task.wait(0.5)
+			end
 			if finished or not g.Parent then return end
 			cardAiThread = nil
 			g:Destroy()
@@ -5499,12 +6786,20 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		end)
 	end
 
-	-- 적 포탄 낙하 경고: 바다 위 붉은 원. 포탄이 떨어질 때 원 밖에 있으면 "회피"로 콤보가 쌓인다.
+	-- 실시간 위험 원은 기존에 피해를 판정하는 바로 그 범위를 표시한다.
+	-- 과거 전투 재현과 보스 환영은 원래 경고/기록을 유지하며 반격을 열지 않는다.
 	local function warnRing(center, onLand, bossRadius, decoy)
-		local diameter = if bossRadius then bossRadius * 2 else 26
+		local readable = RT and rt and onLand ~= nil and not decoy
+		local diameter = if readable then NavalFeel.radius(bossRadius, os.clock() < skillUntil.evade) * 2
+			elseif bossRadius then bossRadius * 2 else 26
 		local ring = part(folder, Vector3.new(0.4, diameter, diameter), CFrame.new(ORIGIN + center + Vector3.new(0, 0.6, 0)) * CFrame.Angles(0, 0, math.pi / 2), Color3.fromRGB(235, 60, 50), Enum.Material.Neon, Enum.PartType.Cylinder)
 		ring.Transparency = 0.45
-		local t0 = os.clock()
+		local t0, startPosition = os.clock(), me.pos
+		local threat = if readable and not opts.isBoss then NavalFeel.beginWarning(rt.feel, t0) else nil
+		if party.advisor and readable and onLand and not decoy and not cardBusy and not rt.ended and phase == "duel"
+			and (me.pos - center).Magnitude <= diameter * 0.5 then
+			navalSay("incoming", "붉은 원 밖으로 벗어나요!", t0)
+		end
 		local conn
 		conn = RunService.Heartbeat:Connect(function()
 			local k = (os.clock() - t0) / 0.9
@@ -5514,8 +6809,18 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				if ring.Parent then ring:Destroy() end
 				return
 			end
-			ring.Transparency = 0.45 + k * 0.5
-			ring.Size = if bossRadius then Vector3.new(0.4, diameter, diameter) else Vector3.new(0.4, 26 - k * 8, 26 - k * 8)
+			if readable then
+				-- Show the exact radius, even while the existing evade skill alters it.
+				local width = NavalFeel.radius(bossRadius, os.clock() < skillUntil.evade) * 2
+				if width ~= diameter then
+					diameter = width
+					ring.Size = Vector3.new(0.4, width, width)
+				end
+				ring.Transparency = 0.64 - k * 0.26
+			else
+				ring.Transparency = 0.45 + k * 0.5
+				ring.Size = if bossRadius then Vector3.new(0.4, diameter, diameter) else Vector3.new(0.4, 26 - k * 8, 26 - k * 8)
+			end
 		end)
 		conns[conn] = conn
 		local timer = task.delay(0.9, function()
@@ -5524,12 +6829,15 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				return
 			end
 			if decoy then return end -- 환영은 피해와 회피 점수를 모두 발생시키지 않는다.
-			local radius = if os.clock() < skillUntil.evade then 11 else 20
-			if bossRadius then radius *= bossRadius / 20 end
+			local radius = NavalFeel.radius(bossRadius, os.clock() < skillUntil.evade)
+			local missed = (me.pos - center).Magnitude > radius
 			if onLand then
-				onLand((me.pos - center).Magnitude <= radius)
+				onLand(not missed)
 			end
-			if (me.pos - center).Magnitude > radius then
+			if threat and not rt.ended and phase == "duel" then
+				NavalFeel.resolveWarning(rt.feel, threat, os.clock(), not missed, (me.pos - startPosition).Magnitude)
+			end
+			if missed then
 				dodged += 1
 				combo += 1
 				flair += 10 + combo * 2
@@ -5541,10 +6849,10 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		conns[timer] = timer
 	end
 	-- [해전 이펙트] 연기·파편·불꽃·물기둥·항적을 한 목록으로 관리한다 (함수 안 지역 변수 수를 아끼려고 한 표에 모음)
-	-- [전투 맵 아이템] 기존 등록 3D 보급 부표/화약폭탄 모델을 재사용한다. 미등록이면 생성하지 않는다.
+	-- [전투 맵 아이템] 등록된 물병·기뢰·폭발통 원본만 이 장면에 배치한다.
 	local FX = { wakeAt = {}, dmgAt = {}, fireStates = {}, boardZoom = 0, cam = nil,
 		sink = nil, outcomeReason = nil, items = {}, itemSerial = 0, nextItemAt = os.clock() + 6,
-		mineCharges = 0, burstTimers = {}, burstPool = {}, effectTimers = {} }
+		burstTimers = {}, burstPool = {}, effectTimers = {} }
 	-- 지형에 붙인 순간 입자는 장면 폴더의 자손이 아니므로 종료 시 직접 해제한다.
 	folder.Destroying:Connect(function()
 		for anchor, timer in FX.burstTimers do
@@ -5576,12 +6884,13 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 	function FX.splinters(pos, n)
 		-- [선체 파손] 나무 상자 조각을 생성하지 않고 짧은 황갈색 가시 불티가 비산한다.
 		local count = math.clamp(n, 1, if MOBILE_VFX then 6 else 18)
+		local sizeGain = NavalFeel.effectScale(MOBILE_VFX, GuiService.ReducedMotionEnabled)
 		FX.burst(pos, nil, {
 			{ tex = "spark", c0 = Color3.fromRGB(240, 185, 112), c1 = Color3.fromRGB(127, 81, 49),
-				s0 = 0.30, s1 = 0.06, life = 0.62, v0 = 13, v1 = 29, spread = 130,
+				s0 = 0.30 * sizeGain, s1 = 0.06, life = 0.62, v0 = 13, v1 = 29, spread = 130,
 				n = count, glow = 0.33, acc = Vector3.new(0, -34, 0), drag = 1.4, a0 = 0.08 },
 			{ tex = "spark", c0 = Color3.fromRGB(255, 222, 145), c1 = Color3.fromRGB(242, 140, 77),
-				s0 = 0.22, s1 = 0.04, life = 0.37, v0 = 20, v1 = 37, spread = 140,
+				s0 = 0.22 * sizeGain, s1 = 0.04, life = 0.37, v0 = 20, v1 = 37, spread = 140,
 				n = if MOBILE_VFX then 2 else math.max(3, math.floor(count * 0.65)),
 				glow = 0.8, acc = Vector3.new(0, -32, 0), a0 = 0.05 },
 		})
@@ -5608,13 +6917,14 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		local style = profile or DEFAULT_FX
 		local theme = style.theme or FX_THEMES.europe
 		local strength = math.clamp(power or 1, 0.65, 3.2)
+		local sizeGain, sprayGain = NavalFeel.effectScale(MOBILE_VFX, GuiService.ReducedMotionEnabled)
 		local surface = Vector3.new(pos.X, ORIGIN.Y + 0.35, pos.Z)
 		local drift = impactDir or Vector3.zero
 		-- 1차: 물속 충돌 직후 수면 양옆으로 튀는 미세 거품.
 		FX.burst(surface, nil, {
 			{ tex = "spark", c0 = Color3.fromRGB(241, 254, 255), c1 = theme.foam,
-				s0 = 0.75 * strength, s1 = 0.06, life = 0.44,
-				v0 = 7, v1 = 16 * strength, spread = 170, glow = 0.35,
+				s0 = math.min(3.3, 0.75 * strength * sizeGain), s1 = 0.10, life = 0.44,
+				v0 = 7, v1 = 16 * strength * sprayGain, spread = 170, glow = 0.35,
 				n = if MOBILE_VFX then 8 else 16, a0 = 0.18,
 				acc = drift * 13 + Vector3.new(0, -9, 0), drag = 4 },
 		})
@@ -5624,9 +6934,9 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			conns[coroutine.running()] = nil
 			if finished or not folder.Parent then return end
 			-- 3차: 물기둥 꼭대기에서 중력으로 떨어지는 빛나는 물방울.
-			FX.burst(surface + drift * strength + Vector3.new(0, 4 * strength, 0), Vector3.new(0, 1, 0), {
+			FX.burst(surface + drift * strength + Vector3.new(0, 4 * strength * sprayGain, 0), Vector3.new(0, 1, 0), {
 				{ tex = "spark", c0 = Color3.fromRGB(240, 252, 255), c1 = theme.foam,
-					s0 = math.min(1.15, 0.58 * strength), s1 = 0.05,
+					s0 = math.min(1.75, math.min(1.15, 0.58 * strength) * sizeGain), s1 = 0.07,
 					life = 0.7 + strength * 0.1, v0 = 6, v1 = 15 * strength,
 					spread = 80, n = if MOBILE_VFX then 9 else 19,
 					acc = Vector3.new(0, -44, 0), drag = 0.8, a0 = 0.12 },
@@ -5639,7 +6949,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			-- 4차: 내려앉은 거품이 수면 위로 퍼지고 투명하게 사라진다.
 			FX.burst(surface, nil, {
 				{ tex = "spark", c0 = Color3.fromRGB(247, 255, 255), c1 = theme.foam,
-					s0 = math.min(1.3, 0.8 * strength), s1 = 0.02, life = 0.95,
+					s0 = math.min(1.9, math.min(1.3, 0.8 * strength) * sizeGain), s1 = 0.06, life = 0.95,
 					v0 = 3, v1 = 8 * strength, spread = 175,
 					n = if MOBILE_VFX then 6 else 12, a0 = 0.35, drag = 6,
 					acc = drift * 5 },
@@ -5766,23 +7076,38 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		local spread = if swivel then 14 elseif longGun then 8 elseif mortar then 34
 			elseif style.faction == "east_asia" then 30 else 19
 		local flash = if swivel then 1.15 elseif longGun then 1.55 elseif mortar then 2.2 else 1.85
+		-- Cosmetic signatures for the fitted game asset; do not change trajectory or combat stats.
+		local fittedStyle = style.fittedCannonId
+		local fitted = if fittedStyle == "culverin" then { scale = .9, spread = .64, color = Color3.fromRGB(255, 219, 147) }
+			elseif fittedStyle == "demi" then { scale = 1.26, spread = 1.10, color = Color3.fromRGB(255, 163, 99) }
+			elseif fittedStyle == "carronade" then { scale = 1.34, spread = 1.48, color = Color3.fromRGB(255, 140, 84) }
+			elseif fittedStyle == "steam_gun" then { scale = 1.12, spread = 1.20, color = Color3.fromRGB(218, 243, 255) }
+			else nil
+		if fitted then
+			flash *= fitted.scale
+			spread *= fitted.spread
+		end
+		local sizeGain = NavalFeel.effectScale(MOBILE_VFX, GuiService.ReducedMotionEnabled)
+		flash = math.min(if MOBILE_VFX then 3.4 else 4.0, flash * sizeGain)
+		local flashColor = if fitted then fitted.color else theme.flash
+		local smokeColor = if fittedStyle == "steam_gun" then Color3.fromRGB(195, 219, 230) else theme.smoke
 		FX.burst(from + dir * 0.8, dir, {
-			{ tex = "fire", c0 = theme.flash, c1 = Color3.fromRGB(232, 95, 37),
+			{ tex = "fire", c0 = flashColor, c1 = Color3.fromRGB(232, 95, 37),
 				s0 = flash * 0.68, s1 = flash * 1.05, life = if swivel then 0.14 else 0.22,
 				v0 = 7, v1 = 15, spread = spread, glow = 0.9, axis = "forward",
 				n = if MOBILE_VFX then 2 else 4, a0 = 0.25, a1 = 0.72 },
-			{ tex = "spark", c0 = theme.flash, c1 = if style.faction == "lost" then theme.spark else Color3.fromRGB(255, 156, 82),
+			{ tex = "spark", c0 = flashColor, c1 = if style.faction == "lost" then theme.spark else Color3.fromRGB(255, 156, 82),
 				s0 = flash, s1 = 0.08, life = if swivel then 0.17 elseif mortar then 0.37 else 0.25,
 				v0 = if longGun then 35 else 18, v1 = if longGun then 54 else 30 + stage * 2,
 				spread = spread, glow = 1, axis = "forward",
 				n = math.max(2, math.floor((4 + stage * 1.1) * density)), a0 = 0.01 },
-			{ tex = "spark", c0 = theme.spark, c1 = theme.tracer, s0 = if longGun then 0.53 else 0.35,
+			{ tex = "spark", c0 = theme.spark, c1 = theme.tracer, s0 = (if longGun then 0.53 else 0.35) * sizeGain,
 				s1 = 0.04, life = if longGun then 0.48 else 0.30,
 				v0 = 27, v1 = if longGun then 62 else 43, spread = spread + 12,
 				glow = 1, axis = "forward",
 				n = math.floor((5 + stage * 1.6) * density), acc = Vector3.new(0, -18, 0), a0 = 0.03 },
-			{ tex = "smoke", c0 = theme.smoke, c1 = if style.faction == "lost" then theme.tracer else Color3.fromRGB(160, 151, 139),
-				s0 = if mortar then 2.4 else 1.3, s1 = if mortar then 5.1 else 3.3,
+			{ tex = "smoke", c0 = smokeColor, c1 = if style.faction == "lost" then theme.tracer else Color3.fromRGB(160, 151, 139),
+				s0 = (if mortar then 2.4 else 1.3) * (1 + (sizeGain - 1) * 0.45), s1 = if mortar then 5.7 else 3.7,
 				life = if mortar then 1.8 else 1.1 + stage * 0.09, v0 = 3, v1 = 8,
 				spread = if mortar then 58 else 36, axis = "forward",
 				n = math.max(1, math.floor((2 + stage * 0.8) * density)),
@@ -5793,7 +7118,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				v0 = 2.0, v1 = 4.3, spread = 68, axis = "forward",
 				n = if (Pose.visualTier() <= 2) then 2 else 4, a0 = 0.67,
 				drag = 2.7, acc = Vector3.new(0, 4, 0) },
-		}, { color = theme.flash, bright = if (Pose.visualTier() <= 2) then 1.65 else 2.5 + stage * 0.27,
+		}, { color = flashColor, bright = if (Pose.visualTier() <= 2) then 1.65 else 2.5 + stage * 0.27,
 			range = if mortar then 25 else 19, dur = if swivel then 0.12 else 0.23 })
 		if (longGun or mortar) and not (Pose.visualTier() <= 2) then
 			FX.burst(from + dir * 3.2, dir, {
@@ -5818,14 +7143,15 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		local piercing = cannon.range >= 180
 		local quick = cannon.dur <= 0.36
 		local force = math.clamp(power or 1, 0.8, 2.5)
+		local sizeGain = NavalFeel.effectScale(MOBILE_VFX, GuiService.ReducedMotionEnabled)
 		FX.burst(pos, nil, {
 			{ tex = "spark", c0 = theme.flash, c1 = if style.faction == "lost" then theme.spark else Color3.fromRGB(237, 126, 75),
-				s0 = (if heavy then 0.93 else 0.63) * force, s1 = 0.05,
+				s0 = math.min(3.3, (if heavy then 0.93 else 0.63) * force * sizeGain), s1 = 0.08,
 				life = if quick then 0.25 else 0.42, v0 = if piercing then 26 else 12,
 				v1 = if piercing then 45 else 27 + stage * 2, spread = if piercing then 42 else 145,
 				glow = 1, n = math.max(2, math.floor((4 + stage * 1.6) * density)), a0 = 0.03 },
 			{ tex = "spark", c0 = theme.spark, c1 = theme.tracer,
-				s0 = if heavy then 0.65 else 0.38, s1 = 0.04, life = 0.55,
+				s0 = (if heavy then 0.65 else 0.38) * sizeGain, s1 = 0.06, life = 0.55,
 				v0 = if quick then 24 else 15, v1 = if piercing then 51 else 33 + stage * 2,
 				spread = if piercing then 75 else 170, glow = 0.9,
 				n = math.floor((7 + stage * 2) * density),
@@ -5851,17 +7177,18 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		local stage = math.clamp(style.stage or 2, 1, 6)
 		local theme = style.theme or FX_THEMES.europe
 		local strength = math.clamp(power or 1, 0.65, 3.2)
+		local sizeGain, sprayGain = NavalFeel.effectScale(MOBILE_VFX, GuiService.ReducedMotionEnabled)
 		local spread = if style.faction == "southeast_asia" then 35
 			elseif style.faction == "new_world" then 30 else 23
 		FX.burst(pos + Vector3.new(0, 1, 0), Vector3.new(0, 1, 0), {
 			{ tex = "spark", c0 = Color3.fromRGB(246, 255, 255), c1 = theme.foam,
-				s0 = math.min(1.5, (0.61 + stage * 0.06) * strength), s1 = 0.05,
+				s0 = math.min(if MOBILE_VFX then 2.0 else 2.3, math.min(1.5, (0.61 + stage * 0.06) * strength) * sizeGain), s1 = 0.08,
 				life = (0.77 + stage * 0.055) * math.sqrt(strength),
-				v0 = 13 * strength, v1 = (22 + stage * 1.3) * strength,
+				v0 = 13 * strength * sprayGain, v1 = (22 + stage * 1.3) * strength * sprayGain,
 				spread = spread, n = if (Pose.visualTier() <= 2) then 12 else math.min(25, math.floor((12 + stage * 2) * strength)),
 				a0 = 0.08, acc = Vector3.new(0, -50, 0), drag = 0.5, glow = 0.26 },
 			{ tex = "smoke", c0 = Color3.fromRGB(229, 250, 255), c1 = theme.foam,
-				s0 = math.min(1.3, 0.65 * strength), s1 = math.min(2.6, 1.9 * strength),
+				s0 = math.min(1.65, 0.65 * strength * sizeGain), s1 = math.min(3.0, 1.9 * strength * sizeGain),
 				life = 0.45, v0 = 8 * strength, v1 = 14 * strength,
 				spread = spread * 0.7, n = if (Pose.visualTier() <= 2) then 2 else 5,
 				a0 = 0.78, acc = Vector3.new(0, -14, 0), drag = 1.5 },
@@ -5977,6 +7304,36 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 	end
 	-- [포탄 비행] 원본 4종 포탄의 속도·사거리·탄도를 유지하며 지역·단계별 궤적만 바꾼다.
 	function FX.projectile(ball, nc, profile)
+		-- 기존 탄도 파츠는 투명 효과 앵커로만 사용한다. 실제 승인 철제 포탄을 연결한다.
+		ball.Transparency = 1
+		local library = ReplicatedStorage:FindFirstChild("MareAssets")
+		local group = library and library:FindFirstChild("Naval")
+		local template = group and group:FindFirstChild("cannon-ball")
+		if AssetIds["Naval/cannon-ball"] and template and template:IsA("Model") then
+			local model = template:Clone()
+			local ok = pcall(function()
+				local _, size = model:GetBoundingBox()
+				local extent = math.max(size.X, size.Y, size.Z)
+				assert(extent > 0.01 and model:FindFirstChildWhichIsA("BasePart", true))
+				model:ScaleTo(model:GetScale() * nc.ball / extent)
+				local box = model:GetBoundingBox()
+				model:PivotTo(CFrame.new(ball.Position - box.Position) * model:GetPivot())
+				for _, piece in model:GetDescendants() do
+					if piece:IsA("BasePart") then
+						piece.CanCollide, piece.CanQuery, piece.CanTouch = false, false, false
+						piece.Massless, piece.CastShadow = true, false
+						local weld = Instance.new("WeldConstraint")
+						weld.Part0, weld.Part1 = ball, piece
+						weld.Parent = piece
+						piece.Anchored = false
+					end
+				end
+				model.Name = "NavalProjectileModel"
+				model.Parent = ball
+			end)
+			if not ok then model:Destroy() end
+		end
+		-- 원본이 아직 로드되지 않아도 기존 탄도·연기·명중 연출은 유지한다.
 		local style = profile or DEFAULT_FX
 		local theme = style.theme or FX_THEMES.europe
 		local stage = math.clamp(style.stage or 2, 1, 6)
@@ -6039,11 +7396,12 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		local right = Vector3.new(-heading.Z, 0, heading.X)
 		local rowing = profile.rowed == true
 		local drive = math.clamp((sh.speed or 0) / 18, 0.34, 1.75)
+		local wakeGain = if GuiService.ReducedMotionEnabled then 1.10 elseif MOBILE_VFX then 1.20 else 1.31
 		local stern = ORIGIN + sh.pos - heading * sh.length * 0.49 + Vector3.new(0, 0.27, 0)
 		-- [선미] 흰 선형 포말과 조금 굵은 물방울을 겹쳐 물살이 끊기지 않도록 한다.
 		FX.burst(stern, Vector3.new(-heading.X, 0.1, -heading.Z), {
 			{ tex = "spark", c0 = Color3.fromRGB(245, 255, 255), c1 = theme.foam,
-				s0 = (if rowing then 0.76 else 0.62) * waveBoost, s1 = 0.025, life = (if rowing then 0.88 else 0.72) * waveBoost,
+				s0 = (if rowing then 0.76 else 0.62) * waveBoost * wakeGain, s1 = 0.025, life = (if rowing then 0.88 else 0.72) * waveBoost,
 				v0 = 2 * drive, v1 = 7 * drive * waveBoost, spreadX = if rowing then 92 else 55, spreadY = 15,
 				axis = "forward", n = if (Pose.visualTier() <= 2) then 5 else 9,
 				a0 = 0.25, drag = 4.2, acc = Vector3.new(0, -4, 0), glow = 0.13 },
@@ -6057,7 +7415,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				local sprayDir = right * side * 0.72 - heading * 0.35 + Vector3.new(0, 0.7, 0)
 				FX.burst(bow + right * side * sh.length * 0.075, sprayDir, {
 					{ tex = "spark", c0 = Color3.fromRGB(248, 255, 255), c1 = theme.foam,
-						s0 = math.min(1.5, 0.57 * drive * waveBoost), s1 = 0.04,
+						s0 = math.min(1.8, 0.57 * drive * waveBoost * wakeGain), s1 = 0.04,
 						life = 0.45 * waveBoost, v0 = 7 * drive, v1 = 15 * drive * waveBoost,
 						spreadX = 28, spreadY = 38, axis = "forward",
 						n = if (Pose.visualTier() <= 2) then 5 else 9, a0 = 0.11,
@@ -6071,7 +7429,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				local oar = ORIGIN + sh.pos - heading * sh.length * 0.15
 					+ right * side * sh.length * 0.22 + Vector3.new(0, 0.30, 0)
 				FX.burst(oar, right * side + Vector3.new(0, 0.35, 0), {
-					{ tex = "spark", c0 = theme.foam, s0 = 0.45, s1 = 0.02,
+					{ tex = "spark", c0 = theme.foam, s0 = 0.45 * wakeGain, s1 = 0.02,
 						life = 0.42, v0 = 4, v1 = 10,
 						spreadX = 32, spreadY = 40, axis = "forward", n = 5,
 						a0 = 0.25, drag = 3.6, acc = Vector3.new(0, -11, 0) },
@@ -6090,6 +7448,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 	-- [중앙 전투 알림] 지상 showCombo와 같은 맥동과 상승 페이드.
 	local function popText(text, color, milestone, isStreak)
 		if finished or not navalHitCue.Parent then return end
+		-- A lesser notice cannot cancel the existing live hit streak presentation.
+		if not isStreak and navalCue.streak and navalHitCue.TextTransparency < 1 then return end
 		navalCue.serial += 1
 		local serial = navalCue.serial
 		if navalCue.fade then navalCue.fade:Cancel() end
@@ -6197,7 +7557,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		end)
 		conns[removeTimer] = removeTimer
 	end
-	-- [맵 보급 안내] 실제 등록 부표/기뢰만 배의 선수 기준 방향·거리를 상단에 보여 준다.
+	-- [맵 보급 안내] 실제 보급품과 접촉 위험을 배의 선수 기준 방향과 함께 표시한다.
 	local pickupCue = label(gui, "", if battleViewport.X < 480 then 13 else 15, Color3.fromRGB(156, 239, 247))
 	pickupCue.Name = "NavalPickupDirection"
 	pickupCue.AnchorPoint = Vector2.new(1, 0)
@@ -6213,147 +7573,212 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 	pickupCue.Visible = false
 	Instance.new("UICorner", pickupCue).CornerRadius = UDim.new(0, 8)
 
-	-- [실시간 해상전투 맵] 보급 부표·기뢰를 직접 조타해 회수한다.
-	-- 저장·카드 전투·자동 재현에는 적용하지 않고 기존 실제 등록 모델만 복제한다.
+	-- [실시간 해전 소품] 배·발사 판정과 분리된 한 장면의 환경만 관리한다.
+	FX.arenaStyles = {
+		water = {group="Naval", asset="bottle-large", name="NavalWaterBottle", mark="물병", cue="물병", size=9, color=Color3.fromRGB(149, 239, 255)},
+		mine = {group="Relics", asset="weapon-bomb", name="NavalDriftingMine", mark="기뢰 · 접촉 위험", cue="기뢰 주의", size=7, color=Color3.fromRGB(255, 153, 124)},
+		barrel = {group="Naval", asset="barrel", name="NavalExplosiveBarrel", mark="폭발통 · 접근 주의", cue="폭발통", size=8, color=Color3.fromRGB(255, 217, 124)},
+	}
+
+	function FX.removeArenaProp(i)
+		local item = table.remove(FX.items, i)
+		if item.marker.Parent then item.marker:Destroy() end
+		if item.model.Parent then item.model:Destroy() end
+	end
+
+	function FX.clearArenaProps()
+		for i = #FX.items, 1, -1 do FX.removeArenaProp(i) end
+		if pickupCue.Visible then pickupCue.Visible = false end
+	end
+
+	function FX.armArenaBarrel(item, now)
+		if not item.model.Parent or not ArenaProps.arm(item, now) then return end
+		item.sign.Text = "폭발 임박 · 멀어지세요"
+		item.sign.TextColor3 = Color3.fromRGB(255, 152, 122)
+		popText("폭발통 작동 · 멀어지세요", Color3.fromRGB(255, 216, 139))
+		FX.shockRing(ORIGIN + item.pos, Color3.fromRGB(255, 198, 93), 13, 0.6)
+		Sfx.play("sfx_bell", 0.45, 1.10)
+	end
+
+	function FX.arenaSplash(to, now)
+		-- Existing flagship projectiles can arm a barrel only at the actual water impact.
+		-- No targeting override, closest-prop guess, ship-hit diversion or bonus hit count.
+		if not RT or not rt or rt.ended or phase ~= "duel" or finished then return end
+		for _, item in FX.items do
+			if item.kind == "barrel" and item.model.Parent and not item.burstAt then
+				local delta = to - item.pos
+				if ArenaProps.splashTouches(delta.X, delta.Y, delta.Z, item.radius + 0.7) then
+					FX.armArenaBarrel(item, now)
+					return
+				end
+			end
+		end
+	end
+
+	function FX.spawnArenaProp(kind, now, heading, right)
+		for _, item in FX.items do if item.kind == kind then return end end
+		local style = FX.arenaStyles[kind]
+		local library = ReplicatedStorage:FindFirstChild("MareAssets")
+		local group = library and library:FindFirstChild(style.group)
+		local tpl = group and group:FindFirstChild(style.asset)
+		if not (AssetIds[style.group .. "/" .. style.asset] and tpl and tpl:IsA("Model")) then return end
+		local offset = heading * math.random(55, 85) + right * math.random(-38, 38)
+		local pos = Vector3.new(math.clamp(me.pos.X + offset.X, -350, 350), 0, math.clamp(me.pos.Z + offset.Z, -350, 350))
+		if (pos - me.pos).Magnitude < 31 or (pos - foe.pos).Magnitude <= 24 then return end
+		for _, item in FX.items do if (pos - item.pos).Magnitude < 19 then return end end
+		local model = tpl:Clone()
+		local adorn
+		for _, d in model:GetDescendants() do
+			if d:IsA("BasePart") then
+				d.Anchored, d.CanCollide, d.CanQuery, d.CanTouch = true, false, false, false
+				local mesh = d:FindFirstChildOfClass("SpecialMesh")
+				if not adorn and d.Transparency < 0.95 and ((d:IsA("MeshPart") and d.MeshId ~= "")
+					or (mesh and mesh.MeshType == Enum.MeshType.FileMesh and mesh.MeshId ~= "")) then adorn = d end
+			end
+		end
+		if not adorn then model:Destroy(); return end
+		model.Name = style.name
+		model.Parent = folder
+		local size
+		local scaled = pcall(function()
+			local _, ext = model:GetBoundingBox()
+			local longest = math.max(ext.X, ext.Y, ext.Z)
+			assert(longest > 0.01)
+			model:ScaleTo(model:GetScale() * style.size / longest)
+			local box
+			box, size = model:GetBoundingBox()
+			local bottom = box.Position - Vector3.new(0, size.Y * 0.5, 0)
+			model:PivotTo(CFrame.new(ORIGIN + pos + Vector3.new(0, 0.7, 0) - bottom) * model:GetPivot())
+		end)
+		if not scaled then model:Destroy(); return end
+		model:SetAttribute("NavalPickupKind", kind)
+		local glow = Instance.new("Highlight")
+		glow.FillColor, glow.OutlineColor = style.color, style.color
+		glow.FillTransparency, glow.OutlineTransparency = 0.82, 0.17
+		glow.DepthMode = Enum.HighlightDepthMode.Occluded
+		glow.Adornee, glow.Parent = model, model
+		local mark = Instance.new("BillboardGui")
+		mark.Name = "NavalPickupName"
+		mark.Adornee = adorn
+		mark.Size = UDim2.fromOffset(if MOBILE_VFX then 184 else 202, 35)
+		mark.StudsOffsetWorldSpace = Vector3.new(0, math.max(5.3, size.Y * 0.64), 0)
+		mark.AlwaysOnTop, mark.MaxDistance = true, 250
+		mark.Parent = gui
+		local sign = label(mark, style.mark, if MOBILE_VFX then 17 else 18, style.color)
+		sign.Size = UDim2.fromScale(1, 1)
+		sign.Font = Enum.Font.GothamBlack
+		sign.TextStrokeColor3, sign.TextStrokeTransparency = Color3.fromRGB(17, 27, 35), 0.18
+		table.insert(FX.items, {
+			kind = kind, pos = pos, origin = pos, model = model, marker = mark, sign = sign,
+			pivot = model:GetPivot(), expires = now + 30, born = now,
+			radius = math.clamp(math.max(size.X, size.Z) * 0.5, 1.5, 4.5),
+			-- Predetermined drift, not a homing object. World position is the same for visibility and contact.
+			drift = if kind == "mine" then -heading * 6.0 + right * math.random(-1, 1) else Vector3.zero,
+			phase = math.random() * 6.28,
+		})
+	end
+
 	function FX.itemsStep(now)
 		if not RT or not rt or rt.ended or phase ~= "duel" or finished then
-			if pickupCue.Visible then pickupCue.Visible = false end
+			FX.clearArenaProps()
 			return
 		end
+		local heading = Vector3.new(math.cos(me.theta), 0, math.sin(me.theta))
+		local right = Vector3.new(-heading.Z, 0, heading.X)
 		if now >= FX.nextItemAt then
 			FX.nextItemAt = now + (if MOBILE_VFX then 13 else 11)
 			if #FX.items < 3 then
 				FX.itemSerial += 1
-				local kind = if FX.itemSerial % 3 == 0 then "mine" else "energy"
-				local library = ReplicatedStorage:FindFirstChild("MareAssets")
-				local group = library and library:FindFirstChild(if kind == "mine" then "Relics" else "Naval")
-				local assetName = if kind == "mine" then "weapon-bomb" else "buoy"
-				local tpl = group and group:FindFirstChild(assetName)
-				if AssetIds[(if kind == "mine" then "Relics/" else "Naval/") .. assetName]
-					and tpl and tpl:IsA("Model") then
-					local heading = Vector3.new(math.cos(me.theta), 0, math.sin(me.theta))
-					local right = Vector3.new(-heading.Z, 0, heading.X)
-					local offset = heading * math.random(55, 92) + right * math.random(-48, 48)
-					local pos = Vector3.new(math.clamp(me.pos.X + offset.X, -350, 350), 0,
-						math.clamp(me.pos.Z + offset.Z, -350, 350))
-					if (pos - foe.pos).Magnitude > 24 then
-						local model = tpl:Clone()
-						for _, d in model:GetDescendants() do
-							if d:IsA("BasePart") then
-								d.Anchored = true
-								d.CanCollide = false
-								d.CanQuery = false
-								d.CanTouch = false
-							end
-						end
-						model.Name = if kind == "mine" then "NavalMinePickup" else "NavalEnergyPickup"
-						model.Parent = folder
-						local ok = pcall(function()
-							local _, ext = model:GetBoundingBox()
-							model:ScaleTo((if kind == "mine" then 5.0 else 6.0)
-								/ math.max(0.01, ext.X, ext.Y, ext.Z))
-							local box, size = model:GetBoundingBox()
-							local bottom = box.Position - Vector3.new(0, size.Y * 0.5, 0)
-							model:PivotTo(CFrame.new(ORIGIN + pos + Vector3.new(0, 0.6, 0) - bottom) * model:GetPivot())
-						end)
-						local root = model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart", true)
-						if ok and root then
-							model:SetAttribute("NavalPickupKind", kind)
-							local tint = if kind == "mine" then Color3.fromRGB(255, 175, 113)
-								else Color3.fromRGB(120, 238, 252)
-							local highlight = Instance.new("Highlight")
-							highlight.FillColor = tint
-							highlight.OutlineColor = tint
-							highlight.FillTransparency = 0.81
-							highlight.OutlineTransparency = 0.22
-							highlight.DepthMode = Enum.HighlightDepthMode.Occluded
-							highlight.Parent = model
-							local billboard = Instance.new("BillboardGui")
-							billboard.Name = "NavalPickupName"
-							billboard.Adornee = root
-							billboard.Size = UDim2.fromOffset(118, 34)
-							billboard.StudsOffsetWorldSpace = Vector3.new(0, 4.2, 0)
-							billboard.AlwaysOnTop = true
-							billboard.MaxDistance = 220
-							billboard.Parent = gui
-							local sign = label(billboard, if kind == "mine" then "기뢰 회수" else "기력 보급", 17, tint)
-							sign.Size = UDim2.fromScale(1, 1)
-							sign.Font = Enum.Font.GothamBlack
-							sign.TextStrokeColor3 = Color3.fromRGB(17, 27, 35)
-							sign.TextStrokeTransparency = 0.28
-							table.insert(FX.items, {
-								kind = kind, pos = pos, model = model, marker = billboard,
-								pivot = model:GetPivot(), expires = now + 30,
-								phase = math.random() * 6.28,
-							})
-						else
-							model:Destroy() -- 해당 실제 모델 검증에 실패하면 대체 파츠를 만들지 않는다.
-						end
-					end
-				end
+				-- Boss, fort and escorted scripted encounters keep the bottle only.
+				local kind = if opts.isBoss or opts.enemyKind == "fort" or opts.escort then "water" else ArenaProps.kind(FX.itemSerial)
+				FX.spawnArenaProp(kind, now, heading, right)
 			end
 		end
-		-- [보급품 표시] 같은 프레임의 회수 반경과 부유 시간은 모든 아이템에서 공유한다.
 		local pickupRadius = math.max(12, me.length * 0.25)
 		local bobTime = now * 1.9
 		for i = #FX.items, 1, -1 do
 			local item = FX.items[i]
-			local picked = item.model.Parent and (me.pos - item.pos).Magnitude <= pickupRadius
-			if picked then
-				if item.kind == "energy" then
-					-- [기력] 포격/특화 재사용시간 각각 5초 단축. 기존 cd 값·지속시간은 보존한다.
+			if not item.model.Parent or ArenaProps.expired(item, now) then
+				FX.removeArenaProp(i)
+				continue
+			end
+			if item.kind == "mine" then
+				local nextPos = item.origin + item.drift * math.clamp(now - item.born, 0, 30)
+				item.pos = Vector3.new(math.clamp(nextPos.X, -350, 350), 0, math.clamp(nextPos.Z, -350, 350))
+			end
+			local delta = item.pos - me.pos
+			local waterPickup = item.kind == "water" and (me.pos - item.pos).Magnitude <= pickupRadius
+			local contact = item.kind ~= "water" and ArenaProps.touches(delta.X, delta.Z, heading.X, heading.Z, me.length, item.radius)
+			local burst = item.kind == "barrel" and item.burstAt ~= nil and now >= item.burstAt
+			local pos = ORIGIN + item.pos
+			if waterPickup or (contact and item.kind == "mine") or burst then
+				-- Commit local consumption before any cue. No repeated touch, loss, win or reward request.
+				FX.removeArenaProp(i)
+				if waterPickup then
+					local relief = 0
 					for _, sk in SKILLS do
+						local was = skillReady[sk.id]
 						skillReady[sk.id] = math.max(now, skillReady[sk.id] - 5)
+						relief = math.max(relief, was - skillReady[sk.id])
 					end
-					popText("기력 보급! 재사용 -5초", Color3.fromRGB(135, 247, 231))
+					me.supportCue("energy", true)
 					Sfx.play("sfx_card_ring", 0.54, 1.32, "sfx_bell")
-					FX.burst(ORIGIN + item.pos + Vector3.new(0, 3, 0), nil, {
+					popText(if relief >= 4.95 then "물병 · 재사용 -5초" elseif relief > 0.05 then string.format("물병 · 재사용 -%.1f초", relief)
+						else "물병 획득 · 기술 준비 완료", Color3.fromRGB(149, 239, 255))
+					FX.burst(pos + Vector3.new(0, 3, 0), nil, {
 						{ tex = "spark", c0 = Color3.fromRGB(145, 247, 250), c1 = Color3.fromRGB(240, 255, 255),
 							s0 = 0.55, s1 = 0.04, life = 0.55, v0 = 12, v1 = 23,
 							spread = 130, glow = 0.9, n = if MOBILE_VFX then 5 else 11 },
 					})
+				elseif item.kind == "mine" then
+					FX.arenaSlowUntil = math.max(FX.arenaSlowUntil or 0, now + 1.2)
+					FX.waterColumn(pos, me.fx, 1.15)
+					FX.shockRing(pos, Color3.fromRGB(255, 172, 127), 14, 0.45)
+					Sfx.play("sfx_naval_ram", 0.56, 0.95, "sfx_naval_splash")
+					popText("기뢰 접촉 · 잠시 감속", Color3.fromRGB(255, 175, 144))
 				else
-					-- [기뢰] 다음 실제 적중 포격에만 소형 추가 폭발. 최대 두 발 보관, 저장/무제한 적립 없음.
-					FX.mineCharges = math.min(2, FX.mineCharges + 1)
-					popText(string.format("기뢰 확보! %d발 장전", FX.mineCharges), Color3.fromRGB(255, 199, 128))
-					Sfx.play("sfx_metal_clash", 0.44, 1.17, "sfx_card_ring")
-					FX.shockRing(ORIGIN + item.pos, Color3.fromRGB(255, 214, 142), 11, 0.42)
+					FX.splinters(pos + Vector3.new(0, 2.2, 0), if MOBILE_VFX then 5 else 9)
+					FX.smoke(pos + Vector3.new(0, 2, 0), 2, 1.7, true)
+					FX.shockRing(pos, Color3.fromRGB(255, 196, 100), 22, 0.57)
+					Sfx.play("sfx_naval_ram", 0.62, 0.91, "sfx_creak")
+					if ArenaProps.touches(delta.X, delta.Z, heading.X, heading.Z, me.length, 12) then
+						local special = SKILLS[2].id
+						local before = skillReady[special]
+						skillReady[special] = math.max(before, now + 1.8)
+						popText(if before < now + 1.8 then "폭발통 · 특화 사용 잠시 지연" else "폭발통 폭발 범위", Color3.fromRGB(255, 217, 124))
+					end
 				end
-			elseif item.model.Parent and now < item.expires then
-				item.model:PivotTo(item.pivot * CFrame.new(0, math.sin(bobTime + item.phase) * 0.42, 0)
+			else
+				if contact and item.kind == "barrel" then FX.armArenaBarrel(item, now) end
+				item.model:PivotTo((item.pivot + (item.pos - item.origin)) * CFrame.new(0, math.sin(bobTime + item.phase) * 0.42, 0)
 					* CFrame.Angles(0, math.sin(now + item.phase) * 0.10, 0))
 			end
-			if picked or not item.model.Parent or now >= item.expires then
-				if item.marker.Parent then item.marker:Destroy() end
-				if item.model.Parent then item.model:Destroy() end
-				table.remove(FX.items, i)
-			end
 		end
-		-- [거리/방위] 매 프레임 연산·문구 갱신을 피하기 위해 0.2초에 한 번 가까운 아이템만 안내한다.
+		-- A lit barrel warning takes priority; all other labels reuse the 5 Hz distance calculation.
 		if now >= (FX.pickupCueAt or 0) then
 			FX.pickupCueAt = now + 0.20
 			local closest, nearestDist = nil, math.huge
 			for _, entry in FX.items do
 				if entry.model.Parent then
 					local dist = (entry.pos - me.pos).Magnitude
-					if dist < nearestDist then closest, nearestDist = entry, dist end
+					local urgent = entry.burstAt ~= nil
+					if not closest or (urgent and not closest.burstAt)
+						or (urgent == (closest.burstAt ~= nil) and dist < nearestDist) then closest, nearestDist = entry, dist end
 				end
 			end
 			local visible = closest ~= nil
 			if pickupCue.Visible ~= visible then pickupCue.Visible = visible end
 			if closest then
 				local course = closest.pos - me.pos
-				local heading = Vector3.new(math.cos(me.theta), 0, math.sin(me.theta))
-				local right = Vector3.new(-heading.Z, 0, heading.X)
 				local courseUnit = if nearestDist > 0.1 then course.Unit else Vector3.zero
 				local front = if nearestDist > 0.1 then courseUnit:Dot(heading) else 1
 				local side = courseUnit:Dot(right)
 				local direction = if front > 0.55 then "앞" elseif front < -0.55 then "뒤"
 					elseif side >= 0 then "우현" else "좌현"
-				local text = string.format("%s · %s %dm", direction,
-					if closest.kind == "mine" then "기뢰" else "기력", math.floor(nearestDist + 0.5))
-				local color = if closest.kind == "mine" then Color3.fromRGB(255, 204, 137)
-					else Color3.fromRGB(146, 243, 247)
+				local style = FX.arenaStyles[closest.kind]
+				local text = if closest.burstAt then string.format("%s · 폭발 임박 %.1f초", direction, math.max(0, closest.burstAt - now))
+					else string.format("%s · %s %dm", direction, style.cue, math.floor(nearestDist + 0.5))
+				local color = if closest.burstAt then Color3.fromRGB(255, 154, 130) else style.color
 				if pickupCue.Text ~= text then pickupCue.Text = text end
 				if pickupCue.TextColor3 ~= color then pickupCue.TextColor3 = color end
 			end
@@ -6364,41 +7789,71 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 	local function dismast(sh)
 		sh.dismasted = true
 		local base = ORIGIN + sh.pos + Vector3.new(0, 6, 0)
-		local pole = part(folder, Vector3.new(22, 1.4, 1.4), CFrame.new(base + Vector3.new(0, 11, 0)), Color3.fromRGB(110, 76, 44), Enum.Material.Wood, Enum.PartType.Cylinder)
-		local sail = part(folder, Vector3.new(14, 10, 0.3), CFrame.new(base + Vector3.new(0, 16, 0)), Color3.fromRGB(235, 228, 205), Enum.Material.Fabric)
 		local dirSide = if math.random() < 0.5 then 1 else -1
-		local t0 = os.clock()
 		Sfx.play("sfx_creak", 0.7, 0.7)
 		FX.splinters(base + Vector3.new(0, 4, 0), 14)
 		FX.smoke(base + Vector3.new(0, 3, 0), 3, 3.2, true)
 		shake = math.max(shake, 2)
 		kick = math.max(kick, 8)
+		-- 기존 원통·평판 대신 승인된 돛대/삭구/돛/깃발 원본 전체를 사용한다.
+		local lib = ReplicatedStorage:FindFirstChild("MareAssets")
+		local naval = lib and lib:FindFirstChild("Naval")
+		local template = naval and AssetIds["Naval/mast-ropes"] and naval:FindFirstChild("mast-ropes")
+		if not (template and template:IsA("Model")) then
+			template = naval and AssetIds["Naval/mast"] and naval:FindFirstChild("mast")
+		end
+		local rig = if template and template:IsA("Model") then template:Clone() else nil
+		local offset, height
+		if rig then
+			local ok = pcall(function()
+				local _, size = rig:GetBoundingBox()
+				assert(size.Y > 0.01 and rig:FindFirstChildWhichIsA("MeshPart", true))
+				rig:ScaleTo(rig:GetScale() * math.clamp(sh.length * 0.48, 12, 24) / size.Y)
+				local box, scaled = rig:GetBoundingBox()
+				height = scaled.Y
+				local bottom = box.Position - Vector3.new(0, height * 0.5, 0)
+				offset = CFrame.new(bottom):ToObjectSpace(rig:GetPivot())
+				for _, piece in rig:GetDescendants() do
+					if piece:IsA("BasePart") then
+						piece.Anchored, piece.CanCollide, piece.CanTouch, piece.CanQuery = true, false, false, false
+					end
+				end
+				rig.Name = "NavalDismastedRig"
+				rig:PivotTo(CFrame.new(base) * CFrame.Angles(0, -sh.theta, 0) * offset)
+				rig.Parent = folder
+			end)
+			if not ok then rig:Destroy(); rig = nil end
+		end
+		-- No slowdown for a missing visual, starting damage, or a playback ship.
+		if rig and rt and not rt.ended and phase == "duel" then
+			NavalFeel.confirmDismast(if sh == me then rt.feel.player else rt.feel.opponent, os.clock())
+		end
+		local t0 = os.clock()
+		local heading = CFrame.Angles(0, -sh.theta, 0)
 		local conn
 		conn = RunService.Heartbeat:Connect(function()
-			local k = math.clamp((os.clock() - t0) / 1.6, 0, 1)
-			if finished or not folder.Parent or not pole.Parent or not sail.Parent then
+			if finished or not folder.Parent or (rig and not rig.Parent) then
 				conn:Disconnect()
 				conns[conn] = nil
-				if pole.Parent then pole:Destroy() end
-				if sail.Parent then sail:Destroy() end
+				if rig and rig.Parent then rig:Destroy() end
 				return
 			end
-			local ang = k * k * 1.45
-			local cf = CFrame.new(base) * CFrame.Angles(0, 0, ang * dirSide) * CFrame.new(0, 11 - k * 4, 0)
-			pole.CFrame = cf * CFrame.Angles(0, 0, math.pi / 2)
-			sail.CFrame = CFrame.new(base) * CFrame.Angles(0, 0, ang * dirSide) * CFrame.new(0, 16 - k * 6, 0)
+			local k = math.clamp((os.clock() - t0) / 1.6, 0, 1)
+			local cf = CFrame.new(base - Vector3.new(0, k * 4, 0)) * heading * CFrame.Angles(0, 0, k * k * 1.45 * dirSide)
+			if rig then rig:PivotTo(cf * offset) end
 			if k >= 1 then
 				conn:Disconnect()
 				conns[conn] = nil
-				local at = Vector3.new(pole.Position.X, 0, pole.Position.Z)
-				FX.splash(at)
+				local tip = cf:PointToWorldSpace(Vector3.new(0, (height or 18) * 0.8, 0))
+				FX.splash(Vector3.new(tip.X, 0, tip.Z))
 				Sfx.play("sfx_naval_splash", 0.7, 0.75)
 				shake = math.max(shake, 1.2)
-				FX.effectTimers[pole] = task.delay(2.5, function()
-					FX.effectTimers[pole] = nil
-					if pole.Parent then pole:Destroy() end
-					if sail.Parent then sail:Destroy() end
-				end)
+				if rig then
+					FX.effectTimers[rig] = task.delay(2.5, function()
+						FX.effectTimers[rig] = nil
+						if rig.Parent then rig:Destroy() end
+					end)
+				end
 			end
 		end)
 		conns[conn] = conn
@@ -6445,6 +7900,10 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		end
 		-- [포탄 비행] 발사 시 확정된 방향 벡터를 비행·피격 연출에서 재사용한다.
 		local flightDelta = to - from
+		if shooter == me and opts.shipRefit and opts.shipRefit.cannonId then
+			style = table.clone(style)
+			style.fittedCannonId = opts.shipRefit.cannonId
+		end
 		FX.muzzle(from, flightDelta.Unit, style, nc)
 		-- [실제 포구 반동] 발사한 승인 선체 메시의 포격 방향만 기록한다. 속도·피해·장전은 변경하지 않는다.
 		if shooter then
@@ -6514,6 +7973,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				end
 				-- 실시간 포탄은 기존 명중 판정이 확인된 뒤에만 선체 효과를 낸다.
 				local hit = hullHit and (not hitTest or hitTest())
+				if shooter == me and not hullHit then FX.arenaSplash(to - ORIGIN, os.clock()) end
 				if hit then
 					Sfx.play("sfx_naval_hull_hit", 0.72 + stage * 0.026, 1.05 - stage * 0.03 + math.random() * 0.08, "sfx_hit")
 					Sfx.play("sfx_naval_wood", 0.45 + stage * 0.025, 1.12 - stage * 0.037, "sfx_creak")
@@ -6727,7 +8187,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			end
 		end
 	end
-	if opts.card then
+	if opts.card and not opts.cardOnly then
 		task.spawn(function()
 			spawnCrew(me, "me", Color3.fromRGB(60, 87, 107), "Sailor")
 			spawnCrew(foe, "foe", Color3.fromRGB(117, 48, 39), "Rogue")
@@ -6843,35 +8303,26 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		rt.sunk = board == nil
 		boardStart = if board then now else now - 0.3
 		phase = "board"
-		pickupCue.Visible = false
+		FX.clearArenaProps()
 		hint.Text = ""
 		if board then
-			subtitle.Text = "두 배가 접현했다! 백병전!"
-			shake = 2.2
+			subtitle.Text = if FX.boardingPhysical then "두 배가 접현했다! 백병전!" else "맞붙었다! 백병전!"
 			Sfx.play("sfx_horn")
-			Sfx.play("sfx_naval_ram", 0.68, 0.96, "sfx_creak")
 			Sfx.play("sfx_boarding_slash", 0.46, 1)
-			FX.boarding()
+			if FX.boardingPhysical then
+				-- Hull sound, recoil, and spray already ran on the actual first contact.
+				FX.boardingActive = true
+				Sfx.play("sfx_rope_pull", 0.38, 0.95, "sfx_creak")
+			else
+				FX.boarding() -- original non-ship boss encounter visual
+			end
 		else
 			subtitle.Text = if w == "a" and opts.enemyKind == "fort" then "해안 요새 포대 파괴!" elseif w == "a" then "적선이 침몰한다!" elseif w == "b" then "우리 배가 가라앉는다..." else "서로 물러났다."
 		end
 	end
-	local function rtDamage(toPlayer, amount)
+	local function rtDamage(toPlayer, amount, directEnemyVolley)
 		if not rt or rt.ended or amount <= 0 then return end
-		if not toPlayer and FX.mineCharges > 0 then
-			-- [기뢰 발동] 회수한 기뢰만 실제 적중 1회에 한 발 소비한다.
-			-- 기존 포탄 피해·장전시간·탄도는 그대로, 작은 추가 피해와 수면 폭발을 더한다.
-			FX.mineCharges -= 1
-			amount += 6
-			FX.splash(ORIGIN + foe.pos, foe.fx, 0.85)
-			FX.burst(ORIGIN + foe.pos + Vector3.new(0, 4, 0), nil, {
-				{ tex = "spark", c0 = Color3.fromRGB(255, 223, 146), c1 = Color3.fromRGB(244, 140, 76),
-					s0 = 0.65, s1 = 0.06, life = 0.44, v0 = 18, v1 = 33,
-					spread = 150, glow = 0.9, n = if MOBILE_VFX then 5 else 13 },
-			})
-			Sfx.play("sfx_naval_ram", if MOBILE_VFX then 0.48 else 0.67, 1.13, "sfx_cannon")
-			popText("기뢰 명중! 추가 피해 +6", Color3.fromRGB(255, 192, 119))
-		end
+		local before = if toPlayer then meHp else foeHp
 		-- [2초 철벽] 실시간 해전 중 선체·선원 피해를 일시 차단. 서버 결과 신고에도 실제 남은 HP를 전달한다.
 		if toPlayer and os.clock() < skillUntil.guard then
 			if os.clock() >= (me.nextGuardCue or 0) then
@@ -6893,7 +8344,14 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			return
 		end
 		if toPlayer then
-			navalSay("duty_pump", "충격을 분산시키겠소!", os.clock(), "pump")
+			do
+				local reduction = opts.sim.me.pumpReduction or 0
+				local assignedPump = (opts.sim.me.duty or {}).pump or 0
+				if assignedPump > 0 and math.clamp(reduction, 0, 0.8) > math.clamp(reduction - assignedPump, 0, 0.8) then
+					me.supportCue("pump")
+					navalSay("duty_pump", "배수 지원으로 선체 피해가 줄었어요.", os.clock(), "pump")
+				end
+			end
 			amount = amount * (1 - math.clamp(opts.sim.me.pumpReduction or 0, 0, 0.8))
 			rt.meHull = math.max(0, rt.meHull - amount)
 			rt.meCrew = math.max(1, rt.meCrew - amount * 0.06)
@@ -6918,8 +8376,28 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			gui:SetAttribute("NavalFoeHull", rt.foeHull) -- [검증용 읽기 전용] 피해 계산 불변
 			if rt.hits % 3 == 1 then CH.flash("cannon") end
 		end
+		if not opts.isBoss and opts.enemyKind ~= "fort" and phase == "duel" then
+			-- Local handling response from actual simulated whole-hull loss; never
+			-- invent a particular rudder hit, modify HP again, or submit a new key.
+			local ship = if toPlayer then me else foe
+			NavalFeel.hullHit(if toPlayer then rt.feel.player else rt.feel.opponent, os.clock(),
+				before, if toPlayer then meHp else foeHp, not ship.fx.rowed)
+		end
 		dmgPop(toPlayer, math.max(1, math.floor(amount + 0.5)))
-		Sfx.play(if toPlayer then "sfx_hit" else "sfx_naval_hull_hit", 0.7, 0.9 + math.random() * 0.2, "sfx_hit")
+		if toPlayer and directEnemyVolley then
+			NavalFeel.cancelCounter(rt.feel)
+			-- The enemy shot already shows a water burst at the warning point.
+			-- Only this confirmed, unguarded hit reacts on the player's hull.
+			local right = Vector3.new(-math.sin(me.theta), 0, math.cos(me.theta))
+			local side = if right:Dot(foe.pos - me.pos) >= 0 then 1 else -1
+			local sideHit = ORIGIN + me.pos + Vector3.new(0, 5, 0) + right * side * math.min(6, me.length * 0.16)
+			me.impactAt, me.impactSide = os.clock(), -side
+			me.impactPower = math.clamp((before - meHp) * 1.45, 0.11, 0.28)
+			FX.splinters(sideHit, if MOBILE_VFX then 5 else 9)
+			Sfx.play("sfx_naval_hull_hit", 0.74, 0.92, "sfx_hit")
+		elseif toPlayer or opts.isBoss or opts.enemyKind == "fort" then
+			Sfx.play(if toPlayer then "sfx_hit" else "sfx_naval_hull_hit", 0.7, 0.9 + math.random() * 0.2, "sfx_hit")
+		end -- ordinary allied hits already play their hull sound in shoot()
 		if rt.foeHull <= 0 then
 			rt.foeHull = 0
 			rtFinish("a", "sunk")
@@ -6929,13 +8407,14 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		end
 	end
 	local function rtBoard()
-		navalSay("duty_melee", "대열을 유지하고 돌격!", os.clock(), "melee")
 		local fa = table.clone(opts.sim.me)
 		fa.hull, fa.crew = math.max(1, rt.meHull), math.max(1, math.floor(rt.meCrew))
 		local fb = table.clone(opts.sim.foe)
 		fb.hull, fb.crew = math.max(1, rt.foeHull), math.max(1, math.floor(rt.foeCrew))
 		local seed = math.random(1, 2000000000)
 		local r2 = Combat.board(fa, fb, seed)
+		me.supportCue("melee")
+		navalSay("duty_melee", "동료가 접현전을 지원했어요.", os.clock(), "melee")
 		local board = { seed = seed, meCrew = fa.crew, foeCrew = fb.crew }
 		rt.meCrew, rt.foeCrew = r2.a.crew, r2.b.crew
 		if r2.winner == "a" then
@@ -6946,25 +8425,71 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		rtFinish(r2.winner, r2.reason, board, r2.log)
 	end
 
+	-- Bounds use the two visible combat hulls; the server claim and hits never see this state.
+	FX.hullContact = {held = 0, latched = false, lastBeat = -math.huge}
+	function FX.stepHullContact(dt, now)
+		FX.hullContact.ready = false
+		if not rt or rt.ended or opts.enemyKind == "fort" or not me.beam or not foe.beam
+			or (opts.isBoss and opts.bossId ~= "ghost_ship") then return end
+		local touch = if now >= (foe.bossDiveUntil or 0) and now >= (foe.bossPhaseUntil or 0)
+			then NavalHullContact.sample(me.pos.X, me.pos.Z, me.theta, me.length, me.beam,
+				foe.pos.X, foe.pos.Z, foe.theta, foe.length, foe.beam) else nil
+		local beat, ready = NavalHullContact.step(FX.hullContact, touch, (foe.pos - me.pos).Magnitude, dt, now)
+		FX.hullContact.ready = ready
+		if not touch then return end
+		local correction = NavalHullContact.separation(touch, dt)
+		if correction > 0 then
+			local shift = Vector3.new(touch.nx, 0, touch.nz) * (correction * 0.5)
+			me.pos -= shift
+			foe.pos += shift
+		end
+		if not beat then return end
+		local reduced = game:GetService("GuiService").ReducedMotionEnabled
+		local point = ORIGIN + Vector3.new(touch.x, 0.35, touch.z)
+		-- Keep the old ram/creak cue, once; no damage, blast, or camera shake.
+		Sfx.play("sfx_naval_ram", 0.52, 0.96, "sfx_creak")
+		if reduced then
+			FX.shockRing(point, Color3.fromRGB(232, 244, 244), 7, 0.28)
+			return
+		end
+		local mSide = if -math.sin(me.theta) * touch.nx + math.cos(me.theta) * touch.nz >= 0 then -1 else 1
+		local fSide = if -math.sin(foe.theta) * -touch.nx + math.cos(foe.theta) * -touch.nz >= 0 then -1 else 1
+		me.impactAt, me.impactSide, me.impactPower = now, mSide, 0.10
+		foe.impactAt, foe.impactSide, foe.impactPower = now, fSide, 0.10
+		FX.burst(point, Vector3.new(-touch.nz, 0.45, touch.nx), {
+			{ tex = "spark", c0 = Color3.fromRGB(248, 255, 255), c1 = Color3.fromRGB(166, 215, 232),
+				s0 = 0.8, s1 = 0.06, life = 0.48, v0 = 13, v1 = 22,
+				spread = 145, n = if MOBILE_VFX then 7 else 13, a0 = 0.16,
+				acc = Vector3.new(0, -30, 0), drag = 2 },
+		})
+		FX.shockRing(point, Color3.fromRGB(232, 244, 244), 10, 0.45)
+	end
+
 	table.insert(conns, RunService.Heartbeat:Connect(function()
 		if finished then
 			return
 		end
 		local now = os.clock()
 		local dt = math.min(now - lastT, 0.1)
+		if foe.legendMotion then foe.legendMotion.step(dt) end
 		lastT = now
 
 		if phase == "duel" or phase == "board" then
+			if phase == "board" and FX.boardingPhysical then
+				-- Stay at contact; no interpolation toward a fixed world position.
+				me.speed, foe.speed = 0, 0
+			else
 			-- 우리 배: 방향키로 돌리고 가속 설정만큼 앞으로
 			-- [화면 기준 조타] 카메라가 접현/침몰 시 반대쪽으로 돌아가도 스틱 우측은 화면 우측 선회.
 			local rightTurn = Vector3.new(-math.sin(me.theta), 0, math.cos(me.theta))
 			local turnSign = if rightTurn:Dot(cam.CFrame.RightVector) < -0.05 then -1 else 1
-			me.theta += steerDir * turnSign * (if now < skillUntil.evade then 2.6 else 1.5) * dt * (if now < (me.bossConfusedUntil or 0) then -1 else 1)
+			local meSail, meHelm = NavalFeel.mobility(if rt and not rt.ended and phase == "duel" then rt.feel.player else nil, now)
+			me.theta += steerDir * turnSign * (if now < skillUntil.evade then 2.6 else 1.5) * dt * meHelm * (if now < (me.bossConfusedUntil or 0) then -1 else 1)
 			-- [접현 돌진] 수동 조타 중에는 그 방향 우선. 자동 조타일 때만 실제 적선으로 선수를 향한다.
 			if now < skillUntil.dash and phase == "duel" and steerDir == 0 then
 				local approach = foe.pos - me.pos
 				if approach.Magnitude > 15 then
-					steerToward(me, math.atan2(approach.Z, approach.X), dt, 2.6)
+					steerToward(me, math.atan2(approach.Z, approach.X), dt, 2.6 * meHelm)
 				end
 			end
 			-- 조종 보조: 스틱을 놓고 있으면 적선에 옆면(포 방향)을 자동으로 맞춘다
@@ -6976,45 +8501,20 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					local function gap(t)
 						return math.abs((t - me.theta + math.pi) % (math.pi * 2) - math.pi)
 					end
-					steerToward(me, if gap(a1) < gap(a2) then a1 else a2, dt, 0.8)
+					steerToward(me, if gap(a1) < gap(a2) then a1 else a2, dt, 0.8 * meHelm)
 				end
 			end
 			local wf = windFactor(me.theta)
-			if phase == "duel" and not opts.cardOnly and not finished then
-				local dist = (foe.pos - me.pos).Magnitude
-				if RT and (stickThrottle or throttle) > 0 then
-					navalSay("duty_helm", "바람을 타고 돌파하겠소!", now, "speed")
-				end
-				if meHp < 0.35 then
-					navalSay("hull", "선체가 위험해요! 회피 기동으로 빠지거나 적선과 거리를 벌려요.", now)
-				elseif foeHp < 0.25 then
-					navalSay("finish", "적이 거의 무너졌어요. 포격을 이어가요!", now)
-				elseif dist > cannon.range * 1.15 then
-					navalSay("range", "적이 사거리 밖이에요. 가까이 붙어요 (스틱을 위로).", now)
-				elseif wf < 0.88 then
-					navalSay("wind", "맞바람이에요. 바람을 등지게 뱃머리를 돌리면 빨라져요.", now)
-				elseif SKILLS[2].id == "dash" and dist < 135 and now >= skillReady.dash then
-					navalSay("dash", "접현 특화선이에요. 돌진(E)으로 선수를 적에게 맞추고 가까이 붙어요.", now)
-				elseif SKILLS[2].id == "guard" and meHp < 0.75 and dist < 110 and now >= skillReady.guard then
-					navalSay("guard", "방어 특화선이에요. 적 포탄이 닿기 직전 격벽(E)으로 선체를 지켜요.", now)
-				elseif SKILLS[2].id == "rapid" and dist < cannon.range and now >= skillReady.rapid then
-					navalSay("rapid", "포격 특화선이에요. 선측을 맞추고 일제사격(E)으로 포문을 열어요.", now)
-				elseif SKILLS[2].id == "evade" and dist < 95 and now >= skillReady.evade then
-					navalSay("evade", "기동 특화선이에요. 회피(E)로 포탄 낙하 지점을 벗어나요.", now)
-				elseif dist < cannon.range and now >= skillReady.fire then
-					navalSay("fire", "사거리 안이에요. 선측을 맞춰 포 사격(Q)을 쓰면 좋아요.", now)
-				elseif dist < 60 then
-					navalSay("close", "너무 가까워요. 옆면을 맞춰 일제 사격하거나 거리를 벌려요.", now)
-				end
-			end
-			me.speed = myTop * (stickThrottle or throttle) * wf *
+			me.speed = myTop * (stickThrottle or throttle) * wf * meSail *
 				(if now < skillUntil.dash then 2.0 elseif now < skillUntil.evade then 1.3 else 1)
-			sailLabel.Text = if battleViewport.X < 480 then (if wf > 1.12 then "순풍" elseif wf < 0.88 then "맞바람" else "옆바람")
-				else (if wf > 1.12 then "⛵ 순풍 — 속도 증가" elseif wf < 0.88 then "⛵ 맞바람 — 속도 감소" else "⛵ 옆바람")
-			sailLabel.TextColor3 = if wf > 1.12 then Color3.fromRGB(130, 235, 150) elseif wf < 0.88 then Color3.fromRGB(240, 150, 130) else Color3.fromRGB(150, 220, 255)
 			if now < (me.bossSlowUntil or 0) then me.speed *= 0.65 end
 			if cardBusy then me.speed = 0 end
+			if now < (FX.arenaSlowUntil or 0) then me.speed *= 0.62 end
 			me.pos += forward(me.theta) * me.speed * dt
+			if RT and phase == "duel" and me.speed > 0 and dt > 0 then
+				me.supportCue("speed")
+				navalSay("duty_helm", "돛을 조정해 속도가 올랐어요.", now, "speed")
+			end
 			if rt and not rt.ended and now < (me.bossPullUntil or 0) then
 				local pull = foe.pos - me.pos
 				if pull.Magnitude > 40 then me.pos += pull.Unit * math.min(8 * dt, pull.Magnitude - 40) end
@@ -7047,15 +8547,14 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			local bearing = math.atan2(toMe.Z, toMe.X)
 			local preferred = if opts.enemyKind == "pirate" then 66 elseif opts.enemyKind == "smuggler" then 108 elseif opts.enemyKind == "supply" then 96 elseif opts.enemyKind == "warship" then 112 else 88
 			local want = bearing + (if dist > preferred then 0.15 elseif dist < preferred - 36 then -1.9 else 1.45)
-			if opts.enemyKind ~= "fort" then steerToward(foe, want, dt, 1.1) end
+			local foeSail, foeHelm = NavalFeel.mobility(if rt and not rt.ended and phase == "duel" then rt.feel.opponent else nil, now)
+			if opts.enemyKind ~= "fort" then steerToward(foe, want, dt, 1.1 * foeHelm) end
 			local speedScale = if opts.enemyKind and opts.sim and opts.sim.foe then opts.sim.foe.speed / 7 else 1
-			foe.speed = (if dist > preferred then 17 else 11) * speedScale * windFactor(foe.theta)
+			foe.speed = (if dist > preferred then 17 else 11) * speedScale * windFactor(foe.theta) * foeSail
 			if cardBusy or opts.enemyKind == "fort" or now < (foe.bossDiveUntil or 0) then foe.speed = 0 end
 			foe.pos += forward(foe.theta) * foe.speed * dt
-			if phase == "board" and not (rt and rt.sunk) then
-				-- 접현: 서로 가까이 붙는다
-				foe.pos = foe.pos:Lerp(me.pos + Vector3.new(0, 0, -16), dt * 1.6)
 			end
+			if phase == "duel" then FX.stepHullContact(dt, now) end
 			-- 함선이 파도를 가르는 목재·돛천 소리: 5~9초에 한 번만 재생한다.
 			if now >= nextHullSound then
 				nextHullSound = now + 5 + math.random() * 4
@@ -7103,7 +8602,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					end
 				else
 					fleeProgress = math.max(0, fleeProgress - dt * 2)
-					if fleeProgress == 0 and hint.Text:sub(1, 3) == "도주" then
+					if fleeProgress == 0 and hint.Text:sub(1, #"도주 중...") == "도주 중..." then
 						hint.Text = ""
 					end
 				end
@@ -7165,6 +8664,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 						local allyGuns = math.max(0, opts.sim.me.cannons - (shipDef and shipDef.cannons or opts.sim.me.cannons) - shareLeft)
 						base *= 1 - allyGuns / math.max(1, opts.sim.me.cannons)
 						rt.shots += 1
+						local counterShot = NavalFeel.armCounterShot(rt.feel, now)
 						-- 대형 포격선은 포문 수에 맞춰 추가 포탄 궤적 한 발만 표현한다. 피해 판정은 마지막 포탄 1회 그대로.
 						local volley = if now < skillUntil.rapid then (if shipDef and shipDef.cannons >= 14 and not MOBILE_VFX then 4 else 3) else 2
 						for k = 0, volley - 1 do
@@ -7177,8 +8677,16 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 									shoot(me.pos, lead, function()
 										shake = 1.2
 										rt.hits += 1
-										navalSay("duty_gunner", "조준 완료, 명중이다!", os.clock(), "cannon")
+										local counterHit = base * acc > 0 and NavalFeel.confirmCounterHit(rt.feel, counterShot)
+										if base * acc > 0 then
+											me.supportCue("cannon")
+											navalSay("duty_gunner", "지원한 포격이 명중했어요.", os.clock(), "cannon")
+										end
 										rtDamage(false, base * acc)
+										-- Show the actual hit after the ordinary hit-streak cue.
+										if counterHit and not finished then
+											popText("회피 후 반격 명중!", Color3.fromRGB(166, 243, 208))
+										end
 									end, cannon, function()
 										return not rt.ended and os.clock() >= (foe.bossDiveUntil or 0) and os.clock() >= (foe.bossPhaseUntil or 0) and (foe.pos - lead).Magnitude < 26
 									end)
@@ -7196,13 +8704,19 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 							conns[volleyTimer] = volleyTimer
 						end
 					end
-					if now - rt.start > 9 and hint.Text:sub(1, 3) == "배의 " then
+					if now - rt.start > 9 and hint.Text:sub(1, #"배의 ") == "배의 " then
 						hint.Text = "" -- 처음 안내는 잠깐만 보여 준다
 					end
-					if inRange and side <= 0.5 and (hint.Text == "" or hint.Text:sub(1, 1) == "⚓") then
-						hint.Text = "⚓ 배의 옆면을 적선 쪽으로 돌리세요!"
-					elseif hint.Text:sub(1, 1) == "⚓" then
-						hint.Text = ""
+					local cue = NavalFeel.cue(rt.feel, now)
+					if cue and fleeProgress <= 0 then
+						if hint.Text ~= cue then hint.Text = cue end
+					elseif fleeProgress <= 0 then
+						if NavalFeel.isCue(hint.Text) then hint.Text = "" end
+						if inRange and side <= 0.5 and (hint.Text == "" or hint.Text == "⚓ 배의 옆면을 적선 쪽으로 돌리세요!") then
+							hint.Text = "⚓ 배의 옆면을 적선 쪽으로 돌리세요!"
+						elseif hint.Text == "⚓ 배의 옆면을 적선 쪽으로 돌리세요!" then
+							hint.Text = ""
+						end
 					end
 					-- 적의 포격: 낙하 지점에 붉은 원이 뜨고, 그 안에 있으면 맞는다
 					if d < 105 and now >= nextFoeFire then
@@ -7241,7 +8755,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 							end
 							if hit then
 								shake = 1.6
-								rtDamage(true, foeBase)
+								rtDamage(true, foeBase, not pattern)
 								if pattern and not rt.ended and os.clock() >= skillUntil.guard then
 									local hitAt = os.clock()
 									if opts.bossId == "kraken" and attackPhase == 3 then
@@ -7261,13 +8775,18 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 						end, pattern and pattern.radius)
 						shoot(foe.pos, ringC, nil)
 					end
-					-- 맞닿아 있으면 접현, 너무 오래 끌면 서로 물러난다
-					if d < 30 and now >= (foe.bossDiveUntil or 0) and now >= (foe.bossPhaseUntil or 0) then
-						rt.contact += dt
-					else
-						rt.contact = math.max(0, rt.contact - dt)
+					-- Preserve the special non-ship encounters; ordinary ships must actually come alongside.
+					local specialBoard = opts.isBoss and opts.bossId ~= "ghost_ship"
+					if specialBoard then
+						if d < 30 and now >= (foe.bossDiveUntil or 0) and now >= (foe.bossPhaseUntil or 0) then
+							rt.contact += dt
+						else
+							rt.contact = math.max(0, rt.contact - dt)
+						end
 					end
-					if rt.contact >= 1.2 and opts.enemyKind ~= "fort" then
+					local physicalBoard = not specialBoard and FX.hullContact.ready
+					if not rt.ended and opts.enemyKind ~= "fort" and (physicalBoard or specialBoard and rt.contact >= 1.2) then
+						FX.boardingPhysical = physicalBoard == true
 						rtBoard()
 					elseif now - rt.start > 200 then
 						rtFinish("draw", "stalemate")
@@ -7331,11 +8850,13 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 						end
 						for _, segment in rangeRing.segments do segment.Transparency = 1 end
 					end
-					subtitle.Text = "사정거리 안! 카드 대결 시작!"
-					shake = 1.6
-					Sfx.play("sfx_horn")
-					Sfx.play("sfx_naval_ram", 0.5, 1.05, "sfx_creak")
-					local boardingTimer = task.delay(1.0, function()
+					if not opts.cardOnly then
+						subtitle.Text = "사정거리 안! 카드 대결 시작!"
+						shake = 1.6
+						Sfx.play("sfx_horn")
+						Sfx.play("sfx_naval_ram", 0.5, 1.05, "sfx_creak")
+					end
+					local boardingTimer = task.delay(if opts.cardOnly then 0 else 1.0, function()
 						conns[coroutine.running()] = nil
 						if finished or not gui.Parent or not folder.Parent then return end
 						startBoarding(opts.card, function(m, acts)
@@ -7343,7 +8864,10 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 							local okCards, res, rewardId = true, nil, nil
 							if opts.onCards then
 								okCards, res, rewardId = pcall(opts.onCards, acts) -- 서버 호출이 실패해도 장면이 멈추지 않게
-								if not okCards then res = nil end
+								if not okCards then
+									-- 연습전은 서버 판정이 없으면 현지 화면의 승리를 확정하지 않는다.
+									res = if opts.cardOnly and type(opts.card) == "table" and opts.card.book and opts.card.book.practice then "unverified" else nil
+								end
 							end
 							-- 서버 결과는 그대로 처리하되 종료된 장면에는 다시 접근하지 않는다.
 							if finished or not gui.Parent or not folder.Parent then return end
@@ -7357,6 +8881,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 								result.BorderSizePixel = 0
 								result.Active = true
 								result.Parent = gui
+								gui.Enabled = true
 								local sea = Instance.new("ImageLabel")
 								sea.BackgroundTransparency = 1
 								sea.Size = UDim2.fromScale(1, 1)
@@ -7365,7 +8890,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 								sea.Image = if seaId then "rbxassetid://" .. tostring(seaId) else ""
 								sea.Parent = result
 
-								local verdict = if w == "a" then (if korean then "승리" else "Victory")
+								local verdict = if w == "unverified" then (if korean then "결과 확인 실패" else "Result not verified")
+									elseif w == "a" then (if korean then "승리" else "Victory")
 									elseif w == "b" and m.winner ~= "draw" then (if korean then "패배" else "Defeat")
 									else (if korean then "무승부" else "Draw")
 								local title = label(result, verdict, 36)
@@ -7375,10 +8901,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 								for i, side in { "me", "foe" } do
 									local x = if i == 1 then 0.33 else 0.67
 									local leader = m.leader[side]
-									local artKey = NEW_LEADER_ART[leader]
-									local fallback = LEADER_FACE[leader]
-									local artId = (artKey and AssetIds[artKey]) or AssetIds["CardArt/leader_" .. leader]
-										or (fallback and AssetIds[fallback])
+									local artId = AssetIds[NavalBattle.leaderArtworkKey(leader)]
 									local portrait = Instance.new("ImageLabel")
 									portrait.AnchorPoint = Vector2.new(0.5, 0)
 									portrait.Position = UDim2.fromScale(x, 0.24)
@@ -7396,6 +8919,13 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 									score.Size = UDim2.fromScale(0.31, 0.09)
 									score.TextScaled = true
 								end
+								if w == "unverified" then
+									local notice = label(result, if korean then "서버 응답을 확인하지 못했어요. 상자 장부를 확인하거나 다시 연습해 주세요."
+										else "No server confirmation. Check your chest ledger or try again.", 14)
+									notice.Name = "CardBattleSettlementNotice"
+									notice.Position, notice.Size = UDim2.fromScale(0.10, 0.775), UDim2.fromScale(0.80, 0.045)
+									notice.TextScaled = true
+								end
 								local rewardCard = if type(rewardId) == "string" then BC.Units[rewardId] or BC.Specials[rewardId] else nil
 								if rewardCard and w == "a" then
 									local reveal = Instance.new("ImageButton")
@@ -7406,7 +8936,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 									reveal.BackgroundColor3 = Color3.fromRGB(24, 48, 72)
 									reveal.BorderSizePixel = 0
 									reveal.ScaleType = Enum.ScaleType.Fit
-									local back = AssetIds["CardArt/battle_card_back"]
+									local back = AssetIds["CardArt/ui_card_back_decks"] or AssetIds["CardArt/battle_card_back"]
 									reveal.Image = if back then "rbxassetid://" .. tostring(back) else ""
 									reveal.Parent = result
 									local caption = label(result, if korean then "보상 카드 뒤집기" else "Reveal Reward Card", 14)
@@ -7416,13 +8946,17 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 									caption.TextScaled = true
 									caption.TextWrapped = true
 									reveal.Activated:Once(function()
-										local artId = AssetIds[cardArtworkKey(rewardCard)]
-										reveal.Image = if artId then "rbxassetid://" .. tostring(artId) else ""
-										caption.Text = if korean then rewardCard.name else rewardCard.nameEn or rewardCard.name
+										-- 보상 앞면에는 지급된 카드 자신의 등록 원화만 사용한다.
+										local art = CardArt[rewardId]
+										local name = if korean then rewardCard.name else rewardCard.nameEn or rewardCard.name
+										reveal.Image = if art then art.image else ""
+										caption.Text = if art then name else name .. (if korean then " · 원화 준비 중" else " · Artwork pending")
 										Sfx.play("sfx_card_deal", 0.6, 1, "sfx_book_turn")
 									end)
 								end
-								for i, caption in { if korean then "작전실로" else "Operations Room", if korean then "다시 출항" else "Sail Again" } do
+								local retryCaption = if w == "unverified" then (if korean then "다시 연습" else "Practice Again")
+									else (if korean then "다시 출항" else "Sail Again")
+								for i, caption in { if korean then "작전실로" else "Operations Room", retryCaption } do
 									local replay = i == 2
 									local action = Instance.new("TextButton")
 									action.Position = UDim2.fromScale(if replay then 0.52 else 0.18, 0.82)
@@ -7456,7 +8990,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 							phase = "board"
 							subtitle.Text = if w == "a" then "적선이 항복하고 가라앉는다!" elseif w == "b" then "우리 배가 무너진다..." else "서로 물러났다."
 						end, function(side, card)
-							crewAct(side, card)
+							if not opts.cardOnly then crewAct(side, card) end
 						end)
 					end)
 					conns[boardingTimer] = boardingTimer
@@ -7465,12 +8999,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					phase = "board"
 					boardStart = now
 					hint.Text = ""
-					subtitle.Text = "두 배가 접현했다! 백병전!"
-					shake = 2.2
-					Sfx.play("sfx_horn")
-					Sfx.play("sfx_naval_ram", 0.68, 0.96, "sfx_creak")
-					Sfx.play("sfx_boarding_slash", 0.46, 1)
-					FX.boarding()
+					-- The replay consumes the original result, never faking a hull hit at a distance.
+					subtitle.Text = if opts.reason == "boarded" or #meleeQueue > 0 then "전투 기록 · 이어진 백병전" else ""
 				end
 			else
 				-- 백병전: 남은 기록을 차례로 보여 준다
@@ -7790,6 +9320,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					alpha = if readyArc then 0.25 else 0.9
 				end
 				if seg.Color ~= tint then seg.Color = tint end
+				-- 비조준 영역은 숨기고 실제 선측과 적 방향만 절제된 밝기로 남긴다.
+				alpha = if not sideArc and not onEnemy then 1 else math.max(alpha, 0.48)
 				local transparency = if opts.cardOnly then 1 else 1 - rangeRing.fade * (1 - alpha)
 				if seg.Transparency ~= transparency then seg.Transparency = transparency end
 			end
@@ -7803,7 +9335,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				local edgePosition = rangeRing.segments[1].CFrame:PointToObjectSpace(rim)
 				if radar.origin.Position ~= originPosition then radar.origin.Position = originPosition end
 				if radar.edge.Position ~= edgePosition then radar.edge.Position = edgePosition end
-				local enabled = not opts.cardOnly and not broadsideReady and rangeRing.fade > 0.08 and phase == "duel"
+				local enabled = not opts.cardOnly and not broadsideReady and inRange and rangeRing.fade > 0.08 and phase == "duel"
 				if radar.beam.Enabled ~= enabled then radar.beam.Enabled = enabled end
 				local ready = inRange and aligned
 				if radar.ready ~= ready then
@@ -7822,7 +9354,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				tactic.Text, lastTacticText = messageText, messageText
 			end
 			if tone ~= lastTacticColor then
-				tactic.TextColor3, tacticStroke.Color = tone, tone
+				tactic.TextColor3 = tone
 				lastTacticColor = tone
 			end
 			local aim = phase == "duel" and not opts.card and dd < cannon.range * 1.25
@@ -7960,6 +9492,23 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			local active = now < skillUntil[sk.id]
 			local ready = left <= 0
 			local ratio = math.clamp(left / math.max(sk.cd, 0.1), 0, 1)
+			if not opts.cardOnly then
+				local inset = 4
+				if phase ~= "duel" or opts.card then NavalBattle.ButtonFx.state(b, "locked", "사용 불가", nil, inset)
+				elseif active then NavalBattle.ButtonFx.state(b, "active", "사용 중", nil, inset)
+				elseif not ready then NavalBattle.ButtonFx.state(b, "cooldown", "재사용 대기", 1 - ratio, inset)
+				elseif sk.id == "fire" then
+					local target = foe.pos - me.pos
+					local heading = Vector3.new(math.cos(me.theta), 0, math.sin(me.theta))
+					if target.Magnitude >= cannon.range or target.Magnitude < 0.1 then
+						NavalBattle.ButtonFx.state(b, "locked", "거리 밖", nil, inset)
+					elseif now < nextMeFire then
+						NavalBattle.ButtonFx.state(b, "cooldown", "장전 중", math.clamp((nextMeFire - now) / math.max(0.01, cannon.cd * (if now < skillUntil.rapid then 0.4 else 1)), 0, 1), inset)
+					elseif math.abs(heading:Cross(target.Unit).Y) <= 0.5 then
+						NavalBattle.ButtonFx.state(b, "locked", "선측 맞추기", nil, inset)
+					else NavalBattle.ButtonFx.state(b, "ready", "포격 가능", nil, inset) end
+				else NavalBattle.ButtonFx.state(b, "ready", "사용 가능", nil, inset) end
+			end
 			local art = b:FindFirstChild("NavalButtonArtwork")
 			local shade = b:FindFirstChild("NavalCooldownShade")
 			if shade then
@@ -7970,17 +9519,11 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				if shade.BackgroundTransparency ~= transparency then shade.BackgroundTransparency = transparency end
 			end
 			-- [한글 선명도] 초 숫자·그림자 제거. 아이콘은 어두운 상태에서 점점 원래 색으로 복귀한다.
-			if b.Text ~= sk.text then b.Text = sk.text end
 			local buttonColor = sk.col:Lerp(Color3.fromRGB(49, 59, 75), ratio)
 			if b.BackgroundColor3 ~= buttonColor then b.BackgroundColor3 = buttonColor end
 			if art and art:IsA("ImageLabel") then
 				local transparency = if ready then 0 else ratio * 0.28
 				if art.ImageTransparency ~= transparency then art.ImageTransparency = transparency end
-				local caption = b:FindFirstChild("NavalButtonCaption")
-				if caption and caption:IsA("TextLabel") then
-					if caption.Text ~= sk.text then caption.Text = sk.text end
-					if caption.TextStrokeTransparency ~= 1 then caption.TextStrokeTransparency = 1 end
-				end
 			end
 			if not ready then
 				if not b:GetAttribute("NavalWasCooling") then b:SetAttribute("NavalWasCooling", true) end
@@ -7991,40 +9534,21 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					local okFx, ButtonFx = pcall(function() return require(script.Parent:FindFirstChild("BattleButtonFx")) end)
 					if okFx and ButtonFx then ButtonFx.ready(b) end
 				end
-				-- [해상 쿨타임 준비광] 지상과 동일하게 준비 완료 순간 한 바퀴 회전 후 사라진다.
-				local halo = b:FindFirstChild("NavalButtonHalo")
-				local lightRim = halo and halo:FindFirstChildOfClass("UIStroke")
-				local sweep = lightRim and lightRim:FindFirstChildOfClass("UIGradient")
-				if halo and lightRim and sweep then
-					halo.Size = UDim2.fromScale(0.80, 0.80) -- [해상·지상 통일] 아이콘 안쪽에서만
-					lightRim.Transparency = 0.03
-					sweep.Rotation = 0
-					TweenService:Create(halo, TweenInfo.new(0.47, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-						{ Size = UDim2.fromScale(0.94, 0.94) }):Play()
-					TweenService:Create(sweep, TweenInfo.new(0.47, Enum.EasingStyle.Linear),
-						{ Rotation = 360 }):Play()
-					TweenService:Create(lightRim, TweenInfo.new(0.47, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-						{ Transparency = 1 }):Play()
-				end
-                local readyScale = b:FindFirstChild("NavalReadyScale")
-                if readyScale and readyScale:IsA("UIScale") then
-                    readyScale.Scale = 1.12
-                    game:GetService("TweenService"):Create(readyScale, TweenInfo.new(0.42, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
-                end
 			end
 			local interactable = ready and phase == "duel" and not opts.cardOnly and not opts.card
 			if b.Interactable ~= interactable then b.Interactable = interactable end
 			if b.Active ~= interactable then b.Active = interactable end
 			if b.AutoButtonColor ~= interactable then b.AutoButtonColor = interactable end
 			local rim = b:FindFirstChildOfClass("UIStroke")
-			local pulse = if rim then math.clamp(((b:GetAttribute("NavalReadyPulseUntil") or 0) - now) / 0.55, 0, 1) else 0
+			-- Readiness is an icon effect even when the separate outer ring is removed.
+			local pulse = math.clamp(((b:GetAttribute("NavalReadyPulseUntil") or 0) - now) / 0.55, 0, 1)
 			-- [준비광] 기본색과 준비광을 합성한 최종색만 기록한다.
 			if art and art:IsA("ImageLabel") then
 				local color = Color3.fromRGB(255, 255, 255):Lerp(Color3.fromRGB(84, 96, 110), ratio)
 				if pulse > 0 then color = color:Lerp(Color3.fromRGB(255, 232, 143), pulse * 0.9) end
 				if art.ImageColor3 ~= color then art.ImageColor3 = color end
 			end
-			if rim then
+			if rim and rim.Enabled then
 				local baseColor = if active then Color3.fromRGB(255, 234, 148)
 					elseif ready then Color3.fromRGB(190, 244, 198) else Color3.fromRGB(96, 108, 123)
 				local color = baseColor:Lerp(Color3.fromRGB(255, 248, 164), pulse)
@@ -8055,26 +9579,47 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			end
 		end
 
-		do -- 카메라 임시 지역 변수는 이 블록에서만 유지한다.
+		if not opts.cardOnly then -- 카드 전용 화면은 월드 카메라를 변경하지 않는다.
 			-- [접현 시네마] 포격 중에는 2척을 넓게, 백병전 중에는 갑판 높이로 부드럽게 줌인한다.
 			-- 카드판과 침몰 연출은 종전 카메라 흐름을 유지한다. 화면 효과로만 쓰인다.
 			shake = math.max(0, shake - 3.6 * dt)
+			shake = math.min(shake, MobileUI.BattleShakeMax)
 			local killZoom = if sinkStart then -math.clamp((now - sinkStart) / 1.4, 0, 1) * 8 else 0
 			kick *= 0.86 ^ (dt * 60)
-			local boardingView = phase == "board" and not cardBusy and not opts.cardOnly and not (rt and rt.sunk) and not sinkStart
+			local boardingView = phase == "board" and FX.boardingPhysical and not cardBusy and not sinkStart
+				and not game:GetService("GuiService").ReducedMotionEnabled
 			FX.boardZoom += ((if boardingView then 1 else 0) - FX.boardZoom) * (1 - math.exp(-dt * 4.2))
-			-- [입체 해전 카메라] 비전투 카드판은 유지하고 해전만 선체 크기·거리감이 읽히는 화각으로 좁힌다.
-			local cameraFov = (if opts.cardOnly then (if MOBILE_VFX then 73 else 75) else (if MOBILE_VFX then 69 else 71)) - kick * 0.6 + math.min(shake, 2.5) * 2 + (me.speed / myTop) * 5 + killZoom - FX.boardZoom * (17 + math.clamp(me.fx.stage or 2, 1, 6) * 0.6)
-			local f = forward(me.theta)
-			local sep = (foe.pos - me.pos)
-			local dist = sep.Magnitude
-			local focus = ORIGIN + me.pos + sep * 0.5 + Vector3.new(0, 4, 0)
-			-- [선박 3D 실루엣] 비스듬한 측면에서 선수·돛·함포가 동시에 보이도록 좌우 시차를 준다.
-			local side = Vector3.new(-f.Z, 0, f.X)
-			local cameraDistance = (if MOBILE_VFX then 133 else 145) + dist * (if MOBILE_VFX then 0.47 else 0.49)
-			local camPos = ORIGIN + me.pos - f * cameraDistance
-				+ (if opts.cardOnly then Vector3.zero else side * math.min(25, 13 + dist * 0.055))
-				+ Vector3.new(0, math.min(72, 51 + dist * 0.09), 0)
+			-- Keep impact on the hull in live combat instead of jumping the camera.
+			-- Non-interactive replay, boarding and the end shot keep their old framing.
+			local liveDuel = RT and phase == "duel"
+			local reduced = (liveDuel or FX.boardingPhysical == true) and GuiService.ReducedMotionEnabled
+			local cx, cy, fovPulse
+			if liveDuel or reduced then
+				cx, cy, fovPulse = NavalFeel.camera(now, shake, kick, reduced)
+			else
+				cx, cy, fovPulse = (math.random() - 0.5) * shake, (math.random() - 0.5) * shake,
+					-kick * 0.6 + math.min(shake, 2.5) * 2
+			end
+			local cameraFov = (if opts.cardOnly then (if MOBILE_VFX then 73 else 75) else (if MOBILE_VFX then 69 else 71)) + fovPulse + (if reduced then 0 else (me.speed / myTop) * 5) + killZoom - FX.boardZoom * (17 + math.clamp(me.fx.stage or 2, 1, 6) * 0.6)
+			local sep = foe.pos - me.pos
+			local heading = forward(me.theta)
+			local camPos, focus = navalFollowView(me, foe, heading)
+			local manualView = phase == "duel" and not cardBusy and not sinkStart and FX.boardZoom <= 0.01 and workspace.CurrentCamera == cam
+			if cameraView.button and cameraView.button.Visible ~= manualView then
+				cameraView.button.Visible = manualView
+			end
+			local firstFrame
+			if manualView and cameraView.mode == "first" then
+				firstFrame = navalDeckFrame(folder, me.model, cameraView.deckEye, heading)
+				if not firstFrame then
+					cameraView.mode = "third"
+					cameraView.sync()
+				end
+			end
+			if manualView and cameraView.mode == "far" then
+				-- Widen distance and height, preserving the original horizontal camera bearing for steering.
+				camPos = focus + (camPos - focus) * 1.29 + Vector3.new(0, 14, 0)
+			end
 			if cardBusy then
 				local mid = (me.pos + foe.pos) / 2
 				local perp = Vector3.new(-sep.Z, 0, sep.X)
@@ -8115,7 +9660,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			-- [카메라 화각] 종전 시네마까지 확정한 최종 화각만 한 번 기록한다.
 			if cam.FieldOfView ~= cameraFov then cam.FieldOfView = cameraFov end
 			-- [수면 시점] 수평선은 안정적으로 유지하고 근거리 카메라에만 작은 물결 시차를 적용한다.
-			if not opts.cardOnly and not cardBusy and phase == "duel" then
+			if not opts.cardOnly and not cardBusy and phase == "duel" and not reduced then
 				local mood = folder:GetAttribute("NavalWeatherMode")
 				local cameraSwell = if mood == "storm" then 0.65 elseif mood == "rain" then 0.38 else 0.20
 				camPos += Vector3.new(0, math.sin(now * 1.15) * cameraSwell, 0)
@@ -8128,8 +9673,10 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			else
 				FX.cam = { pos = camPos, focus = focus }
 			end
-			local cameraFrame = CFrame.lookAt(FX.cam.pos + Vector3.new((math.random() - 0.5) * shake, (math.random() - 0.5) * shake, 0), FX.cam.focus)
+			local followFrame = CFrame.lookAt(FX.cam.pos + Vector3.new(cx, cy, 0), FX.cam.focus)
+			local cameraFrame = firstFrame or followFrame
 			if cam.CFrame ~= cameraFrame then cam.CFrame = cameraFrame end
+			if cameraView.changed then cameraView.lastFrame = cam.CFrame end
 		end
 	end))
 

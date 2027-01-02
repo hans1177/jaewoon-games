@@ -1,0 +1,120 @@
+{
+  "schema": "sea-ledger-waterfowl-source-profiles-v1",
+  "profiles": {
+    "wildduck": {
+      "label": "청둥오리",
+      "source_sha256": "49959b1b8e0401770e2bb0f19b1becae59e10c3f505939044397e5cd15e4b636",
+      "source_blob": "d30b3964c7915865320c3aff3423130c9582640d",
+      "receipt_blob": "9f0cbdb1bec785e8834e72c9df48d049330ebf73",
+      "source_origin": "generated_original",
+      "source_views": [
+        [
+          30,
+          170,
+          832,
+          829
+        ],
+        [
+          1047,
+          22,
+          1283,
+          462
+        ],
+        [
+          785,
+          485,
+          1521,
+          999
+        ]
+      ],
+      "raw_parent": null,
+      "supplement": null
+    },
+    "duck": {
+      "label": "머스코비오리",
+      "source_sha256": "511b24d2bec935bdc99bc3039ee911ad637c3d0eab08b8b0f440b6f6ce1989bc",
+      "source_blob": "fd769544cc336fac43527d90616a0993a44cbcfd",
+      "receipt_blob": "7ffbc3d17c56ddfeaf63dc1e2e43073d0393e870",
+      "source_origin": "generated_original_composite",
+      "source_views": [
+        [
+          56,
+          633,
+          968,
+          1389
+        ],
+        [
+          1298,
+          185,
+          1640,
+          887
+        ],
+        [
+          1212,
+          1211,
+          2297,
+          2036
+        ]
+      ],
+      "raw_parent": {
+        "path": "tools/beasts/ref/duck_side.png",
+        "commit": "d2033d76675afc39439ed466f8d53b53e9224589",
+        "source_pr": 22260,
+        "sha256": "9c514df5dd4bc574f4de4dba5eb220730c5ddb58b095cc4e7e346db18423459c",
+        "git_blob": "a50f6b83567c0f25a92032965ed617fe605f7f4e",
+        "bytes": 578451,
+        "orientation": "right-facing exact raw retained"
+      },
+      "supplement": {
+        "path": "tools/birds/references/duck_front_dorsal_reference.png",
+        "sha256": "b87b13f1b9bcb62de64fc0abab639c168edad518dbfd22acc68d0fcdc4d383ab",
+        "git_blob": "f07b52dc590ff9bf534194aa6e51407637b129b7",
+        "bytes": 1805497,
+        "orientation": "front and top-down wings spread"
+      }
+    },
+    "goose": {
+      "label": "기러기",
+      "source_sha256": "928ecc95bbbdb3584c108782184233934394e235479388a155bd277bbe5ac1e8",
+      "source_blob": "795eb449724957275a70ad5cf7a6ee1aedee9974",
+      "receipt_blob": "5fa07817207e3edc5fa7993a190941598923c9cf",
+      "source_origin": "generated_original_composite",
+      "source_views": [
+        [
+          89,
+          556,
+          929,
+          1468
+        ],
+        [
+          1298,
+          133,
+          1598,
+          886
+        ],
+        [
+          1218,
+          1186,
+          2333,
+          1965
+        ]
+      ],
+      "raw_parent": {
+        "path": "tools/beasts/ref/goose_side.png",
+        "commit": "d2033d76675afc39439ed466f8d53b53e9224589",
+        "source_pr": 22260,
+        "sha256": "3a4d722763502102fd131246d08a44d3455307ec744a54defd2b883d9a853f4f",
+        "git_blob": "ee2460d7c4f5bf02f96c461b6b5161fe7e2be5f6",
+        "bytes": 562511,
+        "orientation": "right-facing exact raw retained"
+      },
+      "supplement": {
+        "path": "tools/birds/references/goose_front_dorsal_reference.png",
+        "sha256": "67daa2fa086198e170d3b4ffce6c45888f881dadb015a37984e4816d8277157c",
+        "git_blob": "0823c024dbd57f0b24c1627b68afe76cbde67f52",
+        "bytes": 1797043,
+        "orientation": "front and top-down wings spread"
+      }
+    }
+  }
+}

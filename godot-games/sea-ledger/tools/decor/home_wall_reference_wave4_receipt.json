@@ -1,0 +1,202 @@
+{
+  "schema": "sea-ledger-home-decor-originals-v1",
+  "platform": "godot",
+  "canonical_route": "scripts/room_view.gd::art (assets/ui/decor/<id>.webp) and _picture",
+  "catalog": "data/homes.json::decor",
+  "source_origin": "generated_original",
+  "generator": "Built-in OpenAI ImageGen; original creative historical-inspired artwork, not a reproduction or attribution to historical real artist.",
+  "source_archive_commit": "ea547976322c67ba95b94b8c258cfd714ccc926a",
+  "source_archive_runtime_import": false,
+  "source_format": "PNG RGBA 1254x1254 exact original",
+  "runtime_format": "512x512 RGBA lossless WebP, centered fit without aspect distortion",
+  "runtime_placements_unchanged": true,
+  "quest_conditions_unchanged": true,
+  "chronology_availability_changed": false,
+  "fallback_unchanged": true,
+  "geometry_produced": false,
+  "native_render_verified": false,
+  "production_activation": false,
+  "visual_approval": false,
+  "records": [
+    {
+      "id": "mp_bacon",
+      "catalog_need": {
+        "quest": "pt_bacon_3"
+      },
+      "spot": "wall",
+      "subject": "Creative representative art for existing quest reward; no exact archival artwork or named historical identity asserted.",
+      "source_path": "tools/decor/references/mp_bacon_reference.png",
+      "source_sha256": "b0f10f709cf56eddc0bea2e03e2b837d5b23db47e2fd753b54a353d98f1ba6cc",
+      "source_git_blob": "e7f109b61b9b4ec59f207f073d0a9c88251f612c",
+      "source_bytes": 3012140,
+      "output_path": "assets/ui/decor/mp_bacon.webp",
+      "output_sha256": "9dcdba8ab324dc773e49f01ce688001d18c3f8602a6b9413ca2bb2b55cc6127b",
+      "output_git_blob": "230d2e9f57ff6f35d615bea6cebbc15ddf07e0a2",
+      "output_bytes": 214332,
+      "source_alpha_bbox": [
+        0,
+        0,
+        1224,
+        1254
+      ],
+      "output_alpha_bbox": [
+        49,
+        44,
+        463,
+        465
+      ],
+      "art_review": "VISUALLY_INSPECTED_SOURCE_ONLY",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "mp_descartes",
+      "catalog_need": {
+        "quest": "pt_descartes_3"
+      },
+      "spot": "wall",
+      "subject": "Creative representative art for existing quest reward; no exact archival artwork or named historical identity asserted.",
+      "source_path": "tools/decor/references/mp_descartes_reference.png",
+      "source_sha256": "b669786e0659a1aafee90105b92fe756c7541548ad3a22ee493a722a9b4e86e6",
+      "source_git_blob": "af7b58684bff6d1a5863a2041d10cb091bc83255",
+      "source_bytes": 3065446,
+      "output_path": "assets/ui/decor/mp_descartes.webp",
+      "output_sha256": "ad205e4c5ad6d081e79697e62e376965a2c4eca048bdbb8f00c4ee1c9e386a59",
+      "output_git_blob": "e63de9b31214a93cbe5f1b90065736fa07fff3d1",
+      "output_bytes": 228232,
+      "source_alpha_bbox": [
+        0,
+        21,
+        1211,
+        1230
+      ],
+      "output_alpha_bbox": [
+        59,
+        44,
+        441,
+        467
+      ],
+      "art_review": "VISUALLY_INSPECTED_SOURCE_ONLY",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "mp_spinoza",
+      "catalog_need": {
+        "quest": "pt_spinoza_3"
+      },
+      "spot": "wall",
+      "subject": "Creative representative art for existing quest reward; no exact archival artwork or named historical identity asserted.",
+      "source_path": "tools/decor/references/mp_spinoza_reference.png",
+      "source_sha256": "c654647cfef3d92615ff27245657784730784082c5568104bb9ac7589558c26e",
+      "source_git_blob": "c06417a12e62c17a03adc820543c58ac7e4c344a",
+      "source_bytes": 3114467,
+      "output_path": "assets/ui/decor/mp_spinoza.webp",
+      "output_sha256": "b29ce241e488a7412ba8201667951440d77ac0ce8780bb0514ef947c1cd34faa",
+      "output_git_blob": "cd5193a7c9e41a912a7cf13e214789b2c2628e46",
+      "output_bytes": 222874,
+      "source_alpha_bbox": [
+        0,
+        0,
+        1240,
+        1254
+      ],
+      "output_alpha_bbox": [
+        46,
+        47,
+        452,
+        466
+      ],
+      "art_review": "VISUALLY_INSPECTED_SOURCE_ONLY",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "mp_campanella",
+      "catalog_need": {
+        "quest": "pt_campanella_3"
+      },
+      "spot": "wall",
+      "subject": "Creative representative art for existing quest reward; no exact archival artwork or named historical identity asserted.",
+      "source_path": "tools/decor/references/mp_campanella_reference.png",
+      "source_sha256": "70862739484f55dda1cc5e2095fec693b15920ebcff86bc4ea346b1c89e44719",
+      "source_git_blob": "9f32c0bc1bf358db250453e73662826abfa2337d",
+      "source_bytes": 4042420,
+      "output_path": "assets/ui/decor/mp_campanella.webp",
+      "output_sha256": "eb4c06e91444e128dbaae6389e3d9e646e5bf0d85443c8685a57ed58462a3595",
+      "output_git_blob": "2e20d1f6d424e9702e2142514ca85146ec6179e8",
+      "output_bytes": 344394,
+      "source_alpha_bbox": [
+        0,
+        13,
+        1242,
+        1241
+      ],
+      "output_alpha_bbox": [
+        48,
+        46,
+        468,
+        465
+      ],
+      "art_review": "VISUALLY_INSPECTED_SOURCE_ONLY",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "mp_wang_yangming",
+      "catalog_need": {
+        "quest": "pt_wang_yangming_3"
+      },
+      "spot": "wall",
+      "subject": "Creative representative art for existing quest reward; no exact archival artwork or named historical identity asserted.",
+      "source_path": "tools/decor/references/mp_wang_yangming_reference.png",
+      "source_sha256": "0db5bf72a650a5527c3265feab16ccb11889a7e715d5130cbce73e0b7baa3c0b",
+      "source_git_blob": "6ef3f3e2c0eabfdee7827172b5e8d38598be1c89",
+      "source_bytes": 2989409,
+      "output_path": "assets/ui/decor/mp_wang_yangming.webp",
+      "output_sha256": "c408577ee2b7045ece39ebcb2acb1214ebea9c21af2c5302c2c49c7b5f0a4815",
+      "output_git_blob": "bad232b599fc0b10cfab3087246ca4782f27a6d7",
+      "output_bytes": 221064,
+      "source_alpha_bbox": [
+        0,
+        0,
+        1252,
+        1254
+      ],
+      "output_alpha_bbox": [
+        53,
+        44,
+        458,
+        463
+      ],
+      "art_review": "VISUALLY_INSPECTED_SOURCE_ONLY",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "mp_yi_hwang",
+      "catalog_need": {
+        "quest": "pt_yi_hwang_3"
+      },
+      "spot": "wall",
+      "subject": "Creative study motifs in exactly ten rectangular image panels; not reproduction of historical diagrams or a historically exact folding screen.",
+      "source_path": "tools/decor/references/mp_yi_hwang_reference.png",
+      "source_sha256": "9085b7f14925da5f5da56123dc40857b41a4573dc6698e201b48ddc5738c5f81",
+      "source_git_blob": "fee3473c06fc3c6b17c6f13e075e5a43c03f87ba",
+      "source_bytes": 3339582,
+      "output_path": "assets/ui/decor/mp_yi_hwang.webp",
+      "output_sha256": "a068b58c4c97d0dcb65255fe6228d27df05bdeb8e5f28a682560fdfc9cf7cb84",
+      "output_git_blob": "b6fc1f81719f1fb7baaca5ada78bf6305352e13e",
+      "output_bytes": 250554,
+      "source_alpha_bbox": [
+        0,
+        0,
+        1225,
+        1254
+      ],
+      "output_alpha_bbox": [
+        57,
+        44,
+        463,
+        461
+      ],
+      "art_review": "VISUALLY_INSPECTED_SOURCE_ONLY",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    }
+  ]
+}

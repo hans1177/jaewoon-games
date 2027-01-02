@@ -1,0 +1,102 @@
+{
+  "schema": "sea-ledger-pelican-family-candidate-v1",
+  "species": "pelican",
+  "source_sha256": "8c2a542c2655c22726850655f7fff04343240575966748287d0b2f31adf5dc4f",
+  "supplement_sha256": "69ca65e8b0141817e7658ceb4929eee1c0dc3bf58246234b0cd689b8a7ecbe8e",
+  "profile_sha256": "d6617601496d530a3fbf678a3119a16d7c4aed023ac5780cdcc6380a443bd409",
+  "source_panels": [
+    [
+      49,
+      18,
+      858,
+      639
+    ],
+    [
+      999,
+      12,
+      1309,
+      635
+    ],
+    [
+      171,
+      651,
+      1253,
+      1010
+    ]
+  ],
+  "motion_calibration": {
+    "standing_height_m": 1.2,
+    "deployed_dorsal_scale_m_per_px": 0.0015403643657028246,
+    "dorsal_px_span": 1503,
+    "flight_pitch_degrees": 29.0
+  },
+  "gular_pouch": "separate closed observed profile; hidden depth inferred; no open mouth claim",
+  "webbed_digits": 4,
+  "webbed_fourth_ray": "inferred within visible contiguous membrane, no scientific anatomy approval",
+  "lod": "pc",
+  "file": "pelican.glb",
+  "sha256": "ea4ff4bf9069f4401d4cbd11b6a12954d7c2916a57091eb22186e2c2204f4363",
+  "bytes": 2640820,
+  "triangles": 14288,
+  "joints": 39,
+  "clips": [
+    "Idle",
+    "Walk",
+    "Run",
+    "Peck",
+    "Alert",
+    "Fly_Takeoff",
+    "Fly_Flap",
+    "Fly_Glide",
+    "Fly_Land",
+    "Flee_Start",
+    "Swim_Stroke",
+    "Swim_Glide"
+  ],
+  "parts": 30,
+  "loft_sections": 68,
+  "gait_attempts": {
+    "Walk": [
+      {
+        "factor": 0.4,
+        "reachable": true
+      }
+    ],
+    "Run": [
+      {
+        "factor": 0.55,
+        "reachable": false
+      },
+      {
+        "factor": 0.44,
+        "reachable": true
+      }
+    ]
+  },
+  "wing_root_fold_measurements": [
+    {
+      "wing": "L",
+      "original_shoulder_x_m": 0.19485530546623794,
+      "measured_surface_x_m": 0.22881502025097017,
+      "inward_anchor_x_m": 0.22631502025097017,
+      "span_fold_ratio": 0.9319723577378881,
+      "chord_fold_ratio": 0.9319723577378881,
+      "source_fold_angle_degrees": 32.60728652305397,
+      "uniform_flight_scale": 1.0729931973811226
+    },
+    {
+      "wing": "R",
+      "original_shoulder_x_m": -0.19485530546623794,
+      "measured_surface_x_m": 0.22881502025097017,
+      "inward_anchor_x_m": -0.22631502025097017,
+      "span_fold_ratio": 0.9348355600658078,
+      "chord_fold_ratio": 0.9348355600658078,
+      "source_fold_angle_degrees": 32.60728652305397,
+      "uniform_flight_scale": 1.0697068476188527
+    }
+  ],
+  "visual_approval": false,
+  "native_render_verified": false,
+  "production_activation": false,
+  "status": "REVIEW_HOLD"
+}

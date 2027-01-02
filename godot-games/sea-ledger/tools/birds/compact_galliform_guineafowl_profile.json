@@ -1,0 +1,171 @@
+{
+  "schema": "sea-ledger-compact-galliform-profile-v1",
+  "runtime_species": "guineafowl",
+  "display_label": "뿔닭",
+  "source_subject": "creative_guineafowl_composite_for_game_label",
+  "source_sha256": "18688921c76ea987479399a68daa964ac7960b49c759a7cf8429a125326d310a",
+  "source_git_blob": "3451eb930264fc31dc6bc30f1e1be7fe4464a445",
+  "source_receipt_git_blob": "ec698a07e7e8fc8ed76093b6eb27dc9c6fdc9a0b",
+  "component_bounds": [
+    [
+      56,
+      558,
+      967,
+      1465
+    ],
+    [
+      1319,
+      53,
+      1701,
+      959
+    ],
+    [
+      1230,
+      1124,
+      2203,
+      2083
+    ]
+  ],
+  "authoring_height_m": 0.58,
+  "side_origin_x": 480,
+  "front_center_x": 1510,
+  "side_core_bottom_y": 1248,
+  "side_pelvis": [
+    615,
+    1110
+  ],
+  "side_chest": [
+    340,
+    990
+  ],
+  "side_neck": [
+    220,
+    800
+  ],
+  "side_head": [
+    156,
+    647
+  ],
+  "side_beak_base": [
+    102,
+    650
+  ],
+  "side_beak_tip": [
+    56,
+    675
+  ],
+  "beak_radius_px": 17,
+  "side_tail_base": [
+    815,
+    1165
+  ],
+  "side_tail_tip": [
+    958,
+    1302
+  ],
+  "side_leg": [
+    [
+      530,
+      1195
+    ],
+    [
+      490,
+      1235
+    ],
+    [
+      544,
+      1290
+    ],
+    [
+      456,
+      1418
+    ]
+  ],
+  "side_forward_toe": [
+    309,
+    1431
+  ],
+  "side_rear_toe": [
+    525,
+    1444
+  ],
+  "front_foot_centers": {
+    "L": 1575,
+    "R": 1445
+  },
+  "front_toe_span_px": 145,
+  "leg_radii_px": [
+    25,
+    19,
+    13,
+    12
+  ],
+  "side_wing_root": [
+    390,
+    930
+  ],
+  "front_wing_root_lateral_px": 130,
+  "dorsal_wings": {
+    "L": {
+      "anchor": [
+        1855,
+        1443
+      ],
+      "box": [
+        1855,
+        1400,
+        2202,
+        1744
+      ],
+      "center": [
+        2020,
+        1550
+      ]
+    },
+    "R": {
+      "anchor": [
+        1575,
+        1443
+      ],
+      "box": [
+        1230,
+        1400,
+        1575,
+        1744
+      ],
+      "center": [
+        1400,
+        1550
+      ]
+    }
+  },
+  "dorsal_tail": {
+    "anchor": [
+      1717,
+      1775
+    ],
+    "box": [
+      1590,
+      1775,
+      1843,
+      2082
+    ],
+    "center": [
+      1717,
+      1900
+    ]
+  },
+  "landmark_note": "Exact composed source observed pixel landmarks. Existing right-facing original side mirrored; generated front/dorsal inferred. Concealed leg anchoring, real scale and underside unverified.",
+  "visual_approval": false,
+  "production_activation": false,
+  "side_wing_tip": [
+    820,
+    1150
+  ],
+  "side_beak_cut_y": [
+    625,
+    680
+  ],
+  "tail_thickness_m": 0.01,
+  "inference": "Existing exact side + source-conditioned missing front/dorsal composite; inferred joints and unseen depth, not biological scan; review HOLD."
+}

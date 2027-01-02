@@ -1,0 +1,31 @@
+{
+  "status": "ORIGINAL_GEOMETRY_AND_IRIS_EXACT",
+  "original_binary_prefix_bytes": 387892,
+  "old_accessors_exact": true,
+  "old_bufferviews_exact": true,
+  "nodes_exact": true,
+  "mesh_proofs": {
+    "Eyebrows": {
+      "original_attributes_and_indices_exact": true,
+      "added_attributes": []
+    },
+    "Eyes": {
+      "original_attributes_and_indices_exact": true,
+      "added_attributes": []
+    },
+    "SuperHero_Male": {
+      "original_attributes_and_indices_exact": true,
+      "added_attributes": []
+    },
+    "Hair_SimpleParted": {
+      "original_attributes_and_indices_exact": true,
+      "added_attributes": [
+        "COLOR_0"
+      ]
+    }
+  },
+  "eye_brow_materials_exact": true,
+  "original_images_exact": true,
+  "output_sha256": "f1317933e5a284c09cea5be403844c4d4e201a0e69855c83e3e4e54ec057156b",
+  "limits": "Only optional analytic skin and hair appearance material fields added. Actual Blender4.3.2 import/render in polished receipt. No game/rig/owner final approval."
+}

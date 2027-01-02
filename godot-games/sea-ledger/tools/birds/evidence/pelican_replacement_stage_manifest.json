@@ -1,0 +1,250 @@
+{
+  "schema": "sea-ledger-pelican-stage-v1",
+  "species": "pelican",
+  "source_sha256": "8c2a542c2655c22726850655f7fff04343240575966748287d0b2f31adf5dc4f",
+  "supplement_sha256": "69ca65e8b0141817e7658ceb4929eee1c0dc3bf58246234b0cd689b8a7ecbe8e",
+  "profile_sha256": "d6617601496d530a3fbf678a3119a16d7c4aed023ac5780cdcc6380a443bd409",
+  "native_runner_sha256": "6e100966e49c69a2d4c163673f606eec1bafe54b4c6170eec5a6a2ee50756ddd",
+  "rows": [
+    {
+      "lod": "pc",
+      "candidate": "pc/pelican.glb",
+      "sha256": "ea4ff4bf9069f4401d4cbd11b6a12954d7c2916a57091eb22186e2c2204f4363",
+      "receipt": "pc/receipt.json",
+      "receipt_sha256": "6dcce51269c674a674c79d9fdf4144bb3c073e5c8cc8923e1fa36f21b8fee959",
+      "native": {
+        "status": "NATIVE43_TECHNICAL_MOTION_PASS",
+        "artifact": "native_motion_pc.log",
+        "sha256": "d70c7ebbea652ee80a042e25bfa79386f90c70a2d1be47d91e31c663c730398f",
+        "metrics": {
+          "bones": 39,
+          "deployed_wing_span_m": 2.46080660820007,
+          "engine": "4.3-stable (official)",
+          "failures": 0,
+          "rows": [
+            {
+              "clip": "Idle",
+              "driven_bones": 1,
+              "max_step_m": 0,
+              "minimum_motion": 0.000523455366492271,
+              "pass": true,
+              "seam_m": 0
+            },
+            {
+              "clip": "Walk",
+              "driven_bones": 2,
+              "max_step_m": 0.00258095865137875,
+              "minimum_motion": 0.076555460691452,
+              "pass": true,
+              "seam_m": 3.72529029846191e-09
+            },
+            {
+              "clip": "Run",
+              "driven_bones": 2,
+              "max_step_m": 0.00306532462127507,
+              "minimum_motion": 0.0964516028761864,
+              "pass": true,
+              "seam_m": 1.53597650154325e-08
+            },
+            {
+              "clip": "Peck",
+              "driven_bones": 1,
+              "max_step_m": 0.000868259172420949,
+              "minimum_motion": 0.0464123412966728,
+              "pass": true,
+              "seam_m": 0
+            },
+            {
+              "clip": "Alert",
+              "driven_bones": 1,
+              "max_step_m": 0,
+              "minimum_motion": 0.00204051971435547,
+              "pass": true,
+              "seam_m": 0
+            },
+            {
+              "clip": "Fly_Takeoff",
+              "driven_bones": 2,
+              "max_step_m": 0.0149372471496463,
+              "minimum_motion": 1.30658721923828,
+              "pass": true,
+              "seam_m": 1.30876481533051
+            },
+            {
+              "clip": "Fly_Flap",
+              "driven_bones": 2,
+              "max_step_m": 0.0150525830686092,
+              "minimum_motion": 0.563445568084717,
+              "pass": true,
+              "seam_m": 0
+            },
+            {
+              "clip": "Fly_Glide",
+              "driven_bones": 2,
+              "max_step_m": 3.1855043403084e-07,
+              "minimum_motion": 9.765625e-06,
+              "pass": true,
+              "seam_m": 0
+            },
+            {
+              "clip": "Fly_Land",
+              "driven_bones": 2,
+              "max_step_m": 0.0169666931033134,
+              "minimum_motion": 1.30658721923828,
+              "pass": true,
+              "seam_m": 1.30876481533051
+            },
+            {
+              "clip": "Flee_Start",
+              "driven_bones": 2,
+              "max_step_m": 0.0178950317203999,
+              "minimum_motion": 1.30658721923828,
+              "pass": true,
+              "seam_m": 1.30876481533051
+            },
+            {
+              "clip": "Swim_Stroke",
+              "driven_bones": 4,
+              "max_step_m": 0.00500351842492819,
+              "minimum_motion": 0.11421637237072,
+              "pass": true,
+              "seam_m": 3.72529029846191e-09
+            },
+            {
+              "clip": "Swim_Glide",
+              "driven_bones": 3,
+              "max_step_m": 0.000531749159563333,
+              "minimum_motion": 0.00895266141742468,
+              "pass": true,
+              "seam_m": 3.72529029846191e-09
+            }
+          ]
+        },
+        "native_render_verified": false
+      }
+    },
+    {
+      "lod": "mobile",
+      "candidate": "mobile/pelican_mobile.glb",
+      "sha256": "715f2250653cd95657d7a337b7538a77ffad67cbe161b43ac752260d9633a133",
+      "receipt": "mobile/receipt.json",
+      "receipt_sha256": "bacdfcb6b53391f85e73a1c27a098cb9a2a345e2ac02d03f67483cff4ec45727",
+      "native": {
+        "status": "NATIVE43_TECHNICAL_MOTION_PASS",
+        "artifact": "native_motion_mobile.log",
+        "sha256": "e6ffc594ebe83df7025cbcb3f5bc8c5db14658485c98a3b33b21ca3002afc7f0",
+        "metrics": {
+          "bones": 39,
+          "deployed_wing_span_m": 2.45805621147156,
+          "engine": "4.3-stable (official)",
+          "failures": 0,
+          "rows": [
+            {
+              "clip": "Idle",
+              "driven_bones": 1,
+              "max_step_m": 0,
+              "minimum_motion": 0.000523455366492271,
+              "pass": true,
+              "seam_m": 0
+            },
+            {
+              "clip": "Walk",
+              "driven_bones": 2,
+              "max_step_m": 0.00258095865137875,
+              "minimum_motion": 0.076555460691452,
+              "pass": true,
+              "seam_m": 3.72529029846191e-09
+            },
+            {
+              "clip": "Run",
+              "driven_bones": 2,
+              "max_step_m": 0.00306532462127507,
+              "minimum_motion": 0.0964516028761864,
+              "pass": true,
+              "seam_m": 1.53597650154325e-08
+            },
+            {
+              "clip": "Peck",
+              "driven_bones": 1,
+              "max_step_m": 0.000868259172420949,
+              "minimum_motion": 0.0464123412966728,
+              "pass": true,
+              "seam_m": 0
+            },
+            {
+              "clip": "Alert",
+              "driven_bones": 1,
+              "max_step_m": 0,
+              "minimum_motion": 0.00204051971435547,
+              "pass": true,
+              "seam_m": 0
+            },
+            {
+              "clip": "Fly_Takeoff",
+              "driven_bones": 2,
+              "max_step_m": 0.0149372471496463,
+              "minimum_motion": 1.30658721923828,
+              "pass": true,
+              "seam_m": 1.30876481533051
+            },
+            {
+              "clip": "Fly_Flap",
+              "driven_bones": 2,
+              "max_step_m": 0.0150525830686092,
+              "minimum_motion": 0.563445568084717,
+              "pass": true,
+              "seam_m": 0
+            },
+            {
+              "clip": "Fly_Glide",
+              "driven_bones": 2,
+              "max_step_m": 3.1855043403084e-07,
+              "minimum_motion": 9.765625e-06,
+              "pass": true,
+              "seam_m": 0
+            },
+            {
+              "clip": "Fly_Land",
+              "driven_bones": 2,
+              "max_step_m": 0.0169666931033134,
+              "minimum_motion": 1.30658721923828,
+              "pass": true,
+              "seam_m": 1.30876481533051
+            },
+            {
+              "clip": "Flee_Start",
+              "driven_bones": 2,
+              "max_step_m": 0.0178950317203999,
+              "minimum_motion": 1.30658721923828,
+              "pass": true,
+              "seam_m": 1.30876481533051
+            },
+            {
+              "clip": "Swim_Stroke",
+              "driven_bones": 4,
+              "max_step_m": 0.00500351842492819,
+              "minimum_motion": 0.11421637237072,
+              "pass": true,
+              "seam_m": 3.72529029846191e-09
+            },
+            {
+              "clip": "Swim_Glide",
+              "driven_bones": 3,
+              "max_step_m": 0.000531749159563333,
+              "minimum_motion": 0.00895266141742468,
+              "pass": true,
+              "seam_m": 3.72529029846191e-09
+            }
+          ]
+        },
+        "native_render_verified": false
+      }
+    }
+  ],
+  "status": "REVIEW_HOLD",
+  "visual_approval": false,
+  "native_render_verified": false,
+  "production_activation": false,
+  "retry_same_identity": false,
+  "reason": "Exact original plus spread-only creative supplement; concealed depth/underside remain inferred; no visual approval"
+}

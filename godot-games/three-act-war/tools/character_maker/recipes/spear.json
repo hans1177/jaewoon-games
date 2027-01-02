@@ -1,0 +1,81 @@
+{
+ "id": "spear",
+ "name": "창병",
+ "art": {
+  "body": "spear_body.png",
+  "face_sheet": "spear_head.png",
+  "front_box": [
+   80,
+   10,
+   540,
+   940
+  ]
+ },
+ "frame": 1.0,
+ "landmarks": "auto",
+ "parts": {
+  "cuirass": {
+   "steel": true
+  },
+  "emblem": {
+   "z": 1.365,
+   "size": 0.62
+  },
+  "collar": {
+   "mat": "blue",
+   "rim": 0.0065
+  },
+  "skirt": {
+   "end": 0.46,
+   "flare": 0.05,
+   "tiers": [
+    [
+     0.985,
+     0.9
+    ],
+    [
+     0.915,
+     0.82
+    ]
+   ]
+  },
+  "pauldron": {
+   "size": 0.72,
+   "single": true
+  },
+  "vambrace": {
+   "mat": "leather"
+  },
+  "greave": {
+   "size": 0.82
+  },
+  "hair": {
+   "locks": "auto"
+  },
+  "weapon": {
+   "kind": "art",
+   "art": "spear_prop.png",
+   "length": 2.05,
+   "grip": 0.52,
+   "res": 900,
+   "round_from": 0.25
+  }
+ },
+ "arms": "spear",
+ "motion": {
+  "family": "pole",
+  "strength": 1.0
+ },
+ "palette": {
+  "iris": [
+   120,
+   72,
+   34
+  ]
+ },
+ "body": {
+  "strong": 0.45,
+  "heavy": 0.05
+ },
+ "sleeve": 0.35
+}

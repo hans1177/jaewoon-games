@@ -1,0 +1,107 @@
+{
+  "body_sha256": "072e0568d275b5a418134dad2644c7778e2803e86d2daa590b1bc1f1e6f33661",
+  "game_registration": false,
+  "mace_baseline": {
+    "attack_keys": 90,
+    "candidate_path_m": 4.105630181004736,
+    "localized_frames": 4,
+    "scope": "Original visual mace iron and wood triangle intersections; grip prop intentionally excluded; source hand mesh may contain intended grasp overlap; no physical equipment analysis",
+    "source_candidate_peak": 560,
+    "source_candidate_sum": 50318,
+    "source_path_m": 5.534147040962035
+  },
+  "next_character_ready": false,
+  "production_activation": false,
+  "recipe": {
+    "allowed_rotation_roles": [
+      "spine_01",
+      "spine_02",
+      "spine_03",
+      "clavicle_l",
+      "upperarm_l",
+      "lowerarm_l",
+      "upperarm_tw_l",
+      "forearm_tw_l",
+      "shoulder_h_l",
+      "elbow_h_l",
+      "wrist_h_l"
+    ],
+    "attack_right_hand_world_matrix_change_max": 1.0086249009253274,
+    "central_source_block_keys_exact": 21,
+    "equipped_digit_initialization_count": 30,
+    "independent_applied_keys": 651,
+    "independent_foot_matrix_max_delta": 0.0,
+    "independent_shield_mount_matrix_max_error": 4.8048154006608e-06,
+    "phase_counts": {
+      "attack": 90,
+      "attack_guard_after": 30,
+      "attack_guard_before": 30,
+      "attack_return_walk": 101,
+      "block": 48,
+      "guard_after": 30,
+      "guard_before": 30,
+      "return_walk": 101,
+      "run": 90,
+      "walk_handoff": 101
+    },
+    "protected_source_local_exact": true
+  },
+  "retained_sampled_shield_clearance": {
+    "keys": 651,
+    "max_pairs": 0,
+    "midpoints": 650,
+    "native": {
+      "attack": {
+        "dummy_cleanup_warning": true,
+        "foot_global_max_delta_m": 0,
+        "mount_max_error": 5.99085979047231e-06
+      },
+      "run": {
+        "dummy_cleanup_warning": true,
+        "foot_global_max_delta_m": 0,
+        "mount_max_error": 5.99085979047231e-06
+      },
+      "walk": {
+        "dummy_cleanup_warning": true,
+        "foot_global_max_delta_m": 0,
+        "mount_max_error": 5.99085979047231e-06
+      }
+    },
+    "stages": [
+      {
+        "keys": 209,
+        "max_retained_pairs": 0,
+        "midpoints": 208,
+        "stage": "walk",
+        "total_keys": 209
+      },
+      {
+        "keys": 191,
+        "max_retained_pairs": 0,
+        "midpoints": 191,
+        "stage": "run",
+        "total_keys": 400
+      },
+      {
+        "keys": 251,
+        "max_retained_pairs": 0,
+        "midpoints": 251,
+        "stage": "attack",
+        "total_keys": 651
+      }
+    ]
+  },
+  "retained_video_sha256": "ea8ff214bc42944332b31d4d84a85f9275222616071ba41d8dbe6d6e9bd470b5",
+  "source_clips": 132,
+  "source_joints": 69,
+  "status": "REVIEW_ONLY_HOLD",
+  "universal_maker_verified": false,
+  "unresolved": [
+    "Existing source shield and mace mounts, navy-gold wardrobe unchanged. Existing equipped finger function initializes thirty digit rotations independently; raw source animation digits are not claimed identical to equipped grip locals. Upper layer changes only eleven torso/left-chain rotations.",
+    "Retained geometry collision proof sampled 651 authored keys plus 650 midpoints; no fresh BVH/native/render execution or all-time collision guarantee.",
+    "Mace original visual triangle overlap baseline 560/50318 unchanged, localizes to original right hand/digits at four frames; not zero-contact or perfect grasp. Right hand global path changes with torso; local hand/digits exact equipped baseline.",
+    "Original ground contact residual not corrected here. Integrated actual video hash verified, commercial appearance/final motion/next character and game activation HOLD.",
+    "Earlier source hybrid and original-native profiles preserved; optional recipe may be adapted after exact asset/action evidence, not universal ready."
+  ],
+  "visual_approval": false
+}

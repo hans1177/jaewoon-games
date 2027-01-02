@@ -1,0 +1,41 @@
+{
+  "schema": "sea-ledger-beast-reference-intake-v1",
+  "platform": "godot",
+  "species": "barbary_ape",
+  "canonical_knowledge_card": "zoo_barbary_ape",
+  "reference": "barbary_ape_rear_reference.png",
+  "reference_sha256": "d64d232fc12d025878d7cc4b9adfb147aa7b6800a7398873fbc3a847f340b518",
+  "reference_git_blob": "ca6ce507074e52e38e6f24a012e6fe130b67c5ef",
+  "bytes": 1889572,
+  "image": {
+    "format": "PNG",
+    "width": 1254,
+    "height": 1254,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "OpenAI ImageGen",
+    "taxon": "Barbary-macaque-type adult representative",
+    "conditioned_on_sha256": "2fadf26ed4a88183fa3cf757d104891ca93c3d0e7d878c9ecf8cf94d91810cb2"
+  },
+  "layout": {
+    "kind": "quadruped_rear",
+    "status": "RAW_SOURCE_ONLY_HOLD",
+    "panels": [
+      {
+        "view": "rear",
+        "region": "full"
+      }
+    ]
+  },
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}

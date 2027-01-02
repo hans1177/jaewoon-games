@@ -1,0 +1,250 @@
+{
+  "schema": "sea-ledger-equid-fixture-observation-v1",
+  "source_commit": "098366e2f49b7a294f6cc502f9e91e86e6c182c9",
+  "source_path": "tools/beasts/references/mule_reference.png",
+  "source_receipt_path": "tools/beasts/references/mule_reference.png.receipt.json",
+  "source_blob": "b7d02140aa85b42cdbd25b07876f616bdb7eff25",
+  "source_receipt_blob": "239f3583b53746a52a22930b98d79ae929897d85",
+  "existing_beast_blob": "e8184ca8cc7ca44a85f4eea9a4d03a8deb0f91cc",
+  "stage_sha256": "c48df71998afe495d360b3967cff27667c14d7f6475220d8a9a671d8ebb9d35a",
+  "profile_sha256": "63bae9ebdf4c4878a7fe5a1a8415925b5910bc6787269dadf5f4961e9de1fc7b",
+  "actual_manifest": {
+    "schema": "sea-ledger-equid-family-producer-v1",
+    "species": "mule",
+    "source_sha256": "f5cd2c169fa6bdd03c5a68676c78e04b9c68917e7eb9e4c115f69296c5dd3281",
+    "rows": [
+      {
+        "lod": "mobile",
+        "candidate": "mule_original.glb",
+        "candidate_sha256": "eded2a2f394c1154652e29ef261c95c6e85a607eae249c9d147746675c12e5b9",
+        "triangles": 10694,
+        "joints": 39,
+        "clips": [
+          "idle",
+          "walk",
+          "trot",
+          "run",
+          "graze",
+          "die"
+        ],
+        "topology": {
+          "method": "rest mesh triangle incidence, positions quantized to 1um; no self-intersection or volume/solid proof",
+          "triangles": 10694,
+          "welded_boundary_edges": 112,
+          "welded_nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "invalid_or_missing_normals": 0,
+          "body_closed_verified": false,
+          "physical_printability_verified": false,
+          "primitives": [
+            {
+              "mesh": "body",
+              "primitive": 0,
+              "triangles": 8998,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "eyes",
+              "primitive": 0,
+              "triangles": 960,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "ears",
+              "primitive": 0,
+              "triangles": 256,
+              "welded_boundary_edges": 48,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "mouth",
+              "primitive": 0,
+              "triangles": 480,
+              "welded_boundary_edges": 64,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            }
+          ]
+        }
+      }
+    ],
+    "measurements": {
+      "normal_source_sha256": "2a97ed5903b2337f01c135b8fea9dd36a5cc3bf6f6d3911b9e8cdc319a4aa3a6",
+      "side_panel": [
+        54,
+        53,
+        1044,
+        952
+      ],
+      "front_panel": [
+        136,
+        7,
+        265,
+        440
+      ],
+      "rear_panel": [
+        127,
+        12,
+        276,
+        500
+      ],
+      "gross_width_side_units": [
+        255.37413394919167,
+        256.98872950819674
+      ],
+      "gross_side_depth": 278,
+      "bounded_width_ratio": 0.8,
+      "side_leg_runs": 3,
+      "individual_rear_limb_radius_m": 0.04228823144234776,
+      "creative_scale_m_per_pixel": 0.004571700696470028,
+      "actual_clip_names": [
+        "idle",
+        "walk",
+        "trot",
+        "run",
+        "graze",
+        "die"
+      ],
+      "head_tail_landmarks": {
+        "m": 0.004571700696470028,
+        "nose": [
+          279.8,
+          186.03
+        ],
+        "eye": [
+          327.6,
+          122.09
+        ],
+        "ear": [
+          344.6,
+          90.35
+        ],
+        "head": [
+          348.74,
+          130.83
+        ],
+        "neck2": [
+          377.7,
+          157.97
+        ],
+        "neck1": [
+          407.11,
+          199.82
+        ],
+        "tail1": [
+          693.47,
+          186.95
+        ],
+        "tail2": [
+          703.58,
+          225.58
+        ],
+        "tail3": [
+          709.55,
+          268.36
+        ],
+        "tail4": [
+          714.61,
+          319.87
+        ],
+        "tail5": [
+          714.61,
+          381.97
+        ]
+      },
+      "source_layout_note": "Mule equid single hoof only, no camel/toed padded feet or antelope horns; source side overlap means mirrored far legs inferred. Existing four-leg producer plus measured individual rear leg and front/rear gross width. Creative scale, hidden dorsal and underside not observed."
+    },
+    "legacy_glb_sha256": "0d02d077700b537c672729165e34480084ff84c4878bae393df93a4b1876320a",
+    "source_skin_sha256": "4fc51ffceac57ed0b57891452530d90754bf38e4d81e6cf578cd2ca36b374dc8",
+    "source_metadata_sha256": "826a7ed5766fc90c372dbeb180a9499abd4069c0e5461a0c3536c9d116b47bb0",
+    "body_index_repair": {
+      "before": {
+        "boundary_edges": 0,
+        "nonmanifold_edges": 1
+      },
+      "removed_opposite_duplicate_pairs": [
+        {
+          "face_indices": [
+            3547,
+            3549
+          ],
+          "vertex_indices": [
+            1693,
+            1699,
+            1924
+          ]
+        }
+      ],
+      "filled_micro_triangle_loops": [],
+      "vertex_arrays_unchanged": true,
+      "status": "MICRO_BODY_INDEX_REPAIR",
+      "after": {
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0
+      }
+    },
+    "source_texture_embedded": true,
+    "single_all_device_lod": true,
+    "technical_status": "HOLD_TARGET43_UNAVAILABLE",
+    "native_motion_proof": null,
+    "native_runner_sha256": null,
+    "status": "REVIEW_HOLD",
+    "visual_approval": false,
+    "native_render_verified": false,
+    "production_activation": false
+  },
+  "actual_replay_candidate_sha256": "eded2a2f394c1154652e29ef261c95c6e85a607eae249c9d147746675c12e5b9",
+  "actual_native48_exact_candidate": {
+    "bones": 39,
+    "engine": "4.8-stable (official)",
+    "failures": 0,
+    "rows": [
+      {
+        "clip": "idle",
+        "driven_bones": 2,
+        "max_step_m": 0.00291754817590117,
+        "moving_bones": 2,
+        "pass": true,
+        "seam_distance_m": 4.15033653727358e-18
+      },
+      {
+        "clip": "walk",
+        "driven_bones": 4,
+        "max_step_m": 0.0440908335149288,
+        "moving_bones": 4,
+        "pass": true,
+        "seam_distance_m": 1.2287812012346e-7
+      },
+      {
+        "clip": "run",
+        "driven_bones": 4,
+        "max_step_m": 0.141690835356712,
+        "moving_bones": 4,
+        "pass": true,
+        "seam_distance_m": 2.14907601048253e-7
+      },
+      {
+        "clip": "die",
+        "driven_bones": 2,
+        "max_step_m": 0.0205187406390905,
+        "moving_bones": 2,
+        "pass": true,
+        "seam_distance_m": 1.43662762641907
+      }
+    ]
+  },
+  "source_silhouette_producer_log": {
+    "body_iou_rounded": 0.931,
+    "head_iou_rounded": 0.89
+  },
+  "verification_boundary": "Actual existing four-leg producer, deterministic two-run SHA match, 4.8 official headless probe of exact candidate. 4.3 target proof, render, gameplay, identity dispatcher integration, visual approval and production activation not verified. Body primitive closed; 112 expected open ear/mouth boundaries overall. No physical printability claim. Camel and oryx excluded."
+}

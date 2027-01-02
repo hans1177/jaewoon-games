@@ -1,0 +1,33 @@
+{
+  "source": "vibe-refine",
+  "ownerDirective": "2026-12-22-vibe-refine-all",
+  "refineVersion": 1,
+  "license": "CC0-1.0",
+  "author": "Frakassets (Pixor)",
+  "attribution": "Frakassets (Pixor)",
+  "original": {
+    "source": "https://pixor.art/library/files/oven-bread/pixor-library-oven-bread.glb",
+    "license": "CC0-1.0",
+    "author": "Frakassets (Pixor)"
+  },
+  "revisionOf": "Town/bread-oven-source",
+  "refinedFrom": "bread-oven-source.glb",
+  "originalSha256": "63b2aa4f4aa83abb53aab346041e489071ac7efd4cdc2a62b742c1acbcda0b0d",
+  "operations": [
+    "color"
+  ],
+  "projectOriginal": false,
+  "derived": true,
+  "commercialUseAllowed": true,
+  "bytes": 57008,
+  "sourceSha256": "067492f88847d1e6364f518ae1a5d997cf7a749f9a61cb513f48b25a32ce289c",
+  "sha256": "067492f88847d1e6364f518ae1a5d997cf7a749f9a61cb513f48b25a32ce289c",
+  "sourceGitBlobSha1": "93abcbc119474a2d474c47203e6ac8ab430da1f9",
+  "sourceScript": "tools/vibe_refine.py",
+  "workflowRun": "52236951372",
+  "automatedQa": {
+    "result": "PASS",
+    "rigAndMeshUnchanged": true,
+    "bytes": 57008
+  }
+}

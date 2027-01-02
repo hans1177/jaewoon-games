@@ -1,0 +1,32 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/amsterdam_street_lamp",
+  "bytes": 140928,
+  "triangles": 444,
+  "sourceSha256": "05fa502edb9a7e28a728e5d7c74c60024a8a5ab824f4b4612083a9b0527e8d6f",
+  "sha256": "05fa502edb9a7e28a728e5d7c74c60024a8a5ab824f4b4612083a9b0527e8d6f",
+  "sourceGitBlobSha1": "131276ee45e36c05f1ba58a1b67944b37e171cb2",
+  "sourceScript": "tools/vibe_town_prop.py",
+  "generatorCommit": "c836bd36df6778490f7f5cee9b86cd8e9f708631",
+  "workflowRun": "local",
+  "params": {
+    "port": "amsterdam",
+    "style": "iron_north",
+    "height": 12
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=lamp)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 444,
+    "bytes": 140928,
+    "glassNode": "LampGlass"
+  }
+}

@@ -1,0 +1,773 @@
+{
+  "schema": "sea-ledger-pinniped-family-fixture-v1",
+  "source_sha256": "5f92aa0fc09adbbcc788d18e38e57f8eb1b42e2404e805bdef60ed1ba108f883",
+  "implementation": {
+    "pinniped_family.py": "cf995367935f7048ec040bf0069dc798930ff274dd3e9424c77021a839c95c22",
+    "pinniped_family_profiles.json": "8535d05696abbf2f2ceb1533a7e02207cb8498ea62e82d4b98350225f323ed6c",
+    "pinniped_family_stage.py": "b86f004bafd4d153d557b94ef620a376db819d8c67b46750657edfd489ebb9bf",
+    "pinniped_motion_probe.gd": "2f2277080f8c5c8ab1d1d23099f74d04aaa8bfd68f39aa08a752925e9eb4b931"
+  },
+  "actual_runs": {
+    "pc": {
+      "receipt": {
+        "schema": "sea-ledger-pinniped-family-producer-v1",
+        "species": "seal",
+        "asset_key": "zoo_seal",
+        "lod": "pc",
+        "source_sha256": "5f92aa0fc09adbbcc788d18e38e57f8eb1b42e2404e805bdef60ed1ba108f883",
+        "source_git_blob": "21855937e7d6d6e97742f7cf9bbc4b1d0954cdf8",
+        "profile_sha256": "8535d05696abbf2f2ceb1533a7e02207cb8498ea62e82d4b98350225f323ed6c",
+        "panel_bounds": [
+          [
+            20,
+            47,
+            1241,
+            335
+          ],
+          [
+            34,
+            380,
+            1232,
+            811
+          ],
+          [
+            323,
+            826,
+            920,
+            1226
+          ]
+        ],
+        "visible_edge_samples": [
+          1020,
+          810,
+          764,
+          764
+        ],
+        "geometry": {
+          "body": {
+            "triangles": 7056,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "signed_volume": 0.025912432000041008,
+            "uv_seam_skin_mismatch": 0
+          },
+          "fore_l": {
+            "triangles": 672,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "signed_volume": 9.669221617514268e-05,
+            "root_intersection_vertices": 111
+          },
+          "fore_r": {
+            "triangles": 672,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "signed_volume": 8.580600842833519e-05,
+            "root_intersection_vertices": 116
+          },
+          "hind_l": {
+            "triangles": 672,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "signed_volume": 0.00010425364598631859,
+            "root_intersection_vertices": 14
+          },
+          "hind_r": {
+            "triangles": 672,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "signed_volume": 0.00010802625183714554,
+            "root_intersection_vertices": 14
+          }
+        },
+        "triangles": 9744,
+        "bone_count": 12,
+        "clips": [
+          "Idle",
+          "Idle_Look",
+          "Swim_Slow",
+          "Swim_Fast",
+          "Swim_Start",
+          "Swim_Stop",
+          "Turn_L",
+          "Turn_R",
+          "Feed",
+          "Alert",
+          "Flee_Start",
+          "Surface",
+          "Dive",
+          "Haul_Out",
+          "Prone_Scoot"
+        ],
+        "glb": "zoo_seal_original.glb",
+        "glb_sha256": "f7e1586dbafd01e88abc5502e293be08c99fa8b32208f3b54ba696980826ccb0",
+        "glb_bytes": 2826284,
+        "texture_sha256": {
+          "body": "94c0e3ab9c1dd94449e95d6749b876595271fb2e78185d7d265d0d854a123c49",
+          "fins": "b953413002ea5e3401fbc9f44d3c93f4403e6aa7efc0b9cd8382925f94c475f7"
+        },
+        "paired_fore_flippers": 2,
+        "paired_hind_flippers": 2,
+        "external_dorsal_fin": false,
+        "source_limitations": "Representative common-name seal creative source (not exact taxon); prone similar side/dorsal/front, closed body and source-traced paired rear and fore limb outlines, no external dorsal or whale fluke. Occluded body edges, flipper thickness and prone haul deformation are inferred; unobserved belly, individual whisker geometry, independently rendered fit, physical-printability and ground contact not verified. Prone scoot is local articulated clip, not gameplay displacement.",
+        "status": "REVIEW_HOLD",
+        "visual_approval": false,
+        "native_render_verified": false,
+        "production_activation": false
+      },
+      "receipt_sha256": "3265b47c0f421aa4bf59a4cce3bce78426b4568409f7cc64aef8c4544a3bc9ee",
+      "native": {
+        "bone_count": 12,
+        "clips": [
+          {
+            "body_local_rotation": 0.00195312523283064,
+            "clip": "Idle",
+            "fore_l_local_rotation": 0.0222373679280281,
+            "fore_r_local_rotation": 0.0222373679280281,
+            "hind_l_local_rotation": 0.0593122541904449,
+            "hind_r_local_rotation": 0.025041438639164,
+            "hind_tip_lateral_span": 0.022434214130044,
+            "hind_tip_vertical_span": 0.00202664127573371,
+            "loop_endpoint": 2.4831021070895e-19,
+            "loop_rotation": 0.0,
+            "max_position_step_120hz": 0.000196178240003064,
+            "max_rotation_step_rad": 0.0018269814318046,
+            "pass": true
+          },
+          {
+            "body_local_rotation": 0.00436732359230518,
+            "clip": "Idle_Look",
+            "fore_l_local_rotation": 0.0500772781670094,
+            "fore_r_local_rotation": 0.0500772781670094,
+            "hind_l_local_rotation": 0.133408635854721,
+            "hind_r_local_rotation": 0.05634630843997,
+            "hind_tip_lateral_span": 0.0503911450505257,
+            "hind_tip_vertical_span": 0.00456142565235496,
+            "loop_endpoint": 5.5825830175017e-19,
+            "loop_rotation": 0.000690533954184502,
+            "max_position_step_120hz": 0.000472924439236522,
+            "max_rotation_step_rad": 0.00431238673627377,
+            "pass": true
+          },
+          {
+            "body_local_rotation": 0.0129740461707115,
+            "clip": "Swim_Slow",
+            "fore_l_local_rotation": 0.144635021686554,
+            "fore_r_local_rotation": 0.144635021686554,
+            "hind_l_local_rotation": 0.385523945093155,
+            "hind_r_local_rotation": 0.162823647260666,
+            "hind_tip_lateral_span": 0.143924862146378,
+            "hind_tip_vertical_span": 0.0131285963580012,
+            "loop_endpoint": 3.72529029846191e-09,
+            "loop_rotation": 0.000690533954184502,
+            "max_position_step_120hz": 0.00212152628228068,
+            "max_rotation_step_rad": 0.0191618334501982,
+            "pass": true
+          },
+          {
+            "body_local_rotation": 0.0196411218494177,
+            "clip": "Swim_Fast",
+            "fore_l_local_rotation": 0.21861320734024,
+            "fore_r_local_rotation": 0.21861320734024,
+            "hind_l_local_rotation": 0.58443021774292,
+            "hind_r_local_rotation": 0.247120410203934,
+            "hind_tip_lateral_span": 0.21198183298111,
+            "hind_tip_vertical_span": 0.0195202110335231,
+            "loop_endpoint": 4.87224642276035e-18,
+            "loop_rotation": 0.000690533954184502,
+            "max_position_step_120hz": 0.0133582539856434,
+            "max_rotation_step_rad": 0.12028194218874,
+            "pass": true
+          },
+          {
+            "body_local_rotation": 0.00941766239702702,
+            "clip": "Swim_Start",
+            "fore_l_local_rotation": 0.0640633329749107,
+            "fore_r_local_rotation": 0.0640633329749107,
+            "hind_l_local_rotation": 0.196651324629784,
+            "hind_r_local_rotation": 0.0923541337251663,
+            "hind_tip_lateral_span": 0.0969598311930895,
+            "hind_tip_vertical_span": 0.00715363665949553,
+            "loop_endpoint": 0.0516604259610176,
+            "loop_rotation": 0.613211810588837,
+            "max_position_step_120hz": 0.00167827610857785,
+            "max_rotation_step_rad": 0.0163119900971651,
+            "pass": true
+          },
+          {
+            "body_local_rotation": 0.0110916746780276,
+            "clip": "Swim_Stop",
+            "fore_l_local_rotation": 0.0967210829257965,
+            "fore_r_local_rotation": 0.0967210829257965,
+            "hind_l_local_rotation": 0.310437381267548,
+            "hind_r_local_rotation": 0.135782346129417,
+            "hind_tip_lateral_span": 0.103148501366377,
+            "hind_tip_vertical_span": 0.00716822547838092,
+            "loop_endpoint": 0.0516604222357273,
+            "loop_rotation": 0.613211810588837,
+            "max_position_step_120hz": 0.00206409697420895,
+            "max_rotation_step_rad": 0.0180071666836739,
+            "pass": true
+          },
+          {
+            "body_local_rotation": 0.0286144241690636,
+            "clip": "Turn_L",
+            "fore_l_local_rotation": 0.05785858258605,
+            "fore_r_local_rotation": 0.05785858258605,
+            "hind_l_local_rotation": 0.149713322520256,
+            "hind_r_local_rotation": 0.0661755353212357,
+            "hind_tip_lateral_span": 0.127108782529831,
+            "hind_tip_vertical_span": 0.00652892654761672,
+            "loop_endpoint": 0.0,
+            "loop_rotation": 0.0,
+            "max_position_step_120hz": 0.00241082906723022,
+            "max_rotation_step_rad": 0.0191618334501982,
+            "pass": true
+          },
+          {
+            "body_local_rotation": 0.0253160689026117,
+            "clip": "Turn_R",
+            "fore_l_local_rotation": 0.05785858258605,
+            "fore_r_local_rotation": 0.05785858258605,
+            "hind_l_local_rotation": 0.149713322520256,
+            "hind_r_local_rotation": 0.0661755353212357,
+            "hind_tip_lateral_span": 0.0735251680016518,
+            "hind_tip_vertical_span": 0.00657151453197002,
+            "loop_endpoint": 0.0,
+            "loop_rotation": 0.0,
+            "max_position_step_120hz": 0.00164218677673489,
+            "max_rotation_step_rad": 0.00998297519981861,
+            "pass": true
+          },
+          {
+            "body_local_rotation": 0.0049795163795352,
+            "clip": "Feed",
+            "fore_l_local_rotation": 0.05562624335289,
+            "fore_r_local_rotation": 0.05562624335289,
+            "hind_l_local_rotation": 0.148260518908501,
+            "hind_r_local_rotation": 0.062594085931778,
+            "hind_tip_lateral_span": 0.0559362322092056,
+            "hind_tip_vertical_span": 0.00506783975288272,
+            "loop_endpoint": 1.86264514923096e-09,
+            "loop_rotation": 0.000690533954184502,
+            "max_position_step_120hz": 0.000735480338335037,
+            "max_rotation_step_rad": 0.00665928050875664,
+            "pass": true
+          },
+          {
+            "body_local_rotation": 0.00502716843038797,
+            "clip": "Alert",
+            "fore_l_local_rotation": 0.0488061048090458,
+            "fore_r_local_rotation": 0.0488061048090458,
+            "hind_l_local_rotation": 0.126114994287491,
+            "hind_r_local_rotation": 0.0562446117401123,
+            "hind_tip_lateral_span": 0.0593549273908138,
+            "hind_tip_vertical_span": 0.00559254689142108,
+            "loop_endpoint": 0.0,
+            "loop_rotation": 0.0,
+            "max_position_step_120hz": 0.00267631397582591,
+            "max_rotation_step_rad": 0.0231720227748156,
+            "pass": true
+          },
+          {
+            "body_local_rotation": 0.0123527254909277,
+            "clip": "Flee_Start",
+            "fore_l_local_rotation": 0.120593495666981,
+            "fore_r_local_rotation": 0.120593495666981,
+            "hind_l_local_rotation": 0.312513381242752,
+            "hind_r_local_rotation": 0.138481289148331,
+            "hind_tip_lateral_span": 0.143625177443027,
+            "hind_tip_vertical_span": 0.0136777576990426,
+            "loop_endpoint": 0.0,
+            "loop_rotation": 0.0,
+            "max_position_step_120hz": 0.00723725138232112,
+            "max_rotation_step_rad": 0.0633630901575089,
+            "pass": true
+          },
+          {
+            "body_local_rotation": 0.00743729574605823,
+            "clip": "Surface",
+            "fore_l_local_rotation": 0.0723193138837814,
+            "fore_r_local_rotation": 0.0723193138837814,
+            "hind_l_local_rotation": 0.187139287590981,
+            "hind_r_local_rotation": 0.0827148407697678,
+            "hind_tip_lateral_span": 0.0869561545550823,
+            "hind_tip_vertical_span": 0.00821468653157353,
+            "loop_endpoint": 0.0,
+            "loop_rotation": 0.0,
+            "max_position_step_120hz": 0.00196756841614842,
+            "max_rotation_step_rad": 0.0170830748975277,
+            "pass": true
+          },
+          {
+            "body_local_rotation": 0.00743729574605823,
+            "clip": "Dive",
+            "fore_l_local_rotation": 0.0723193138837814,
+            "fore_r_local_rotation": 0.0723193138837814,
+            "hind_l_local_rotation": 0.187139287590981,
+            "hind_r_local_rotation": 0.0827148407697678,
+            "hind_tip_lateral_span": 0.0869561545550823,
+            "hind_tip_vertical_span": 0.00821468653157353,
+            "loop_endpoint": 0.0,
+            "loop_rotation": 0.0,
+            "max_position_step_120hz": 0.00196756841614842,
+            "max_rotation_step_rad": 0.0170830748975277,
+            "pass": true
+          },
+          {
+            "body_local_rotation": 0.0453141666948795,
+            "clip": "Haul_Out",
+            "fore_l_local_rotation": 0.148928835988045,
+            "fore_r_local_rotation": 0.148928835988045,
+            "hind_l_local_rotation": 0.0299180559813976,
+            "hind_r_local_rotation": 0.0299180559813976,
+            "hind_tip_lateral_span": 0.0146079044789076,
+            "hind_tip_vertical_span": 0.178635470569134,
+            "loop_endpoint": 0.0,
+            "loop_rotation": 0.0,
+            "max_position_step_120hz": 0.00328089226968586,
+            "max_rotation_step_rad": 0.00687073962762952,
+            "pass": true
+          },
+          {
+            "body_local_rotation": 0.066448986530304,
+            "clip": "Prone_Scoot",
+            "fore_l_local_rotation": 0.249734610319138,
+            "fore_r_local_rotation": 0.249734610319138,
+            "hind_l_local_rotation": 0.0438374616205692,
+            "hind_r_local_rotation": 0.0438374616205692,
+            "hind_tip_lateral_span": 0.0224880706518888,
+            "hind_tip_vertical_span": 0.242444552481174,
+            "loop_endpoint": 3.07141405184284e-18,
+            "loop_rotation": 0.0,
+            "max_position_step_120hz": 0.00319820130243897,
+            "max_rotation_step_rad": 0.00680098403245211,
+            "pass": true
+          }
+        ],
+        "engine": "4.8-stable (official)",
+        "failures": 0,
+        "native_render_verified": false,
+        "production_activation": false,
+        "transitions": [
+          {
+            "pass": true,
+            "position_delta": 3.72529029846191e-09,
+            "rotation_delta": 0.000690533954184502,
+            "transition": [
+              "Swim_Start",
+              "Swim_Slow"
+            ]
+          },
+          {
+            "pass": true,
+            "position_delta": 3.72529029846191e-09,
+            "rotation_delta": 0.000690533954184502,
+            "transition": [
+              "Swim_Slow",
+              "Swim_Stop"
+            ]
+          }
+        ],
+        "triangles": 9744
+      },
+      "native_log_sha256": "f7a9e59841b6dbe5c4e536dd8eb6a604020e4df5f1223e8758269fa7fe759bfc",
+      "replay_sha256": "f7e1586dbafd01e88abc5502e293be08c99fa8b32208f3b54ba696980826ccb0",
+      "exact_byte_replay": true
+    },
+    "mobile": {
+      "receipt": {
+        "schema": "sea-ledger-pinniped-family-producer-v1",
+        "species": "seal",
+        "asset_key": "zoo_seal",
+        "lod": "mobile",
+        "source_sha256": "5f92aa0fc09adbbcc788d18e38e57f8eb1b42e2404e805bdef60ed1ba108f883",
+        "source_git_blob": "21855937e7d6d6e97742f7cf9bbc4b1d0954cdf8",
+        "profile_sha256": "8535d05696abbf2f2ceb1533a7e02207cb8498ea62e82d4b98350225f323ed6c",
+        "panel_bounds": [
+          [
+            20,
+            47,
+            1241,
+            335
+          ],
+          [
+            34,
+            380,
+            1232,
+            811
+          ],
+          [
+            323,
+            826,
+            920,
+            1226
+          ]
+        ],
+        "visible_edge_samples": [
+          1020,
+          810,
+          764,
+          764
+        ],
+        "geometry": {
+          "body": {
+            "triangles": 2736,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "signed_volume": 0.02558053471148014,
+            "uv_seam_skin_mismatch": 0
+          },
+          "fore_l": {
+            "triangles": 280,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "signed_volume": 9.134205902228132e-05,
+            "root_intersection_vertices": 50
+          },
+          "fore_r": {
+            "triangles": 280,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "signed_volume": 8.10762940091081e-05,
+            "root_intersection_vertices": 51
+          },
+          "hind_l": {
+            "triangles": 280,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "signed_volume": 9.8678887297865e-05,
+            "root_intersection_vertices": 5
+          },
+          "hind_r": {
+            "triangles": 280,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "signed_volume": 0.00010204735008301213,
+            "root_intersection_vertices": 7
+          }
+        },
+        "triangles": 3856,
+        "bone_count": 12,
+        "clips": [
+          "Idle",
+          "Idle_Look",
+          "Swim_Slow",
+          "Swim_Fast",
+          "Swim_Start",
+          "Swim_Stop",
+          "Turn_L",
+          "Turn_R",
+          "Feed",
+          "Alert",
+          "Flee_Start",
+          "Surface",
+          "Dive",
+          "Haul_Out",
+          "Prone_Scoot"
+        ],
+        "glb": "zoo_seal_original.glb",
+        "glb_sha256": "98a9d2f034593602ceca580e82579409bf588edcccaca6840ab88108adf29088",
+        "glb_bytes": 2635252,
+        "texture_sha256": {
+          "body": "94c0e3ab9c1dd94449e95d6749b876595271fb2e78185d7d265d0d854a123c49",
+          "fins": "b953413002ea5e3401fbc9f44d3c93f4403e6aa7efc0b9cd8382925f94c475f7"
+        },
+        "paired_fore_flippers": 2,
+        "paired_hind_flippers": 2,
+        "external_dorsal_fin": false,
+        "source_limitations": "Representative common-name seal creative source (not exact taxon); prone similar side/dorsal/front, closed body and source-traced paired rear and fore limb outlines, no external dorsal or whale fluke. Occluded body edges, flipper thickness and prone haul deformation are inferred; unobserved belly, individual whisker geometry, independently rendered fit, physical-printability and ground contact not verified. Prone scoot is local articulated clip, not gameplay displacement.",
+        "status": "REVIEW_HOLD",
+        "visual_approval": false,
+        "native_render_verified": false,
+        "production_activation": false
+      },
+      "receipt_sha256": "89eb54971d6ff2e59d7a6910a0d44ddf8d0d36bb60261ccda959f49631bf0701",
+      "native": {
+        "bone_count": 12,
+        "clips": [
+          {
+            "body_local_rotation": 0.00195312523283064,
+            "clip": "Idle",
+            "fore_l_local_rotation": 0.0222373679280281,
+            "fore_r_local_rotation": 0.0222373679280281,
+            "hind_l_local_rotation": 0.0593122541904449,
+            "hind_r_local_rotation": 0.025041438639164,
+            "hind_tip_lateral_span": 0.022434214130044,
+            "hind_tip_vertical_span": 0.00202664127573371,
+            "loop_endpoint": 2.4831021070895e-19,
+            "loop_rotation": 0.0,
+            "max_position_step_120hz": 0.000196178240003064,
+            "max_rotation_step_rad": 0.0018269814318046,
+            "pass": true
+          },
+          {
+            "body_local_rotation": 0.00436732359230518,
+            "clip": "Idle_Look",
+            "fore_l_local_rotation": 0.0500772781670094,
+            "fore_r_local_rotation": 0.0500772781670094,
+            "hind_l_local_rotation": 0.133408635854721,
+            "hind_r_local_rotation": 0.05634630843997,
+            "hind_tip_lateral_span": 0.0503911450505257,
+            "hind_tip_vertical_span": 0.00456142565235496,
+            "loop_endpoint": 5.5825830175017e-19,
+            "loop_rotation": 0.000690533954184502,
+            "max_position_step_120hz": 0.000472924439236522,
+            "max_rotation_step_rad": 0.00431238673627377,
+            "pass": true
+          },
+          {
+            "body_local_rotation": 0.0129740461707115,
+            "clip": "Swim_Slow",
+            "fore_l_local_rotation": 0.144635021686554,
+            "fore_r_local_rotation": 0.144635021686554,
+            "hind_l_local_rotation": 0.385523945093155,
+            "hind_r_local_rotation": 0.162823647260666,
+            "hind_tip_lateral_span": 0.143924862146378,
+            "hind_tip_vertical_span": 0.0131285963580012,
+            "loop_endpoint": 3.72529029846191e-09,
+            "loop_rotation": 0.000690533954184502,
+            "max_position_step_120hz": 0.00212152628228068,
+            "max_rotation_step_rad": 0.0191618334501982,
+            "pass": true
+          },
+          {
+            "body_local_rotation": 0.0196411218494177,
+            "clip": "Swim_Fast",
+            "fore_l_local_rotation": 0.21861320734024,
+            "fore_r_local_rotation": 0.21861320734024,
+            "hind_l_local_rotation": 0.58443021774292,
+            "hind_r_local_rotation": 0.247120410203934,
+            "hind_tip_lateral_span": 0.21198183298111,
+            "hind_tip_vertical_span": 0.0195202110335231,
+            "loop_endpoint": 4.87224642276035e-18,
+            "loop_rotation": 0.000690533954184502,
+            "max_position_step_120hz": 0.0133582539856434,
+            "max_rotation_step_rad": 0.12028194218874,
+            "pass": true
+          },
+          {
+            "body_local_rotation": 0.00941766239702702,
+            "clip": "Swim_Start",
+            "fore_l_local_rotation": 0.0640633329749107,
+            "fore_r_local_rotation": 0.0640633329749107,
+            "hind_l_local_rotation": 0.196651324629784,
+            "hind_r_local_rotation": 0.0923541337251663,
+            "hind_tip_lateral_span": 0.0969598311930895,
+            "hind_tip_vertical_span": 0.00715363665949553,
+            "loop_endpoint": 0.0516604259610176,
+            "loop_rotation": 0.613211810588837,
+            "max_position_step_120hz": 0.00167827610857785,
+            "max_rotation_step_rad": 0.0163119900971651,
+            "pass": true
+          },
+          {
+            "body_local_rotation": 0.0110916746780276,
+            "clip": "Swim_Stop",
+            "fore_l_local_rotation": 0.0967210829257965,
+            "fore_r_local_rotation": 0.0967210829257965,
+            "hind_l_local_rotation": 0.310437381267548,
+            "hind_r_local_rotation": 0.135782346129417,
+            "hind_tip_lateral_span": 0.103148501366377,
+            "hind_tip_vertical_span": 0.00716822547838092,
+            "loop_endpoint": 0.0516604222357273,
+            "loop_rotation": 0.613211810588837,
+            "max_position_step_120hz": 0.00206409697420895,
+            "max_rotation_step_rad": 0.0180071666836739,
+            "pass": true
+          },
+          {
+            "body_local_rotation": 0.0286144241690636,
+            "clip": "Turn_L",
+            "fore_l_local_rotation": 0.05785858258605,
+            "fore_r_local_rotation": 0.05785858258605,
+            "hind_l_local_rotation": 0.149713322520256,
+            "hind_r_local_rotation": 0.0661755353212357,
+            "hind_tip_lateral_span": 0.127108782529831,
+            "hind_tip_vertical_span": 0.00652892654761672,
+            "loop_endpoint": 0.0,
+            "loop_rotation": 0.0,
+            "max_position_step_120hz": 0.00241082906723022,
+            "max_rotation_step_rad": 0.0191618334501982,
+            "pass": true
+          },
+          {
+            "body_local_rotation": 0.0253160689026117,
+            "clip": "Turn_R",
+            "fore_l_local_rotation": 0.05785858258605,
+            "fore_r_local_rotation": 0.05785858258605,
+            "hind_l_local_rotation": 0.149713322520256,
+            "hind_r_local_rotation": 0.0661755353212357,
+            "hind_tip_lateral_span": 0.0735251680016518,
+            "hind_tip_vertical_span": 0.00657151453197002,
+            "loop_endpoint": 0.0,
+            "loop_rotation": 0.0,
+            "max_position_step_120hz": 0.00164218677673489,
+            "max_rotation_step_rad": 0.00998297519981861,
+            "pass": true
+          },
+          {
+            "body_local_rotation": 0.0049795163795352,
+            "clip": "Feed",
+            "fore_l_local_rotation": 0.05562624335289,
+            "fore_r_local_rotation": 0.05562624335289,
+            "hind_l_local_rotation": 0.148260518908501,
+            "hind_r_local_rotation": 0.062594085931778,
+            "hind_tip_lateral_span": 0.0559362322092056,
+            "hind_tip_vertical_span": 0.00506783975288272,
+            "loop_endpoint": 1.86264514923096e-09,
+            "loop_rotation": 0.000690533954184502,
+            "max_position_step_120hz": 0.000735480338335037,
+            "max_rotation_step_rad": 0.00665928050875664,
+            "pass": true
+          },
+          {
+            "body_local_rotation": 0.00502716843038797,
+            "clip": "Alert",
+            "fore_l_local_rotation": 0.0488061048090458,
+            "fore_r_local_rotation": 0.0488061048090458,
+            "hind_l_local_rotation": 0.126114994287491,
+            "hind_r_local_rotation": 0.0562446117401123,
+            "hind_tip_lateral_span": 0.0593549273908138,
+            "hind_tip_vertical_span": 0.00559254689142108,
+            "loop_endpoint": 0.0,
+            "loop_rotation": 0.0,
+            "max_position_step_120hz": 0.00267631397582591,
+            "max_rotation_step_rad": 0.0231720227748156,
+            "pass": true
+          },
+          {
+            "body_local_rotation": 0.0123527254909277,
+            "clip": "Flee_Start",
+            "fore_l_local_rotation": 0.120593495666981,
+            "fore_r_local_rotation": 0.120593495666981,
+            "hind_l_local_rotation": 0.312513381242752,
+            "hind_r_local_rotation": 0.138481289148331,
+            "hind_tip_lateral_span": 0.143625177443027,
+            "hind_tip_vertical_span": 0.0136777576990426,
+            "loop_endpoint": 0.0,
+            "loop_rotation": 0.0,
+            "max_position_step_120hz": 0.00723725138232112,
+            "max_rotation_step_rad": 0.0633630901575089,
+            "pass": true
+          },
+          {
+            "body_local_rotation": 0.00743729574605823,
+            "clip": "Surface",
+            "fore_l_local_rotation": 0.0723193138837814,
+            "fore_r_local_rotation": 0.0723193138837814,
+            "hind_l_local_rotation": 0.187139287590981,
+            "hind_r_local_rotation": 0.0827148407697678,
+            "hind_tip_lateral_span": 0.0869561545550823,
+            "hind_tip_vertical_span": 0.00821468653157353,
+            "loop_endpoint": 0.0,
+            "loop_rotation": 0.0,
+            "max_position_step_120hz": 0.00196756841614842,
+            "max_rotation_step_rad": 0.0170830748975277,
+            "pass": true
+          },
+          {
+            "body_local_rotation": 0.00743729574605823,
+            "clip": "Dive",
+            "fore_l_local_rotation": 0.0723193138837814,
+            "fore_r_local_rotation": 0.0723193138837814,
+            "hind_l_local_rotation": 0.187139287590981,
+            "hind_r_local_rotation": 0.0827148407697678,
+            "hind_tip_lateral_span": 0.0869561545550823,
+            "hind_tip_vertical_span": 0.00821468653157353,
+            "loop_endpoint": 0.0,
+            "loop_rotation": 0.0,
+            "max_position_step_120hz": 0.00196756841614842,
+            "max_rotation_step_rad": 0.0170830748975277,
+            "pass": true
+          },
+          {
+            "body_local_rotation": 0.0453141666948795,
+            "clip": "Haul_Out",
+            "fore_l_local_rotation": 0.148928835988045,
+            "fore_r_local_rotation": 0.148928835988045,
+            "hind_l_local_rotation": 0.0299180559813976,
+            "hind_r_local_rotation": 0.0299180559813976,
+            "hind_tip_lateral_span": 0.0146079044789076,
+            "hind_tip_vertical_span": 0.178635470569134,
+            "loop_endpoint": 0.0,
+            "loop_rotation": 0.0,
+            "max_position_step_120hz": 0.00328089226968586,
+            "max_rotation_step_rad": 0.00687073962762952,
+            "pass": true
+          },
+          {
+            "body_local_rotation": 0.066448986530304,
+            "clip": "Prone_Scoot",
+            "fore_l_local_rotation": 0.249734610319138,
+            "fore_r_local_rotation": 0.249734610319138,
+            "hind_l_local_rotation": 0.0438374616205692,
+            "hind_r_local_rotation": 0.0438374616205692,
+            "hind_tip_lateral_span": 0.0224880706518888,
+            "hind_tip_vertical_span": 0.242444552481174,
+            "loop_endpoint": 3.07141405184284e-18,
+            "loop_rotation": 0.0,
+            "max_position_step_120hz": 0.00319820130243897,
+            "max_rotation_step_rad": 0.00680098403245211,
+            "pass": true
+          }
+        ],
+        "engine": "4.8-stable (official)",
+        "failures": 0,
+        "native_render_verified": false,
+        "production_activation": false,
+        "transitions": [
+          {
+            "pass": true,
+            "position_delta": 3.72529029846191e-09,
+            "rotation_delta": 0.000690533954184502,
+            "transition": [
+              "Swim_Start",
+              "Swim_Slow"
+            ]
+          },
+          {
+            "pass": true,
+            "position_delta": 3.72529029846191e-09,
+            "rotation_delta": 0.000690533954184502,
+            "transition": [
+              "Swim_Slow",
+              "Swim_Stop"
+            ]
+          }
+        ],
+        "triangles": 3856
+      },
+      "native_log_sha256": "2d9b601e8f1eac157e392bdf9caacfd855f0f21b27b4f0b0f229b92ea4b91711",
+      "replay_sha256": "98a9d2f034593602ceca580e82579409bf588edcccaca6840ab88108adf29088",
+      "exact_byte_replay": true
+    }
+  },
+  "source_holds": {
+    "sea_lion": {
+      "source_git_blob": "e6ebb6b807a26666c32e23ffa4b80e3aca3af58b",
+      "receipt_git_blob": "60dcfaefbb0817e00aef230de6e5726016217c95",
+      "reason": "exact upright side/front versus swimming dorsal; pose registration absent"
+    },
+    "walrus": {
+      "source_git_blob": "ff2e6e5f27f02848e261b94e51a79d968068e29c",
+      "receipt_git_blob": "1349a61a9477c03cd683a6f7a6497e76ac49f193",
+      "reason": "source posture mismatched, long paired tusks visible but not reconstructed by phocid seal profile"
+    }
+  },
+  "local_actual_native_engine": "4.8-stable (official)",
+  "target43_verified": false,
+  "native_render_verified": false,
+  "production_activation": false,
+  "visual_approval": false
+}

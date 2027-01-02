@@ -1,0 +1,66 @@
+{
+ "id": "sword",
+ "name": "검병",
+ "art": {
+  "body": "sword_body.png",
+  "face_sheet": "sword_head.png",
+  "front_box": [
+   80,
+   10,
+   540,
+   940
+  ]
+ },
+ "frame": 1.0,
+ "landmarks": "auto",
+ "parts": {
+  "cuirass": {
+   "steel": true
+  },
+  "emblem": {
+   "z": 1.365,
+   "size": 0.62
+  },
+  "collar": {
+   "mat": "blue",
+   "rim": 0.0065
+  },
+  "skirt": {
+   "end": 0.7
+  },
+  "pauldron": {
+   "size": 0.72,
+   "single": true
+  },
+  "cuff": {},
+  "greave": {
+   "size": 0.84
+  },
+  "hair": {
+   "locks": "auto"
+  },
+  "weapon": {
+   "kind": "art",
+   "art": "sword_prop.png",
+   "length": 1.02,
+   "grip": 0.8
+  }
+ },
+ "arms": "cutlass",
+ "motion": {
+  "family": "blade",
+  "strength": 1.1
+ },
+ "palette": {
+  "iris": [
+   92,
+   54,
+   30
+  ]
+ },
+ "body": {
+  "strong": 0.45,
+  "heavy": 0.0
+ },
+ "sleeve": 0.35
+}

@@ -1,0 +1,323 @@
+[
+ {
+  "type": "wait",
+  "ms": 35000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService(\"ReplicatedStorage\")\nassert(game:GetService(\"RunService\"):IsStudio() and game.GameId==0 and game.PlaceId==0,\"LIFE_QA_UNPUBLISHED_STUDIO_ONLY\")\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal remote=RS:WaitForChild(\"GameAction\")\nlocal ports=require(RS.Shared:WaitForChild(\"Ports\"))\nlocal function usable(s)\n local p=s and s.ok and s.view and s.view.player\n return type(p)==\"table\" and type(p.portId)==\"string\" and ports.Ports[p.portId]~=nil\nend\nlocal function state()\n local s\n for i=1,20 do\n  s=remote:InvokeServer(\"State\",{})\n  if usable(s) or (s and s.needsNewGame) then return s end\n  task.wait(.4)\n end\n return s\nend\nlocal s=state()\nlocal created=false\nif s and s.needsNewGame then\n local result=remote:InvokeServer(\"NewGame\",{nationId=\"england\"})\n assert(result and result.ok,\"LIFE_NEWGAME_FAILED:\"..tostring(result and result.message))\n created=true\n s=if usable(result) then result else state()\nend\nlocal p=s and s.view and s.view.player\nassert(usable(s),\"LIFE_QA_STATE_UNAVAILABLE_NO_RESTART ok=\"..tostring(s and s.ok)..\" nation=\"..tostring(p and p.nation)..\" port=\"..tostring(p and p.portId)..\" message=\"..tostring(s and s.message))\npg:SetAttribute(\"LifeQAFishStatus\",nil);pg:SetAttribute(\"LifeQAHuntStatus\",nil)\nfor i=1,3 do pg:SetAttribute(\"LifeQAFishCastGuide\"..i,nil) end\nassert(not pg:FindFirstChild(\"FishDeckScene\") and not pg:FindFirstChild(\"HuntShootScene\"),\"LIFE_QA_EXISTING_SCENE\")\nreturn \"LIFE_QA_INIT nation=\"..tostring(p.nation)..\" port=\"..p.portId..\" mode=\"..(if created then \"FRESH\" else \"EXISTING_DISPOSABLE\")..\" unpublished Studio only; no restart or Intro reward actions\""
+ },
+ {
+  "type": "wait",
+  "ms": 12000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService(\"ReplicatedStorage\")\nassert(game:GetService(\"RunService\"):IsStudio() and game.GameId==0 and game.PlaceId==0,\"LIFE_QA_UNPUBLISHED_STUDIO_ONLY\")\nlocal AI=require(RS.Shared.RobloxAiModels)\nlocal ids=require(RS.Shared.AssetIds)\nlocal want={} for k in AI do table.insert(want,k) end table.sort(want)\nlocal function norm(uri) return tostring(uri or \"\"):match(\"%d+\") or \"\" end\nlocal function state(k)\n local g,n=k:match(\"^(%w+)/(.+)$\")\n local lib=RS:FindFirstChild(\"MareAssets\")\n local f=lib and g and lib:FindFirstChild(g)\n local m=f and f:FindFirstChild(n)\n if not m then return if RS:GetAttribute(\"MareAssetsSettled\")==true then \"MISSING_AFTER_SETTLED\" else \"NOT_READY\" end\n if not m:IsA(\"Model\") then return \"NOT_MODEL\" end\n if m:GetAttribute(\"RobloxAiReplacement\")~=true then return if ids[k] then \"ORIGINAL_FALLBACK\" else \"AI_ONLY_UNVERIFIED\" end\n local parts=AI[k] and AI[k].parts\n if type(parts)~=\"table\" or #parts==0 then return \"REGISTRY_INVALID\" end\n local total=0\n for _,p in m:GetDescendants() do if p:IsA(\"MeshPart\") then total+=1 end end\n if total~=#parts then return \"PART_COUNT_DIFF\" end\n for index,spec in ipairs(parts) do\n  local p=m:FindFirstChild(\"AiPart\"..index,true)\n  if not (p and p:IsA(\"MeshPart\")) then return \"PART_MISSING\" end\n  local ok,match=pcall(function()\n   return norm(p.MeshId)==norm(spec.mesh) and norm(p.TextureID)==norm(spec.tex)\n    and norm(spec.mesh)~=\"\" and norm(spec.tex)~=\"\"\n  end)\n  if not ok then return \"PROOF_UNREADABLE\" end\n  if not match then return \"ASSET_ID_DIFF\" end\n end\n return \"REGISTRY_MATCH\"\nend\nlocal deadline=os.clock()+18\nlocal matched,issues=0,{}\nrepeat\n matched=0;issues={}\n for _,k in want do local v=state(k) if v==\"REGISTRY_MATCH\" then matched+=1 else table.insert(issues,k..\"=\"..v) end end\n if matched==#want or RS:GetAttribute(\"MareAssetsSettled\")==true or os.clock()>=deadline then break end\n task.wait(2)\nuntil false\nlocal reused,bound,surfaces,telemetry=0,0,0,0\nlocal lib=RS:FindFirstChild(\"MareAssets\")\nfor _,k in want do\n local g,n=k:match(\"^(%w+)/(.+)$\")\n local group=lib and g and lib:FindFirstChild(g)\n local m=group and group:FindFirstChild(n)\n if m and m:GetAttribute(\"RobloxAiReplacement\")==true then\n  local r,b,c=m:GetAttribute(\"MareAiTextureReused\"),m:GetAttribute(\"MareAiTextureBoundUri\"),m:GetAttribute(\"MareAiSurfaceCount\")\n  if type(r)==\"number\" and type(b)==\"number\" and type(c)==\"number\" then\n   telemetry+=1;reused+=r;bound+=b;surfaces+=c\n  end\n end\nend\nreturn \"ASSET_LINK_REGISTRY_PROOF approved=\"..#want..\" matched=\"..matched\n ..\" settled=\"..tostring(RS:GetAttribute(\"MareAssetsSettled\"))..\" progress=\"..tostring(RS:GetAttribute(\"MareAssetsProgress\"))\n ..\" issues=\"..table.concat(issues,\",\")..\" Malacca=\"..tostring(RS:GetAttribute(\"MareAiMalaccaState\"))..\" detail=\"..tostring(RS:GetAttribute(\"MareAiMalaccaDetail\"))..\" textureModels=\"..telemetry..\" reused=\"..reused..\" boundUri=\"..bound..\" surfaces=\"..surfaces..\" | on-screen proof separate\""
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService(\"ReplicatedStorage\")\nassert(game:GetService(\"RunService\"):IsStudio() and game.GameId==0 and game.PlaceId==0,\"LIFE_QA_UNPUBLISHED_STUDIO_ONLY\")\nlocal AI=require(RS.Shared.RobloxAiModels)\nlocal ids=require(RS.Shared.AssetIds)\nlocal want={} for k in AI do table.insert(want,k) end table.sort(want)\nlocal function norm(uri) return tostring(uri or \"\"):match(\"%d+\") or \"\" end\nlocal function state(k)\n local g,n=k:match(\"^(%w+)/(.+)$\")\n local lib=RS:FindFirstChild(\"MareAssets\")\n local f=lib and g and lib:FindFirstChild(g)\n local m=f and f:FindFirstChild(n)\n if not m then return if RS:GetAttribute(\"MareAssetsSettled\")==true then \"MISSING_AFTER_SETTLED\" else \"NOT_READY\" end\n if not m:IsA(\"Model\") then return \"NOT_MODEL\" end\n if m:GetAttribute(\"RobloxAiReplacement\")~=true then return if ids[k] then \"ORIGINAL_FALLBACK\" else \"AI_ONLY_UNVERIFIED\" end\n local parts=AI[k] and AI[k].parts\n if type(parts)~=\"table\" or #parts==0 then return \"REGISTRY_INVALID\" end\n local total=0\n for _,p in m:GetDescendants() do if p:IsA(\"MeshPart\") then total+=1 end end\n if total~=#parts then return \"PART_COUNT_DIFF\" end\n for index,spec in ipairs(parts) do\n  local p=m:FindFirstChild(\"AiPart\"..index,true)\n  if not (p and p:IsA(\"MeshPart\")) then return \"PART_MISSING\" end\n  local ok,match=pcall(function()\n   return norm(p.MeshId)==norm(spec.mesh) and norm(p.TextureID)==norm(spec.tex)\n    and norm(spec.mesh)~=\"\" and norm(spec.tex)~=\"\"\n  end)\n  if not ok then return \"PROOF_UNREADABLE\" end\n  if not match then return \"ASSET_ID_DIFF\" end\n end\n return \"REGISTRY_MATCH\"\nend\nlocal deadline=os.clock()+18\nlocal matched,issues=0,{}\nrepeat\n matched=0;issues={}\n for _,k in want do local v=state(k) if v==\"REGISTRY_MATCH\" then matched+=1 else table.insert(issues,k..\"=\"..v) end end\n if matched==#want or RS:GetAttribute(\"MareAssetsSettled\")==true or os.clock()>=deadline then break end\n task.wait(2)\nuntil false\nlocal reused,bound,surfaces,telemetry=0,0,0,0\nlocal lib=RS:FindFirstChild(\"MareAssets\")\nfor _,k in want do\n local g,n=k:match(\"^(%w+)/(.+)$\")\n local group=lib and g and lib:FindFirstChild(g)\n local m=group and group:FindFirstChild(n)\n if m and m:GetAttribute(\"RobloxAiReplacement\")==true then\n  local r,b,c=m:GetAttribute(\"MareAiTextureReused\"),m:GetAttribute(\"MareAiTextureBoundUri\"),m:GetAttribute(\"MareAiSurfaceCount\")\n  if type(r)==\"number\" and type(b)==\"number\" and type(c)==\"number\" then\n   telemetry+=1;reused+=r;bound+=b;surfaces+=c\n  end\n end\nend\nreturn \"ASSET_LINK_REGISTRY_PROOF approved=\"..#want..\" matched=\"..matched\n ..\" settled=\"..tostring(RS:GetAttribute(\"MareAssetsSettled\"))..\" progress=\"..tostring(RS:GetAttribute(\"MareAssetsProgress\"))\n ..\" issues=\"..table.concat(issues,\",\")..\" Malacca=\"..tostring(RS:GetAttribute(\"MareAiMalaccaState\"))..\" detail=\"..tostring(RS:GetAttribute(\"MareAiMalaccaDetail\"))..\" textureModels=\"..telemetry..\" reused=\"..reused..\" boundUri=\"..bound..\" surfaces=\"..surfaces..\" | on-screen proof separate\""
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService(\"ReplicatedStorage\")\nassert(game:GetService(\"RunService\"):IsStudio() and game.GameId==0 and game.PlaceId==0,\"LIFE_QA_UNPUBLISHED_STUDIO_ONLY\")\nlocal AI=require(RS.Shared.RobloxAiModels)\nlocal ids=require(RS.Shared.AssetIds)\nlocal want={} for k in AI do table.insert(want,k) end table.sort(want)\nlocal function norm(uri) return tostring(uri or \"\"):match(\"%d+\") or \"\" end\nlocal function state(k)\n local g,n=k:match(\"^(%w+)/(.+)$\")\n local lib=RS:FindFirstChild(\"MareAssets\")\n local f=lib and g and lib:FindFirstChild(g)\n local m=f and f:FindFirstChild(n)\n if not m then return if RS:GetAttribute(\"MareAssetsSettled\")==true then \"MISSING_AFTER_SETTLED\" else \"NOT_READY\" end\n if not m:IsA(\"Model\") then return \"NOT_MODEL\" end\n if m:GetAttribute(\"RobloxAiReplacement\")~=true then return if ids[k] then \"ORIGINAL_FALLBACK\" else \"AI_ONLY_UNVERIFIED\" end\n local parts=AI[k] and AI[k].parts\n if type(parts)~=\"table\" or #parts==0 then return \"REGISTRY_INVALID\" end\n local total=0\n for _,p in m:GetDescendants() do if p:IsA(\"MeshPart\") then total+=1 end end\n if total~=#parts then return \"PART_COUNT_DIFF\" end\n for index,spec in ipairs(parts) do\n  local p=m:FindFirstChild(\"AiPart\"..index,true)\n  if not (p and p:IsA(\"MeshPart\")) then return \"PART_MISSING\" end\n  local ok,match=pcall(function()\n   return norm(p.MeshId)==norm(spec.mesh) and norm(p.TextureID)==norm(spec.tex)\n    and norm(spec.mesh)~=\"\" and norm(spec.tex)~=\"\"\n  end)\n  if not ok then return \"PROOF_UNREADABLE\" end\n  if not match then return \"ASSET_ID_DIFF\" end\n end\n return \"REGISTRY_MATCH\"\nend\nlocal deadline=os.clock()+18\nlocal matched,issues=0,{}\nrepeat\n matched=0;issues={}\n for _,k in want do local v=state(k) if v==\"REGISTRY_MATCH\" then matched+=1 else table.insert(issues,k..\"=\"..v) end end\n if matched==#want or RS:GetAttribute(\"MareAssetsSettled\")==true or os.clock()>=deadline then break end\n task.wait(2)\nuntil false\nlocal reused,bound,surfaces,telemetry=0,0,0,0\nlocal lib=RS:FindFirstChild(\"MareAssets\")\nfor _,k in want do\n local g,n=k:match(\"^(%w+)/(.+)$\")\n local group=lib and g and lib:FindFirstChild(g)\n local m=group and group:FindFirstChild(n)\n if m and m:GetAttribute(\"RobloxAiReplacement\")==true then\n  local r,b,c=m:GetAttribute(\"MareAiTextureReused\"),m:GetAttribute(\"MareAiTextureBoundUri\"),m:GetAttribute(\"MareAiSurfaceCount\")\n  if type(r)==\"number\" and type(b)==\"number\" and type(c)==\"number\" then\n   telemetry+=1;reused+=r;bound+=b;surfaces+=c\n  end\n end\nend\nreturn \"ASSET_LINK_REGISTRY_PROOF approved=\"..#want..\" matched=\"..matched\n ..\" settled=\"..tostring(RS:GetAttribute(\"MareAssetsSettled\"))..\" progress=\"..tostring(RS:GetAttribute(\"MareAssetsProgress\"))\n ..\" issues=\"..table.concat(issues,\",\")..\" Malacca=\"..tostring(RS:GetAttribute(\"MareAiMalaccaState\"))..\" detail=\"..tostring(RS:GetAttribute(\"MareAiMalaccaDetail\"))..\" textureModels=\"..telemetry..\" reused=\"..reused..\" boundUri=\"..bound..\" surfaces=\"..surfaces..\" | on-screen proof separate\""
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService(\"ReplicatedStorage\")\nassert(game:GetService(\"RunService\"):IsStudio() and game.GameId==0 and game.PlaceId==0,\"LIFE_QA_UNPUBLISHED_STUDIO_ONLY\")\nlocal AI=require(RS.Shared.RobloxAiModels)\nlocal ids=require(RS.Shared.AssetIds)\nlocal want={} for k in AI do table.insert(want,k) end table.sort(want)\nlocal function norm(uri) return tostring(uri or \"\"):match(\"%d+\") or \"\" end\nlocal function state(k)\n local g,n=k:match(\"^(%w+)/(.+)$\")\n local lib=RS:FindFirstChild(\"MareAssets\")\n local f=lib and g and lib:FindFirstChild(g)\n local m=f and f:FindFirstChild(n)\n if not m then return if RS:GetAttribute(\"MareAssetsSettled\")==true then \"MISSING_AFTER_SETTLED\" else \"NOT_READY\" end\n if not m:IsA(\"Model\") then return \"NOT_MODEL\" end\n if m:GetAttribute(\"RobloxAiReplacement\")~=true then return if ids[k] then \"ORIGINAL_FALLBACK\" else \"AI_ONLY_UNVERIFIED\" end\n local parts=AI[k] and AI[k].parts\n if type(parts)~=\"table\" or #parts==0 then return \"REGISTRY_INVALID\" end\n local total=0\n for _,p in m:GetDescendants() do if p:IsA(\"MeshPart\") then total+=1 end end\n if total~=#parts then return \"PART_COUNT_DIFF\" end\n for index,spec in ipairs(parts) do\n  local p=m:FindFirstChild(\"AiPart\"..index,true)\n  if not (p and p:IsA(\"MeshPart\")) then return \"PART_MISSING\" end\n  local ok,match=pcall(function()\n   return norm(p.MeshId)==norm(spec.mesh) and norm(p.TextureID)==norm(spec.tex)\n    and norm(spec.mesh)~=\"\" and norm(spec.tex)~=\"\"\n  end)\n  if not ok then return \"PROOF_UNREADABLE\" end\n  if not match then return \"ASSET_ID_DIFF\" end\n end\n return \"REGISTRY_MATCH\"\nend\nlocal deadline=os.clock()+18\nlocal matched,issues=0,{}\nrepeat\n matched=0;issues={}\n for _,k in want do local v=state(k) if v==\"REGISTRY_MATCH\" then matched+=1 else table.insert(issues,k..\"=\"..v) end end\n if matched==#want or RS:GetAttribute(\"MareAssetsSettled\")==true or os.clock()>=deadline then break end\n task.wait(2)\nuntil false\nlocal reused,bound,surfaces,telemetry=0,0,0,0\nlocal lib=RS:FindFirstChild(\"MareAssets\")\nfor _,k in want do\n local g,n=k:match(\"^(%w+)/(.+)$\")\n local group=lib and g and lib:FindFirstChild(g)\n local m=group and group:FindFirstChild(n)\n if m and m:GetAttribute(\"RobloxAiReplacement\")==true then\n  local r,b,c=m:GetAttribute(\"MareAiTextureReused\"),m:GetAttribute(\"MareAiTextureBoundUri\"),m:GetAttribute(\"MareAiSurfaceCount\")\n  if type(r)==\"number\" and type(b)==\"number\" and type(c)==\"number\" then\n   telemetry+=1;reused+=r;bound+=b;surfaces+=c\n  end\n end\nend\nreturn \"ASSET_LINK_REGISTRY_PROOF approved=\"..#want..\" matched=\"..matched\n ..\" settled=\"..tostring(RS:GetAttribute(\"MareAssetsSettled\"))..\" progress=\"..tostring(RS:GetAttribute(\"MareAssetsProgress\"))\n ..\" issues=\"..table.concat(issues,\",\")..\" Malacca=\"..tostring(RS:GetAttribute(\"MareAiMalaccaState\"))..\" detail=\"..tostring(RS:GetAttribute(\"MareAiMalaccaDetail\"))..\" textureModels=\"..telemetry..\" reused=\"..reused..\" boundUri=\"..bound..\" surfaces=\"..surfaces..\" | on-screen proof separate\""
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService(\"ReplicatedStorage\")\nassert(game:GetService(\"RunService\"):IsStudio() and game.GameId==0 and game.PlaceId==0,\"LIFE_QA_UNPUBLISHED_STUDIO_ONLY\")\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal remote=RS:WaitForChild(\"GameAction\")\nlocal HS=game:GetService(\"HttpService\")\nlocal M=require(RS.Shared:WaitForChild(\"LifeFish\"))\nlocal Scene=require(RS.Shared:WaitForChild(\"FishDeckScene\"))\nassert(not pg:FindFirstChild(\"FishDeckScene\") and not pg:FindFirstChild(\"HuntShootScene\"),\"LIFE_QA_EXISTING_SCENE\")\n\nlocal a=remote:InvokeServer(\"DeckFishing\",{verb=\"start\"})\nassert(a and a.ok and type(a.fishing)==\"table\" and type(a.fishing.token)==\"string\",\"LIFE_QA_FISH_START_FAILED:\"..tostring(a and a.message))\nlocal data=a.fishing\nlocal done=false\nlocal mainGui=pg:FindFirstChild(\"MareEssentiaGui\")\nlocal wasOn=mainGui and mainGui.Enabled\nlocal function settleActual(hauls, cleanup)\n if done then return end\n done=true\n if mainGui and mainGui.Parent then mainGui.Enabled=wasOn end\n assert(type(hauls)==\"table\",\"LIFE_QA_ACTUAL_HAULS_INVALID\")\n local ok,y=pcall(function() return remote:InvokeServer(\"DeckFishing\",{verb=\"finish\",token=data.token,hauls=hauls}) end)\n local r=ok and y and y.fishResult\n local clean=type(r)==\"table\" and y.ok==true and type(r.hauls)==\"number\" and type(r.goods)==\"table\"\n pg:SetAttribute(\"LifeQAFishStatus\",if clean and not cleanup then \"ACTUAL_FINISH_OK\" elseif cleanup then \"SCENE_START_FAILED\" else \"ACTUAL_FINISH_FAILED\")\n pg:SetAttribute(\"LifeQAFishActual\",HS:JSONEncode({requested=#hauls,reported=hauls,serverHauls=if clean then r.hauls else nil,goods=if clean then r.goods else nil,message=tostring(ok and y and y.message),cleanup=cleanup==true}))\n if clean and not cleanup then pcall(require(RS.Shared:WaitForChild(\"LifeCatchPresentation\")).settlement,pg,\"fish\",y) end\n print(\"LIFE_QA_FISH_ACTUAL_SETTLEMENT\",pg:GetAttribute(\"LifeQAFishActual\"))\nend\nlocal ok,err=pcall(function()\n local expected={}\n local function add(key,n) if type(key)==\"string\" then expected[key]=(expected[key] or 0)+n end end\n assert(type(data.schools)==\"table\" and #data.schools>0 and type(data.kinds)==\"table\",\"FISH_PAYLOAD_INVALID\"); for i,size in data.schools do local _,key=M.visualKind(data.kinds,i);add(key,math.clamp(size+1,3,6)) end; add(\"Life/fish_crate\",1);add(\"Life/fishing_net_bundle\",1);add(\"Life/salt_barrel\",1)\n assert(type(data.duration)==\"number\" and data.duration>8,\"LIFE_DURATION_INVALID\")\n pg:SetAttribute(\"LifeQAFishExpected\",HS:JSONEncode(expected))\n pg:SetAttribute(\"LifeQAFishStatus\",\"STARTED\")\n if mainGui then mainGui.Enabled=false end\n Scene.run({playerGui=pg,schools=data.schools,sea=data.sea,kinds=data.kinds,duration=data.duration,onFinish=function(hauls) settleActual(hauls,false) end})\n assert(pg:FindFirstChild(\"FishDeckScene\"),\"SCENE_CREATION_FAILED\")\nend)\nif not ok then\n settleActual({},true)\n pg:SetAttribute(\"LifeQAFishStatus\",\"SCENE_START_FAILED\")\n error(\"LIFE_QA_FISH_SCENE_ERROR:\"..tostring(err))\nend\nreturn \"LIFE_QA_FISH_STARTED actual server payload; manual visible controls; result from original onFinish only\"",
+  "label": "manualFishStart"
+ },
+ {
+  "type": "wait",
+  "ms": 1000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService(\"ReplicatedStorage\")\nassert(game:GetService(\"RunService\"):IsStudio() and game.GameId==0 and game.PlaceId==0,\"LIFE_QA_UNPUBLISHED_STUDIO_ONLY\")\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal remote=RS:WaitForChild(\"GameAction\")\nlocal HS=game:GetService(\"HttpService\")\nassert(pg:GetAttribute(\"LifeQAFishStatus\")==\"STARTED\",\"LIFE_QA_FISH_NOT_RUNNING\")\nlocal gui=pg:FindFirstChild(\"FishDeckScene\");assert(gui and gui.Enabled,\"LIFE_QA_SCENE_GUI_MISSING\")\nlocal world=gui:FindFirstChildWhichIsA(\"WorldModel\",true);assert(world,\"LIFE_QA_WORLD_MISSING\")\nlocal lib=RS:FindFirstChild(\"MareAssets\")\nlocal expected=HS:JSONDecode(pg:GetAttribute(\"LifeQAFishExpected\"))\nlocal AssetIds=require(RS.Shared.AssetIds)\nlocal AiModels=require(RS.Shared.RobloxAiModels)\nlocal function norm(uri) return tostring(uri or \"\"):match(\"%d+\") or \"\" end\nlocal function signature(model)\n local a={} local visible=0\n for _,d in model:GetDescendants() do\n  if d:IsA(\"BasePart\") and d.Transparency<1 and d.Size.Magnitude>0.01 then visible+=1 end\n  if d:IsA(\"MeshPart\") and d.MeshId~=\"\" then table.insert(a,\"M:\"..norm(d.MeshId)..\":\"..norm(d.TextureID))\n  elseif d:IsA(\"SpecialMesh\") and d.MeshId~=\"\" then table.insert(a,\"S:\"..norm(d.MeshId)..\":\"..norm(d.TextureId)) end\n end\n table.sort(a)\n if #a==0 then return nil,visible end\n return table.concat(a,\"|\"),visible\nend\nlocal info={}\nfor k,n in expected do\n local group,name=k:match(\"^(%w+)/(.+)$\")\n local shelf=lib and group and lib:FindFirstChild(group)\n local source=shelf and shelf:FindFirstChild(name)\n local sig=source and source:IsA(\"Model\") and signature(source)\n local approved=AssetIds[k]~=nil or AiModels[k]~=nil\n local ai=AiModels[k]\n local expectedAi=nil\n if ai and type(ai.parts)==\"table\" and #ai.parts>0 then\n  local parts={}\n  for _,p in ipairs(ai.parts) do table.insert(parts,\"M:\"..norm(p.mesh)..\":\"..norm(p.tex)) end\n  table.sort(parts);expectedAi=table.concat(parts,\"|\")\n end\n local validShelf=sig~=nil and (not expectedAi or sig==expectedAi)\n local clones,visibleParts=0,0\n if approved and validShelf then\n  for _,m in world:GetChildren() do\n   if m:IsA(\"Model\") and m.Name==name then\n    local ms,v=signature(m)\n    if ms==sig and v>0 then clones+=1;visibleParts+=v end\n   end\n  end\n end\n local status=if not approved then \"UNREGISTERED_KEY\" elseif not source then \"SHELF_MISSING\" elseif not sig then \"IDENTITY_UNVERIFIED_NO_MESH_ID\" elseif not validShelf then \"SHELF_REGISTRY_MISMATCH_OR_FALLBACK\" elseif clones==n then \"CLONE_MATCH\" elseif clones==0 then \"CLONE_MISSING_OR_FALLBACK\" else \"CLONE_COUNT_MISMATCH\"\n table.insert(info,k..\"=\"..status..\"(\"..clones..\"/\"..n..\",parts=\"..visibleParts..\")\")\nend\ntable.sort(info)\nreturn \"LIFE_QA_FISH_SCENE_ASSET_IDENTITY \"..table.concat(info,\";\")..\" | screenshot required for actual on-screen visibility\""
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "fishPassiveObservation",
+  "code": "assert(game:GetService(\"RunService\"):IsStudio() and game.GameId==0 and game.PlaceId==0,\"LIFE_QA_UNPUBLISHED_STUDIO_ONLY\")\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\n\nlocal RS=game:GetService(\"RunService\")\nlocal g=assert(pg:FindFirstChild(\"FishDeckScene\"),\"FISH_SCENE_MISSING\")\nlocal w=assert(g:FindFirstChildWhichIsA(\"WorldModel\",true),\"FISH_WORLD_MISSING\")\nlocal events={}\nlocal last=\"\"\nlocal seenReel=false\nlocal sawGuide,sawNet,sawHaul=false,false,false\n-- Passive native gull evidence; no animation method, pose write, new wait or input.\n-- Only exact registered original + current production marker + non-AI can prove\n-- wing motion. World pivots/bob/dive do not change Bone.Transform.\nlocal gullElapsed,gullSamples=0,0\nlocal gullModels,peakCandidates,peakActive,peakDeclared,peakUnavailable= {},0,0,0,0\nlocal reducedOn,reducedOff,reducedUnknown=0,0,0\nlocal gullSampleErrors,peakMissingWing=0,0\nlocal maxLeft,maxRight=0,0\nlocal function uniqueWing(model,name)\n local found\n for _,d in model:GetDescendants() do\n  if d:IsA(\"Bone\") and d.Name==name then\n   if found then return nil end\n   found=d\n  end\n end\n return found\nend\nlocal function observeGulls(dt)\n gullElapsed+=dt\n if gullElapsed<.125 or gullSamples>=240 then return end\n gullElapsed=0;gullSamples+=1\n local read,reduced=pcall(function() return game:GetService(\"GuiService\").ReducedMotionEnabled end)\n if not read or type(reduced)~=\"boolean\" then reducedUnknown+=1\n elseif reduced then reducedOn+=1 else reducedOff+=1 end\n local declared=w:GetAttribute(\"FishNativeGullActive\")\n if type(declared)==\"number\" then peakDeclared=math.max(peakDeclared,declared) end\n local candidates,active,unavailable,missingWing=0,0,0,0\n local present={}\n for _,m in w:GetChildren() do\n  if m:IsA(\"Model\") and (m.Name==\"zoo_gull\" or m.Name==\"discovery_seagull\") then\n   candidates+=1\n   local exact=m:GetAttribute(\"MareNativeSourceAssetKey\")==\"Animals/zoo_gull\"\n    and m:GetAttribute(\"MareNativeSourceAssetId\")==89621591786197 and m:GetAttribute(\"RobloxAiReplacement\")~=true\n   local marker=m:GetAttribute(\"FishNativeGullClip\")==\"SOURCE_FLY_FLAP\"\n   if exact and marker then active+=1 end\n   if not exact or not marker then unavailable+=1 end\n   if exact and marker and read and reduced==false then\n    local record=gullModels[m]\n    if not record then\n     local left,right=uniqueWing(m,\"Wing_L1\"),uniqueWing(m,\"Wing_R1\")\n     if left and right then\n      record={left=left,right=right,pairs=0,leftMoved=false,rightMoved=false}\n      gullModels[m]=record\n     else missingWing+=1 end\n    end\n    if record and record.left.Parent and record.right.Parent then\n     present[m]=true\n     local left,right=record.left.Transform,record.right.Transform\n     if record.lastLeft and record.lastRight then\n      local _,la=record.lastLeft:ToObjectSpace(left):ToAxisAngle()\n      local _,ra=record.lastRight:ToObjectSpace(right):ToAxisAngle()\n      la,ra=math.abs(la),math.abs(ra)\n      record.pairs+=1\n      maxLeft,maxRight=math.max(maxLeft,la),math.max(maxRight,ra)\n      if la>.008 then record.leftMoved=true end\n      if ra>.008 then record.rightMoved=true end\n     end\n     record.lastLeft,record.lastRight=left,right\n    end\n   end\n  end\n end\n -- Never compare across missing marker, replacement, reduced-motion interval or scene exit.\n for m,record in gullModels do\n  if not present[m] then record.lastLeft,record.lastRight=nil,nil end\n end\n peakCandidates,peakActive,peakUnavailable=math.max(peakCandidates,candidates),math.max(peakActive,active),math.max(peakUnavailable,unavailable)\n peakMissingWing=math.max(peakMissingWing,missingWing)\nend\nlocal function gullReceipt()\n local moving,static,partial,insufficient=0,0,0,0\n for _,record in gullModels do\n  if record.leftMoved and record.rightMoved then moving+=1\n  elseif record.leftMoved or record.rightMoved then partial+=1\n  elseif record.pairs>=2 then static+=1 else insufficient+=1 end\n end\n local status=if moving>0 then \"BOTH_WINGS_TRANSFORM_CHANGED\" else \"NOT_OBSERVED\"\n return string.format(\"nativeGull=%s id=89621591786197 samples=%d sampleErrors=%d peakCandidates=%d peakExactActive=%d peakDeclared=%d peakUnavailable=%d peakMissingWing=%d moving=%d static=%d partial=%d insufficient=%d reducedOn=%d reducedOff=%d reducedUnknown=%d maxWingRadiansL=%.4f maxWingRadiansR=%.4f\",status,gullSamples,gullSampleErrors,peakCandidates,peakActive,peakDeclared,peakUnavailable,peakMissingWing,moving,static,partial,insufficient,reducedOn,reducedOff,reducedUnknown,maxLeft,maxRight)\nend\nlocal c\nlocal function examine()\n local guide=g:FindFirstChild(\"CastLandingGuide\",true)\n local castText,reelText=\"\", \"\"\n for _,b in g:GetDescendants() do\n  if b:IsA(\"TextButton\") and b.Visible then\n   if b.Text:find(\"그물\",1,true) then castText=b.Text:gsub(\"\\n\",\" \")\n   elseif b.Text:find(\"당겨\",1,true) or b.Text:find(\"당기기\",1,true) then reelText=b.Text:gsub(\"\\n\",\" \") end\n  end\n end\n local net=w:FindFirstChild(\"cast_net_throw\") or w:FindFirstChild(\"fishing_net_spread\")\n sawGuide=sawGuide or (guide~=nil and guide.Visible)\n sawNet=sawNet or net~=nil\n if reelText~=\"\" then seenReel=true end\n if seenReel and castText:find(\"그물 던지기\",1,true) and net then sawHaul=true end\n local stage=if reelText~=\"\" then \"REEL_VISIBLE\" elseif castText:find(\"비행\",1,true) then \"CAST_FLIGHT\" elseif castText:find(\"잠수\",1,true) then \"NET_SOAK\" elseif castText:find(\"던지기\",1,true) then \"AIM\" else \"OTHER\"\n local state=stage..\"/net=\"..tostring(net~=nil)\n if state~=last then\n  last=state\n  if #events<40 then table.insert(events,state) end\n  pg:SetAttribute(\"LifeQAObserved\",table.concat(events,\" > \"))\n end\nend\nc=RS.RenderStepped:Connect(function(dt)\n if not g.Parent then c:Disconnect(); return end\n examine()\n local ok=pcall(observeGulls,dt)\n if not ok then\n  gullSampleErrors+=1\n  for _,record in gullModels do record.lastLeft,record.lastRight=nil,nil end\n end\nend)\ng.Destroying:Connect(function()\n if c then c:Disconnect() end\n pg:SetAttribute(\"LifeQAFishObservedFlags\",string.format(\"guide=%s nativeNet=%s reel=%s nativeRetrieval=%s\",tostring(sawGuide),tostring(sawNet),tostring(seenReel),tostring(sawHaul))..\" | \"..gullReceipt())\nend)\nreturn \"LIFE_QA_FISH_READONLY_OBSERVER_READY; no fake catch, native click only\"\n"
+ },
+ {
+  "type": "capture",
+  "name": "fish-guide-before-input"
+ },
+ {
+  "type": "click_from_luau",
+  "ctx": "Client",
+  "label": "actualCastTap1",
+  "code": "assert(game:GetService(\"RunService\"):IsStudio() and game.GameId==0 and game.PlaceId==0,\"LIFE_QA_UNPUBLISHED_STUDIO_ONLY\")\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\n\nlocal g=pg:FindFirstChild(\"FishDeckScene\")\nif not g then pg:SetAttribute(\"LifeQAFishCastGuide1\",\"NOT_EXERCISED_SCENE_MISSING\");return \"NONE\" end\nlocal function shown(n)\n while n and n~=g do\n  if n:IsA(\"GuiObject\") and not n.Visible then return false end\n  n=n.Parent\n end\n return n==g and g.Enabled\nend\nlocal function guideNear()\n local guide=g:FindFirstChild(\"CastLandingGuide\",true)\n local label=guide and guide:FindFirstChildWhichIsA(\"TextLabel\",true)\n return guide~=nil and label~=nil and shown(guide) and shown(label)\n  and label.Text:find(\"지금 떼 근처\",1,true)~=nil\nend\nlocal deadline=os.clock()+10\nlocal chosen=nil\nlocal near=false\nrepeat\n near=guideNear()\n chosen=nil\n for _,b in g:GetDescendants() do\n  if b:IsA(\"TextButton\") and b.Interactable and shown(b) and b.AbsoluteSize.X>8 and b.AbsoluteSize.Y>8 and b.Text:find(\"그물 던지기\",1,true) then chosen=b;break end\n end\n if chosen and near then break end\n task.wait(.1)\nuntil os.clock()>=deadline or not g.Parent\nif not chosen or not chosen.Parent or not chosen.Interactable or not shown(chosen) or not g.Parent then\n pg:SetAttribute(\"LifeQAFishCastGuide1\",\"NOT_EXERCISED_CONTROL_MISSING\")\n return \"NONE\"\nend\n-- A legitimate near reading is not a guarantee at moving-school impact. Never cast\n-- deliberately outside that visible window merely to mark the test as exercised.\nif not guideNear() then\n pg:SetAttribute(\"LifeQAFishCastGuide1\",\"NOT_EXERCISED_NO_NEAR_WINDOW\")\n return \"NONE\"\nend\npg:SetAttribute(\"LifeQAFishCastGuide1\",\"NEAR_AT_READ\")\nlocal center=chosen.AbsolutePosition+chosen.AbsoluteSize*.5\nreturn string.format(\"%d,%d\\nCLICK=CAST_SHORT_TAP_GUIDE_NEAR_AT_READ\",math.floor(center.X),math.floor(center.Y))\n",
+  "optional": true
+ },
+ {
+  "type": "capture",
+  "name": "fish-cast-input-1"
+ },
+ {
+  "type": "wait",
+  "ms": 650
+ },
+ {
+  "type": "capture",
+  "name": "fish-net-water-1"
+ },
+ {
+  "type": "click_from_luau",
+  "ctx": "Client",
+  "label": "actualReelTap1",
+  "code": "assert(game:GetService(\"RunService\"):IsStudio() and game.GameId==0 and game.PlaceId==0,\"LIFE_QA_UNPUBLISHED_STUDIO_ONLY\")\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\n\nlocal g=pg:FindFirstChild(\"FishDeckScene\")\nif not g then return \"NONE\" end\nlocal untilAt=os.clock()+6\nrepeat\n local reel\n local aim=false\n for _,b in g:GetDescendants() do\n  if b:IsA(\"TextButton\") and b.Visible and b.AbsoluteSize.X>0 then\n   if b.Text:find(\"당겨\",1,true) or b.Text:find(\"당기기\",1,true) then reel=b end\n   if b.Text:find(\"그물 던지기\",1,true) then aim=true end\n  end\n end\n if reel and (reel.Text:find(\"지금 당겨\",1,true) or os.clock()>untilAt-.4) then\n  local center=reel.AbsolutePosition+reel.AbsoluteSize*.5\n  return string.format(\"%d,%d\\nCLICK=REEL_VISIBLE_%s\",math.floor(center.X),math.floor(center.Y),if reel.Text:find(\"지금 당겨\",1,true) then \"GREEN_AT_READ\" else \"NORMAL_AT_READ\")\n end\n if aim and not reel then return \"NONE\" end\n task.wait(.03)\nuntil os.clock()>=untilAt or not g.Parent\nreturn \"NONE\"\n",
+  "optional": true
+ },
+ {
+  "type": "capture",
+  "name": "fish-reel-or-miss-1"
+ },
+ {
+  "type": "wait",
+  "ms": 900
+ },
+ {
+  "type": "capture",
+  "name": "fish-haul-or-aim-1"
+ },
+ {
+  "type": "click_from_luau",
+  "ctx": "Client",
+  "label": "actualCastTap2",
+  "code": "assert(game:GetService(\"RunService\"):IsStudio() and game.GameId==0 and game.PlaceId==0,\"LIFE_QA_UNPUBLISHED_STUDIO_ONLY\")\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\n\nlocal g=pg:FindFirstChild(\"FishDeckScene\")\nif not g then pg:SetAttribute(\"LifeQAFishCastGuide2\",\"NOT_EXERCISED_SCENE_MISSING\");return \"NONE\" end\nlocal function shown(n)\n while n and n~=g do\n  if n:IsA(\"GuiObject\") and not n.Visible then return false end\n  n=n.Parent\n end\n return n==g and g.Enabled\nend\nlocal function guideNear()\n local guide=g:FindFirstChild(\"CastLandingGuide\",true)\n local label=guide and guide:FindFirstChildWhichIsA(\"TextLabel\",true)\n return guide~=nil and label~=nil and shown(guide) and shown(label)\n  and label.Text:find(\"지금 떼 근처\",1,true)~=nil\nend\nlocal deadline=os.clock()+10\nlocal chosen=nil\nlocal near=false\nrepeat\n near=guideNear()\n chosen=nil\n for _,b in g:GetDescendants() do\n  if b:IsA(\"TextButton\") and b.Interactable and shown(b) and b.AbsoluteSize.X>8 and b.AbsoluteSize.Y>8 and b.Text:find(\"그물 던지기\",1,true) then chosen=b;break end\n end\n if chosen and near then break end\n task.wait(.1)\nuntil os.clock()>=deadline or not g.Parent\nif not chosen or not chosen.Parent or not chosen.Interactable or not shown(chosen) or not g.Parent then\n pg:SetAttribute(\"LifeQAFishCastGuide2\",\"NOT_EXERCISED_CONTROL_MISSING\")\n return \"NONE\"\nend\n-- A legitimate near reading is not a guarantee at moving-school impact. Never cast\n-- deliberately outside that visible window merely to mark the test as exercised.\nif not guideNear() then\n pg:SetAttribute(\"LifeQAFishCastGuide2\",\"NOT_EXERCISED_NO_NEAR_WINDOW\")\n return \"NONE\"\nend\npg:SetAttribute(\"LifeQAFishCastGuide2\",\"NEAR_AT_READ\")\nlocal center=chosen.AbsolutePosition+chosen.AbsoluteSize*.5\nreturn string.format(\"%d,%d\\nCLICK=CAST_SHORT_TAP_GUIDE_NEAR_AT_READ\",math.floor(center.X),math.floor(center.Y))\n",
+  "optional": true
+ },
+ {
+  "type": "capture",
+  "name": "fish-cast-input-2"
+ },
+ {
+  "type": "wait",
+  "ms": 650
+ },
+ {
+  "type": "capture",
+  "name": "fish-net-water-2"
+ },
+ {
+  "type": "click_from_luau",
+  "ctx": "Client",
+  "label": "actualReelTap2",
+  "code": "assert(game:GetService(\"RunService\"):IsStudio() and game.GameId==0 and game.PlaceId==0,\"LIFE_QA_UNPUBLISHED_STUDIO_ONLY\")\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\n\nlocal g=pg:FindFirstChild(\"FishDeckScene\")\nif not g then return \"NONE\" end\nlocal untilAt=os.clock()+6\nrepeat\n local reel\n local aim=false\n for _,b in g:GetDescendants() do\n  if b:IsA(\"TextButton\") and b.Visible and b.AbsoluteSize.X>0 then\n   if b.Text:find(\"당겨\",1,true) or b.Text:find(\"당기기\",1,true) then reel=b end\n   if b.Text:find(\"그물 던지기\",1,true) then aim=true end\n  end\n end\n if reel and (reel.Text:find(\"지금 당겨\",1,true) or os.clock()>untilAt-.4) then\n  local center=reel.AbsolutePosition+reel.AbsoluteSize*.5\n  return string.format(\"%d,%d\\nCLICK=REEL_VISIBLE_%s\",math.floor(center.X),math.floor(center.Y),if reel.Text:find(\"지금 당겨\",1,true) then \"GREEN_AT_READ\" else \"NORMAL_AT_READ\")\n end\n if aim and not reel then return \"NONE\" end\n task.wait(.03)\nuntil os.clock()>=untilAt or not g.Parent\nreturn \"NONE\"\n",
+  "optional": true
+ },
+ {
+  "type": "capture",
+  "name": "fish-reel-or-miss-2"
+ },
+ {
+  "type": "wait",
+  "ms": 900
+ },
+ {
+  "type": "capture",
+  "name": "fish-haul-or-aim-2"
+ },
+ {
+  "type": "click_from_luau",
+  "ctx": "Client",
+  "label": "actualCastTap3",
+  "code": "assert(game:GetService(\"RunService\"):IsStudio() and game.GameId==0 and game.PlaceId==0,\"LIFE_QA_UNPUBLISHED_STUDIO_ONLY\")\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\n\nlocal g=pg:FindFirstChild(\"FishDeckScene\")\nif not g then pg:SetAttribute(\"LifeQAFishCastGuide3\",\"NOT_EXERCISED_SCENE_MISSING\");return \"NONE\" end\nlocal function shown(n)\n while n and n~=g do\n  if n:IsA(\"GuiObject\") and not n.Visible then return false end\n  n=n.Parent\n end\n return n==g and g.Enabled\nend\nlocal function guideNear()\n local guide=g:FindFirstChild(\"CastLandingGuide\",true)\n local label=guide and guide:FindFirstChildWhichIsA(\"TextLabel\",true)\n return guide~=nil and label~=nil and shown(guide) and shown(label)\n  and label.Text:find(\"지금 떼 근처\",1,true)~=nil\nend\nlocal deadline=os.clock()+10\nlocal chosen=nil\nlocal near=false\nrepeat\n near=guideNear()\n chosen=nil\n for _,b in g:GetDescendants() do\n  if b:IsA(\"TextButton\") and b.Interactable and shown(b) and b.AbsoluteSize.X>8 and b.AbsoluteSize.Y>8 and b.Text:find(\"그물 던지기\",1,true) then chosen=b;break end\n end\n if chosen and near then break end\n task.wait(.1)\nuntil os.clock()>=deadline or not g.Parent\nif not chosen or not chosen.Parent or not chosen.Interactable or not shown(chosen) or not g.Parent then\n pg:SetAttribute(\"LifeQAFishCastGuide3\",\"NOT_EXERCISED_CONTROL_MISSING\")\n return \"NONE\"\nend\n-- A legitimate near reading is not a guarantee at moving-school impact. Never cast\n-- deliberately outside that visible window merely to mark the test as exercised.\nif not guideNear() then\n pg:SetAttribute(\"LifeQAFishCastGuide3\",\"NOT_EXERCISED_NO_NEAR_WINDOW\")\n return \"NONE\"\nend\npg:SetAttribute(\"LifeQAFishCastGuide3\",\"NEAR_AT_READ\")\nlocal center=chosen.AbsolutePosition+chosen.AbsoluteSize*.5\nreturn string.format(\"%d,%d\\nCLICK=CAST_SHORT_TAP_GUIDE_NEAR_AT_READ\",math.floor(center.X),math.floor(center.Y))\n",
+  "optional": true
+ },
+ {
+  "type": "capture",
+  "name": "fish-cast-input-3"
+ },
+ {
+  "type": "wait",
+  "ms": 650
+ },
+ {
+  "type": "capture",
+  "name": "fish-net-water-3"
+ },
+ {
+  "type": "click_from_luau",
+  "ctx": "Client",
+  "label": "actualReelTap3",
+  "code": "assert(game:GetService(\"RunService\"):IsStudio() and game.GameId==0 and game.PlaceId==0,\"LIFE_QA_UNPUBLISHED_STUDIO_ONLY\")\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\n\nlocal g=pg:FindFirstChild(\"FishDeckScene\")\nif not g then return \"NONE\" end\nlocal untilAt=os.clock()+6\nrepeat\n local reel\n local aim=false\n for _,b in g:GetDescendants() do\n  if b:IsA(\"TextButton\") and b.Visible and b.AbsoluteSize.X>0 then\n   if b.Text:find(\"당겨\",1,true) or b.Text:find(\"당기기\",1,true) then reel=b end\n   if b.Text:find(\"그물 던지기\",1,true) then aim=true end\n  end\n end\n if reel and (reel.Text:find(\"지금 당겨\",1,true) or os.clock()>untilAt-.4) then\n  local center=reel.AbsolutePosition+reel.AbsoluteSize*.5\n  return string.format(\"%d,%d\\nCLICK=REEL_VISIBLE_%s\",math.floor(center.X),math.floor(center.Y),if reel.Text:find(\"지금 당겨\",1,true) then \"GREEN_AT_READ\" else \"NORMAL_AT_READ\")\n end\n if aim and not reel then return \"NONE\" end\n task.wait(.03)\nuntil os.clock()>=untilAt or not g.Parent\nreturn \"NONE\"\n",
+  "optional": true
+ },
+ {
+  "type": "capture",
+  "name": "fish-reel-or-miss-3"
+ },
+ {
+  "type": "wait",
+  "ms": 900
+ },
+ {
+  "type": "capture",
+  "name": "fish-haul-or-aim-3"
+ },
+ {
+  "type": "click_from_luau",
+  "ctx": "Client",
+  "label": "actualReturnToPort",
+  "code": "assert(game:GetService(\"RunService\"):IsStudio() and game.GameId==0 and game.PlaceId==0,\"LIFE_QA_UNPUBLISHED_STUDIO_ONLY\")\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\n\nlocal g=pg:FindFirstChild(\"FishDeckScene\")\nif not g then return \"NONE\" end\nfor _,b in g:GetDescendants() do\n if b:IsA(\"TextButton\") and b.Visible and b.Text==\"항구로\" and b.AbsoluteSize.X>0 then\n  local center=b.AbsolutePosition+b.AbsoluteSize*.5\n  return string.format(\"%d,%d\",math.floor(center.X),math.floor(center.Y))\n end\nend\nreturn \"NONE\"\n",
+  "optional": true
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "capture",
+  "name": "fish-actual-server-settlement"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "fishActualResult",
+  "code": "assert(game:GetService(\"RunService\"):IsStudio() and game.GameId==0 and game.PlaceId==0,\"LIFE_QA_UNPUBLISHED_STUDIO_ONLY\")\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\n\nlocal untilAt=os.clock()+12\nrepeat\n local status=pg:GetAttribute(\"LifeQAFishStatus\")\n if status==\"ACTUAL_FINISH_OK\" and not pg:FindFirstChild(\"FishDeckScene\") then\n  local guideReads={}\n  for i=1,3 do table.insert(guideReads,tostring(pg:GetAttribute(\"LifeQAFishCastGuide\"..i) or \"NOT_EXERCISED_NO_READ\")) end\n  return \"LIFE_QA_FISH_ACTUAL \"..tostring(pg:GetAttribute(\"LifeQAFishActual\"))..\" guideReads=\"..table.concat(guideReads,\",\")..\" phases=\"..tostring(pg:GetAttribute(\"LifeQAObserved\"))..\" flags=\"..tostring(pg:GetAttribute(\"LifeQAFishObservedFlags\"))\n end\n if status==\"ACTUAL_FINISH_FAILED\" then error(\"LIFE_QA_FISH_SERVER_FINISH_FAILED:\"..tostring(pg:GetAttribute(\"LifeQAFishActual\"))) end\n task.wait(.2)\nuntil os.clock()>=untilAt\nerror(\"LIFE_QA_FISH_ACTUAL_FINISH_MISSING:\"..tostring(pg:GetAttribute(\"LifeQAFishStatus\")))\n"
+ },
+ {
+  "type": "wait",
+  "ms": 1000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService(\"ReplicatedStorage\")\nassert(game:GetService(\"RunService\"):IsStudio() and game.GameId==0 and game.PlaceId==0,\"LIFE_QA_UNPUBLISHED_STUDIO_ONLY\")\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal remote=RS:WaitForChild(\"GameAction\")\nlocal HS=game:GetService(\"HttpService\")\nlocal M=require(RS.Shared:WaitForChild(\"LifeHunt\"))\nlocal Scene=require(RS.Shared:WaitForChild(\"HuntShootScene\"))\nassert(not pg:FindFirstChild(\"FishDeckScene\") and not pg:FindFirstChild(\"HuntShootScene\"),\"LIFE_QA_EXISTING_SCENE\")\nassert(pg:GetAttribute(\"LifeQAFishStatus\")==\"ACTUAL_FINISH_OK\",\"LIFE_QA_FISH_NOT_CLEAN\")\nlocal a=remote:InvokeServer(\"LandHuntShoot\",{verb=\"start\"})\nassert(a and a.ok and type(a.hunt)==\"table\" and type(a.hunt.token)==\"string\",\"LIFE_QA_HUNT_START_FAILED:\"..tostring(a and a.message))\nlocal data=a.hunt\nlocal done=false\nlocal mainGui=pg:FindFirstChild(\"MareEssentiaGui\")\nlocal wasOn=mainGui and mainGui.Enabled\nlocal function settleActual(kills, cleanup)\n if done then return end\n done=true\n if mainGui and mainGui.Parent then mainGui.Enabled=wasOn end\n assert(type(kills)==\"table\",\"LIFE_QA_ACTUAL_KILLS_INVALID\")\n local ok,y=pcall(function() return remote:InvokeServer(\"LandHuntShoot\",{verb=\"finish\",token=data.token,kills=kills}) end)\n local r=ok and y and y.huntResult\n local clean=type(r)==\"table\" and y.ok==true and type(r.kills)==\"number\" and type(r.goods)==\"table\" and type(r.food)==\"number\"\n pg:SetAttribute(\"LifeQAHuntStatus\",if clean and not cleanup then \"ACTUAL_FINISH_OK\" elseif cleanup then \"SCENE_START_FAILED\" else \"ACTUAL_FINISH_FAILED\")\n pg:SetAttribute(\"LifeQAHuntActual\",HS:JSONEncode({requested=#kills,reported=kills,serverKills=if clean then r.kills else nil,goods=if clean then r.goods else nil,food=if clean then r.food else nil,message=tostring(ok and y and y.message),cleanup=cleanup==true}))\n if clean and not cleanup then pcall(require(RS.Shared:WaitForChild(\"LifeCatchPresentation\")).settlement,pg,\"hunt\",y) end\n print(\"LIFE_QA_HUNT_ACTUAL_SETTLEMENT\",pg:GetAttribute(\"LifeQAHuntActual\"))\nend\nlocal ok,err=pcall(function()\n local expected={}\n local function add(key,n) if type(key)==\"string\" then expected[key]=(expected[key] or 0)+n end end\n assert(type(data.spawns)==\"table\" and #data.spawns>0,\"HUNT_PAYLOAD_INVALID\"); for _,id in data.spawns do local sp=M.Species[id];if sp then add(sp.key,1) end end;add(\"Life/hide_rack\",1);add(\"Life/smoking_rack\",1);add(\"Life/animal_tracks\",math.min(4,#data.spawns)*2)\n assert(type(data.duration)==\"number\" and data.duration>8,\"LIFE_DURATION_INVALID\")\n pg:SetAttribute(\"LifeQAHuntExpected\",HS:JSONEncode(expected))\n pg:SetAttribute(\"LifeQAHuntStatus\",\"STARTED\")\n if mainGui then mainGui.Enabled=false end\n Scene.run({playerGui=pg,species=M.Species,spawns=data.spawns,ground=data.ground,duration=data.duration,onFinish=function(kills) settleActual(kills,false) end})\n assert(pg:FindFirstChild(\"HuntShootScene\"),\"SCENE_CREATION_FAILED\")\n pg:SetAttribute(\"LifeQAHuntStartedAt\",os.clock())\n pg:SetAttribute(\"LifeQAHuntShotRequests\",0)\n pg:SetAttribute(\"LifeQAHuntShotsObserved\",nil)\n pg:SetAttribute(\"LifeQAHuntScenery\",nil)\nend)\nif not ok then\n settleActual({},true)\n pg:SetAttribute(\"LifeQAHuntStatus\",\"SCENE_START_FAILED\")\n error(\"LIFE_QA_HUNT_SCENE_ERROR:\"..tostring(err))\nend\nreturn \"LIFE_QA_HUNT_STARTED actual server payload; manual dodge and shooting controls; result from original onFinish only\"",
+  "label": "manualHuntStart"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService(\"ReplicatedStorage\")\nassert(game:GetService(\"RunService\"):IsStudio() and game.GameId==0 and game.PlaceId==0,\"LIFE_QA_UNPUBLISHED_STUDIO_ONLY\")\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal remote=RS:WaitForChild(\"GameAction\")\nlocal HS=game:GetService(\"HttpService\")\nassert(pg:GetAttribute(\"LifeQAHuntStatus\")==\"STARTED\",\"LIFE_QA_HUNT_NOT_RUNNING\")\nlocal gui=pg:FindFirstChild(\"HuntShootScene\");assert(gui and gui.Enabled,\"LIFE_QA_SCENE_GUI_MISSING\")\nlocal world=gui:FindFirstChildWhichIsA(\"WorldModel\",true);assert(world,\"LIFE_QA_WORLD_MISSING\")\nlocal lib=RS:FindFirstChild(\"MareAssets\")\nlocal expected=HS:JSONDecode(pg:GetAttribute(\"LifeQAHuntExpected\"))\nlocal AssetIds=require(RS.Shared.AssetIds)\nlocal AiModels=require(RS.Shared.RobloxAiModels)\nlocal function norm(uri) return tostring(uri or \"\"):match(\"%d+\") or \"\" end\nlocal function signature(model)\n local a={} local visible=0\n for _,d in model:GetDescendants() do\n  if d:IsA(\"BasePart\") and d.Transparency<1 and d.Size.Magnitude>0.01 then visible+=1 end\n  if d:IsA(\"MeshPart\") and d.MeshId~=\"\" then table.insert(a,\"M:\"..norm(d.MeshId)..\":\"..norm(d.TextureID))\n  elseif d:IsA(\"SpecialMesh\") and d.MeshId~=\"\" then table.insert(a,\"S:\"..norm(d.MeshId)..\":\"..norm(d.TextureId)) end\n end\n table.sort(a)\n if #a==0 then return nil,visible end\n return table.concat(a,\"|\"),visible\nend\nlocal info={}\nfor k,n in expected do\n local group,name=k:match(\"^(%w+)/(.+)$\")\n local shelf=lib and group and lib:FindFirstChild(group)\n local source=shelf and shelf:FindFirstChild(name)\n local sig=source and source:IsA(\"Model\") and signature(source)\n local approved=AssetIds[k]~=nil or AiModels[k]~=nil\n local ai=AiModels[k]\n local expectedAi=nil\n if ai and type(ai.parts)==\"table\" and #ai.parts>0 then\n  local parts={}\n  for _,p in ipairs(ai.parts) do table.insert(parts,\"M:\"..norm(p.mesh)..\":\"..norm(p.tex)) end\n  table.sort(parts);expectedAi=table.concat(parts,\"|\")\n end\n local validShelf=sig~=nil and (not expectedAi or sig==expectedAi)\n local clones,visibleParts=0,0\n if approved and validShelf then\n  for _,m in world:GetChildren() do\n   if m:IsA(\"Model\") and m.Name==name then\n    local ms,v=signature(m)\n    if ms==sig and v>0 then clones+=1;visibleParts+=v end\n   end\n  end\n end\n local status=if not approved then \"UNREGISTERED_KEY\" elseif not source then \"SHELF_MISSING\" elseif not sig then \"IDENTITY_UNVERIFIED_NO_MESH_ID\" elseif not validShelf then \"SHELF_REGISTRY_MISMATCH_OR_FALLBACK\" elseif clones==n then \"CLONE_MATCH\" elseif clones==0 then \"CLONE_MISSING_OR_FALLBACK\" else \"CLONE_COUNT_MISMATCH\"\n table.insert(info,k..\"=\"..status..\"(\"..clones..\"/\"..n..\",parts=\"..visibleParts..\")\")\nend\ntable.sort(info)\nreturn \"LIFE_QA_HUNT_SCENE_ASSET_IDENTITY \"..table.concat(info,\";\")..\" | screenshot required for actual on-screen visibility\""
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "huntPassiveObservation",
+  "code": "assert(game:GetService(\"RunService\"):IsStudio() and game.GameId==0 and game.PlaceId==0,\"LIFE_QA_UNPUBLISHED_STUDIO_ONLY\")\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\n\nlocal RS=game:GetService(\"RunService\")\nlocal g=assert(pg:FindFirstChild(\"HuntShootScene\"),\"HUNT_SCENE_MISSING\")\nlocal vp=assert(g:FindFirstChildWhichIsA(\"ViewportFrame\",true),\"HUNT_VIEW_MISSING\")\nlocal cam=assert(vp.CurrentCamera,\"HUNT_CAMERA_MISSING\")\nlocal world=assert(g:FindFirstChildWhichIsA(\"WorldModel\",true),\"HUNT_WORLD_MISSING\")\nlocal start=cam.CFrame.Position\nlocal maxMove=0\nlocal tracks=0\nfor _,m in world:GetChildren() do\n if m:IsA(\"Model\") and m.Name==\"animal_tracks\" and m:FindFirstChildWhichIsA(\"MeshPart\",true) then tracks+=1 end\nend\npg:SetAttribute(\"LifeQAHuntDodgeMax\",0)\npg:SetAttribute(\"LifeQAHuntTracks\",tracks)\nlocal c\nc=RS.RenderStepped:Connect(function()\n if not g.Parent then c:Disconnect(); return end\n local d=cam.CFrame.Position-start\n local n=Vector3.new(d.X,0,d.Z).Magnitude\n if n>maxMove then maxMove=n;pg:SetAttribute(\"LifeQAHuntDodgeMax\",math.floor(maxMove*100)/100) end\nend)\ng.Destroying:Connect(function() if c then c:Disconnect() end end)\nreturn \"LIFE_QA_HUNT_OBSERVER startingTracks=\"..tracks..\" transient dodge only; not sustained walking\"\n"
+ },
+ {
+  "type": "capture",
+  "name": "hunt-tracks-before"
+ },
+ {
+  "type": "click_from_luau",
+  "ctx": "Client",
+  "label": "actualDodge",
+  "code": "assert(game:GetService(\"RunService\"):IsStudio() and game.GameId==0 and game.PlaceId==0,\"LIFE_QA_UNPUBLISHED_STUDIO_ONLY\")\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\n\nlocal g=pg:FindFirstChild(\"HuntShootScene\")\nif not g then return \"NONE\" end\nfor _,b in g:GetDescendants() do\n if b:IsA(\"TextButton\") and b.Visible and b.Text==\"피하기\" and b.AbsoluteSize.X>0 then\n  local center=b.AbsolutePosition+b.AbsoluteSize*.5\n  return string.format(\"%d,%d\",math.floor(center.X),math.floor(center.Y))\n end\nend\nreturn \"NONE\"\n",
+  "optional": true
+ },
+ {
+  "type": "capture",
+  "name": "hunt-dodge-frame"
+ },
+ {
+  "type": "wait",
+  "ms": 500
+ },
+ {
+  "type": "capture",
+  "name": "hunt-tracks-after-dodge"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "huntMotionObserved",
+  "code": "assert(game:GetService(\"RunService\"):IsStudio() and game.GameId==0 and game.PlaceId==0,\"LIFE_QA_UNPUBLISHED_STUDIO_ONLY\")\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nreturn \"HUNT_DODGE_OBSERVED max=\"..tostring(pg:GetAttribute(\"LifeQAHuntDodgeMax\"))..\" tracks=\"..tostring(pg:GetAttribute(\"LifeQAHuntTracks\"))"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "huntReloadObserver",
+  "code": "assert(game:GetService(\"RunService\"):IsStudio() and game.GameId==0 and game.PlaceId==0,\"LIFE_QA_UNPUBLISHED_STUDIO_ONLY\")\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal g=pg:FindFirstChild(\"HuntShootScene\")\nif not g then pg:SetAttribute(\"LifeQAHuntReloadObservation\",\"SCENE_ENDED\");return \"HUNT_RELOAD_OBSERVER SCENE_ENDED\" end\n-- Identify the existing visible yellow reload HUD by its exact source geometry.\nlocal candidates={}\nfor _,x in g:GetChildren() do\n if x:IsA(\"Frame\") and x.AnchorPoint==Vector2.new(.5,0) and x.Position==UDim2.new(.5,0,.5,26)\n  and x.Size.Y.Offset==5 and x.BackgroundColor3==Color3.fromRGB(255,210,120) then table.insert(candidates,x) end\nend\nif #candidates~=1 then\n pg:SetAttribute(\"LifeQAHuntReloadObservation\",\"RELOAD_BAR_UNAVAILABLE_OR_AMBIGUOUS\")\n return \"HUNT_RELOAD_OBSERVER RELOAD_BAR_UNAVAILABLE_OR_AMBIGUOUS\"\nend\nlocal bar=candidates[1]\nlocal active=bar.Size.X.Offset>0\nlocal observed=0\npg:SetAttribute(\"LifeQAHuntShotsObserved\",0)\npg:SetAttribute(\"LifeQAHuntReloadObservation\",\"RELOAD_TRANSITIONS_ONLY\")\nlocal c\nc=bar:GetPropertyChangedSignal(\"Size\"):Connect(function()\n local now=bar.Size.X.Offset>0\n if now and not active then\n  observed+=1\n  pg:SetAttribute(\"LifeQAHuntShotsObserved\",observed)\n end\n active=now\nend)\ng.Destroying:Connect(function() if c then c:Disconnect();c=nil end end)\nreturn \"HUNT_RELOAD_OBSERVER ready; rising yellow reload-bar width is observed shot evidence, not hit evidence\""
+ },
+ {
+  "type": "click_from_luau",
+  "ctx": "Client",
+  "label": "actualHuntShot1",
+  "optional": true,
+  "code": "assert(game:GetService(\"RunService\"):IsStudio() and game.GameId==0 and game.PlaceId==0,\"LIFE_QA_UNPUBLISHED_STUDIO_ONLY\")\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal g=pg:FindFirstChild(\"HuntShootScene\")\nif not g or not g.Enabled then return \"NONE\" end\n-- Do not click through the existing reload interval when the HUD is observable.\nfor _,x in g:GetChildren() do\n if x:IsA(\"Frame\") and x.AnchorPoint==Vector2.new(.5,0) and x.Position==UDim2.new(.5,0,.5,26)\n  and x.Size.Y.Offset==5 and x.BackgroundColor3==Color3.fromRGB(255,210,120) and x.Size.X.Offset>0 then return \"NONE\" end\nend\nlocal candidates={}\nfor _,b in g:GetDescendants() do\n if b:IsA(\"TextButton\") and b.Text==\"쏘기\" and b.Visible and b.AbsoluteSize.X>8 and b.AbsoluteSize.Y>8 then\n  local shown=true\n  local p=b.Parent\n  while p and p~=g do\n   if p:IsA(\"GuiObject\") and not p.Visible then shown=false;break end\n   p=p.Parent\n  end\n  if shown and p==g then table.insert(candidates,b) end\n end\nend\nif #candidates~=1 then return \"NONE\" end\nlocal b=candidates[1]\nlocal center=b.AbsolutePosition+b.AbsoluteSize*.5\nlocal size=workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize\nif not size or center.X<0 or center.Y<0 or center.X>=size.X or center.Y>=size.Y then return \"NONE\" end\npg:SetAttribute(\"LifeQAHuntShotRequests\",(tonumber(pg:GetAttribute(\"LifeQAHuntShotRequests\")) or 0)+1)\nreturn string.format(\"%d,%d\",math.floor(center.X),math.floor(center.Y))"
+ },
+ {
+  "type": "capture",
+  "name": "hunt-shot-1-frame"
+ },
+ {
+  "type": "wait",
+  "ms": 2700
+ },
+ {
+  "type": "click_from_luau",
+  "ctx": "Client",
+  "label": "actualHuntShot2",
+  "optional": true,
+  "code": "assert(game:GetService(\"RunService\"):IsStudio() and game.GameId==0 and game.PlaceId==0,\"LIFE_QA_UNPUBLISHED_STUDIO_ONLY\")\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal g=pg:FindFirstChild(\"HuntShootScene\")\nif not g or not g.Enabled then return \"NONE\" end\n-- Do not click through the existing reload interval when the HUD is observable.\nfor _,x in g:GetChildren() do\n if x:IsA(\"Frame\") and x.AnchorPoint==Vector2.new(.5,0) and x.Position==UDim2.new(.5,0,.5,26)\n  and x.Size.Y.Offset==5 and x.BackgroundColor3==Color3.fromRGB(255,210,120) and x.Size.X.Offset>0 then return \"NONE\" end\nend\nlocal candidates={}\nfor _,b in g:GetDescendants() do\n if b:IsA(\"TextButton\") and b.Text==\"쏘기\" and b.Visible and b.AbsoluteSize.X>8 and b.AbsoluteSize.Y>8 then\n  local shown=true\n  local p=b.Parent\n  while p and p~=g do\n   if p:IsA(\"GuiObject\") and not p.Visible then shown=false;break end\n   p=p.Parent\n  end\n  if shown and p==g then table.insert(candidates,b) end\n end\nend\nif #candidates~=1 then return \"NONE\" end\nlocal b=candidates[1]\nlocal center=b.AbsolutePosition+b.AbsoluteSize*.5\nlocal size=workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize\nif not size or center.X<0 or center.Y<0 or center.X>=size.X or center.Y>=size.Y then return \"NONE\" end\npg:SetAttribute(\"LifeQAHuntShotRequests\",(tonumber(pg:GetAttribute(\"LifeQAHuntShotRequests\")) or 0)+1)\nreturn string.format(\"%d,%d\",math.floor(center.X),math.floor(center.Y))"
+ },
+ {
+  "type": "capture",
+  "name": "hunt-shot-2-frame"
+ },
+ {
+  "type": "wait",
+  "ms": 2700
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "huntSceneryAfterLateRetry",
+  "timeoutMs": 25000,
+  "code": "assert(game:GetService(\"RunService\"):IsStudio() and game.GameId==0 and game.PlaceId==0,\"LIFE_QA_UNPUBLISHED_STUDIO_ONLY\")\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal started=pg:GetAttribute(\"LifeQAHuntStartedAt\")\nlocal g=pg:FindFirstChild(\"HuntShootScene\")\nif type(started)~=\"number\" then\n pg:SetAttribute(\"LifeQAHuntScenery\",\"SCENE_OR_START_UNAVAILABLE\")\n return \"HUNT_SCENERY_OBSERVED SCENE_OR_START_UNAVAILABLE\"\nend\nif not g then\n pg:SetAttribute(\"LifeQAHuntScenery\",\"SCENE_ENDED_BEFORE_SCENERY_OBSERVATION\")\n return \"HUNT_SCENERY_OBSERVED SCENE_ENDED_BEFORE_SCENERY_OBSERVATION\"\nend\n-- Observe the real scene after its existing 15-second asset retry; no readiness requirement.\nwhile g.Parent and os.clock()-started<16 do task.wait(.2) end\nif not g.Parent then\n pg:SetAttribute(\"LifeQAHuntScenery\",\"SCENE_ENDED_BEFORE_RETRY\")\n return \"HUNT_SCENERY_OBSERVED SCENE_ENDED_BEFORE_RETRY\"\nend\nlocal attrs={}\nfor _,k in {\"HuntSceneryPlanned\",\"HuntSceneryApplied\",\"HuntSceneryFallback\",\"HuntSceneryCloneFailures\",\"HuntSceneryFarVisible\",\"HuntSceneryMissingSources\",\"HuntSceneryLoadingSources\",\"HuntSceneryFailedSources\",\"HuntSceneryReadySources\"} do\n local v=g:GetAttribute(k)\n if v~=nil then attrs[k]=v end\nend\nlocal world=g:FindFirstChildWhichIsA(\"WorldModel\",true)\nlocal visible=0\nif world then\n for _,model in world:GetDescendants() do\n  if model:IsA(\"Model\") and type(model:GetAttribute(\"HuntScenerySource\"))==\"string\" then\n   for _,piece in model:GetDescendants() do\n    if piece:IsA(\"MeshPart\") and piece.MeshId~=\"\" and piece.Transparency<.95 and piece.LocalTransparencyModifier<.95 then visible+=1;break end\n   end\n  end\n end\nend\nlocal state=if next(attrs)==nil then \"SCENERY_ATTRS_UNAVAILABLE\" elseif type(attrs.HuntSceneryPlanned)~=\"number\" or type(attrs.HuntSceneryApplied)~=\"number\" then \"SCENERY_NOT_READY\" elseif attrs.HuntSceneryPlanned>0 and attrs.HuntSceneryApplied>=attrs.HuntSceneryPlanned then \"SCENERY_APPLIED_ALL\" else \"SCENERY_PARTIAL_OR_PENDING\"\nlocal result=game:GetService(\"HttpService\"):JSONEncode({state=state,elapsed=math.floor((os.clock()-started)*10)/10,visibleTaggedModels=visible,attributes=attrs})\npg:SetAttribute(\"LifeQAHuntScenery\",result)\nreturn \"HUNT_SCENERY_OBSERVED \"..result"
+ },
+ {
+  "type": "capture",
+  "name": "hunt-terrain-after-retry"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "huntShotsObserved",
+  "code": "assert(game:GetService(\"RunService\"):IsStudio() and game.GameId==0 and game.PlaceId==0,\"LIFE_QA_UNPUBLISHED_STUDIO_ONLY\")\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nreturn \"HUNT_SHOTS_OBSERVED clickCoordinatesRequested=\"..tostring(pg:GetAttribute(\"LifeQAHuntShotRequests\"))..\" observedReloadTransitions=\"..tostring(pg:GetAttribute(\"LifeQAHuntShotsObserved\"))..\" observer=\"..tostring(pg:GetAttribute(\"LifeQAHuntReloadObservation\"))..\"; no forced aiming or kills\""
+ },
+ {
+  "type": "click_from_luau",
+  "ctx": "Client",
+  "label": "actualHuntExit",
+  "code": "assert(game:GetService(\"RunService\"):IsStudio() and game.GameId==0 and game.PlaceId==0,\"LIFE_QA_UNPUBLISHED_STUDIO_ONLY\")\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\n\nlocal g=pg:FindFirstChild(\"HuntShootScene\")\nif not g then return \"NONE\" end\nfor _,b in g:GetDescendants() do\n if b:IsA(\"TextButton\") and b.Visible and b.Text==\"돌아가기\" and b.AbsoluteSize.X>0 then\n  local center=b.AbsolutePosition+b.AbsoluteSize*.5\n  return string.format(\"%d,%d\",math.floor(center.X),math.floor(center.Y))\n end\nend\nreturn \"NONE\"\n",
+  "optional": true
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "capture",
+  "name": "hunt-actual-server-settlement"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "huntActualResult",
+  "code": "assert(game:GetService(\"RunService\"):IsStudio() and game.GameId==0 and game.PlaceId==0,\"LIFE_QA_UNPUBLISHED_STUDIO_ONLY\")\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\n\nlocal untilAt=os.clock()+12\nrepeat\n local status=pg:GetAttribute(\"LifeQAHuntStatus\")\n if status==\"ACTUAL_FINISH_OK\" and not pg:FindFirstChild(\"HuntShootScene\") then\n  return \"LIFE_QA_HUNT_ACTUAL \"..tostring(pg:GetAttribute(\"LifeQAHuntActual\"))..\" trackModels=\"..tostring(pg:GetAttribute(\"LifeQAHuntTracks\"))..\" maxHorizontalCameraShift=\"..tostring(pg:GetAttribute(\"LifeQAHuntDodgeMax\"))..\" shotTapRequests=\"..tostring(pg:GetAttribute(\"LifeQAHuntShotRequests\"))..\" observedReloadTransitions=\"..tostring(pg:GetAttribute(\"LifeQAHuntShotsObserved\"))..\" scenery=\"..tostring(pg:GetAttribute(\"LifeQAHuntScenery\"))..\" actual server kill count above; no held input or forced targeting\"\n end\n if status==\"ACTUAL_FINISH_FAILED\" then error(\"LIFE_QA_HUNT_SERVER_FINISH_FAILED:\"..tostring(pg:GetAttribute(\"LifeQAHuntActual\"))) end\n task.wait(.2)\nuntil os.clock()>=untilAt\nerror(\"LIFE_QA_HUNT_ACTUAL_FINISH_MISSING:\"..tostring(pg:GetAttribute(\"LifeQAHuntStatus\")))\n"
+ }
+]

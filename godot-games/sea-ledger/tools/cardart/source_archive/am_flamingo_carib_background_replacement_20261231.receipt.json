@@ -1,0 +1,38 @@
+{
+  "schema": "sea-ledger-card-background-replacement-v1",
+  "card_id": "am_flamingo_carib",
+  "reason": "owner requested habitat/background on knowledge cards; exact prior cutout identified for replacement",
+  "prior_git_blob": "9fd6ed9649f21e665dd0e544cdde4a8ba37da654",
+  "prior_commit": "2944e866a81da7dd404e3c4da15ef8d10c2f1150",
+  "source": {
+    "kind": "built-in ImageGen original",
+    "provider_authenticated": false,
+    "owner_signed": false,
+    "independent_rights_verification": false,
+    "archive_commit": "5b923ef68a523dcec152a4c81df824d76519197e",
+    "archive_path": "godot-games/sea-ledger/tools/cardart/references/am_flamingo_carib_background_reference.png",
+    "git_blob": "ffef3004cf69f0fa93932057221c37a7160d57ba",
+    "sha256": "4c3afd2ab2648c57d8f8ecaa2c553e76d02d550e96b33185ced70f7ac9f7451d",
+    "bytes": 2989468,
+    "dimensions": [
+      1049,
+      1499
+    ],
+    "mode": "RGB"
+  },
+  "derivative": {
+    "path": "godot-games/sea-ledger/assets/cards/am_flamingo_carib.webp",
+    "git_blob": "0724b2a615244de720fa8255bf52430adee0e0f6",
+    "sha256": "d97b084dff390790cd602d27e93dffc519723ad358ff269117ad7284975139aa",
+    "bytes": 68170,
+    "dimensions": [
+      358,
+      512
+    ],
+    "mode": "RGB",
+    "conversion": "Pillow ImageOps.fit Lanczos, WEBP quality88 method6"
+  },
+  "visual_review": "Full-bleed naturalistic Caribbean saltwater lagoon, turquoise shallows, mangroves and pale salt flats; whole conspicuous coral-colored American flamingo, long neck and legs, downward bent black-tipped bill and complete webbed feet. No text/border/transparent background. Artistic habitat interpretation, not a photographed or verified scientific specimen.",
+  "three_d_asset_unchanged": true,
+  "production_scope": "2D card art only; separate Caribbean flamingo 3D source and review state unchanged"
+}

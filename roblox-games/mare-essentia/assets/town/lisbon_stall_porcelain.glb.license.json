@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/lisbon_stall_porcelain",
+  "bytes": 149652,
+  "triangles": 891,
+  "sourceSha256": "f4c8ec5565f45498c7bbeda39d9a9d87660343460cd476295aaa8cf780d1e566",
+  "sha256": "f4c8ec5565f45498c7bbeda39d9a9d87660343460cd476295aaa8cf780d1e566",
+  "sourceGitBlobSha1": "0644a22ad068defeca4e66169ab101caca7568b6",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "3befff09cb65f0bee566a29346be134d8be8c6f1",
+  "workflowRun": "local",
+  "params": {
+    "port": "lisbon",
+    "style": "iberia",
+    "good": "porcelain"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 891,
+    "bytes": 149652
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "schema": "sea-ledger-camelid-host-pin-local-compatibility-observation-v1",
+  "species": "camel",
+  "source_sha256": "f3cf2d8905f49687cb131907b771d1c53953d34e3d28cab54921ed12d7d5aab5",
+  "source_probe_blob": "392b3479d637662e685b8d36cfb25033c120dbd8",
+  "observed_dependencies": {
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "Pillow": "13.0.0",
+    "scikit-image": "0.26.0",
+    "fast-simplification": "0.2.0"
+  },
+  "actual_local_baseline_outputs": {
+    "embedded": "d25cd9457d2b7225694535ee897369928e2b124ff3d2c0b78c0d2c2fb8fae758",
+    "raw": "f21ec359c2ca021d64bcc8ec1ee5f0d8b1356c2f27e3edd25ca659d74a980de6",
+    "source_skin": "e425cd8b38a58d6a7e2587f8f65f203b5f96879a7f26618b37c7fa3de98e39be",
+    "metadata": "550ef806ea0d2fb9d565acead61be2a6668ea24b75fa7228bcac708a6afa27cd",
+    "normalized": "b21c8a88d65179b2cbac9f2527d0583e2ec216569a9fdea8574b252cdae9cb88"
+  },
+  "all_five_byte_identical": true,
+  "actual_local_baseline_approx_seconds": 23,
+  "actual_local_log_sha256": "f1f589063e46ff577025db4d898ffa6f2718aa5a311f8de4d1926b65c7a8930",
+  "scope": "Independent local exact baseline CLI under existing hosted dependency pins; one run, isolated extras, no new global dependencies. Actual target Godot4.3 and registration still pending.",
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}

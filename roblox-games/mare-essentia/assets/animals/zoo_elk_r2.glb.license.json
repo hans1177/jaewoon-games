@@ -1,0 +1,114 @@
+{
+  "targetAssetKey": "Animals/zoo_elk",
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "Mare Essentia project (ChatGPT-assisted original production)",
+  "source": "zoo_elk.glb",
+  "ownerDirective": "2026-12-14",
+  "date": "2026-12-15",
+  "tool": "Python anatomical mesh deformation, tapered branching antler modeling, original coat adaptation and glTF export",
+  "derived": true,
+  "projectOriginal": true,
+  "externalInputs": [],
+  "scientificIdentity": "Elk / wapiti (Cervus canadensis)",
+  "projectInternalInputs": [
+    {
+      "file": "am_moose.glb",
+      "sha256": "70dbddd60e7ea0d106683e569974935f04a56ec2159fe94a3406bf5890e6364a"
+    }
+  ],
+  "originalFiles": [
+    {
+      "file": "am_moose.glb",
+      "sha256": "70dbddd60e7ea0d106683e569974935f04a56ec2159fe94a3406bf5890e6364a",
+      "license": "PROJECT_ORIGINAL_ART"
+    },
+    {
+      "path": "zoo_elk.glb",
+      "sha256": "ae99238ef746b6dc4e2585a702b74f2476c83ff8ece8f6b371364d46cc341aa1",
+      "gitBlobSha1": "f7b76f3a8beb9bbec1066ce946a78e644968a564",
+      "license": "PROJECT_ORIGINAL_ART",
+      "reuse": "Original GLB JSON scalar animation input bounds normalization; binary payload unchanged"
+    }
+  ],
+  "modification": "tools/animals/bake_vertex_colors.py: baked baseColorTexture/material color into COLOR_0 (Roblox import dropped textures → white/gray). Bones, skin, animations, UVs unchanged.",
+  "sourceSha256": "792ff5244ddf8d44a05db141735041ba226b380aeb3ea2e2b5988c3e383a31ce",
+  "sha256": "96fe80227107767e2d188ba453b37b581c8b2530756ec87dc6c6366a8e6715af",
+  "sourceGitBlobSha1": "a30709fbb9188f66635347dbf7ba5364470c5163",
+  "bytes": 3731872,
+  "triangles": 2778,
+  "rigBones": 31,
+  "animations": [
+    "Walk",
+    "Gallop",
+    "Run",
+    "Trot",
+    "Idle",
+    "Idle_Look",
+    "Graze",
+    "Alert",
+    "Flee_Start",
+    "Threat",
+    "Attack",
+    "Hit",
+    "Death"
+  ],
+  "textureDimensions": [
+    1024,
+    1024
+  ],
+  "registrationStatus": "APPROVED_SOURCE_VISUAL_FIT",
+  "registrationApproved": true,
+  "visualQualityApproved": true,
+  "nativeRuntimeVerified": false,
+  "archiveApproved": true,
+  "intakeMode": "OWNER_AUTHORIZED_PUBLIC_REVIEW",
+  "notes": "Derived anatomical draft; branch junctions, coat vertex color import, animation retarget quality, markers, foot planting and Studio visual/runtime fit not verified. Archive only. 2026-12-21: 166 scalar animation input bounds normalized to arrays by existing glb_tool; binary payload unchanged; Blender import and three directional views succeeded; no visual approval or runtime evidence.",
+  "priorIntakeMode": "PRIVATE_ARCHIVE_ONLY",
+  "publicReviewOwnerDirective": "2026-12-20",
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true,
+  "formatRepair": {
+    "date": "2026-12-21",
+    "kind": "GLTF_SCALAR_ACCESSOR_BOUNDS_ARRAY",
+    "previousSourceSha256": "ae99238ef746b6dc4e2585a702b74f2476c83ff8ece8f6b371364d46cc341aa1",
+    "previousSourceGitBlobSha1": "f7b76f3a8beb9bbec1066ce946a78e644968a564",
+    "previousRevision": "dbeb12f137c8865bf92af42be89989f428b7d757",
+    "scalarBoundsConverted": 166,
+    "binaryChunkSha256": "2ffc6427a1c9233bd020905fd838a9a394a334881a8ce7d2d6807037936ba08e",
+    "binaryChunkHashIncludesHeader": false,
+    "localBlenderImportVerified": true,
+    "localPreviewViews": [
+      "front.png",
+      "rear.png",
+      "side.png"
+    ],
+    "visualQualityApproved": false,
+    "nativeRuntimeVerified": false
+  },
+  "reviewedSha256": "792ff5244ddf8d44a05db141735041ba226b380aeb3ea2e2b5988c3e383a31ce",
+  "historicalFitVerified": true,
+  "sourceVisualContentReview": {
+    "reviewScope": "SOURCE_REGISTRATION_ONLY",
+    "method": "VIBE_AGENT_VISUAL_REVIEW",
+    "reviewer": "vibe",
+    "provider": "local:qwen3-vl:2b-instruct",
+    "targetAssetKey": "Animals/zoo_elk",
+    "sourceSha256": "792ff5244ddf8d44a05db141735041ba226b380aeb3ea2e2b5988c3e383a31ce",
+    "sourceProofSha256": "338a0b85dfd928fc0fb194787e00a443b9490120ea154d6d22ba46df2bb353cb",
+    "sourceRevision": "35432f169b2dcf50dd6895883b25891a6817519a",
+    "subjectMatch": true,
+    "contentSafe": true,
+    "silhouetteClear": true,
+    "visualQuality": true,
+    "historicalFit": true,
+    "uncertain": false,
+    "frameSha256": [
+      "0f230130f7dcfa7e1d9c1b29faf8e8e21c833e47c674b59e465a8dad7cba7da8",
+      "fd9d3698e1e74e5c2411926c40629141600b319771a438f2f9e6173ba647c624",
+      "d09e311cd7cb75529e7a3621331b0ce6dd5f624f1bb5a0e69c94b16b6124bb7f"
+    ],
+    "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+    "registrationApproved": true,
+    "nativeRuntimeVerified": false
+  }
+}

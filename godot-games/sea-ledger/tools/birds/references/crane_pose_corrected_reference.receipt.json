@@ -1,0 +1,72 @@
+{
+  "schema": "sea-ledger-bird-reference-correction-v1",
+  "platform": "godot",
+  "species": "crane",
+  "canonical_card_key": "zoo_crane",
+  "canonical_label_ko": "두루미",
+  "reference": "crane_pose_corrected_reference.png",
+  "reference_sha256": "8b744706ba44d37572cfa2e730706ef362b6cc2e05b1f7123a13b9816dc23a4a",
+  "reference_git_blob": "22967f238dd462da24a59b926c914f5022b3f096",
+  "bytes": 1221038,
+  "image": {
+    "format": "PNG",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "original_parent": {
+    "path": "tools/birds/references/crane_reference.png",
+    "sha256": "d07bee3837c6fc2cfe8bda5584c31bc18b5580f51df12657fc69d7184830eef9",
+    "git_blob": "602c5f3756a86869bfa2b77db36a0039a3ede29a",
+    "receipt_path": "tools/birds/references/crane_reference.receipt.json",
+    "receipt_git_blob": "92cb1c6048caa703457d3f636730c45028292bd4",
+    "preserved": true
+  },
+  "correction_kind": "pose_corrected_side_front_dorsal",
+  "source_generator": "Built-in OpenAI ImageGen, actual distinct exact raw source",
+  "layout": {
+    "background_rgb": [
+      211,
+      210,
+      210
+    ],
+    "threshold": 15,
+    "minimum_component_fraction": 0.006,
+    "panels": [
+      [
+        "side",
+        42,
+        25,
+        673,
+        984,
+        145697
+      ],
+      [
+        "front",
+        1064,
+        18,
+        1182,
+        492,
+        23281
+      ],
+      [
+        "dorsal",
+        742,
+        516,
+        1503,
+        1006,
+        113807
+      ]
+    ]
+  },
+  "observation": "Common-crane-type adult representative. Side/front now upright source alignment; third full spread. Front 23281 px slightly below generic 1.5% cutoff, explicit slim wader profile needed. New independent creative supplement, original intact. Visual, hidden depth and game status unverified.",
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "correction_status": "SOURCE_LAYOUT_CORRECTED_WADER_PROFILE_ATTEMPT_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "visual_approval": false,
+  "production_activation": false
+}

@@ -1,0 +1,72 @@
+{
+  "schema": "sea-ledger-original-source-art-v1",
+  "platform": "godot",
+  "source_origin": "generated_original",
+  "project_original": true,
+  "target_asset_key": "m_kurta",
+  "source_path": "tools/people/ref/active_garment_bake/roles/m_kurta_reference.png",
+  "source_kind": "active_outfit_role_front_side_rear_reference",
+  "source_sha256": "88dfa3dc2310cbe62b2f0e33f9fcab36d54ab3b6a37e10d033c5c58d6139495e",
+  "source_git_blob": "8846aaf2a801de3508a7bc4251f929e7988c408f",
+  "source_bytes": 2177513,
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "png_integrity": {
+    "width": 1536,
+    "height": 1024,
+    "bit_depth": 8,
+    "color_type": 2,
+    "chunks": 4,
+    "idat_bytes": 2155563,
+    "crc_all": true
+  },
+  "source_review": "HOLD_SOURCE_NATIVE_VALIDATION_PENDING",
+  "source_semantics_verified": false,
+  "production_activation": false,
+  "visual_approval": false,
+  "geometry_produced": false,
+  "existing_source_preserved": true,
+  "role_identity": {
+    "sex": "m",
+    "outfit": "kurta",
+    "existing_runtime_path": "assets/people/human_m.glb",
+    "runtime_glb_git_blob": "8c4c5315a13498b591b8ce2ca5f348bae2566304",
+    "existing_selection_origins": [
+      "malabar:guard",
+      "malabar:m",
+      "new_spain:m",
+      "ottoman:job:saw",
+      "ottoman:m",
+      "se_asia:guard",
+      "se_asia:m",
+      "swahili:guard",
+      "swahili:m",
+      "west_africa:guard",
+      "west_africa:m"
+    ],
+    "current_declared_missing_mesh_material_bindings": [
+      "tunic_skirt:linen",
+      "sash:linen"
+    ],
+    "source_focus": [
+      "tunic_skirt:linen",
+      "sash:linen"
+    ],
+    "pinned_route_commit": "c149a106eeac96fb594c09e109da21aaeba64335",
+    "pinned_route_git_blobs": {
+      "scripts/port_folk.gd": "d048774470c56fade37c282000a00e50e0402cc4",
+      "tools/char_design.json": "d990b6294f66046f152002916e42ef05b27e9d0c",
+      "tools/people/active_garment_female_sailor.py": "1e2ca9903adaef09aa10d9c87adde5945d14b7b0",
+      "scripts/human.gd": "598a22203ba62a7398a35046b8e3cb65031cee10"
+    }
+  },
+  "view_layout": {
+    "left": "front",
+    "center": "side",
+    "right": "rear",
+    "side_orientation": "faces_right"
+  },
+  "notes": "Plain warm beige linen tunic with side vent, brown loose trousers and dark brick-red sash, complete sandals; shirt and wide base maps already exist. Focus on short tunic skirt and sash; no new geometry. Creative representative of existing Indian Ocean shared generic worker route, not historical proof for its regional users. Current scoped recipe excludes skirt geometry and cannot authorize new reference geometry; direct missing bindings are not a claim of full missing garment. Source appearance only; creative design not exact historical evidence.",
+  "source_integrity_boundary": "PNG byte hashes, complete chunk CRCs and header checked in source tool; actual generated render visually inspected; no pixel decoder or native measurement claimed."
+}

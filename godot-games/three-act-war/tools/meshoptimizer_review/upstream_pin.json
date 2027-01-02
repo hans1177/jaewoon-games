@@ -1,0 +1,15 @@
+{
+  "repository": "https://github.com/zeux/meshoptimizer",
+  "tag": "v1.3",
+  "commit": "9e1f07b159d3cb777f1c67ed31fc11fd117986f4",
+  "license": "MIT",
+  "source_git_blobs": {
+    "LICENSE.md": "468827f4b86ef754465396a9e163db25af406626",
+    "src/meshoptimizer.h": "ff69785b52cc5ee481315925787546d9deeb30d8",
+    "src/allocator.cpp": "058fbf3129cae10f91df463789e5b295e5fac093",
+    "src/indexgenerator.cpp": "0f29614000f5097164ae5323a740c5bd782185b7",
+    "src/vcacheoptimizer.cpp": "e4ecc71d36e5acb28752c03d0e28df33175f497b",
+    "src/vfetchoptimizer.cpp": "4847465b6ab022c6f827125ae018171ff203f507"
+  },
+  "scope": "Official source subset for exact vertex remap, vertex-cache and vertex-fetch optimization. No quantization, simplification, compression extension or deployment."
+}

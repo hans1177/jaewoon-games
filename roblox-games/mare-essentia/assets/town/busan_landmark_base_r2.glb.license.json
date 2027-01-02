@@ -1,0 +1,33 @@
+{
+  "source": "vibe-refine",
+  "ownerDirective": "2026-12-22-vibe-refine-all",
+  "refineVersion": 1,
+  "license": "CC0-1.0",
+  "author": "Kenney (원본); 재운게임즈 (가공)",
+  "attribution": "Kenney (원본); 재운게임즈 (가공)",
+  "original": {
+    "source": "https://kenney.nl/assets/castle-kit",
+    "license": "CC0-1.0",
+    "author": "Kenney (원본); 재운게임즈 (가공)"
+  },
+  "revisionOf": "Town/busan_landmark_base",
+  "refinedFrom": "busan_landmark_base.glb",
+  "originalSha256": "f8a124d69e9a2b8289b0386615b42e9b71134aadbfc4f917d85352a8bb0863b9",
+  "operations": [
+    "color"
+  ],
+  "projectOriginal": false,
+  "derived": true,
+  "commercialUseAllowed": true,
+  "bytes": 93428,
+  "sourceSha256": "980a43070be84bd9a1a235be055824e75f37b9cede730777b57a3bd45bff916f",
+  "sha256": "980a43070be84bd9a1a235be055824e75f37b9cede730777b57a3bd45bff916f",
+  "sourceGitBlobSha1": "d18c1b8dd7d09f987973b167a2eac8eeacc88eec",
+  "sourceScript": "tools/vibe_refine.py",
+  "workflowRun": "52236951372",
+  "automatedQa": {
+    "result": "PASS",
+    "rigAndMeshUnchanged": true,
+    "bytes": 93428
+  }
+}

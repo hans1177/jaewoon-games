@@ -1,0 +1,334 @@
+{
+ "note": "무기별 타격 효과·맞는 쪽 반응·기술 연계(오너 2026-12-26). 연출만 정한다: 피해·확률·지속 시간은 원본(ActionCombat·FieldScene) 값을 쓴다. 넘어짐=밀림 4 이상·3.5초에 한 번·보스 제외, 비틀 0.8초, 무장 해제=비틀 2번째·3초, 반격 ×2.",
+ "react": {
+  "light": "hit",
+  "heavy": "stagger",
+  "break": "guard_break",
+  "sweep": "knock_down",
+  "launch": "knock_down",
+  "disarm": "guard_break",
+  "boss": "kneel",
+  "final": "die_launch"
+ },
+ "weapons": {
+  "blade": {
+   "name": "한손검",
+   "hit": "cut",
+   "tint": [
+    1.0,
+    0.9,
+    0.7
+   ],
+   "mark": "얇은 은빛 베임 선",
+   "beats": [
+    "light",
+    "light",
+    "heavy",
+    "light",
+    "light",
+    "sweep",
+    "light",
+    "light",
+    "heavy",
+    "launch"
+   ],
+   "links": [
+    [
+     "parry",
+     "riposte",
+     "heavy"
+    ],
+    [
+     "dodge",
+     "lunge",
+     "light"
+    ],
+    [
+     "beat3",
+     "disarm",
+     "ultimate"
+    ]
+   ]
+  },
+  "katana": {
+   "name": "도",
+   "hit": "cut",
+   "tint": [
+    0.75,
+    0.88,
+    1.0
+   ],
+   "mark": "한 박자 늦게 터지는 푸른 베임",
+   "beats": [
+    "light",
+    "light",
+    "heavy",
+    "light",
+    "light",
+    "heavy",
+    "light",
+    "light",
+    "sweep",
+    "launch"
+   ],
+   "links": [
+    [
+     "guard",
+     "draw",
+     "heavy"
+    ],
+    [
+     "dodge",
+     "behind",
+     "light"
+    ],
+    [
+     "beat6",
+     "freeze_frame",
+     "ultimate"
+    ]
+   ]
+  },
+  "heavy": {
+   "name": "대형 무기",
+   "hit": "crush",
+   "tint": [
+    1.0,
+    0.62,
+    0.28
+   ],
+   "mark": "흙덩이와 갈라진 땅",
+   "beats": [
+    "heavy",
+    "break",
+    "sweep",
+    "heavy",
+    "launch",
+    "heavy",
+    "break",
+    "sweep",
+    "heavy",
+    "launch"
+   ],
+   "links": [
+    [
+     "charge",
+     "break",
+     "sweep"
+    ],
+    [
+     "sweep",
+     "down_smash",
+     "light"
+    ],
+    [
+     "beat5",
+     "quake",
+     "ultimate"
+    ]
+   ]
+  },
+  "shield": {
+   "name": "방패와 한손 무기",
+   "hit": "bash",
+   "tint": [
+    1.0,
+    0.8,
+    0.42
+   ],
+   "mark": "쇠 부딪는 불꽃과 둥근 충격",
+   "beats": [
+    "light",
+    "break",
+    "light",
+    "heavy",
+    "light",
+    "break",
+    "light",
+    "sweep",
+    "heavy",
+    "launch"
+   ],
+   "links": [
+    [
+     "block",
+     "bash",
+     "break"
+    ],
+    [
+     "bash",
+     "trip",
+     "light"
+    ],
+    [
+     "beat6",
+     "rally",
+     "ultimate"
+    ]
+   ]
+  },
+  "pole": {
+   "name": "긴 창·봉",
+   "hit": "pierce",
+   "tint": [
+    0.7,
+    1.0,
+    0.85
+   ],
+   "mark": "한 점으로 모였다 터지는 바람",
+   "beats": [
+    "light",
+    "light",
+    "sweep",
+    "light",
+    "light",
+    "heavy",
+    "sweep",
+    "light",
+    "heavy",
+    "launch"
+   ],
+   "links": [
+    [
+     "reach",
+     "thrust",
+     "light"
+    ],
+    [
+     "sweep",
+     "vault",
+     "down_smash"
+    ],
+    [
+     "beat7",
+     "whirl",
+     "ultimate"
+    ]
+   ]
+  },
+  "dagger": {
+   "name": "단검",
+   "hit": "cut",
+   "tint": [
+    0.86,
+    0.7,
+    1.0
+   ],
+   "mark": "짧은 보랏빛 엇갈림 여러 줄",
+   "beats": [
+    "light",
+    "light",
+    "light",
+    "heavy",
+    "light",
+    "light",
+    "light",
+    "disarm",
+    "heavy",
+    "launch"
+   ],
+   "links": [
+    [
+     "dodge",
+     "behind",
+     "heavy"
+    ],
+    [
+     "beat4",
+     "ambush",
+     "light"
+    ],
+    [
+     "disarm",
+     "flurry",
+     "ultimate"
+    ]
+   ]
+  },
+  "gun": {
+   "name": "총",
+   "hit": "shot",
+   "tint": [
+    1.0,
+    0.85,
+    0.55
+   ],
+   "mark": "화약 연기 고리와 불씨",
+   "beats": [
+    "heavy"
+   ],
+   "links": [
+    [
+     "aim",
+     "shot",
+     "close_in"
+    ],
+    [
+     "shot",
+     "butt",
+     "break"
+    ],
+    [
+     "smoke",
+     "dodge",
+     "shot"
+    ]
+   ]
+  },
+  "bow": {
+   "name": "활",
+   "hit": "pierce",
+   "tint": [
+    0.85,
+    0.95,
+    1.0
+   ],
+   "mark": "화살 꼬리 바람",
+   "beats": [
+    "light"
+   ],
+   "links": [
+    [
+     "shot",
+     "shot",
+     "heavy"
+    ],
+    [
+     "dodge",
+     "quick_shot",
+     "light"
+    ],
+    [
+     "mark",
+     "volley",
+     "ultimate"
+    ]
+   ]
+  }
+ },
+ "party": {
+  "note": "셋이서 이어 치기: 앞사람이 만든 빈틈을 다음이 쓴다. 덤 피해는 없고 원본 빈틈 규칙만 쓴다.",
+  "routes": [
+   [
+    "animal:pounce",
+    "knock_down",
+    "hero:down_smash"
+   ],
+   [
+    "mate:shot",
+    "stagger",
+    "hero:riposte"
+   ],
+   [
+    "hero:sweep",
+    "knock_down",
+    "animal:pin"
+   ],
+   [
+    "hero:break",
+    "guard_break",
+    "mate:heavy"
+   ]
+  ]
+ }
+}

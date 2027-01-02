@@ -1,0 +1,34 @@
+{
+ "good": "p_sake",
+ "art": "oak_cask_rice.png",
+ "art_sha256": "a2abaa6eab1318dfd40f55e3840cec84d87fb050f1fe9d2ad09a8b82998d3ff9",
+ "model": "stabilityai/TripoSR (MIT)",
+ "mc_resolution": 224,
+ "smooth": 6,
+ "tris": 9999,
+ "chosen": {
+  "fg": 0.95,
+  "strip": true
+ },
+ "candidates": [
+  {
+   "id": "fg0.95-strip1",
+   "params": {
+    "fg": 0.95,
+    "strip": true
+   },
+   "score": 0.9013,
+   "iou": 0.973
+  }
+ ],
+ "used_prior": true,
+ "tris_raw": 122768,
+ "backdrop_faces_removed": 316,
+ "art_projected_vertices": 19095,
+ "score": 0.9013,
+ "iou": 0.973,
+ "roughness": 0.8,
+ "texture": 768,
+ "seconds": 23.0,
+ "license_note": "AI 생성 3D(원판 PROJECT_ORIGINAL_ART 원화 기반) — ASSET_SOURCES·Steam AI 공개 대상"
+}

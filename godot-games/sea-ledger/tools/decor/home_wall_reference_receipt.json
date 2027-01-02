@@ -1,0 +1,197 @@
+{
+  "schema": "sea-ledger-home-decor-originals-v1",
+  "platform": "godot",
+  "canonical_route": "scripts/room_view.gd::art (assets/ui/decor/<id>.webp) and _picture",
+  "catalog": "data/homes.json::decor",
+  "source_origin": "generated_original",
+  "generator": "Built-in OpenAI ImageGen, independent original decorative artwork",
+  "source_archive_commit": "16c84ba38f730b47a60723f85d6f9c48788f9a78",
+  "source_archive_runtime_import": false,
+  "source_format": "PNG RGBA 1254x1254 exact original",
+  "runtime_format": "512x512 RGBA lossless WebP, centered fit object without aspect distortion",
+  "runtime_placements_unchanged": true,
+  "fallback_unchanged": true,
+  "geometry_produced": false,
+  "native_render_verified": false,
+  "production_activation": false,
+  "visual_approval": false,
+  "records": [
+    {
+      "id": "fish_board",
+      "catalog_need": {
+        "count": 3,
+        "field": "Zoology"
+      },
+      "spot": "wall",
+      "source_path": "tools/decor/references/fish_board_reference.png",
+      "source_sha256": "0a9c466aa29c56d3973f8e98d3f8594413621438c92e97fb4c72efa89816ccbe",
+      "source_git_blob": "c15c07d8aceda26e5fb9972adba1ab9553402f2c",
+      "source_bytes": 2804687,
+      "output_path": "assets/ui/decor/fish_board.webp",
+      "output_sha256": "7e7ec389537dfd8d9fdbbb95a2af165e0a0baea78c31baf1237aefd21a16caf1",
+      "output_git_blob": "4ba44b234072f153c4fcbbf2ac1ff3910566ee78",
+      "output_bytes": 208592,
+      "source_alpha_bbox": [
+        0,
+        0,
+        1234,
+        1254
+      ],
+      "output_alpha_bbox": [
+        60,
+        44,
+        459,
+        468
+      ],
+      "art_review": "VISUALLY_INSPECTED_SOURCE_ONLY",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "giant_fish_wall",
+      "catalog_need": {
+        "card": "zoo_swordfish"
+      },
+      "spot": "wall",
+      "source_path": "tools/decor/references/giant_fish_wall_reference.png",
+      "source_sha256": "2f53b8541dc76fdc8c5ab7245c639fdcd2f7356f90ab28b4d4c06fb281e15e84",
+      "source_git_blob": "03c04cffffb2eafa568bad7913ac8c9141bc1eca",
+      "source_bytes": 1163982,
+      "output_path": "assets/ui/decor/giant_fish_wall.webp",
+      "output_sha256": "7ae5595ddc0e3c3e7ddec0928d70fa9c2144f2dd23d4940ea62c1b84b3438fcd",
+      "output_git_blob": "8d13ec52ef179ca465962a49eee56629f0b0e5a4",
+      "output_bytes": 84996,
+      "source_alpha_bbox": [
+        0,
+        23,
+        1253,
+        1230
+      ],
+      "output_alpha_bbox": [
+        47,
+        67,
+        466,
+        460
+      ],
+      "art_review": "VISUALLY_INSPECTED_SOURCE_ONLY",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "antler_head",
+      "catalog_need": {
+        "card": "zoo_elk"
+      },
+      "spot": "wall",
+      "source_path": "tools/decor/references/antler_head_reference.png",
+      "source_sha256": "b1a65e427980c1976a95226bab4ae157c02db10d591719f0657fc1c475fa5cda",
+      "source_git_blob": "6f74902ce9c80f33a7882a5e60584bb3e143540d",
+      "source_bytes": 1672195,
+      "output_path": "assets/ui/decor/antler_head.webp",
+      "output_sha256": "3575744fadead3aa81d0998da09494ef68f2af3f14355550edbcfaebf08a65aa",
+      "output_git_blob": "530cc32878ec35a1f432432b6048344ce4cf196d",
+      "output_bytes": 137194,
+      "source_alpha_bbox": [
+        0,
+        9,
+        1244,
+        1254
+      ],
+      "output_alpha_bbox": [
+        58,
+        44,
+        453,
+        468
+      ],
+      "art_review": "VISUALLY_INSPECTED_SOURCE_ONLY",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "feather_frame",
+      "catalog_need": {
+        "card": "zoo_bird_paradise"
+      },
+      "spot": "wall",
+      "source_path": "tools/decor/references/feather_frame_reference.png",
+      "source_sha256": "c6a38d1999f9ceae8c8600993daf1a6e9b0679a386473950495467c556ab15a4",
+      "source_git_blob": "424f09266da13e142e12f96c4c78c0818aec5d72",
+      "source_bytes": 3324209,
+      "output_path": "assets/ui/decor/feather_frame.webp",
+      "output_sha256": "b636b999c98cacb4421a62aad9435e5b5cc40762123361fb8c0c79335f48a758",
+      "output_git_blob": "1d4547ecdb196774e09e40efc7ebcaae788e8fcb",
+      "output_bytes": 234960,
+      "source_alpha_bbox": [
+        0,
+        0,
+        1246,
+        1254
+      ],
+      "output_alpha_bbox": [
+        65,
+        44,
+        449,
+        461
+      ],
+      "art_review": "VISUALLY_INSPECTED_SOURCE_ONLY",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "pressed_flowers",
+      "catalog_need": {
+        "count": 5,
+        "field": "Botany"
+      },
+      "spot": "wall",
+      "source_path": "tools/decor/references/pressed_flowers_reference.png",
+      "source_sha256": "871cc454e69514311539d2986a581bbd60cb97fbeb290c006230d181446d4e27",
+      "source_git_blob": "ebdb2fc79d19ff85348f34ed91a8c9a6070715b6",
+      "source_bytes": 2959890,
+      "output_path": "assets/ui/decor/pressed_flowers.webp",
+      "output_sha256": "ffed42aafd33c55c75ad7698e23519d4f2fd545391f5f8ec22bca56a2f1e0846",
+      "output_git_blob": "5e7164ac1e8f3e8906814c99051afa20df95c779",
+      "output_bytes": 223804,
+      "source_alpha_bbox": [
+        0,
+        7,
+        1238,
+        1254
+      ],
+      "output_alpha_bbox": [
+        45,
+        44,
+        456,
+        456
+      ],
+      "art_review": "VISUALLY_INSPECTED_SOURCE_ONLY",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "chart_wall",
+      "catalog_need": {
+        "count": 10,
+        "field": "Geography"
+      },
+      "spot": "wall",
+      "source_path": "tools/decor/references/chart_wall_reference.png",
+      "source_sha256": "f765d4baaf332b5cf150d727e834cc3d03df6def7da1ac81f1b4fe039b5208c2",
+      "source_git_blob": "6947110ff02c0717e1058a15e839407a411e9d6a",
+      "source_bytes": 3226960,
+      "output_path": "assets/ui/decor/chart_wall.webp",
+      "output_sha256": "0d88d85068a86ea4104768f58a5daa1fc92d7b1a570489c503e63d260f7d1eef",
+      "output_git_blob": "aa6e6eadfb9c9329d6824e5baba66e96f77d4cfd",
+      "output_bytes": 235850,
+      "source_alpha_bbox": [
+        41,
+        0,
+        1212,
+        1254
+      ],
+      "output_alpha_bbox": [
+        58,
+        54,
+        454,
+        442
+      ],
+      "art_review": "VISUALLY_INSPECTED_SOURCE_ONLY",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    }
+  ]
+}

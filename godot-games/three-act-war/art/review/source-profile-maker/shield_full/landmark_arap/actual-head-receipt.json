@@ -1,0 +1,113 @@
+{
+  "status": "HOLD_TECHNICAL_DEFORMATION",
+  "engine": "libigl 2.6.3 core ARAP spokes-and-rims",
+  "source_vertices": 2479,
+  "welded_vertices": 1844,
+  "triangles": 3621,
+  "components": [
+    {
+      "component": 0,
+      "vertices": 1733,
+      "constraint_vertices": 147,
+      "mode": "actual_libigl_arap",
+      "constraint_residual": 0.0
+    },
+    {
+      "component": 1,
+      "vertices": 55,
+      "constraint_vertices": 55,
+      "mode": "all_vertices_constrained",
+      "constraint_residual": 0.0
+    },
+    {
+      "component": 2,
+      "vertices": 56,
+      "constraint_vertices": 56,
+      "mode": "all_vertices_constrained",
+      "constraint_residual": 0.0
+    }
+  ],
+  "boundary_vertices": 57,
+  "locked_vertices": 144,
+  "max_displacement": 0.010440441779792309,
+  "min_area_ratio": 0.8168071792230801,
+  "max_area_ratio": 1.3798972251448132,
+  "min_rest_normal_cosine": 0.8775067772032421,
+  "source_array_sha256": {
+    "vertices": "1acf0b5e64513c20ef415d61b91939db58664bdde019307c786d2ff5be8e4f23",
+    "faces": "71d161a9df120df24b3dfc40148a9c12a0794b64267420638ccf81af7de822b4",
+    "uv": "b1ecab718e886563f65332d7366aa110374142f88db376945ac218208f6abccb",
+    "joints": "bd77da0aa9d85a625571bc63b469f6b1259828a511c32e8ab2c0d37967d361e7",
+    "weights": "e18b438881d3d9bea74d05339ced167d8a48a2c78c1b69608aaf48dad3355e9d"
+  },
+  "output_position_sha256": "adb408d1f8bbe7e4d57cbd6248af5334dfd9783babdd2970834db7618c28bb17",
+  "locked_positions_exact": true,
+  "uv_joints_weights_indices_exact": true,
+  "visual_approval": false,
+  "game_registration": false,
+  "self_intersection_tested": false,
+  "asset_sha256": "cbc9b5b14059bd1d34ab3bbb154f101e1ed5bb2714e9774cbf4587279d1390a8",
+  "landmarks": [
+    {
+      "name": "eye_globe_1",
+      "source_measured_center_px": [
+        311.240056110546,
+        58.13884016383778,
+        20.57201524343003
+      ],
+      "target_y_px": 60,
+      "translation_m": -0.005589068577063732
+    },
+    {
+      "name": "eye_globe_2",
+      "source_measured_center_px": [
+        338.7578459790176,
+        58.17571538899626,
+        20.6513849443623
+      ],
+      "target_y_px": 60,
+      "translation_m": -0.0054783321651763976
+    },
+    {
+      "name": "left_eye_skin",
+      "vertex_original_index": 635,
+      "measured_xyz_px": [
+        312.8264221958816,
+        56.69875383377075,
+        24.50239945203066
+      ],
+      "target_xy_px": [
+        312,
+        60
+      ]
+    },
+    {
+      "name": "right_eye_skin",
+      "vertex_original_index": 1774,
+      "measured_xyz_px": [
+        338.01460187509656,
+        56.52337384223938,
+        24.60187192261219
+      ],
+      "target_xy_px": [
+        338,
+        60
+      ]
+    },
+    {
+      "name": "mouth_mid",
+      "vertex_original_index": 186,
+      "measured_xyz_px": [
+        324.03176120715216,
+        87.76868093013763,
+        29.904387518763542
+      ],
+      "target_xy_px": [
+        325,
+        85
+      ]
+    }
+  ],
+  "source_art_sha256": "a664ea43d382de96130c06fcef975fcd5dd842d87d8a211c19726c1d486f45f6",
+  "scope": "numeric only; no candidate GLB or visual approval; owner rejects previous face quality"
+}

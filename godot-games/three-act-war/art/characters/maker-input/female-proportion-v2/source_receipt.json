@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "status": "SOURCE_ONLY_PROPORTION_VARIANT",
+  "provider": "ChatGPT built-in image edit",
+  "authenticated_model_receipt": false,
+  "notes": "Owner feedback on apparent large head. Modest reduced head/hair visual target, not an exact measured scale; same character identity, outfit and three orthographic views. V1 canonical inputs preserved. Use exact source comparison and 3D silhouette validation before selecting/replacing.",
+  "images": [
+    {
+      "file": "archer_body_v2.png",
+      "sha256": "48a6f2615cafaede9fddcbc13d7ba71d1161c473a5b60f1cd134b665566a2b85",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "git_blob": "48e7e556ed3ae04dd2bb5fefe40fde50a9d06f01",
+      "v1_source": "art/characters/archer.png"
+    },
+    {
+      "file": "priest_body_v2.png",
+      "sha256": "8ae3c6d1e620eaefdef54f6ec1abe117930ccfd42324b421f19ae0c7dee35900",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "git_blob": "0e4861871a47de26938c122259a7d650740c9082",
+      "v1_source": "art/characters/priest.png"
+    }
+  ]
+}

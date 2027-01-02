@@ -1,0 +1,29 @@
+{
+  "input_git_blob": "ecaff8d9b0f89688626f1791982bec9d939e9c1e",
+  "output_git_blob": "90cba695e488189bb342a8d9aaaf1d7fad91f208",
+  "exact_body_face_positions_normals_skin_hoof_uv": true,
+  "exact_all_v9_motion_and_rest": true,
+  "exact_first_992_tack_faces": true,
+  "deterministic_rerun": true,
+  "tail_and_foot": {
+    "idle": {
+      "all_key_midpoint_samples": 361,
+      "foot_min_height_difference_m": 0.0,
+      "tail_minimum_ground_y_m": 0.3093536405903957,
+      "tail_distal_conservative_torso_inside_max": 0
+    },
+    "walk": {
+      "all_key_midpoint_samples": 125,
+      "foot_min_height_difference_m": 0.0,
+      "tail_minimum_ground_y_m": 0.2754791895404044,
+      "tail_distal_conservative_torso_inside_max": 0
+    },
+    "run": {
+      "all_key_midpoint_samples": 53,
+      "foot_min_height_difference_m": 0.0,
+      "tail_minimum_ground_y_m": 0.26909218436732024,
+      "tail_distal_conservative_torso_inside_max": 0
+    }
+  },
+  "note": "Conservative tail/body ray parity on distal tail at 24 representative actual poses; ground clearance all 539. Hair root fitting based on actual body ray intersections; complete hair self-collision not claimed."
+}

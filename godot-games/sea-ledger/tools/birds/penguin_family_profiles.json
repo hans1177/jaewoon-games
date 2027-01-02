@@ -1,0 +1,539 @@
+{
+  "schema": "sea-ledger-penguin-family-profile-v1",
+  "profiles": {
+    "penguin": {
+      "runtime_species": "penguin",
+      "label": "아프리카펭귄",
+      "card": "zoo_penguin",
+      "source_sha256": "be3624ca9d13d11d92c4dea7be2d5f3c9de5ee15f83ba33971cea564e78c5bda",
+      "source_git_blob": "bd47a172a92ba1cbef1693dc267ef3c307d96d81",
+      "receipt_git_blob": "86ba78bf9f9b484160286872a1d5bf6505746180",
+      "threshold": 12,
+      "background_rgb": [
+        119,
+        119,
+        119
+      ],
+      "image_size": [
+        1536,
+        1024
+      ],
+      "component_bounds": [
+        [
+          123,
+          48,
+          760,
+          974
+        ],
+        [
+          1034,
+          14,
+          1322,
+          466
+        ],
+        [
+          1007,
+          497,
+          1345,
+          999
+        ]
+      ],
+      "authoring_height_m": 0.65,
+      "side_origin_x": 470,
+      "front_center_x": 1178,
+      "side_core_bottom_y": 853,
+      "side_pelvis": [
+        532,
+        749
+      ],
+      "side_chest": [
+        423,
+        421
+      ],
+      "side_neck": [
+        366,
+        246
+      ],
+      "side_head": [
+        321,
+        131
+      ],
+      "side_beak_base": [
+        252,
+        129
+      ],
+      "side_beak_tip": [
+        126,
+        140
+      ],
+      "side_beak_cut_y": [
+        87,
+        160
+      ],
+      "beak_curve": [
+        [
+          255,
+          125,
+          25
+        ],
+        [
+          220,
+          124,
+          24
+        ],
+        [
+          175,
+          126,
+          19
+        ],
+        [
+          138,
+          132,
+          12
+        ],
+        [
+          124,
+          139,
+          2
+        ]
+      ],
+      "side_tail_base": [
+        648,
+        772
+      ],
+      "side_tail_tip": [
+        752,
+        866
+      ],
+      "side_wing_root": [
+        421,
+        377
+      ],
+      "side_wing_tip": [
+        537,
+        762
+      ],
+      "side_leg": [
+        [
+          504,
+          782
+        ],
+        [
+          511,
+          824
+        ],
+        [
+          509,
+          887
+        ],
+        [
+          477,
+          927
+        ]
+      ],
+      "front_foot_centers": {
+        "L": 1228,
+        "R": 1121
+      },
+      "front_toe_span_px": 77,
+      "side_forward_toe": [
+        357,
+        961
+      ],
+      "side_rear_toe": [
+        514,
+        940
+      ],
+      "leg_radii_px": [
+        38,
+        30,
+        24,
+        19
+      ],
+      "digit_radius_px": 10,
+      "webbed_digits": 3,
+      "web_extent": 0.9,
+      "front_wing_root_lateral_px": 69,
+      "front_tip_x": {
+        "L": 1312,
+        "R": 1045
+      },
+      "dorsal_wings": {
+        "L": {
+          "anchor": [
+            1237,
+            690
+          ],
+          "tip": [
+            1340,
+            793
+          ],
+          "box": [
+            1233,
+            681,
+            1344,
+            798
+          ],
+          "center": [
+            1301,
+            746
+          ]
+        },
+        "R": {
+          "anchor": [
+            1113,
+            690
+          ],
+          "tip": [
+            1013,
+            793
+          ],
+          "box": [
+            1008,
+            681,
+            1119,
+            798
+          ],
+          "center": [
+            1053,
+            747
+          ]
+        }
+      },
+      "dorsal_tail": {
+        "anchor": [
+          1177,
+          900
+        ],
+        "box": [
+          1137,
+          883,
+          1218,
+          997
+        ],
+        "center": [
+          1175,
+          950
+        ]
+      },
+      "flipper_thickness_m": 0.007,
+      "chord_scale": 1.15,
+      "tail_thickness_m": 0.004,
+      "side_body_clip": [
+        [
+          123,
+          140
+        ],
+        [
+          245,
+          87
+        ],
+        [
+          273,
+          54
+        ],
+        [
+          333,
+          48
+        ],
+        [
+          390,
+          64
+        ],
+        [
+          428,
+          110
+        ],
+        [
+          454,
+          170
+        ],
+        [
+          466,
+          229
+        ],
+        [
+          501,
+          280
+        ],
+        [
+          559,
+          348
+        ],
+        [
+          603,
+          430
+        ],
+        [
+          636,
+          529
+        ],
+        [
+          659,
+          630
+        ],
+        [
+          683,
+          725
+        ],
+        [
+          710,
+          777
+        ],
+        [
+          735,
+          829
+        ],
+        [
+          650,
+          837
+        ],
+        [
+          573,
+          838
+        ],
+        [
+          552,
+          854
+        ],
+        [
+          455,
+          853
+        ],
+        [
+          425,
+          817
+        ],
+        [
+          380,
+          738
+        ],
+        [
+          335,
+          657
+        ],
+        [
+          295,
+          564
+        ],
+        [
+          271,
+          489
+        ],
+        [
+          255,
+          408
+        ],
+        [
+          251,
+          300
+        ],
+        [
+          263,
+          234
+        ],
+        [
+          273,
+          210
+        ],
+        [
+          238,
+          174
+        ],
+        [
+          209,
+          151
+        ],
+        [
+          156,
+          149
+        ]
+      ],
+      "front_body_clip": [
+        [
+          1178,
+          14
+        ],
+        [
+          1203,
+          20
+        ],
+        [
+          1219,
+          49
+        ],
+        [
+          1223,
+          113
+        ],
+        [
+          1245,
+          160
+        ],
+        [
+          1252,
+          204
+        ],
+        [
+          1264,
+          257
+        ],
+        [
+          1260,
+          316
+        ],
+        [
+          1253,
+          359
+        ],
+        [
+          1239,
+          393
+        ],
+        [
+          1210,
+          405
+        ],
+        [
+          1142,
+          405
+        ],
+        [
+          1111,
+          393
+        ],
+        [
+          1098,
+          358
+        ],
+        [
+          1090,
+          315
+        ],
+        [
+          1092,
+          255
+        ],
+        [
+          1100,
+          205
+        ],
+        [
+          1112,
+          160
+        ],
+        [
+          1132,
+          111
+        ],
+        [
+          1134,
+          52
+        ],
+        [
+          1150,
+          20
+        ]
+      ],
+      "source_limit": "Exact gray background standing side/front and dorsal flipper/tail source. Standing sections trace visible near-side paddles and front webbed feet; mirrored obscured paddle and concealed knee/body cross-section/underside inferred. Source dorsal spread differs standing posture; no exact dorsal fit, no flying or physical locomotion claim.",
+      "visual_approval": false,
+      "production_activation": false,
+      "standing_flipper_sections": [
+        [
+          377,
+          413,
+          437,
+          1240,
+          1254
+        ],
+        [
+          420,
+          420,
+          484,
+          1244,
+          1268
+        ],
+        [
+          480,
+          436,
+          526,
+          1255,
+          1285
+        ],
+        [
+          540,
+          444,
+          547,
+          1270,
+          1303
+        ],
+        [
+          600,
+          451,
+          544,
+          1283,
+          1315
+        ],
+        [
+          660,
+          473,
+          541,
+          1298,
+          1320
+        ],
+        [
+          720,
+          501,
+          546,
+          1308,
+          1320
+        ],
+        [
+          762,
+          533,
+          541,
+          1313,
+          1317
+        ]
+      ],
+      "standing_tail_sections": [
+        [
+          760,
+          625,
+          690,
+          19
+        ],
+        [
+          790,
+          642,
+          718,
+          25
+        ],
+        [
+          820,
+          657,
+          746,
+          23
+        ],
+        [
+          840,
+          682,
+          757,
+          16
+        ],
+        [
+          857,
+          711,
+          758,
+          9
+        ],
+        [
+          866,
+          740,
+          753,
+          2
+        ]
+      ]
+    }
+  }
+}

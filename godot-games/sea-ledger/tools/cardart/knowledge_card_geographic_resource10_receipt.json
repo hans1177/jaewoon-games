@@ -1,0 +1,250 @@
+{
+  "schema": "sea-ledger-knowledge-card-originals-v1",
+  "platform": "godot",
+  "canonical_route": "scripts/explore.gd::art (assets/cards/<id>.webp)",
+  "canonical_catalog": "data/explore.json",
+  "source_origin": "generated_original",
+  "generator": "Built-in OpenAI ImageGen; original naturalistic game illustration, no external image or Roblox source.",
+  "source_archive_commit": "1a5d1d74ed9a2d87e7ad463e47815fbc72c01b52",
+  "source_archive_runtime_import": false,
+  "source_format": "PNG RGB exact original; dimensions per record",
+  "runtime_format": "358x512 RGB opaque WebP, center crop without aspect distortion, quality 85",
+  "runtime_placements_unchanged": true,
+  "card_data_unchanged": true,
+  "quest_conditions_unchanged": true,
+  "chronology_availability_changed": false,
+  "geometry_produced": false,
+  "native_render_verified": false,
+  "production_activation": false,
+  "visual_approval": false,
+  "records": [
+    {
+      "id": "geo_trade_winds",
+      "source_git_blob": "65f02f936c7ad845d5891ac0ac2201a3829f8f1b",
+      "source_path": "tools/cardart/references/geo_trade_winds_reference.png",
+      "source_sha256": "7735f538fb67706f95dfd9471e22b115e5a32896187929fbb430b14acb1551ab",
+      "source_bytes": 2974359,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "cff943a827280e4de64d81f0abb31bfafd50d1234314a11abf8e5a6672fbed77",
+      "output_bytes": 37852,
+      "output_path": "assets/cards/geo_trade_winds.webp",
+      "output_git_blob": "124203be4e6cdb2c3b498bee12fc4e3c89c3eb77",
+      "field": "Geography",
+      "canonical_sites": [
+        "lisbon_navigators",
+        "las_palmas_dragon"
+      ],
+      "subject": "Representative natural or historical environmental conditions, no exact measured site or event asserted.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "geo_maelstrom",
+      "source_git_blob": "64befe4c871ec6d27c1fb205628bb8015da9e373",
+      "source_path": "tools/cardart/references/geo_maelstrom_reference.png",
+      "source_sha256": "1f046488a9a2be3d96cb1f5631b8d09ad9ed927e275aaba801772b2ff805cd27",
+      "source_bytes": 3080252,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "9e3518478250a0c8d34d3e9d6b615bb9ed8df8263102ea84f7d4e23816595243",
+      "output_bytes": 51566,
+      "output_path": "assets/cards/geo_maelstrom.webp",
+      "output_git_blob": "6b0edeccccba803086c8b711578662b1ee73dafe",
+      "field": "Geography",
+      "canonical_sites": [
+        "bergen_maelstrom",
+        "tangier_strait"
+      ],
+      "subject": "Representative natural or historical environmental conditions, no exact measured site or event asserted.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "min_flint",
+      "source_git_blob": "4b7d5329a1d1247b01e27d90dcc94f88e534d3ad",
+      "source_path": "tools/cardart/references/min_flint_reference.png",
+      "source_sha256": "df3ca29b8e46fdf013ccaf0ea5635e4ba8067704c219ed68a1ce6dd89c45986f",
+      "source_bytes": 3140288,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "b1a9f39ce9602a53223cdf36b090357e79d5c48f30d3646f36375f5e257c767f",
+      "output_bytes": 51950,
+      "output_path": "assets/cards/min_flint.webp",
+      "output_git_blob": "f19c751e73f48796b0b6faa97ba842da623bdbe1",
+      "field": "Mineral",
+      "canonical_sites": [
+        "dunkirk_flats",
+        "palermo_etna"
+      ],
+      "subject": "Unworked natural stone specimen; no manufactured object or technical processing.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "min_obsidian",
+      "source_git_blob": "16d27017da86023510a5445d0590781d10d63963",
+      "source_path": "tools/cardart/references/min_obsidian_reference.png",
+      "source_sha256": "4e8f27c77a2b5cbda758d060cc185b44d13c6a46a530e0f5bf01587797fd113c",
+      "source_bytes": 2914294,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "f0b0aeefaad3bb5bf7aaa07d691311269facb2b5421556e4194e5f8b8a62e7e7",
+      "output_bytes": 49020,
+      "output_path": "assets/cards/min_obsidian.webp",
+      "output_git_blob": "11c7e6b9a4ea371cb25662878af2dacdb146e709",
+      "field": "Mineral",
+      "canonical_sites": [
+        "palermo_etna2",
+        "cyprus_copper"
+      ],
+      "subject": "Unworked natural stone specimen; no manufactured object or technical processing.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "relic_astrolabe_arab",
+      "source_git_blob": "5a33cb877744589a682c9d552ad85612cc916753",
+      "source_path": "tools/cardart/references/relic_astrolabe_arab_reference.png",
+      "source_sha256": "8dc754dfdfbeb2f0ac368fb648b555d4470ebafc704c6b9347f2776ba2be6a66",
+      "source_bytes": 3215841,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "3bf30c6021143fd864d2bb59636df44788e401c3021973fa2c4fd382432b34d0",
+      "output_bytes": 55250,
+      "output_path": "assets/cards/relic_astrolabe_arab.webp",
+      "output_git_blob": "7454c1eedefccd1ee0dc4e6ac28f9d27a4c63d37",
+      "field": "Relic",
+      "canonical_sites": [
+        "aden_crater",
+        "calicut_vasco"
+      ],
+      "subject": "Creative decorative Islamic-inspired astrolabe; nontechnical visual, no measured or exact historical instrument asserted.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "site_great_wall",
+      "source_git_blob": "071b131f41e1d62dbe1ae802746b9ef86a2a8fe8",
+      "source_path": "tools/cardart/references/site_great_wall_reference.png",
+      "source_sha256": "53e241b59d4d390bc11d1147b02d04dea58a6a4796c54df2514957dfa4dca0eb",
+      "source_bytes": 3258949,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "5e636985d4a99564ba1c67b11ca15779579b0939c7e5e5fe1b0dea6aefb498d2",
+      "output_bytes": 49732,
+      "output_path": "assets/cards/site_great_wall.webp",
+      "output_git_blob": "a16ce44765a44d123fe01020079ec953570a01c7",
+      "field": "Site",
+      "canonical_sites": [
+        "tianjin_canal",
+        "beijing_road"
+      ],
+      "subject": "Creative early Ming-inspired frontier wall exterior, not exact modern restored landmark.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "bot_cherry",
+      "source_git_blob": "02036bcc85f18fa145664bee7ec926c1c3ad4b5b",
+      "source_path": "tools/cardart/references/bot_cherry_reference.png",
+      "source_sha256": "bcd1ed374ba64437a41d246350a622228d270d6721ad7cc9c3edb41d35b2afe2",
+      "source_bytes": 3621334,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "0ee79231d6f5f91675bb7e3b70a33ba2c776a5a4bd43567eb37938b2c9e6f91c",
+      "output_bytes": 75638,
+      "output_path": "assets/cards/bot_cherry.webp",
+      "output_git_blob": "f9eb32352318c246d8f2a79b9f284e422a51ef97",
+      "field": "Botany",
+      "canonical_sites": [
+        "osaka_castle",
+        "edo_fuji"
+      ],
+      "subject": "Representative natural subject, no exact taxon or site reconstruction asserted.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "bot_sandalwood_tree",
+      "source_git_blob": "5be84a29cd90721e290733dd9b44a7e384700b7c",
+      "source_path": "tools/cardart/references/bot_sandalwood_tree_reference.png",
+      "source_sha256": "9dcc25f8181457890fbb823faa4d4a8aead0e6e7933252246f1f44d60e6dddf8",
+      "source_bytes": 3463936,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "c3c09537f65c3e5b03754fabd8adb887b3b702262ab41f565e891cd46687a86e",
+      "output_bytes": 71598,
+      "output_path": "assets/cards/bot_sandalwood_tree.webp",
+      "output_git_blob": "bd54aaa41e09a6cfe3a7a74927a3596db8926800",
+      "field": "Botany",
+      "canonical_sites": [
+        "makassar_pearl",
+        "borneo_rainforest"
+      ],
+      "subject": "Representative natural subject, no exact taxon or site reconstruction asserted.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "min_rock_salt",
+      "source_git_blob": "a5a521462411371f5effd1c41c08eb1c01de9383",
+      "source_path": "tools/cardart/references/min_rock_salt_reference.png",
+      "source_sha256": "ce7a74823596da03b66ba6868de0164d55da140f870b24599a30c17f7c8152a4",
+      "source_bytes": 3066425,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "fda05daa5050f5041a150280caeef79dd3e761e300bcefe3d682a7a9c90d26a6",
+      "output_bytes": 45104,
+      "output_path": "assets/cards/min_rock_salt.webp",
+      "output_git_blob": "b075a0c4aefcc39a16ebe65ed2d6e76947f7d2a8",
+      "field": "Mineral",
+      "canonical_sites": [
+        "marseille_salt"
+      ],
+      "subject": "Representative natural subject, no exact taxon or site reconstruction asserted.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "geo_polder",
+      "source_git_blob": "baa6f9d06a3a18696e9bd75325512329b940673b",
+      "source_path": "tools/cardart/references/geo_polder_reference.png",
+      "source_sha256": "5330de8d02b9ca6716f6b219dbe6951d035cc653b29fbdea21aa678b33f9969e",
+      "source_bytes": 2875035,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "31553d32cf1061349a905d6d7172fc9e15cb116661b1e805d39a57a48f06ca72",
+      "output_bytes": 40434,
+      "output_path": "assets/cards/geo_polder.webp",
+      "output_git_blob": "e99150a798f493cb17435274953144cb7a5e1c56",
+      "field": "Geography",
+      "canonical_sites": [
+        "amsterdam_polder"
+      ],
+      "subject": "Representative natural or historical environmental conditions, no exact measured site or event asserted.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    }
+  ]
+}

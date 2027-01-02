@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/istanbul_stall_spice",
+  "bytes": 146412,
+  "triangles": 922,
+  "sourceSha256": "05a5c6f424fae7dce4e63e7b10359fb88576b56d0121c29de1fd15e0767c75f3",
+  "sha256": "05a5c6f424fae7dce4e63e7b10359fb88576b56d0121c29de1fd15e0767c75f3",
+  "sourceGitBlobSha1": "f9e259cd33f9363eb9ba090625bb68906be8862a",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "3befff09cb65f0bee566a29346be134d8be8c6f1",
+  "workflowRun": "local",
+  "params": {
+    "port": "istanbul",
+    "style": "ottoman",
+    "good": "spice"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 922,
+    "bytes": 146412
+  }
+}

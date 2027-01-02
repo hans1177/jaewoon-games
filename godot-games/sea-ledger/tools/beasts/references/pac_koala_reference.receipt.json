@@ -1,0 +1,54 @@
+{
+  "schema": "sea-ledger-beast-reference-intake-v1",
+  "platform": "godot",
+  "species": "pac_koala",
+  "target_asset_key": "pac_koala",
+  "reference": "pac_koala_reference.png",
+  "reference_sha256": "15334baf93571e4cccb89cb83c05b3868f25d48bc6c3be8eacd0d40becd6fce4",
+  "reference_git_blob": "d051e63c99c5b98dbac49924743ff5cb3babef4f",
+  "bytes": 2428319,
+  "image": {
+    "format": "PNG",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen, independent new source; no reused card/Roblox model or asset",
+    "taxon": "Phascolarctos cinereus adult",
+    "existing_game_species": "Existing Zoology card pac_koala (코알라); knowledge-only original, no hunting/encounter placement asserted",
+    "anatomy_text_references": [
+      "https://australian.museum/learn/species-identification/ask-an-expert/what-is-a-marsupial/"
+    ]
+  },
+  "layout": {
+    "kind": "quadruped_side_front_dorsal",
+    "status": "VISUAL_SOURCE_ONLY_HOLD",
+    "panels": [
+      {
+        "view": "side",
+        "region": "left"
+      },
+      {
+        "view": "front",
+        "region": "upper right"
+      },
+      {
+        "view": "dorsal",
+        "region": "lower right"
+      }
+    ],
+    "limit": "Visual source-level review only; coordinates/hidden geometry not measured. Separate species-family reconstruction, specialized limbs and segmentation proof required. Do not feed mismatched exact side-front-rear producer."
+  },
+  "visual_observation": "Gray woolly fur, broad oval nose, round fuzzy ears, short vestigial tail, long grasping claws. Exact hidden digit opposability not verified.",
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}

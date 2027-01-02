@@ -1,0 +1,33 @@
+{
+  "source": "vibe-refine",
+  "ownerDirective": "2026-12-22-vibe-refine-all",
+  "refineVersion": 1,
+  "license": "CC0-1.0",
+  "author": "Quaternius",
+  "attribution": "Quaternius",
+  "original": {
+    "source": "https://quaternius.com/packs/medievalvillage.html",
+    "license": "CC0-1.0",
+    "author": "Quaternius"
+  },
+  "revisionOf": "Town/britain_bld_mill",
+  "refinedFrom": "britain_bld_mill.glb",
+  "originalSha256": "b7a9a18e6bfdd039484ce1fb5cb4ed0b7443096e4f157c55014138f8f02c9181",
+  "operations": [
+    "color"
+  ],
+  "projectOriginal": false,
+  "derived": true,
+  "commercialUseAllowed": true,
+  "bytes": 990000,
+  "sourceSha256": "aeebb9452544bad643a7518013c34f04eb09c6481f279d67b71608fac7042de7",
+  "sha256": "aeebb9452544bad643a7518013c34f04eb09c6481f279d67b71608fac7042de7",
+  "sourceGitBlobSha1": "1ca2becc0190e692f0a2cecb63120ebb1efaf4ca",
+  "sourceScript": "tools/vibe_refine.py",
+  "workflowRun": "52236951372",
+  "automatedQa": {
+    "result": "PASS",
+    "rigAndMeshUnchanged": true,
+    "bytes": 990000
+  }
+}

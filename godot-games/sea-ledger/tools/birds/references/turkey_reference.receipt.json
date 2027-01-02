@@ -1,0 +1,69 @@
+{
+  "schema": "sea-ledger-bird-reference-intake-v1",
+  "platform": "godot",
+  "species": "turkey",
+  "reference": "turkey_reference.png",
+  "reference_sha256": "1ba8495d0e1ce8c1c9b597989842a73d582f5bef65c1ebf0151c628100fcca24",
+  "reference_git_blob": "efc6476876fb37d5cfd9a1a61369f250aa79a264",
+  "bytes": 1772972,
+  "image": {
+    "format": "PNG",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "built-in OpenAI ImageGen",
+    "evidence": "The actual generated original was observed and supplied for the owner-requested missing-bird source intake; bytes are unmodified. No model version, remote generation ID or seed claimed."
+  },
+  "layout": {
+    "kind": "avian_side_front_dorsal",
+    "status": "SOURCE_NATIVE_LAYOUT_MEASURED_NOT_ACCEPTED_BY_BAKER",
+    "coordinates": "source-native pixels; bounding boxes xyxy, right and bottom exclusive; diagnostic foreground components, not approved crop windows",
+    "foreground_method": "Median opaque border RGB [238,237,237]; max channel difference >35; binary closing 3; connected components >1.5% of image pixels.",
+    "panels": [
+      {
+        "view": "side_left_facing",
+        "bbox": [
+          27,
+          105,
+          824,
+          852
+        ],
+        "foreground_pixels": 185254
+      },
+      {
+        "view": "front",
+        "bbox": [
+          1071,
+          10,
+          1287,
+          484
+        ],
+        "foreground_pixels": 50590
+      },
+      {
+        "view": "dorsal_overhead_spread",
+        "bbox": [
+          823,
+          500,
+          1512,
+          1011
+        ],
+        "foreground_pixels": 135781
+      }
+    ],
+    "limit": "Side and dorsal bounding boxes overlap one x column; component silhouettes are separate. The existing fixed 768x512 half-panel crop would cut the tail; use component-aware native-resolution masks/crops with a future compatible adapter, never resize/crop the original destructively. Current turkey rig profile accepts the older fixed 768x512 layout only; geometry producer is not implemented."
+  },
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "visual_observation": "Complete side and front feet, left-facing profile and spread-wing overhead view observed; no semantic/native/production approval inferred.",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}

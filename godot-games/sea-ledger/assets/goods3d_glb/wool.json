@@ -1,0 +1,34 @@
+{
+ "good": "wool",
+ "art": "wool.png",
+ "art_sha256": "e32e2c7afb61fe3f0fda4a76c6309e68ed8072dd190571b5d9f81ee31f70b446",
+ "model": "stabilityai/TripoSR (MIT)",
+ "mc_resolution": 224,
+ "smooth": 6,
+ "tris": 10000,
+ "chosen": {
+  "fg": 0.95,
+  "strip": true
+ },
+ "candidates": [
+  {
+   "id": "fg0.95-strip1",
+   "params": {
+    "fg": 0.95,
+    "strip": true
+   },
+   "score": 0.8916,
+   "iou": 0.8805
+  }
+ ],
+ "used_prior": true,
+ "tris_raw": 101312,
+ "backdrop_faces_removed": 295,
+ "art_projected_vertices": 16763,
+ "score": 0.8916,
+ "iou": 0.8805,
+ "roughness": 0.97,
+ "texture": 768,
+ "seconds": 22.3,
+ "license_note": "AI 생성 3D(원판 PROJECT_ORIGINAL_ART 원화 기반) — ASSET_SOURCES·Steam AI 공개 대상"
+}

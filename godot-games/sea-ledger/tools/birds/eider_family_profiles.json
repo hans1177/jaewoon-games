@@ -1,0 +1,413 @@
+{
+  "schema": "sea-ledger-seabird-family-profile-v1",
+  "profiles": {
+    "eider": {
+      "runtime_species": "eider",
+      "label": "솜털오리",
+      "card": "zoo_eider",
+      "source_sha256": "a311f3cd9f5aa6b0adff23b56eb2d0f5611a706edda6df44d2810bf671a6a85b",
+      "source_git_blob": "127b92de0cef012604cf855a730ec72bb49ddac1",
+      "receipt_git_blob": "4db2b5826b757c39ee41fdf502bf99fb75d0b231",
+      "threshold": 12,
+      "image_size": [
+        1536,
+        1024
+      ],
+      "component_bounds": [
+        [
+          37,
+          18,
+          717,
+          432
+        ],
+        [
+          736,
+          17,
+          1523,
+          426
+        ],
+        [
+          157,
+          397,
+          1381,
+          1009
+        ]
+      ],
+      "authoring_height_m": 0.46,
+      "side_origin_x": 350,
+      "front_center_x": 1130,
+      "side_core_bottom_y": 350,
+      "side_pelvis": [
+        367,
+        285
+      ],
+      "side_chest": [
+        205,
+        192
+      ],
+      "side_neck": [
+        202,
+        118
+      ],
+      "side_head": [
+        166,
+        57
+      ],
+      "side_beak_base": [
+        123,
+        56
+      ],
+      "side_beak_tip": [
+        38,
+        96
+      ],
+      "side_tail_base": [
+        444,
+        309
+      ],
+      "side_tail_tip": [
+        555,
+        345
+      ],
+      "side_wing_root": [
+        265,
+        157
+      ],
+      "side_wing_tip": [
+        715,
+        181
+      ],
+      "side_leg": [
+        [
+          321,
+          321
+        ],
+        [
+          315,
+          342
+        ],
+        [
+          341,
+          388
+        ],
+        [
+          335,
+          415
+        ]
+      ],
+      "front_foot_centers": {
+        "L": 1205,
+        "R": 1058
+      },
+      "front_toe_span_px": 91,
+      "side_forward_toe": [
+        252,
+        414
+      ],
+      "side_rear_toe": [
+        357,
+        421
+      ],
+      "leg_radii_px": [
+        10,
+        10,
+        7,
+        5
+      ],
+      "beak_curve": [
+        [
+          126,
+          57,
+          12
+        ],
+        [
+          103,
+          67,
+          11
+        ],
+        [
+          78,
+          81,
+          7
+        ],
+        [
+          49,
+          92,
+          3
+        ],
+        [
+          38,
+          96,
+          1.5
+        ]
+      ],
+      "beak_lateral_radii_px": [
+        15,
+        13,
+        10,
+        5,
+        1.5
+      ],
+      "digit_radius_px": 3.1,
+      "webbed_digits": 3,
+      "web_extent": 0.91,
+      "flight_flap_seconds": 0.5,
+      "side_beak_cut_y": [
+        39,
+        108
+      ],
+      "tail_thickness_m": 0.003,
+      "front_wing_root_lateral_px": 94,
+      "dorsal_wings": {
+        "L": {
+          "anchor": [
+            842,
+            622
+          ],
+          "box": [
+            836,
+            589,
+            1380,
+            811
+          ],
+          "center": [
+            1067,
+            679
+          ]
+        },
+        "R": {
+          "anchor": [
+            696,
+            622
+          ],
+          "box": [
+            157,
+            589,
+            701,
+            811
+          ],
+          "center": [
+            462,
+            679
+          ]
+        }
+      },
+      "dorsal_tail": {
+        "anchor": [
+          768,
+          880
+        ],
+        "box": [
+          695,
+          874,
+          841,
+          1008
+        ],
+        "center": [
+          768,
+          947
+        ]
+      },
+      "forked_tail": [],
+      "side_body_clip": [
+        [
+          37,
+          105
+        ],
+        [
+          105,
+          52
+        ],
+        [
+          143,
+          19
+        ],
+        [
+          187,
+          17
+        ],
+        [
+          216,
+          41
+        ],
+        [
+          232,
+          82
+        ],
+        [
+          240,
+          126
+        ],
+        [
+          268,
+          141
+        ],
+        [
+          310,
+          158
+        ],
+        [
+          361,
+          182
+        ],
+        [
+          405,
+          226
+        ],
+        [
+          450,
+          269
+        ],
+        [
+          493,
+          298
+        ],
+        [
+          531,
+          319
+        ],
+        [
+          557,
+          345
+        ],
+        [
+          460,
+          344
+        ],
+        [
+          409,
+          350
+        ],
+        [
+          355,
+          354
+        ],
+        [
+          312,
+          350
+        ],
+        [
+          268,
+          338
+        ],
+        [
+          220,
+          310
+        ],
+        [
+          177,
+          273
+        ],
+        [
+          151,
+          225
+        ],
+        [
+          142,
+          179
+        ],
+        [
+          153,
+          137
+        ],
+        [
+          176,
+          111
+        ],
+        [
+          145,
+          93
+        ],
+        [
+          110,
+          91
+        ],
+        [
+          66,
+          101
+        ]
+      ],
+      "front_body_clip": [
+        [
+          1103,
+          18
+        ],
+        [
+          1146,
+          17
+        ],
+        [
+          1159,
+          35
+        ],
+        [
+          1167,
+          81
+        ],
+        [
+          1168,
+          103
+        ],
+        [
+          1203,
+          132
+        ],
+        [
+          1223,
+          181
+        ],
+        [
+          1229,
+          230
+        ],
+        [
+          1228,
+          268
+        ],
+        [
+          1210,
+          318
+        ],
+        [
+          1190,
+          347
+        ],
+        [
+          1078,
+          347
+        ],
+        [
+          1042,
+          324
+        ],
+        [
+          1030,
+          272
+        ],
+        [
+          1030,
+          212
+        ],
+        [
+          1042,
+          165
+        ],
+        [
+          1078,
+          115
+        ],
+        [
+          1093,
+          82
+        ],
+        [
+          1095,
+          42
+        ]
+      ],
+      "source_limit": "Source side and front wings spread; clip body silhouettes only where visible boundary or conservatively inferred obscured shoulder; dorsal spread observed. Folded wing angles, hidden web/toe underside and authoring scale inferred; no taxonomy/flight/visual approval. Concealed knee conservatively anchored inside visible body feather region (x315,y342), visible hock and foot measured; gait requires bounded reach, not physical biomechanics. Flight-cycle duration is bounded game choreography, not measured taxon wingbeat; initial .42s produced 36.7mm per 120Hz step and failed existing native motion threshold, .50s keeps existing threshold unchanged.",
+      "visual_approval": false,
+      "production_activation": false
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "status": "HOLD_VISUAL_SOURCE_LIMITED",
+  "actual_same_camera_cpu": true,
+  "v10_render_sha256": "4cb0b2dd14c5dcb3d0870e703c901ddd96085fe17c67beebb5b113ddd4503d77",
+  "near_render_sha256": "e12cffd0304f68f685c96c288a4e710a89099b6bd001374978d55dd1ea8fee3e",
+  "far_render_sha256": "e73cbfc5906c3bbaa30fae10c0b6c1b22d4ca3d61c43a6acfd26ce69debe2eec",
+  "near_far_mean_absolute_rgb_difference": 0.1239232568027211,
+  "observation": "Actual near and far close renders restore rounded skull/hair silhouette compared with prior collapsed feature-only candidate. However full fitted source face still appears awkward: old low-resolution painted eye/iris overlap, source UV temple/ear seam, flat painted hair. No meaningful commercial appearance improvement, no user screenshot delivered. No new source/texture; no further reroll. Higher-resolution source and source-specific facial material/geometry required.",
+  "visual_approval": false,
+  "game_registration": false
+}

@@ -1,0 +1,66 @@
+{
+  "schema": "sea-ledger-original-source-art-v1",
+  "platform": "godot",
+  "source_origin": "generated_original",
+  "project_original": true,
+  "target_asset_key": "f_wife",
+  "source_path": "tools/people/ref/active_garment_bake/roles/f_wife_reference.png",
+  "source_kind": "active_outfit_role_front_side_rear_reference",
+  "source_sha256": "a6a4ec321c961650dc71cf35e64776b77b231fca401a1cfa12bf98637bc2ece0",
+  "source_git_blob": "9fdcd1a15958d219ac123ed62623d46d4bbdae3d",
+  "source_bytes": 2130337,
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "png_integrity": {
+    "width": 1536,
+    "height": 1024,
+    "bit_depth": 8,
+    "color_type": 2,
+    "chunks": 4,
+    "idat_bytes": 2106614,
+    "crc_all": true
+  },
+  "source_review": "HOLD_SOURCE_NATIVE_VALIDATION_PENDING",
+  "source_semantics_verified": false,
+  "production_activation": false,
+  "visual_approval": false,
+  "geometry_produced": false,
+  "existing_source_preserved": true,
+  "role_identity": {
+    "sex": "f",
+    "outfit": "wife",
+    "existing_runtime_path": "assets/people/human_f.glb",
+    "runtime_glb_git_blob": "2b7e3ff5c5d743969c423d7745b479117c9f2201",
+    "existing_selection_origins": [
+      "denmark:f",
+      "england:f",
+      "netherlands:f",
+      "new_spain:f",
+      "ottoman:f",
+      "portugal:f",
+      "venice:f"
+    ],
+    "current_declared_missing_mesh_material_bindings": [
+      "apron:linen"
+    ],
+    "source_focus": [
+      "apron:linen"
+    ],
+    "pinned_route_commit": "b16df95e661d51b678f4ab5095e698edb6d17c80",
+    "pinned_route_git_blobs": {
+      "scripts/port_folk.gd": "6ceb378d5a6193c45dbd5f23a268c0d854bfcbb2",
+      "tools/char_design.json": "d990b6294f66046f152002916e42ef05b27e9d0c",
+      "tools/people/active_garment_female_sailor.py": "1e2ca9903adaef09aa10d9c87adde5945d14b7b0",
+      "scripts/human.gd": "24f0ef53c5de14d8a59eaf63a02f47060cc7c48a"
+    }
+  },
+  "view_layout": {
+    "left": "front",
+    "center": "side",
+    "right": "rear",
+    "side_orientation": "faces_right"
+  },
+  "notes": "Original OpenAI ImageGen costume reference, 1517 inspired. Portuguese towns woman, long sleeved russet fitted linen bodice, floor length deep slate blue wool skirt, ivory linen apron tied behind the waist with a small knot, leather shoes. Material reference only. Existing body, hair, equipment and footwear preserved.",
+  "source_integrity_boundary": "Verified PNG structure, CRCs and blob identity. Front, right-facing side and rear reviewed visually. UV projection and engine playback pending."
+}

@@ -1,0 +1,56 @@
+{
+  "schema": "sea-ledger-beast-reference-intake-v1",
+  "platform": "godot",
+  "species": "macaque",
+  "canonical_knowledge_card": "zoo_macaque",
+  "animal_family": "mammal",
+  "reference": "macaque_reference.png",
+  "reference_sha256": "0090c6e49584a7c82466e62c3e5e7b437f7072a6256f6f59eea4cdd656f03dc2",
+  "reference_git_blob": "6448b0c2417b5be1f6d32a11f5395a9fbb2a966d",
+  "bytes": 1958356,
+  "image": {
+    "format": "PNG",
+    "width": 1774,
+    "height": 887,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen; independently generated original; no legacy Roblox or knowledge-card artwork",
+    "taxon": "Long-tailed-macaque-type adult representative",
+    "existing_game_species": "canonical Zoology card zoo_macaque; no hunting placement asserted",
+    "canonical_knowledge_card": "zoo_macaque",
+    "anatomy_text_references": []
+  },
+  "layout": {
+    "kind": "quadruped_side_front_dorsal",
+    "status": "VISUAL_INSPECTION_ONLY_PARSER_NOT_EXECUTED",
+    "coordinates": "source-native bbox xyxy right/bottom exclusive; not measured",
+    "foreground_method": "not executed; reusable terrestrial maker parser required",
+    "panels": [
+      {
+        "view": "side",
+        "region": "upper left"
+      },
+      {
+        "view": "front",
+        "region": "upper right"
+      },
+      {
+        "view": "dorsal",
+        "region": "bottom"
+      }
+    ],
+    "limit": "Side tail slopes while dorsal tail straight, some fingers occluded; exact hand identity and pose require independent review."
+  },
+  "visual_observation": "Long tail distinct from Barbary macaque, brown-gray fur, bare face and hands, quadrupedal pose.",
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}

@@ -1,0 +1,30 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/gothenburg_plaza_center",
+  "bytes": 170008,
+  "triangles": 582,
+  "sourceSha256": "5fd7fd05643ac6097f0d4c8b007b01cc68f434a28c5dc11765023324ffe80f21",
+  "sha256": "5fd7fd05643ac6097f0d4c8b007b01cc68f434a28c5dc11765023324ffe80f21",
+  "sourceGitBlobSha1": "9e23f9e012fd80b3d541be0151c66a408398f360",
+  "sourceScript": "tools/vibe_town_plaza.py",
+  "generatorCommit": "c9040ac9ed2a72c0d26ea492ab719845725f06c3",
+  "workflowRun": "local",
+  "params": {
+    "port": "gothenburg",
+    "style": "plaza"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=plaza)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 582,
+    "bytes": 170008
+  }
+}

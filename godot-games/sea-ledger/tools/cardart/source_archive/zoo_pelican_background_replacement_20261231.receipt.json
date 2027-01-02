@@ -1,0 +1,37 @@
+{
+  "schema": "sea-ledger-card-background-replacement-v1",
+  "card_id": "zoo_pelican",
+  "reason": "owner requested habitat/background on knowledge cards; prior exact card isolated cutout, no habitat",
+  "prior_git_blob": "15ed62ae4d5acf85620c737ff3fec04b4477b4c1",
+  "prior_commit": "d5fe039669cb6ba05dcb54748bdc3d4a4debb786",
+  "source": {
+    "kind": "built-in ImageGen original",
+    "provider_authenticated": false,
+    "owner_signed": false,
+    "independent_rights_verification": false,
+    "archive_commit": "67ae5302edaf25f76473f5939dd0a26677c43a3a",
+    "archive_path": "godot-games/sea-ledger/tools/cardart/source_archive/zoo_pelican_background_replacement_20261231.png",
+    "git_blob": "df985aeb2972371e8dab338abe597e5209d0add0",
+    "sha256": "7719a29185583854e7be55003ea69e40d2ef631bcccbb73db754fe69708e87c8",
+    "dimensions": [
+      1024,
+      1536
+    ],
+    "mode": "RGB"
+  },
+  "derivative": {
+    "path": "godot-games/sea-ledger/assets/cards/zoo_pelican.webp",
+    "git_blob": "09f6c9db987a3b6df0551ff6d25c782cc9847dfa",
+    "sha256": "bcc1fd899d52ef665c815104a171ab8e0413a27f55cb1fbf9051ed656391ed1a",
+    "bytes": 52564,
+    "dimensions": [
+      358,
+      512
+    ],
+    "mode": "RGB",
+    "conversion": "Pillow ImageOps.fit Lanczos, WEBP quality88 method6"
+  },
+  "visual_review": "full-bleed coastal lagoon/reeds/sky, recognizable flying pelican, no text/border/transparent background",
+  "three_d_asset_unchanged": true,
+  "production_scope": "2D card art only"
+}

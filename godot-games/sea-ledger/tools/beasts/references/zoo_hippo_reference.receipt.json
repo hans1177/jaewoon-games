@@ -1,0 +1,54 @@
+{
+  "schema": "sea-ledger-beast-reference-intake-v1",
+  "platform": "godot",
+  "species": "zoo_hippo",
+  "target_asset_key": "zoo_hippo",
+  "reference": "zoo_hippo_reference.png",
+  "reference_sha256": "5d232b02fccb7a7dedf851f1b5fe6ad13172ceb6e6bf7e177a9032e52f3d88d3",
+  "reference_git_blob": "0ad97b993bdac96fe9da68603f775e762ff6321b",
+  "bytes": 2585137,
+  "image": {
+    "format": "PNG",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen, independent new source; no reused card/Roblox model or asset",
+    "taxon": "Hippopotamus amphibius adult",
+    "existing_game_species": "Existing Zoology card zoo_hippo (하마); knowledge-only original, no hunting/encounter placement asserted",
+    "anatomy_text_references": [
+      "https://animals.sandiegozoo.org/animals/hippo"
+    ]
+  },
+  "layout": {
+    "kind": "quadruped_side_front_dorsal",
+    "status": "VISUAL_SOURCE_ONLY_HOLD",
+    "panels": [
+      {
+        "view": "side",
+        "region": "left"
+      },
+      {
+        "view": "front",
+        "region": "upper right"
+      },
+      {
+        "view": "dorsal",
+        "region": "lower right"
+      }
+    ],
+    "limit": "Visual source-level review only; coordinates/hidden geometry not measured. Separate species-family reconstruction and segmentation proof required. Do not feed mismatched exact side-front-rear producer."
+  },
+  "visual_observation": "Barrel body, high eyes/nostrils, short thick limbs, broad muzzle, short tail. Gray-pink skin; near edge in side. Specialized hippo body/feet, inferred underwater/depth.",
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}

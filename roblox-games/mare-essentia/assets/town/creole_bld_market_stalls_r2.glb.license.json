@@ -1,0 +1,34 @@
+{
+  "source": "vibe-refine",
+  "ownerDirective": "2026-12-22-vibe-refine-all",
+  "refineVersion": 1,
+  "license": "CC0-1.0",
+  "author": "Quaternius; Jaewoon Games",
+  "attribution": "Quaternius; Jaewoon Games",
+  "original": {
+    "source": "https://quaternius.com/packs/medievalvillage.html",
+    "license": "CC0-1.0",
+    "author": "Quaternius; Jaewoon Games"
+  },
+  "revisionOf": "Town/creole_bld_market_stalls",
+  "refinedFrom": "creole_bld_market_stalls.glb",
+  "originalSha256": "dbe03250de7b11dfcc89e2722c0778500c992188cab77a60a3cdf055fc41e281",
+  "operations": [
+    "color",
+    "normal:3"
+  ],
+  "projectOriginal": false,
+  "derived": true,
+  "commercialUseAllowed": true,
+  "bytes": 505748,
+  "sourceSha256": "c87a36e3d3ed66475903cf197ee9e10f4d802224e4b478b03db2e8839ce38bcc",
+  "sha256": "c87a36e3d3ed66475903cf197ee9e10f4d802224e4b478b03db2e8839ce38bcc",
+  "sourceGitBlobSha1": "551fdf28d2c538db8c5836041b3e0aa00fa2cdd0",
+  "sourceScript": "tools/vibe_refine.py",
+  "workflowRun": "52236951372",
+  "automatedQa": {
+    "result": "PASS",
+    "rigAndMeshUnchanged": true,
+    "bytes": 505748
+  }
+}

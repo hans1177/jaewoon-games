@@ -1,0 +1,39 @@
+{
+  "schema": "sea-ledger-beast-reference-intake-v1",
+  "platform": "godot",
+  "species": "zoo_arctic_fox",
+  "reference": "zoo_arctic_fox_side_v2.png",
+  "reference_sha256": "d25ca8edce9738402422327e9e27d512b05a043a7d94e93f4ab7535c186f6c3d",
+  "reference_git_blob": "dfe2747f6c916e02754297e908a460e718143751",
+  "bytes": 2083754,
+  "image": {
+    "format": "PNG",
+    "width": 1774,
+    "height": 887,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen",
+    "conditioned_on": {
+      "path": "tools/beasts/evidence/zoo_arctic_fox_source_v1.png",
+      "git_blob": "55cb3ac668fe7e1aa5784dcc0420b81b5ceb92d9",
+      "sha256": "f480e4e7a5045c17509fb49768d0c2eb2c3acc7f18b9ea32efe30d69dc50ed31"
+    },
+    "independent_of_legacy_roblox": true,
+    "only_corrected_side": true
+  },
+  "layout": {
+    "kind": "quadruped_side_left",
+    "status": "VISUAL_SOURCE_ONLY_HOLD"
+  },
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}

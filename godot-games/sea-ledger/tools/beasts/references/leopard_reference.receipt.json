@@ -1,0 +1,133 @@
+{
+  "schema": "sea-ledger-beast-reference-intake-v1",
+  "platform": "godot",
+  "species": "leopard",
+  "reference": "leopard_reference.png",
+  "reference_sha256": "7a2baa73f9a885820288c07440cfdbbaca18d1dfe34fe587d7f503b5b32ab819",
+  "reference_git_blob": "366179f7135ef384d28ddbaaf2ec37e1bc26fa0f",
+  "bytes": 2906363,
+  "image": {
+    "format": "PNG",
+    "width": 2560,
+    "height": 2560,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original_composite",
+  "parents": [
+    {
+      "path": "tools/beasts/references/leopard_triptych_reference.png",
+      "git_blob": "760908c5fde0b5c5c9430f281f4c52d0dd203e8c",
+      "sha256": "40e130de821ff97ac2dbcb5a6bbe090617cc4c0ebda12ea7cc68f01d3c3d5ca3",
+      "receipt_path": "tools/beasts/references/leopard_triptych_reference.receipt.json",
+      "receipt_git_blob": "6ce6558bd41a4dfe01cb186cf0b0ee55af5f323b"
+    },
+    {
+      "path": "tools/beasts/references/leopard_rear_reference.png",
+      "git_blob": "904460a11cbe40464ded5e38fe2b8f491fc6bfa9",
+      "sha256": "06b326daa2d74c95ff53b14ecedcc8eda9dfc54236120f3184fb9ce6c629f89b",
+      "receipt_path": "tools/beasts/references/leopard_rear_reference.receipt.json",
+      "receipt_git_blob": "dc1068154c19a4e0264efa032d13bc1c0676c050"
+    },
+    {
+      "path": "tools/beasts/references/leopard_side_corrected_reference.png",
+      "git_blob": "090ee2d76c74e5da9b5de89bb05a7111f1754525",
+      "sha256": "2994211b44f5764cc8ad830056a2a6d086d99fed28a0f5ed9db6ed772a2001c5",
+      "receipt_path": "tools/beasts/references/leopard_side_corrected_reference.receipt.json",
+      "receipt_git_blob": "5e552537fcf93436312a2917f920b5f7b0b1bd75"
+    }
+  ],
+  "transformation": {
+    "canvas": [
+      2560,
+      2560
+    ],
+    "background": [
+      200,
+      200,
+      200
+    ],
+    "prior_composite": {
+      "path": "tools/beasts/evidence/leopard_source_v1.png",
+      "git_blob": "6e6bf906728ec71d1f013176f4483b8612fde48e",
+      "sha256": "d134ecd6f5821a76bf3ea80b125c3b6b867ba8f218dae56b1ed2eb255fc5167d",
+      "receipt_path": "tools/beasts/evidence/leopard_source_v1.receipt.json",
+      "receipt_git_blob": "bf05534cc730dfca9f2f8444178ef962bcef8a3b"
+    },
+    "operations": [
+      {
+        "view": "side",
+        "parent": "tools/beasts/references/leopard_side_corrected_reference.png",
+        "crop": [
+          30,
+          130,
+          1510,
+          860
+        ],
+        "resize": [
+          2220,
+          1095
+        ],
+        "paste": [
+          170,
+          92
+        ]
+      },
+      {
+        "view": "front+rear",
+        "parent": "prior composite",
+        "region": [
+          0,
+          1280,
+          2560,
+          2560
+        ],
+        "transformation": "pixel-identical; preserved unchanged"
+      }
+    ],
+    "interpolation": "Nearest-neighbor resize from actual new source only; no artificial leg separation; prior source raw and lower panels retained"
+  },
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen independent triptych plus conditioned actual rear, deterministic square assembly",
+    "taxon": "Panthera pardus adult",
+    "existing_game_species": "leopard / 표범 / Animals/leopard conceptual identity; rare in 35 configured ports",
+    "correction": "Actual original side-only ImageGen response; no new front/rear. Prior failed composite archived unchanged in evidence."
+  },
+  "layout": {
+    "kind": "quadruped_side_front_rear",
+    "status": "CORRECTED_SIDE_EXACT_LEG_TRACKS_HOLD",
+    "evidence": {
+      "outline_blob": "e8184ca8cc7ca44a85f4eea9a4d03a8deb0f91cc",
+      "legs_blob": "7f72480bd85de3c10d74c422a6347f4bc5a0edd6",
+      "leg_runs": 4,
+      "normalized_x": [
+        184.96,
+        279.88,
+        552.34,
+        714.06
+      ],
+      "track_rows": [
+        364,
+        359,
+        387,
+        387
+      ],
+      "normalized_floor": [
+        451.17,
+        451.56,
+        451.17,
+        451.17
+      ],
+      "lower_half_pixel_identical": true
+    },
+    "limit": "Exact source paw tracks and preserved lower panels. Full existing native producer/visual/semantic acceptance separate and false."
+  },
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}

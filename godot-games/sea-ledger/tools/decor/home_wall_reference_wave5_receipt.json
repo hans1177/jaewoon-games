@@ -1,0 +1,204 @@
+{
+  "schema": "sea-ledger-home-decor-originals-v1",
+  "platform": "godot",
+  "canonical_route": "scripts/room_view.gd::art (assets/ui/decor/<id>.webp) and _picture",
+  "catalog": "data/homes.json::decor",
+  "source_origin": "generated_original",
+  "generator": "Built-in OpenAI ImageGen; original silent historical-themed visual still life, not a historical score or artifact.",
+  "source_archive_commit": "8eaa4b7b2aaa47458a3c3aed536de84a65837bae",
+  "source_archive_runtime_import": false,
+  "source_format": "PNG RGBA 1254x1254 exact original",
+  "runtime_format": "512x512 RGBA lossless WebP, centered fit without aspect distortion",
+  "runtime_placements_unchanged": true,
+  "quest_conditions_unchanged": true,
+  "chronology_availability_changed": false,
+  "fallback_unchanged": true,
+  "geometry_produced": false,
+  "native_render_verified": false,
+  "production_activation": false,
+  "visual_approval": false,
+  "silent_visual_only": true,
+  "music_audio_notation_lyrics_generated": false,
+  "records": [
+    {
+      "id": "mp_monteverdi",
+      "catalog_need": {
+        "quest": "pt_monteverdi_3"
+      },
+      "spot": "wall",
+      "subject": "Closed manuscript and period-inspired musical subject still life only; no visible score, notation, lyrics, audio or historical artifact assertion.",
+      "source_path": "tools/decor/references/mp_monteverdi_reference.png",
+      "source_sha256": "37e128608c42e53c7534b9aca8da99bbcd296540b719bdb87d004af86ced3711",
+      "source_git_blob": "b375803d6468cf1a51d46b6865d19b0a2be13866",
+      "source_bytes": 2981038,
+      "output_path": "assets/ui/decor/mp_monteverdi.webp",
+      "output_sha256": "57598d9593158371c9a6fa2751532efa81d9527822267769955681775806245f",
+      "output_git_blob": "962bae31bbcc19a6a847fd90030db3c2e5c6536d",
+      "output_bytes": 217498,
+      "source_alpha_bbox": [
+        0,
+        37,
+        1251,
+        1254
+      ],
+      "output_alpha_bbox": [
+        49,
+        51,
+        464,
+        454
+      ],
+      "art_review": "VISUALLY_INSPECTED_SOURCE_ONLY",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "mp_byrd",
+      "catalog_need": {
+        "quest": "pt_byrd_3"
+      },
+      "spot": "wall",
+      "subject": "Closed manuscript and period-inspired musical subject still life only; no visible score, notation, lyrics, audio or historical artifact assertion.",
+      "source_path": "tools/decor/references/mp_byrd_reference.png",
+      "source_sha256": "9789ae66ad0b5d9c83a6d66aecf7b67ddd244a4ad3717de37adf1d2efd3ff564",
+      "source_git_blob": "56df693dc2f9a46b044afb5f416cc92eb46da6f2",
+      "source_bytes": 2816250,
+      "output_path": "assets/ui/decor/mp_byrd.webp",
+      "output_sha256": "fb8cd40725b054c87af480b58711c6fb3d2d9a7d1ef861779c33c4a784f98db0",
+      "output_git_blob": "e75968d87d51b7b1a9ee6395fae11b8c0eaca217",
+      "output_bytes": 220412,
+      "source_alpha_bbox": [
+        0,
+        0,
+        1230,
+        1254
+      ],
+      "output_alpha_bbox": [
+        48,
+        44,
+        464,
+        465
+      ],
+      "art_review": "VISUALLY_INSPECTED_SOURCE_ONLY",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "mp_dowland",
+      "catalog_need": {
+        "quest": "pt_dowland_3"
+      },
+      "spot": "wall",
+      "subject": "Closed manuscript and period-inspired musical subject still life only; no visible score, notation, lyrics, audio or historical artifact assertion.",
+      "source_path": "tools/decor/references/mp_dowland_reference.png",
+      "source_sha256": "3090ae5b213c14e217ea3a19420ffd70e4644d0d4d9ff5076f3b2aeed75222d4",
+      "source_git_blob": "f9d7926a99808c583dc062dc3091737291bdbce6",
+      "source_bytes": 3052441,
+      "output_path": "assets/ui/decor/mp_dowland.webp",
+      "output_sha256": "701f5d03dbc93fc96a22ef87d0072b05506e25c600f3c338410d07636a4731c4",
+      "output_git_blob": "2ec090366825d80eb34687d4c8513b721b105a40",
+      "output_bytes": 211198,
+      "source_alpha_bbox": [
+        0,
+        0,
+        1242,
+        1254
+      ],
+      "output_alpha_bbox": [
+        46,
+        44,
+        466,
+        464
+      ],
+      "art_review": "VISUALLY_INSPECTED_SOURCE_ONLY",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "mp_vivaldi",
+      "catalog_need": {
+        "quest": "pt_vivaldi_3"
+      },
+      "spot": "wall",
+      "subject": "Closed manuscript and period-inspired musical subject still life only; no visible score, notation, lyrics, audio or historical artifact assertion.",
+      "source_path": "tools/decor/references/mp_vivaldi_reference.png",
+      "source_sha256": "1d18f66724ee009c8b8a28ed5579b7a798514d02222c30fefbba01863b51be11",
+      "source_git_blob": "d8d63c673d62d0e52db5e3193d45e7be20055241",
+      "source_bytes": 3035597,
+      "output_path": "assets/ui/decor/mp_vivaldi.webp",
+      "output_sha256": "1df1c2cff32c0ad631026df99b81c6e19a1d5a121542b99527c4109f630140e2",
+      "output_git_blob": "04a092434a5126cc3b79cf00dfdc7616259d9595",
+      "output_bytes": 236794,
+      "source_alpha_bbox": [
+        0,
+        4,
+        1253,
+        1254
+      ],
+      "output_alpha_bbox": [
+        44,
+        56,
+        466,
+        461
+      ],
+      "art_review": "VISUALLY_INSPECTED_SOURCE_ONLY",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "mp_handel",
+      "catalog_need": {
+        "quest": "pt_handel_3"
+      },
+      "spot": "wall",
+      "subject": "Closed manuscript and period-inspired musical subject still life only; no visible score, notation, lyrics, audio or historical artifact assertion.",
+      "source_path": "tools/decor/references/mp_handel_reference.png",
+      "source_sha256": "76ba7da1d6bd82eb2b939935012617e23f17122abbb5d2a65121ffeae6488dac",
+      "source_git_blob": "90b2031e1db977a07de060c3b8d331046b06021e",
+      "source_bytes": 2957764,
+      "output_path": "assets/ui/decor/mp_handel.webp",
+      "output_sha256": "983a683b8c2f21fcf60ce6afd6b834d70a975d071889d63d910b347633f5b39d",
+      "output_git_blob": "a5ecde8d93e5bf141c30a99e6f93079310e16cd8",
+      "output_bytes": 241074,
+      "source_alpha_bbox": [
+        0,
+        0,
+        1254,
+        1254
+      ],
+      "output_alpha_bbox": [
+        44,
+        44,
+        468,
+        468
+      ],
+      "art_review": "VISUALLY_INSPECTED_SOURCE_ONLY",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "mp_bach",
+      "catalog_need": {
+        "quest": "pt_bach_3"
+      },
+      "spot": "wall",
+      "subject": "Closed manuscript and period-inspired musical subject still life only; no visible score, notation, lyrics, audio or historical artifact assertion.",
+      "source_path": "tools/decor/references/mp_bach_reference.png",
+      "source_sha256": "4177501742f681d1e89d8799de64965af9d84d4ef844bb302a741fbe9938e565",
+      "source_git_blob": "242b982cb45a66f458c93900988100b7775c50b3",
+      "source_bytes": 3169549,
+      "output_path": "assets/ui/decor/mp_bach.webp",
+      "output_sha256": "61780737959bcd6e97e9b8e4b8b74941cc566a2e3ac32d329ee1b8d7de96b967",
+      "output_git_blob": "410ae0a5fe46ec91de89f4d916a229d5449bd3cf",
+      "output_bytes": 238448,
+      "source_alpha_bbox": [
+        0,
+        3,
+        1212,
+        1254
+      ],
+      "output_alpha_bbox": [
+        65,
+        52,
+        461,
+        460
+      ],
+      "art_review": "VISUALLY_INSPECTED_SOURCE_ONLY",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    }
+  ]
+}

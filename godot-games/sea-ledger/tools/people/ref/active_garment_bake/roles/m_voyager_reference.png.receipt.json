@@ -1,0 +1,67 @@
+{
+  "schema": "sea-ledger-original-source-art-v1",
+  "platform": "godot",
+  "source_origin": "generated_original",
+  "project_original": true,
+  "target_asset_key": "m_voyager",
+  "source_path": "tools/people/ref/active_garment_bake/roles/m_voyager_reference.png",
+  "source_kind": "active_outfit_role_front_side_rear_reference",
+  "source_sha256": "c921f4d03a1432389336d8ce56dbb1d7e5d0690c5ba8be28018f94011532840d",
+  "source_git_blob": "aa3e1744bd6ea6812573ea151388dd78c4201497",
+  "source_bytes": 1732244,
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "png_integrity": {
+    "width": 1536,
+    "height": 1024,
+    "bit_depth": 8,
+    "color_type": 2,
+    "chunks": 4,
+    "idat_bytes": 1710294,
+    "crc_all": true
+  },
+  "source_review": "HOLD_SOURCE_NATIVE_VALIDATION_PENDING",
+  "source_semantics_verified": false,
+  "production_activation": false,
+  "visual_approval": false,
+  "geometry_produced": false,
+  "existing_source_preserved": true,
+  "role_identity": {
+    "sex": "m",
+    "outfit": "voyager",
+    "existing_runtime_path": "assets/people/human_m.glb",
+    "runtime_glb_git_blob": "8c4c5315a13498b591b8ce2ca5f348bae2566304",
+    "existing_selection_origins": [
+      "england:rich_m",
+      "portugal:rich_m"
+    ],
+    "current_declared_missing_mesh_material_bindings": [
+      "belt:leather",
+      "hose:linen",
+      "jerkin_trim:leather",
+      "pouch:leather"
+    ],
+    "source_focus": [
+      "belt:leather",
+      "hose:linen",
+      "jerkin_trim:leather",
+      "pouch:leather"
+    ],
+    "pinned_route_commit": "b16df95e661d51b678f4ab5095e698edb6d17c80",
+    "pinned_route_git_blobs": {
+      "scripts/port_folk.gd": "6ceb378d5a6193c45dbd5f23a268c0d854bfcbb2",
+      "tools/char_design.json": "d990b6294f66046f152002916e42ef05b27e9d0c",
+      "tools/people/active_garment_female_sailor.py": "1e2ca9903adaef09aa10d9c87adde5945d14b7b0",
+      "scripts/human.gd": "24f0ef53c5de14d8a59eaf63a02f47060cc7c48a"
+    }
+  },
+  "view_layout": {
+    "left": "front",
+    "center": "side",
+    "right": "rear",
+    "side_orientation": "faces_right"
+  },
+  "notes": "Original OpenAI ImageGen costume reference, 1517 inspired. Iberian voyager, muted navy linen doublet under russet brown leather jerkin with short skirt panels and dark bound edges, brass buttons, dark brown fitted hose, dark leather belt with brass buckle and russet leather pouch, low shoes. Material reference only. Existing body, hair, equipment and footwear preserved.",
+  "source_integrity_boundary": "Verified PNG structure, CRCs and blob identity. Front, right-facing side and rear reviewed visually. UV projection and engine playback pending."
+}

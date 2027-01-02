@@ -1,0 +1,692 @@
+[
+  {
+    "bones": 15,
+    "clips": [
+      {
+        "clip": "Idle",
+        "lateralSpanMeters": 0.0674812570214272,
+        "loopEndpointMeters": 5.58793544769287e-09,
+        "maxTailDisplacementMeters": 0.0636821985244751,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Idle_Look",
+        "lateralSpanMeters": 0.0809117630124092,
+        "loopEndpointMeters": 0,
+        "maxTailDisplacementMeters": 0.076355054974556,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Swim_Slow",
+        "lateralSpanMeters": 0.198642939329147,
+        "loopEndpointMeters": 0,
+        "maxTailDisplacementMeters": 0.187857955694199,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Swim_Fast",
+        "lateralSpanMeters": 0.269731685519218,
+        "loopEndpointMeters": 5.37269002620633e-08,
+        "maxTailDisplacementMeters": 0.258888185024261,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Swim_Start",
+        "lateralSpanMeters": 0.178869388997555,
+        "loopEndpointMeters": 0.0837597250938416,
+        "maxTailDisplacementMeters": 0.0908580124378204,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Swim_Stop",
+        "lateralSpanMeters": 0.148902416229248,
+        "loopEndpointMeters": 0.0682179629802704,
+        "maxTailDisplacementMeters": 0.148923292756081,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Turn_L",
+        "lateralSpanMeters": 0.145262777805328,
+        "loopEndpointMeters": 4.33871498841179e-13,
+        "maxTailDisplacementMeters": 0.128772139549255,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Turn_R",
+        "lateralSpanMeters": 0.159694587811828,
+        "loopEndpointMeters": 6.36820370741864e-12,
+        "maxTailDisplacementMeters": 0.146262124180794,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Feed",
+        "lateralSpanMeters": 0.100782640278339,
+        "loopEndpointMeters": 2.26229968092184e-08,
+        "maxTailDisplacementMeters": 0.0976013243198395,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Alert",
+        "lateralSpanMeters": 0.141919605433941,
+        "loopEndpointMeters": 1.8703114612606e-09,
+        "maxTailDisplacementMeters": 0.0952328443527222,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Flee_Start",
+        "lateralSpanMeters": 0.312976852059364,
+        "loopEndpointMeters": 6.80607219888385e-12,
+        "maxTailDisplacementMeters": 0.174403458833694,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Surface",
+        "lateralSpanMeters": 0.185317799448967,
+        "loopEndpointMeters": 6.00896754576752e-09,
+        "maxTailDisplacementMeters": 0.121263243257999,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Dive",
+        "lateralSpanMeters": 0.185317799448967,
+        "loopEndpointMeters": 6.00896754576752e-09,
+        "maxTailDisplacementMeters": 0.12126325070858,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      }
+    ],
+    "failures": 0,
+    "meshCount": 1,
+    "method": "actual AnimationPlayer.advance and bone global poses; not scene displacement or APK proof",
+    "model": "zoo_salmon_original.glb",
+    "surfaces": 3,
+    "triangles": 2694
+  },
+  {
+    "bones": 18,
+    "clips": [
+      {
+        "clip": "Idle",
+        "lateralSpanMeters": 0.0674812570214272,
+        "loopEndpointMeters": 5.58793544769287e-09,
+        "maxTailDisplacementMeters": 0.0636821985244751,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Idle_Look",
+        "lateralSpanMeters": 0.0809117630124092,
+        "loopEndpointMeters": 0,
+        "maxTailDisplacementMeters": 0.076355054974556,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Swim_Slow",
+        "lateralSpanMeters": 0.15978342294693,
+        "loopEndpointMeters": 0,
+        "maxTailDisplacementMeters": 0.150769710540771,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Swim_Fast",
+        "lateralSpanMeters": 0.248757898807526,
+        "loopEndpointMeters": 0,
+        "maxTailDisplacementMeters": 0.236588999629021,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Swim_Start",
+        "lateralSpanMeters": 0.178869388997555,
+        "loopEndpointMeters": 0.0837597250938416,
+        "maxTailDisplacementMeters": 0.0908580124378204,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Swim_Stop",
+        "lateralSpanMeters": 0.148902416229248,
+        "loopEndpointMeters": 0.0682179629802704,
+        "maxTailDisplacementMeters": 0.148923292756081,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Turn_L",
+        "lateralSpanMeters": 0.145262777805328,
+        "loopEndpointMeters": 4.33871498841179e-13,
+        "maxTailDisplacementMeters": 0.128772139549255,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Turn_R",
+        "lateralSpanMeters": 0.159694587811828,
+        "loopEndpointMeters": 6.36820370741864e-12,
+        "maxTailDisplacementMeters": 0.146262124180794,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Feed",
+        "lateralSpanMeters": 0.100782640278339,
+        "loopEndpointMeters": 2.26229968092184e-08,
+        "maxTailDisplacementMeters": 0.0976013243198395,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Alert",
+        "lateralSpanMeters": 0.141919605433941,
+        "loopEndpointMeters": 1.8703114612606e-09,
+        "maxTailDisplacementMeters": 0.0952328443527222,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Flee_Start",
+        "lateralSpanMeters": 0.312976852059364,
+        "loopEndpointMeters": 6.80607219888385e-12,
+        "maxTailDisplacementMeters": 0.174403458833694,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Surface",
+        "lateralSpanMeters": 0.14899218827486,
+        "loopEndpointMeters": 6.00896710167831e-09,
+        "maxTailDisplacementMeters": 0.106370389461517,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Dive",
+        "lateralSpanMeters": 0.14899218827486,
+        "loopEndpointMeters": 6.00896710167831e-09,
+        "maxTailDisplacementMeters": 0.106370389461517,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      }
+    ],
+    "failures": 0,
+    "meshCount": 1,
+    "method": "actual AnimationPlayer.advance and bone global poses; not scene displacement or APK proof",
+    "model": "zoo_cod_original.glb",
+    "surfaces": 3,
+    "triangles": 1724
+  },
+  {
+    "bones": 15,
+    "clips": [
+      {
+        "clip": "Idle",
+        "lateralSpanMeters": 0.0674812570214272,
+        "loopEndpointMeters": 5.58793544769287e-09,
+        "maxTailDisplacementMeters": 0.0636821985244751,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Idle_Look",
+        "lateralSpanMeters": 0.0809117630124092,
+        "loopEndpointMeters": 0,
+        "maxTailDisplacementMeters": 0.076355054974556,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Swim_Slow",
+        "lateralSpanMeters": 0.156375572085381,
+        "loopEndpointMeters": 0,
+        "maxTailDisplacementMeters": 0.149480387568474,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Swim_Fast",
+        "lateralSpanMeters": 0.244469650089741,
+        "loopEndpointMeters": 0,
+        "maxTailDisplacementMeters": 0.238015919923782,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Swim_Start",
+        "lateralSpanMeters": 0.178869388997555,
+        "loopEndpointMeters": 0.0837597250938416,
+        "maxTailDisplacementMeters": 0.0908580124378204,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Swim_Stop",
+        "lateralSpanMeters": 0.148902416229248,
+        "loopEndpointMeters": 0.0682179629802704,
+        "maxTailDisplacementMeters": 0.148923292756081,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Turn_L",
+        "lateralSpanMeters": 0.145262777805328,
+        "loopEndpointMeters": 4.33871498841179e-13,
+        "maxTailDisplacementMeters": 0.128772139549255,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Turn_R",
+        "lateralSpanMeters": 0.159694587811828,
+        "loopEndpointMeters": 6.36820370741864e-12,
+        "maxTailDisplacementMeters": 0.146262124180794,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Feed",
+        "lateralSpanMeters": 0.100782640278339,
+        "loopEndpointMeters": 2.26229968092184e-08,
+        "maxTailDisplacementMeters": 0.0976013243198395,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Alert",
+        "lateralSpanMeters": 0.141919605433941,
+        "loopEndpointMeters": 1.8703114612606e-09,
+        "maxTailDisplacementMeters": 0.0952328443527222,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Flee_Start",
+        "lateralSpanMeters": 0.312976852059364,
+        "loopEndpointMeters": 6.80607219888385e-12,
+        "maxTailDisplacementMeters": 0.174403458833694,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Surface",
+        "lateralSpanMeters": 0.145583547651768,
+        "loopEndpointMeters": 6.00896710167831e-09,
+        "maxTailDisplacementMeters": 0.104685492813587,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Dive",
+        "lateralSpanMeters": 0.145583547651768,
+        "loopEndpointMeters": 6.00896710167831e-09,
+        "maxTailDisplacementMeters": 0.104685492813587,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      }
+    ],
+    "failures": 0,
+    "meshCount": 1,
+    "method": "actual AnimationPlayer.advance and bone global poses; not scene displacement or APK proof",
+    "model": "zoo_mackerel_original.glb",
+    "surfaces": 3,
+    "triangles": 1823
+  },
+  {
+    "bones": 14,
+    "clips": [
+      {
+        "clip": "Idle",
+        "lateralSpanMeters": 0.0674812570214272,
+        "loopEndpointMeters": 5.58793544769287e-09,
+        "maxTailDisplacementMeters": 0.0636821985244751,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Idle_Look",
+        "lateralSpanMeters": 0.0809117630124092,
+        "loopEndpointMeters": 0,
+        "maxTailDisplacementMeters": 0.076355054974556,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Swim_Slow",
+        "lateralSpanMeters": 0.185373120009899,
+        "loopEndpointMeters": 0,
+        "maxTailDisplacementMeters": 0.175378710031509,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Swim_Fast",
+        "lateralSpanMeters": 0.28301377594471,
+        "loopEndpointMeters": 0,
+        "maxTailDisplacementMeters": 0.268772512674332,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Swim_Start",
+        "lateralSpanMeters": 0.178869388997555,
+        "loopEndpointMeters": 0.0837597250938416,
+        "maxTailDisplacementMeters": 0.0908580124378204,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Swim_Stop",
+        "lateralSpanMeters": 0.148902416229248,
+        "loopEndpointMeters": 0.0682179629802704,
+        "maxTailDisplacementMeters": 0.148923292756081,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Turn_L",
+        "lateralSpanMeters": 0.145262777805328,
+        "loopEndpointMeters": 4.33871498841179e-13,
+        "maxTailDisplacementMeters": 0.128772139549255,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Turn_R",
+        "lateralSpanMeters": 0.159694587811828,
+        "loopEndpointMeters": 6.36820370741864e-12,
+        "maxTailDisplacementMeters": 0.146262124180794,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Feed",
+        "lateralSpanMeters": 0.100782640278339,
+        "loopEndpointMeters": 2.26229968092184e-08,
+        "maxTailDisplacementMeters": 0.0976013243198395,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Alert",
+        "lateralSpanMeters": 0.141919605433941,
+        "loopEndpointMeters": 1.8703114612606e-09,
+        "maxTailDisplacementMeters": 0.0952328443527222,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Flee_Start",
+        "lateralSpanMeters": 0.312976852059364,
+        "loopEndpointMeters": 6.80607219888385e-12,
+        "maxTailDisplacementMeters": 0.174403458833694,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Surface",
+        "lateralSpanMeters": 0.172878049314022,
+        "loopEndpointMeters": 6.00896710167831e-09,
+        "maxTailDisplacementMeters": 0.115993320941925,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Dive",
+        "lateralSpanMeters": 0.172878049314022,
+        "loopEndpointMeters": 6.00896710167831e-09,
+        "maxTailDisplacementMeters": 0.115993320941925,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      }
+    ],
+    "failures": 0,
+    "meshCount": 1,
+    "method": "actual AnimationPlayer.advance and bone global poses; not scene displacement or APK proof",
+    "model": "zoo_herring_original.glb",
+    "surfaces": 3,
+    "triangles": 2194
+  },
+  {
+    "bones": 17,
+    "clips": [
+      {
+        "clip": "Idle",
+        "lateralSpanMeters": 0.0483931973576546,
+        "loopEndpointMeters": 3.00342506420748e-08,
+        "maxTailDisplacementMeters": 0.0467094928026199,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Idle_Look",
+        "lateralSpanMeters": 0.0588106224313378,
+        "loopEndpointMeters": 0,
+        "maxTailDisplacementMeters": 0.056406058371067,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Swim_Slow",
+        "lateralSpanMeters": 0.156676709651947,
+        "loopEndpointMeters": 0,
+        "maxTailDisplacementMeters": 0.15247868001461,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Swim_Fast",
+        "lateralSpanMeters": 0.205884091556072,
+        "loopEndpointMeters": 0,
+        "maxTailDisplacementMeters": 0.204465329647064,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Swim_Start",
+        "lateralSpanMeters": 0.128790818154812,
+        "loopEndpointMeters": 0.0630745440721512,
+        "maxTailDisplacementMeters": 0.065605603158474,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Swim_Stop",
+        "lateralSpanMeters": 0.109763789921999,
+        "loopEndpointMeters": 0.0513355024158955,
+        "maxTailDisplacementMeters": 0.109780795872211,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Turn_L",
+        "lateralSpanMeters": 0.107332818210125,
+        "loopEndpointMeters": 4.11244118186244e-13,
+        "maxTailDisplacementMeters": 0.108462356030941,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Turn_R",
+        "lateralSpanMeters": 0.121608085930347,
+        "loopEndpointMeters": 5.52308849696703e-12,
+        "maxTailDisplacementMeters": 0.123271562159061,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Feed",
+        "lateralSpanMeters": 0.0723294951021671,
+        "loopEndpointMeters": 1.70540133126451e-08,
+        "maxTailDisplacementMeters": 0.0730646774172783,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Alert",
+        "lateralSpanMeters": 0.102647751569748,
+        "loopEndpointMeters": 1.87030990694836e-09,
+        "maxTailDisplacementMeters": 0.0719380527734756,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Flee_Start",
+        "lateralSpanMeters": 0.226261101663113,
+        "loopEndpointMeters": 4.77779361213182e-12,
+        "maxTailDisplacementMeters": 0.132651567459106,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Surface",
+        "lateralSpanMeters": 0.146001391112804,
+        "loopEndpointMeters": 6.00896710167831e-09,
+        "maxTailDisplacementMeters": 0.104324720799923,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Dive",
+        "lateralSpanMeters": 0.146001391112804,
+        "loopEndpointMeters": 6.00896710167831e-09,
+        "maxTailDisplacementMeters": 0.104324720799923,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      }
+    ],
+    "failures": 0,
+    "meshCount": 1,
+    "method": "actual AnimationPlayer.advance and bone global poses; not scene displacement or APK proof",
+    "model": "zoo_mahi_original.glb",
+    "surfaces": 3,
+    "triangles": 2377
+  },
+  {
+    "bones": 15,
+    "clips": [
+      {
+        "clip": "Idle",
+        "lateralSpanMeters": 0.0268724281340837,
+        "loopEndpointMeters": 9.31322574615479e-10,
+        "maxTailDisplacementMeters": 0.0268724951893091,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Idle_Look",
+        "lateralSpanMeters": 0.0338403232162818,
+        "loopEndpointMeters": 0,
+        "maxTailDisplacementMeters": 0.0330808386206627,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Swim_Slow",
+        "lateralSpanMeters": 0.0846608728170395,
+        "loopEndpointMeters": 0,
+        "maxTailDisplacementMeters": 0.0846610143780708,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Swim_Fast",
+        "lateralSpanMeters": 0.110959429293871,
+        "loopEndpointMeters": 0,
+        "maxTailDisplacementMeters": 0.110973209142685,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Swim_Start",
+        "lateralSpanMeters": 0.0754842758178711,
+        "loopEndpointMeters": 0.0377970337867737,
+        "maxTailDisplacementMeters": 0.037921067327261,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Swim_Stop",
+        "lateralSpanMeters": 0.0635539125651121,
+        "loopEndpointMeters": 0.0307396538555622,
+        "maxTailDisplacementMeters": 0.0635627061128616,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Turn_L",
+        "lateralSpanMeters": 0.0848581939935684,
+        "loopEndpointMeters": 1.43888904697437e-12,
+        "maxTailDisplacementMeters": 0.0854442715644836,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Turn_R",
+        "lateralSpanMeters": 0.0972734391689301,
+        "loopEndpointMeters": 4.49544308028793e-12,
+        "maxTailDisplacementMeters": 0.0982719883322716,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Feed",
+        "lateralSpanMeters": 0.0402817949652672,
+        "loopEndpointMeters": 1.34470719004298e-08,
+        "maxTailDisplacementMeters": 0.0469630286097527,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Alert",
+        "lateralSpanMeters": 0.0575788170099258,
+        "loopEndpointMeters": 1.87030857468073e-09,
+        "maxTailDisplacementMeters": 0.0461444184184074,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Flee_Start",
+        "lateralSpanMeters": 0.126020137220621,
+        "loopEndpointMeters": 2.31144639019354e-12,
+        "maxTailDisplacementMeters": 0.0850725322961807,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Surface",
+        "lateralSpanMeters": 0.0766538046300411,
+        "loopEndpointMeters": 6.0089666575891e-09,
+        "maxTailDisplacementMeters": 0.0826011970639229,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      },
+      {
+        "clip": "Dive",
+        "lateralSpanMeters": 0.0766538046300411,
+        "loopEndpointMeters": 6.0089666575891e-09,
+        "maxTailDisplacementMeters": 0.0826011970639229,
+        "nativeAdvanceSteps": 20,
+        "pass": true
+      }
+    ],
+    "failures": 0,
+    "meshCount": 1,
+    "method": "actual AnimationPlayer.advance and bone global poses; not scene displacement or APK proof",
+    "model": "zoo_tuna_original.glb",
+    "surfaces": 3,
+    "triangles": 2675
+  }
+]

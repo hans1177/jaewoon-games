@@ -1,0 +1,117 @@
+{
+  "input_git_blob": "7ca1f79076a603dbabd21afb343c1ec54b06cc19",
+  "output_git_blob": "9179dba9e84f73d2c2b877a400f5b82df7850c9e",
+  "output_sha256": "4ec630aa97eb1c2165845d243752d493ef0d515688a6ed9c0e48435cf361554b",
+  "triangles": 10813,
+  "cloth_vertices": 180,
+  "seat_lower_edge_vertices": 162,
+  "saddle_reference_vertical_shift_m": 0.1388840675354004,
+  "source_motion_tracks_unchanged": true,
+  "extra_saddle_translation_tracks_retargeted": 20,
+  "cervical_vertebra_count": 7,
+  "cervical_centers": [
+    [
+      0.0,
+      1.8024871709591088,
+      0.8022636862703012
+    ],
+    [
+      0.0,
+      1.8933117592607227,
+      0.8346440045314931
+    ],
+    [
+      0.0,
+      1.975793877645962,
+      0.8769311859263036
+    ],
+    [
+      0.0,
+      2.049533840476598,
+      0.9266412444385852
+    ],
+    [
+      0.0,
+      2.1142658874076736,
+      0.9821225195697444
+    ],
+    [
+      0.0,
+      2.1712185417420904,
+      1.051010098530915
+    ],
+    [
+      0.0,
+      2.220112335240407,
+      1.131567128324816
+    ]
+  ],
+  "old_cervical_faces_removed": 432,
+  "new_bone_eye_faces": 1130,
+  "new_mane_faces": 420,
+  "leg_radial_scale": {
+    "hip_l": {
+      "vertices": 97,
+      "radial_scale": 1.5
+    },
+    "knee_l": {
+      "vertices": 94,
+      "radial_scale": 1.5
+    },
+    "hock_l": {
+      "vertices": 94,
+      "radial_scale": 1.5
+    },
+    "scap_l": {
+      "vertices": 96,
+      "radial_scale": 1.5
+    },
+    "shl_l": {
+      "vertices": 88,
+      "radial_scale": 1.5
+    },
+    "elb_l": {
+      "vertices": 95,
+      "radial_scale": 1.5
+    },
+    "wri_l": {
+      "vertices": 95,
+      "radial_scale": 1.5
+    },
+    "hip_r": {
+      "vertices": 93,
+      "radial_scale": 1.5
+    },
+    "knee_r": {
+      "vertices": 96,
+      "radial_scale": 1.5
+    },
+    "hock_r": {
+      "vertices": 96,
+      "radial_scale": 1.5
+    },
+    "scap_r": {
+      "vertices": 94,
+      "radial_scale": 1.5
+    },
+    "shl_r": {
+      "vertices": 88,
+      "radial_scale": 1.5
+    },
+    "elb_r": {
+      "vertices": 95,
+      "radial_scale": 1.5
+    },
+    "wri_r": {
+      "vertices": 95,
+      "radial_scale": 1.5
+    }
+  },
+  "dark_joint_vertices": 648,
+  "joint_source_palette": [
+    85,
+    81,
+    79
+  ],
+  "note": "Actual V4 original bone rig, source rotations and hoof geometry preserved; saddle marker offset and its 20 extra translations retargeted to fitted seat; radial exterior blanket, new articulated 7 cervical vertebrae, recessed teal eyes, source mane, leg bones 1.5x. Dynamic saddle/rib clearance separately audited."
+}

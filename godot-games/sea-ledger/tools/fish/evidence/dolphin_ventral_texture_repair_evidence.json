@@ -1,0 +1,156 @@
+{
+  "schema": "sea-ledger-dolphin-ventral-texture-repair-v1",
+  "source_parent_sha256": "2f79c866fd89e07583a57d1e1514125ea7fcb82cecad48473663a0c76e262bf6",
+  "ventral_source_sha256": "85cfce8225a5dba080968a866544264431b3f929bcfd9954b2bb1e8d4d347d5e",
+  "semantic_evidence_sha256": "70cfa88868730fe1c64ec3401d6f2880034d03f0b935d22b114f5ab38a038c4f",
+  "actual_prior_native_ventral_color_sha256": "6a9397f1dbcdb546758e301e905663d9a8c889fe14694d29ec7f800892353227",
+  "prior_texture_sha256": "98a49a08284c27ecebc4f976c049a81cb55d5235539667c5dfbcb64574e394eb",
+  "new_texture_sha256": "93e95eede2d70fc848121a850117240876cab7bfe0499ceb1b9f2df66199cfb9",
+  "measured_defect": "actual V4 native ventral image dark belly/collar band/oval strip artifacts; original lower atlas sampled side silhouette rather than linked pale ventral source",
+  "selection": {
+    "before": {
+      "belly_mid_median_luma": 139.6258,
+      "belly_mid_target_luma": 199.71778959477783,
+      "belly_mid_error": 60.09198959477783,
+      "collar_median_luma": 96.36099999999999,
+      "collar_target_luma": 206.39449214616337,
+      "collar_error": 110.03349214616338,
+      "collar_dark_deficit_to_mid": 43.26480000000001,
+      "dorsal_half_byte_equal": true,
+      "equator_band_mean_abs_rgb_delta": 0.0,
+      "atlas_wrap_rows_byte_equal": true,
+      "blend_band_p95_adjacent_row_mean_rgb_change": 3.9809244791666667
+    },
+    "trials": [
+      {
+        "recipe": "gentle_belly_transition",
+        "transition": [
+          0.2,
+          0.78
+        ],
+        "metrics": {
+          "belly_mid_median_luma": 199.63779999999997,
+          "belly_mid_target_luma": 199.71778959477783,
+          "belly_mid_error": 0.07998959477785661,
+          "collar_median_luma": 206.4934,
+          "collar_target_luma": 206.39449214616337,
+          "collar_error": 0.0989078538366357,
+          "collar_dark_deficit_to_mid": -6.855600000000038,
+          "dorsal_half_byte_equal": true,
+          "equator_band_mean_abs_rgb_delta": 0.0,
+          "atlas_wrap_rows_byte_equal": true,
+          "blend_band_p95_adjacent_row_mean_rgb_change": 3.9572916666666673
+        },
+        "checks": {
+          "source_belly_color_error_reduced": true,
+          "source_collar_error_reduced": true,
+          "collar_dark_deficit_reduced": true,
+          "unchanged_dorsal": true,
+          "unchanged_wrap": true,
+          "equator_change_bounded": true,
+          "no_large_new_row_step": true
+        },
+        "score": 2.157543281947826
+      },
+      {
+        "recipe": "wide_belly_transition",
+        "transition": [
+          0.12,
+          0.65
+        ],
+        "metrics": {
+          "belly_mid_median_luma": 199.63779999999997,
+          "belly_mid_target_luma": 199.71778959477783,
+          "belly_mid_error": 0.07998959477785661,
+          "collar_median_luma": 206.4934,
+          "collar_target_luma": 206.39449214616337,
+          "collar_error": 0.0989078538366357,
+          "collar_dark_deficit_to_mid": -6.855600000000038,
+          "dorsal_half_byte_equal": true,
+          "equator_band_mean_abs_rgb_delta": 0.1419135199652778,
+          "atlas_wrap_rows_byte_equal": true,
+          "blend_band_p95_adjacent_row_mean_rgb_change": 3.683203125
+        },
+        "checks": {
+          "source_belly_color_error_reduced": true,
+          "source_collar_error_reduced": true,
+          "collar_dark_deficit_reduced": true,
+          "unchanged_dorsal": true,
+          "unchanged_wrap": true,
+          "equator_change_bounded": true,
+          "no_large_new_row_step": true
+        },
+        "score": 2.0559773911058117
+      }
+    ],
+    "selected_recipe": "wide_belly_transition",
+    "selected_metrics": {
+      "belly_mid_median_luma": 199.63779999999997,
+      "belly_mid_target_luma": 199.71778959477783,
+      "belly_mid_error": 0.07998959477785661,
+      "collar_median_luma": 206.4934,
+      "collar_target_luma": 206.39449214616337,
+      "collar_error": 0.0989078538366357,
+      "collar_dark_deficit_to_mid": -6.855600000000038,
+      "dorsal_half_byte_equal": true,
+      "equator_band_mean_abs_rgb_delta": 0.1419135199652778,
+      "atlas_wrap_rows_byte_equal": true,
+      "blend_band_p95_adjacent_row_mean_rgb_change": 3.683203125
+    }
+  },
+  "outputs": {
+    "pc": {
+      "prior_glb_sha256": "7bcd3117f6a10fb2e4157c7b483ec2b82885625284228b0f01cf5557767f28fb",
+      "glb_sha256": "90b7a72b262ef00883747b241b89b9bb8859fdb5bdaeb57dfd06793e6b1b38b9",
+      "glb_bytes": 1922624,
+      "all_nonbody_buffer_views_byte_identical": true,
+      "all_nontexture_doc_fields_identical_except_offsets_and_buffer_lengths": true,
+      "identical_nonbody_buffer_view_count": 196
+    },
+    "mobile": {
+      "prior_glb_sha256": "aab4b1233ee51c7d086fe415e55643b879594daec5469725f8933e8cab716ef0",
+      "glb_sha256": "5750d5eece9010954189e897f7200497b3c4fd0b549118815d92adf9dd708adb",
+      "glb_bytes": 1719052,
+      "all_nonbody_buffer_views_byte_identical": true,
+      "all_nontexture_doc_fields_identical_except_offsets_and_buffer_lengths": true,
+      "identical_nonbody_buffer_view_count": 196
+    }
+  },
+  "source_hidden_limits": "source width behind pectoral/tail interpolation; not a physical scan or concealed anatomy proof",
+  "status": "TEXTURE_REPAIR_CANDIDATE_HOLD",
+  "native_engine_rerun": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false,
+  "blender_diagnostic": {
+    "method": "actual PC GLB REST exact same camera/lighting, not Godot native final or game screenshot",
+    "ventral": {
+      "mask_iou": 1.0,
+      "v4_mid_luma": 143.6298,
+      "v5_mid_luma": 192.353,
+      "v4_collar_luma": 115.2888,
+      "v5_collar_luma": 196.2808,
+      "v4_render_sha256": "84ae9f9ca86fe625fa78a9d7d7f0cd72ebdbf01c8ecc266e3f1631aef7bb2415",
+      "v5_render_sha256": "25dccddd04fa44e86cbf25646f4b1730ed6980ed2ea9ff4e4217e36ea0416f69"
+    },
+    "side": {
+      "mask_iou": 1.0,
+      "v4_mid_luma": 59.1444,
+      "v5_mid_luma": 59.1444,
+      "v4_collar_luma": 77.1444,
+      "v5_collar_luma": 77.1444,
+      "v4_render_sha256": "9e59ee1808e11da728bfbb126c7ca2624906959b1cf47f9091d7f9a28769e186",
+      "v5_render_sha256": "14690d87e43de044410ff96e4c20e25a82621a8254a176cef3b5bf9ef7a759d0"
+    },
+    "visible_review": "dark collar band and repeated central ovals removed, pale countershading restored, side retains old dorsal/face and fin structure. Fin material unchanged, root fit and actual Godot new texture render still to verify.",
+    "preview_sha256": "21b3b1bb174d15444da88025b0f7fc7e7f1b4a2e6ee37cd634d8bcdec4403102"
+  },
+  "library": {
+    "preview": "libfile_1d8f456bcff4819183a8f38a2bfb22c4",
+    "pc": "libfile_abc8642853cc8191b90534d1de3f3c54",
+    "mobile": "libfile_bffc07ce5c3c8191863e8d65be500ff8"
+  },
+  "hook_version_note": "Actual V5 pair generated using exact repair implementation before additive stage_existing source identity/dedup wrapper; hook does not alter texture or GLB production logic. No duplicate V5 generation.",
+  "stage_hook_test": "isolated real Git fixture with exact committed source+semantic+script, existing already generated V5 output reused without calling repair; tampered cached texture refused. New stage production uses already verified repair implementation; not live hosted run.",
+  "stage_hook_sha256": "0b5d0b37a66ce79ffed5318d64204b5caf07c74193e9c4278a9dce8679175ca3"
+}

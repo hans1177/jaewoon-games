@@ -1,0 +1,24 @@
+# 게임에 들어간 캐릭터 모델
+파일 이름 = 카드 이름. `scripts/models.gd` 가 `idle walk attack hit death` 를 모두 가진 파일만 쓸 수 있다고 본다.
+
+| 파일 | 원본 | 승인 |
+|---|---|---|
+| `sword.glb` | `art/review/character-maker-20270102/lite/a_sword_cast.glb` | 마감 84점(기준 70), 구조 검수 통과 |
+| `spear.glb` | `recipes/a_spear.json` 로 제작기가 만든 게임용 모델 | 마감 80점(기준 70), 구조 검수 통과 |
+| `archer.glb` | `recipes/a_archer.json` 로 제작기가 만든 게임용 모델 | 마감 76점(기준 70), 구조 검수 통과. 남은 흠: 앞에서 보이는 머리 묶음 끈이 빠짐 |
+| `bones.glb` | `tools/undead_maker/structural_review/bones_structural.glb` | 최종 외형 승인(#20742, 게임 거리), 구조 검수 통과 |
+| `bone_archer.glb` | `tools/undead_maker/structural_review/bone_archer_structural.glb` | 최종 외형 승인(#20742, 게임 거리), 구조 검수 통과 |
+| `bone_shield.glb` | `tools/undead_maker/bone_shield/output/bone_shield.glb` | 최종 외형 승인(#20742, 게임 거리), 구조 검수 통과 |
+| `knight.glb` | `tools/undead_maker/knight/output/knight.glb` (#23674) | 최종 외형 승인(#20742, 게임 거리), 구조 검수 통과. 탄 사람의 몸통 길이로 크기를 맞춘다 |
+| `ghoul.glb` | `tools/undead_maker/ghoul/output/ghoul_v4_final.glb` (#23694, 45c2d3c) | 전장 촬영으로 게임 거리 합격, 구조 검수 통과. 남은 흠: 원화보다 다리가 조금 짧음 |
+| `zombie.glb` | `tools/undead_maker/zombie/output/zombie_back_weights.glb` (#23703, V7에서 등판 가중치만 고침) | 전장 촬영으로 게임 거리 합격, 구조 검수 통과. 남은 흠: 가져올 때 먼 거리용 면 경고 1회 |
+| `soul.glb` | `tools/undead_maker/soul/output/soul.glb` (#23706, 51b8bfe) | 게임 거리 합격, 구조 검수 통과. 남은 흠: 쓰러질 때 랜턴이 뒤집힘 |
+| `necromancer.glb` | `tools/undead_maker/necromancer/output/necromancer_attached.glb` (#23708, 75b8910) | 게임 거리 합격, 구조 검수 통과. 남은 흠: 어깨가 각짐, 쓰러질 때 지팡이 끝이 바닥 아래로 들어감 |
+| `lich.glb` | `tools/undead_maker/lich/output/lich.glb` (#23713) | 게임 거리 합격, 구조 검수 통과 |
+| `morden.glb` | `tools/undead_maker/morden/output/morden_attached.glb` (#23711, 96cdd1f) | 게임 거리 합격, 구조 검수 통과. 남은 흠: 허리띠 무늬가 단순하고 가져올 때 먼 거리용 면 경고 |
+| `royal.glb` | `tools/undead_maker/royal/side_review/royal_side.glb` (#23721, GPT) | 전장 촬영으로 게임 거리 합격, 구조 검수 통과. 전투 동작은 모션 제작기로 입힘. 1.15배로 세움. 남은 흠: 허리판·자락이 크게 움직일 때 조금 뜸 |
+
+- 만드는 법: `tools/character_maker/game_models.py`. 해골 병사들의 `hit` `death` 는 같은 뼈대인 인간 병사에서 옮겼다
+- 2027-01-02 오너 지시로 합격한 모델만 넣음. 실제 휴대폰 속도는 아직 재지 않았다
+- 인간 병사에는 `tools/character_maker/battle_clips.sh` 로 전투 동작 13가지를 더했다(쓰러짐 death2~4, knockdown, getup, parry, counter, clash, stagger, roll, slip). 없는 모델은 기본 동작을 쓴다
+- 해골 셋의 death2·clash·knockdown·getup 은 GPT 동작(#23709 #23714)이고 해골궁수·방패병에는 옮겨 넣었다. 쓰러지는 동작은 모두 `death_clips.py`(언데드는 `ONLY=soften`)로 초당 400도 안팎까지 부드럽게 했다. 죽음의 기사는 #23735 의 부드러운 사망 동작을 쓴다

@@ -1,0 +1,593 @@
+{
+  "schema": "sea-ledger-raptor-family-profile-v1",
+  "profiles": {
+    "seaeagle": {
+      "runtime_species": "seaeagle",
+      "label": "흰꼬리수리",
+      "card": "zoo_sea_eagle",
+      "source_sha256": "6ef006c90149f02f57cb32aa4e4cd6f99d5fa468391418e29da14a5e4abb35eb",
+      "source_git_blob": "10c6b17a4730ac1cd40ff3886bbfd40350392aa9",
+      "receipt_git_blob": "915363163891bd717ad45ca63be5541ee80b79d4",
+      "threshold": 20,
+      "image_size": [
+        1536,
+        1024
+      ],
+      "component_bounds": [
+        [
+          31,
+          105,
+          686,
+          893
+        ],
+        [
+          953,
+          19,
+          1236,
+          547
+        ],
+        [
+          704,
+          600,
+          1518,
+          986
+        ]
+      ],
+      "authoring_height_m": 0.88,
+      "side_origin_x": 250,
+      "front_center_x": 1095,
+      "side_core_bottom_y": 766,
+      "side_pelvis": [
+        344,
+        659
+      ],
+      "side_chest": [
+        203,
+        438
+      ],
+      "side_neck": [
+        162,
+        280
+      ],
+      "side_head": [
+        160,
+        180
+      ],
+      "side_beak_base": [
+        110,
+        168
+      ],
+      "side_beak_tip": [
+        43,
+        208
+      ],
+      "side_tail_base": [
+        447,
+        719
+      ],
+      "side_tail_tip": [
+        676,
+        814
+      ],
+      "side_wing_root": [
+        238,
+        364
+      ],
+      "side_wing_tip": [
+        622,
+        741
+      ],
+      "side_leg": [
+        [
+          254,
+          659
+        ],
+        [
+          245,
+          729
+        ],
+        [
+          278,
+          791
+        ],
+        [
+          227,
+          854
+        ]
+      ],
+      "front_foot_centers": {
+        "L": 1145,
+        "R": 1041
+      },
+      "front_toe_span_px": 96,
+      "side_forward_toe": [
+        115,
+        835
+      ],
+      "side_rear_toe": [
+        368,
+        864
+      ],
+      "leg_radii_px": [
+        22,
+        20,
+        15,
+        13
+      ],
+      "beak_curve": [
+        [
+          121,
+          159,
+          27
+        ],
+        [
+          78,
+          163,
+          22
+        ],
+        [
+          48,
+          178,
+          13
+        ],
+        [
+          40,
+          205,
+          3
+        ]
+      ],
+      "digit_radius_px": 7,
+      "claw_curve_px": 18,
+      "side_beak_cut_y": [
+        113,
+        228
+      ],
+      "tail_thickness_m": 0.006,
+      "front_wing_root_lateral_px": 98,
+      "dorsal_wings": {
+        "L": {
+          "anchor": [
+            1140,
+            724
+          ],
+          "box": [
+            1135,
+            650,
+            1517,
+            862
+          ],
+          "center": [
+            1290,
+            744
+          ]
+        },
+        "R": {
+          "anchor": [
+            1061,
+            724
+          ],
+          "box": [
+            705,
+            650,
+            1066,
+            857
+          ],
+          "center": [
+            914,
+            744
+          ]
+        }
+      },
+      "dorsal_tail": {
+        "anchor": [
+          1102,
+          858
+        ],
+        "box": [
+          1031,
+          858,
+          1172,
+          985
+        ],
+        "center": [
+          1102,
+          921
+        ]
+      },
+      "visual_approval": false,
+      "production_activation": false
+    },
+    "bald_eagle": {
+      "runtime_species": "bald_eagle",
+      "label": "흰머리수리",
+      "card": "am_bald_eagle",
+      "source_sha256": "93b14045f581b39e37e1eb4abbca472bd1edb3ef6d2875d11fb2db354955b612",
+      "source_git_blob": "354e357166b588fa13a3ae703ad1edd9bb465186",
+      "receipt_git_blob": "ad6f0c46cda25ec6906564eb962d4983578a7439",
+      "threshold": 20,
+      "image_size": [
+        1536,
+        1024
+      ],
+      "component_bounds": [
+        [
+          32,
+          160,
+          683,
+          822
+        ],
+        [
+          1027,
+          23,
+          1254,
+          505
+        ],
+        [
+          714,
+          553,
+          1528,
+          939
+        ]
+      ],
+      "authoring_height_m": 0.82,
+      "side_origin_x": 250,
+      "front_center_x": 1140,
+      "side_core_bottom_y": 726,
+      "side_pelvis": [
+        332,
+        623
+      ],
+      "side_chest": [
+        197,
+        421
+      ],
+      "side_neck": [
+        158,
+        320
+      ],
+      "side_head": [
+        151,
+        224
+      ],
+      "side_beak_base": [
+        112,
+        209
+      ],
+      "side_beak_tip": [
+        42,
+        260
+      ],
+      "side_tail_base": [
+        455,
+        663
+      ],
+      "side_tail_tip": [
+        677,
+        796
+      ],
+      "side_wing_root": [
+        232,
+        397
+      ],
+      "side_wing_tip": [
+        618,
+        700
+      ],
+      "side_leg": [
+        [
+          254,
+          630
+        ],
+        [
+          252,
+          699
+        ],
+        [
+          292,
+          746
+        ],
+        [
+          245,
+          789
+        ]
+      ],
+      "front_foot_centers": {
+        "L": 1183,
+        "R": 1095
+      },
+      "front_toe_span_px": 76,
+      "side_forward_toe": [
+        143,
+        785
+      ],
+      "side_rear_toe": [
+        333,
+        800
+      ],
+      "leg_radii_px": [
+        20,
+        17,
+        14,
+        11
+      ],
+      "beak_curve": [
+        [
+          108,
+          219,
+          23
+        ],
+        [
+          73,
+          225,
+          21
+        ],
+        [
+          43,
+          238,
+          12
+        ],
+        [
+          40,
+          257,
+          3
+        ]
+      ],
+      "digit_radius_px": 6,
+      "claw_curve_px": 17,
+      "side_beak_cut_y": [
+        154,
+        280
+      ],
+      "tail_thickness_m": 0.006,
+      "front_wing_root_lateral_px": 90,
+      "dorsal_wings": {
+        "L": {
+          "anchor": [
+            1160,
+            651
+          ],
+          "box": [
+            1154,
+            613,
+            1527,
+            807
+          ],
+          "center": [
+            1320,
+            705
+          ]
+        },
+        "R": {
+          "anchor": [
+            1083,
+            651
+          ],
+          "box": [
+            714,
+            613,
+            1090,
+            807
+          ],
+          "center": [
+            929,
+            705
+          ]
+        }
+      },
+      "dorsal_tail": {
+        "anchor": [
+          1120,
+          820
+        ],
+        "box": [
+          1047,
+          820,
+          1195,
+          938
+        ],
+        "center": [
+          1120,
+          881
+        ]
+      },
+      "visual_approval": false,
+      "production_activation": false
+    },
+    "condor": {
+      "runtime_species": "condor",
+      "label": "콘도르",
+      "card": "am_condor",
+      "source_sha256": "f1f0d26cc42699fb7f8f480adcf41bba0cc2c62d20d4d5245580d5f4df731864",
+      "source_git_blob": "96916bc039866df116008a30d1a4e0393b14c063",
+      "receipt_git_blob": "d85638d954cf1a04006946fbf379bcbaf36018c4",
+      "threshold": 15,
+      "image_size": [
+        1536,
+        1024
+      ],
+      "component_bounds": [
+        [
+          58,
+          133,
+          661,
+          914
+        ],
+        [
+          968,
+          18,
+          1223,
+          569
+        ],
+        [
+          661,
+          613,
+          1529,
+          985
+        ]
+      ],
+      "authoring_height_m": 1.08,
+      "side_origin_x": 250,
+      "front_center_x": 1096,
+      "side_core_bottom_y": 802,
+      "side_pelvis": [
+        321,
+        650
+      ],
+      "side_chest": [
+        190,
+        420
+      ],
+      "side_neck": [
+        180,
+        315
+      ],
+      "side_head": [
+        160,
+        216
+      ],
+      "side_beak_base": [
+        101,
+        236
+      ],
+      "side_beak_tip": [
+        65,
+        271
+      ],
+      "side_tail_base": [
+        457,
+        736
+      ],
+      "side_tail_tip": [
+        652,
+        903
+      ],
+      "side_wing_root": [
+        232,
+        413
+      ],
+      "side_wing_tip": [
+        610,
+        785
+      ],
+      "side_leg": [
+        [
+          265,
+          700
+        ],
+        [
+          266,
+          765
+        ],
+        [
+          303,
+          807
+        ],
+        [
+          251,
+          878
+        ]
+      ],
+      "front_foot_centers": {
+        "L": 1148,
+        "R": 1042
+      },
+      "front_toe_span_px": 98,
+      "side_forward_toe": [
+        182,
+        874
+      ],
+      "side_rear_toe": [
+        344,
+        887
+      ],
+      "leg_radii_px": [
+        23,
+        19,
+        18,
+        13
+      ],
+      "beak_curve": [
+        [
+          106,
+          229,
+          20
+        ],
+        [
+          79,
+          241,
+          16
+        ],
+        [
+          63,
+          258,
+          8
+        ],
+        [
+          64,
+          272,
+          3
+        ]
+      ],
+      "digit_radius_px": 7,
+      "claw_curve_px": 13,
+      "side_beak_cut_y": [
+        181,
+        291
+      ],
+      "tail_thickness_m": 0.006,
+      "front_wing_root_lateral_px": 100,
+      "dorsal_wings": {
+        "L": {
+          "anchor": [
+            1141,
+            710
+          ],
+          "box": [
+            1136,
+            672,
+            1528,
+            879
+          ],
+          "center": [
+            1310,
+            750
+          ]
+        },
+        "R": {
+          "anchor": [
+            1047,
+            710
+          ],
+          "box": [
+            662,
+            672,
+            1054,
+            874
+          ],
+          "center": [
+            896,
+            750
+          ]
+        }
+      },
+      "dorsal_tail": {
+        "anchor": [
+          1096,
+          860
+        ],
+        "box": [
+          1018,
+          860,
+          1174,
+          984
+        ],
+        "center": [
+          1096,
+          921
+        ]
+      },
+      "visual_approval": false,
+      "production_activation": false
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "status": "WALK_SHIELD_INDIVIDUAL_EQUIPMENT_AXIS_REVIEW_HOLD",
+  "source_sha256": "072e0568d275b5a418134dad2644c7778e2803e86d2daa590b1bc1f1e6f33661",
+  "base_library_sha256": "570452f2a1099937cf997e3473fe459adfdbb4c3524fbbf84484f06e7d49be89",
+  "result_sha256": "8357d8e4cdaa296970eba041956155da9aa99eff8632c47659891f605d494184",
+  "clip": "mare_walk_shield_review",
+  "original_times_sha256": "ee5a4a60a323a305934bdb50a8351039b83d4f755a2280dac7cfc390e663ee49",
+  "source_frames": 33,
+  "duration": 1.0833289623260498,
+  "modified_tracks": [
+    "forearm.L rotation",
+    "hand.L rotation"
+  ],
+  "plate_rigid_forearm_bind_verified": true,
+  "source_axis_reference": "Sea Ledger human.gd _pose shield lowerarm_l, local +X projected perpendicular to forearm",
+  "twist_degrees": -118.89840574982843,
+  "plate_normal_error_before_deg": [
+    118.89327169000497,
+    118.8932780073412
+  ],
+  "plate_normal_error_after_deg": [
+    1.0320721548424143,
+    1.032078801759735
+  ],
+  "forearm_direction_error_max_deg": 5.193302344775284e-06,
+  "hand_global_position_delta_max_m": 3.264073342632025e-08,
+  "hand_global_orientation_delta_max_rad": 5.0876810486276e-16,
+  "lower_body_source_walk_identity": true,
+  "unchanged_other_136_clips": true,
+  "target_meshes_skins_unchanged": true,
+  "target_original_bin_prefix_identical": true,
+  "activation": false,
+  "contact_status": "HOLD: in-place clip has no observed world root displacement; gear/body/hand fit after large twist not visually approved"
+}

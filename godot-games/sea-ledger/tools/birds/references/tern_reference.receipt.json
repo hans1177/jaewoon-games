@@ -1,0 +1,68 @@
+{
+  "schema": "sea-ledger-bird-reference-intake-v1",
+  "platform": "godot",
+  "species": "tern",
+  "reference": "tern_reference.png",
+  "reference_sha256": "d87beb3cb7a884143ad3d2a256b2c2c536da1064844777012e1dfecfe9bb6158",
+  "reference_git_blob": "ac8c0b705939d9db539049f80411e5cfe75c2ca9",
+  "bytes": 1072878,
+  "image": {
+    "format": "PNG",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen; independently generated original, no legacy Roblox or knowledge-card source; model/version/seed not asserted",
+    "taxon": "Sterna hirundo adult (common tern representative, broad game tern key)",
+    "existing_game_species": "zoo_tern, 제비갈매기; canonical Zoology knowledge node and card verified at ece740a2cf855dab84930f434382ca4f25bc58fa",
+    "anatomy_text_references": []
+  },
+  "layout": {
+    "kind": "avian_side_front_dorsal",
+    "status": "SPECIALIZED_AVIAN_SOURCE_LAYOUT_HOLD",
+    "coordinates": "Approximate manually observed panel extents xyxy right/bottom exclusive; not exact measured masks",
+    "foreground_method": "Visual review only; no segmentation acceptance or pixel count asserted.",
+    "panels": [
+      {
+        "view": "side",
+        "bbox": [
+          24,
+          175,
+          912,
+          619
+        ]
+      },
+      {
+        "view": "front",
+        "bbox": [
+          1028,
+          35,
+          1272,
+          435
+        ]
+      },
+      {
+        "view": "dorsal",
+        "bbox": [
+          716,
+          462,
+          1536,
+          972
+        ]
+      }
+    ],
+    "limit": "Right dorsal wingtip has very narrow margin; require exact contour crop/wing-tip completeness check before production; representative species only."
+  },
+  "visual_observation": "Black cap, red black-tipped pointed bill, gray wings and forked tail. Flight dorsal right wingtip approaches frame border.",
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}

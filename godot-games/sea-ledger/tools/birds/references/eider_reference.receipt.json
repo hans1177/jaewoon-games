@@ -1,0 +1,54 @@
+{
+  "schema": "sea-ledger-bird-reference-intake-v1",
+  "platform": "godot",
+  "species": "eider",
+  "reference": "eider_reference.png",
+  "reference_sha256": "a311f3cd9f5aa6b0adff23b56eb2d0f5611a706edda6df44d2810bf671a6a85b",
+  "reference_git_blob": "127b92de0cef012604cf855a730ec72bb49ddac1",
+  "bytes": 1276791,
+  "image": {
+    "format": "PNG",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen; independently generated original, no legacy Roblox/knowledge-card source",
+    "taxon": "Common-eider-type adult male, representative",
+    "existing_game_species": "canonical knowledge card zoo_eider; no hunting placement asserted",
+    "canonical_knowledge_card": "zoo_eider",
+    "anatomy_text_references": []
+  },
+  "layout": {
+    "kind": "avian_side_front_dorsal",
+    "status": "VISUAL_INSPECTION_ONLY_PARSER_NOT_EXECUTED",
+    "coordinates": "source-native bbox xyxy right/bottom exclusive; not measured",
+    "foreground_method": "not executed; independent production source parser required",
+    "panels": [
+      {
+        "view": "side",
+        "region": "upper left"
+      },
+      {
+        "view": "front",
+        "region": "upper right"
+      },
+      {
+        "view": "dorsal",
+        "region": "bottom"
+      }
+    ],
+    "limit": "Dorsal head up rather than left; upper left side oblique, wingtip close margin, pale feather contrast and pose alignment need independent parser."
+  },
+  "visual_observation": "Black cap and belly, white upper body, wedge bill, green nape, webbed feet. Lower overhead head up.",
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}

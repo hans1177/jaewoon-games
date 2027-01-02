@@ -1,0 +1,1252 @@
+{
+  "source_git": {
+    "skeleton_pirate.glb": "2837b320023fc9c7a2a93c872f311fd4d0f5e010",
+    "human_m.glb": "8c4c5315a13498b591b8ce2ca5f348bae2566304",
+    "bones.png": "e8a4186e60679aa345d52f0bcb34b31f04e7cd8e",
+    "bones_face.png": "d650ca76b72927e4ffcea22917fa50f3fd694bef",
+    "skeleton_pirate_skin.jpg": "1710c638eada4a2d00cbd5f2f13ac77ee8b0e99c"
+  },
+  "source_joint_names": [
+    "Root",
+    "pelvis",
+    "spine_01",
+    "spine_02",
+    "spine_03",
+    "clavicle_l",
+    "upperarm_l",
+    "lowerarm_l",
+    "hand_l",
+    "index_01_l",
+    "index_02_l",
+    "index_03_l",
+    "middle_01_l",
+    "middle_02_l",
+    "middle_03_l",
+    "pinky_01_l",
+    "pinky_02_l",
+    "pinky_03_l",
+    "ring_01_l",
+    "ring_02_l",
+    "ring_03_l",
+    "thumb_01_l",
+    "thumb_02_l",
+    "thumb_03_l",
+    "clavicle_r",
+    "upperarm_r",
+    "lowerarm_r",
+    "hand_r",
+    "index_01_r",
+    "index_02_r",
+    "index_03_r",
+    "middle_01_r",
+    "middle_02_r",
+    "middle_03_r",
+    "pinky_01_r",
+    "pinky_02_r",
+    "pinky_03_r",
+    "ring_01_r",
+    "ring_02_r",
+    "ring_03_r",
+    "thumb_01_r",
+    "thumb_02_r",
+    "thumb_03_r",
+    "neck_01",
+    "head",
+    "thigh_l",
+    "calf_l",
+    "foot_l",
+    "ball_l",
+    "thigh_r",
+    "calf_r",
+    "foot_r",
+    "ball_r",
+    "elbow_h_l",
+    "knee_h_l",
+    "shoulder_h_l",
+    "hip_h_l",
+    "wrist_h_l",
+    "ankle_h_l",
+    "elbow_h_r",
+    "knee_h_r",
+    "shoulder_h_r",
+    "hip_h_r",
+    "wrist_h_r",
+    "ankle_h_r",
+    "forearm_tw_l",
+    "forearm_tw_r",
+    "upperarm_tw_l",
+    "upperarm_tw_r"
+  ],
+  "joint_count": 69,
+  "triangle_count": 13176,
+  "triangles_before_degenerate_drop": {
+    "head": 2688,
+    "armor": 5350,
+    "body": 3532,
+    "hands": 1456,
+    "prop": 150
+  },
+  "removed_degenerate": 0,
+  "source_head_triangles_retained": 0,
+  "head_method": "exact bones_face artwork projected to recessed curved shell; source pirate hat/skull overlap removed; skeleton rest transforms retained",
+  "source_hand_triangles_retained": 480,
+  "texture_count": 1,
+  "texture_size": [
+    2048,
+    2048
+  ],
+  "material_count": 1,
+  "weight_max_error": 1.1920928955078125e-07,
+  "motion": {
+    "idle": {
+      "source_clip": "idle_blade",
+      "source_channels": 39,
+      "rotation_keys_unchanged": 5966,
+      "duration": 5.191646099090576,
+      "pelvis_height_ratio": 1.0132510806262482,
+      "pelvis_ground_delta_min_max": [
+        4.084610008678498e-05,
+        0.0002620353074045817
+      ],
+      "source_scaled_floor_min_max": [
+        0.0037379646925954184,
+        0.003959153899913215
+      ],
+      "final_key_floor_min_max": [
+        0.003999970461198454,
+        0.004000029339234299
+      ],
+      "dense_floor_min_max": [
+        0.003981435605880803,
+        0.004000027163664961
+      ]
+    },
+    "walk": {
+      "source_clip": "walk_blade",
+      "source_channels": 39,
+      "rotation_keys_unchanged": 1254,
+      "duration": 1.0833289623260498,
+      "pelvis_height_ratio": 1.0132510806262482,
+      "pelvis_ground_delta_min_max": [
+        -0.008076786715934512,
+        0.01753595781396995
+      ],
+      "source_scaled_floor_min_max": [
+        -0.013535957813969948,
+        0.012076786715934512
+      ],
+      "final_key_floor_min_max": [
+        0.003999975098857675,
+        0.004000027578873619
+      ],
+      "dense_floor_min_max": [
+        0.0019020781076952153,
+        0.006601500264712512
+      ]
+    },
+    "run": {
+      "source_clip": "run_blade",
+      "source_channels": 39,
+      "rotation_keys_unchanged": 874,
+      "duration": 0.7499970197677612,
+      "pelvis_height_ratio": 1.0132510806262482,
+      "pelvis_ground_delta_min_max": [
+        0.0,
+        0.031066576967765682
+      ],
+      "source_scaled_floor_min_max": [
+        -0.027066576967765682,
+        0.05431881268466669
+      ],
+      "final_key_floor_min_max": [
+        0.003999985427587699,
+        0.05431881268466669
+      ],
+      "dense_floor_min_max": [
+        -0.0005472927610949696,
+        0.053941250949066155
+      ]
+    },
+    "attack": {
+      "source_clip": "slash1",
+      "source_channels": 39,
+      "rotation_keys_unchanged": 1140,
+      "duration": 0.9772688150405884,
+      "pelvis_height_ratio": 1.0132510806262482,
+      "pelvis_ground_delta_min_max": [
+        0.010624738255382292,
+        0.022749802193991083
+      ],
+      "source_scaled_floor_min_max": [
+        -0.018749802193991083,
+        -0.0066247382553822915
+      ],
+      "final_key_floor_min_max": [
+        0.003999972212803848,
+        0.004000028293503877
+      ],
+      "dense_floor_min_max": [
+        0.0039611031354095105,
+        0.004184314620760396
+      ]
+    }
+  },
+  "sha256": "176da39611e8b09cb86dbe3426fe16d32559bedb51e5a099cfe1372817713dd6",
+  "git_blob": "12f763b641b0d9d56e46a0520729f049c26d8adc",
+  "repair_regions_face_ranges": {
+    "cervical_bone": [
+      3820,
+      4232
+    ],
+    "shaft_upperarm_r": [
+      5236,
+      5326
+    ],
+    "joint_upperarm_r": [
+      5326,
+      5398
+    ],
+    "shaft_lowerarm_r": [
+      5398,
+      5488
+    ],
+    "joint_lowerarm_r": [
+      5488,
+      5560
+    ],
+    "shaft_thigh_r": [
+      5560,
+      5650
+    ],
+    "joint_thigh_r": [
+      5650,
+      5722
+    ],
+    "shaft_calf_r": [
+      5722,
+      5812
+    ],
+    "joint_calf_r": [
+      5812,
+      5884
+    ],
+    "shaft_upperarm_l": [
+      6096,
+      6186
+    ],
+    "joint_upperarm_l": [
+      6186,
+      6258
+    ],
+    "shaft_lowerarm_l": [
+      6258,
+      6348
+    ],
+    "joint_lowerarm_l": [
+      6348,
+      6420
+    ],
+    "shaft_thigh_l": [
+      6420,
+      6510
+    ],
+    "joint_thigh_l": [
+      6510,
+      6582
+    ],
+    "shaft_calf_l": [
+      6582,
+      6672
+    ],
+    "joint_calf_l": [
+      6672,
+      6744
+    ],
+    "scarf_collar": [
+      7320,
+      7576
+    ],
+    "shoulder_medial_r": [
+      8578,
+      8626
+    ],
+    "shoulder_r": [
+      8130,
+      8626
+    ],
+    "shoulder_medial_l": [
+      10402,
+      10450
+    ],
+    "shoulder_l": [
+      9954,
+      10450
+    ]
+  },
+  "projection_faces": {
+    "helmet": {
+      "front": 69,
+      "side": 150,
+      "rear": 69
+    },
+    "brim": {
+      "front": 49,
+      "side": 26,
+      "rear": 45
+    },
+    "cheek": {
+      "front": 18,
+      "side": 64,
+      "rear": 14
+    },
+    "crest": {
+      "front": 21,
+      "side": 28,
+      "rear": 19
+    },
+    "chest": {
+      "front": 182,
+      "side": 164,
+      "rear": 182
+    },
+    "scarf": {
+      "front": 104,
+      "side": 141,
+      "rear": 89
+    },
+    "belt": {
+      "front": 35,
+      "side": 38,
+      "rear": 35
+    },
+    "buckle": {
+      "front": 22,
+      "side": 6,
+      "rear": 4
+    },
+    "tasset": {
+      "front": 192,
+      "side": 288,
+      "rear": 192
+    },
+    "shoulder": {
+      "front": 261,
+      "side": 470,
+      "rear": 261
+    },
+    "bracer": {
+      "front": 112,
+      "side": 162,
+      "rear": 94
+    },
+    "knee": {
+      "front": 72,
+      "side": 32,
+      "rear": 56
+    },
+    "shin": {
+      "front": 116,
+      "side": 120,
+      "rear": 116
+    },
+    "ankle": {
+      "front": 126,
+      "side": 150,
+      "rear": 76
+    },
+    "boot": {
+      "front": 246,
+      "side": 362,
+      "rear": 144
+    },
+    "cloth": {
+      "front": 50,
+      "side": 28,
+      "rear": 50
+    }
+  },
+  "projection_crop_stats": {
+    "semantic_helmet_0": {
+      "source_box": [
+        216,
+        6,
+        384,
+        95
+      ],
+      "original_pixel_count": 14952,
+      "excluded_or_occluded": 7777,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_helmet_1": {
+      "source_box": [
+        216,
+        6,
+        384,
+        95
+      ],
+      "original_pixel_count": 14952,
+      "excluded_or_occluded": 7777,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_helmet_2": {
+      "source_box": [
+        688,
+        8,
+        873,
+        115
+      ],
+      "original_pixel_count": 19795,
+      "excluded_or_occluded": 6667,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_helmet_3": {
+      "source_box": [
+        1145,
+        5,
+        1317,
+        142
+      ],
+      "original_pixel_count": 23564,
+      "excluded_or_occluded": 8791,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_helmet_4": {
+      "source_box": [
+        1145,
+        5,
+        1317,
+        142
+      ],
+      "original_pixel_count": 23564,
+      "excluded_or_occluded": 8791,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_brim_0": {
+      "source_box": [
+        219,
+        57,
+        381,
+        110
+      ],
+      "original_pixel_count": 8586,
+      "excluded_or_occluded": 3276,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_brim_1": {
+      "source_box": [
+        219,
+        57,
+        381,
+        110
+      ],
+      "original_pixel_count": 8586,
+      "excluded_or_occluded": 3276,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_brim_2": {
+      "source_box": [
+        683,
+        57,
+        875,
+        161
+      ],
+      "original_pixel_count": 19968,
+      "excluded_or_occluded": 6812,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_brim_3": {
+      "source_box": [
+        1150,
+        116,
+        1316,
+        163
+      ],
+      "original_pixel_count": 7802,
+      "excluded_or_occluded": 1365,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_brim_4": {
+      "source_box": [
+        1150,
+        116,
+        1316,
+        163
+      ],
+      "original_pixel_count": 7802,
+      "excluded_or_occluded": 1365,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_crest_0": {
+      "source_box": [
+        286,
+        4,
+        316,
+        91
+      ],
+      "original_pixel_count": 2610,
+      "excluded_or_occluded": 659,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_crest_1": {
+      "source_box": [
+        286,
+        4,
+        316,
+        91
+      ],
+      "original_pixel_count": 2610,
+      "excluded_or_occluded": 659,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_crest_2": {
+      "source_box": [
+        694,
+        7,
+        871,
+        65
+      ],
+      "original_pixel_count": 10266,
+      "excluded_or_occluded": 3707,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_crest_3": {
+      "source_box": [
+        1212,
+        7,
+        1241,
+        111
+      ],
+      "original_pixel_count": 3016,
+      "excluded_or_occluded": 341,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_crest_4": {
+      "source_box": [
+        1212,
+        7,
+        1241,
+        111
+      ],
+      "original_pixel_count": 3016,
+      "excluded_or_occluded": 341,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_cheek_0": {
+      "source_box": [
+        218,
+        100,
+        253,
+        180
+      ],
+      "original_pixel_count": 2800,
+      "excluded_or_occluded": 679,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_cheek_1": {
+      "source_box": [
+        351,
+        100,
+        386,
+        181
+      ],
+      "original_pixel_count": 2835,
+      "excluded_or_occluded": 1165,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_cheek_2": {
+      "source_box": [
+        770,
+        93,
+        820,
+        185
+      ],
+      "original_pixel_count": 4600,
+      "excluded_or_occluded": 710,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_cheek_3": {
+      "source_box": [
+        1149,
+        105,
+        1190,
+        163
+      ],
+      "original_pixel_count": 2378,
+      "excluded_or_occluded": 616,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_cheek_4": {
+      "source_box": [
+        1271,
+        105,
+        1317,
+        164
+      ],
+      "original_pixel_count": 2714,
+      "excluded_or_occluded": 556,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_chest_0": {
+      "source_box": [
+        215,
+        249,
+        399,
+        385
+      ],
+      "original_pixel_count": 25024,
+      "excluded_or_occluded": 5941,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_chest_1": {
+      "source_box": [
+        215,
+        249,
+        399,
+        385
+      ],
+      "original_pixel_count": 25024,
+      "excluded_or_occluded": 5941,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_chest_2": {
+      "source_box": [
+        809,
+        256,
+        849,
+        335
+      ],
+      "original_pixel_count": 3160,
+      "excluded_or_occluded": 371,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_chest_3": {
+      "source_box": [
+        1153,
+        251,
+        1310,
+        355
+      ],
+      "original_pixel_count": 16328,
+      "excluded_or_occluded": 2503,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_chest_4": {
+      "source_box": [
+        1153,
+        251,
+        1310,
+        355
+      ],
+      "original_pixel_count": 16328,
+      "excluded_or_occluded": 2503,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_scarf_0": {
+      "source_box": [
+        236,
+        197,
+        370,
+        276
+      ],
+      "original_pixel_count": 10586,
+      "excluded_or_occluded": 3129,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_scarf_1": {
+      "source_box": [
+        236,
+        197,
+        370,
+        276
+      ],
+      "original_pixel_count": 10586,
+      "excluded_or_occluded": 3129,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_scarf_2": {
+      "source_box": [
+        674,
+        215,
+        846,
+        281
+      ],
+      "original_pixel_count": 11352,
+      "excluded_or_occluded": 5817,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_scarf_3": {
+      "source_box": [
+        1174,
+        201,
+        1310,
+        276
+      ],
+      "original_pixel_count": 10200,
+      "excluded_or_occluded": 998,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_scarf_4": {
+      "source_box": [
+        1174,
+        201,
+        1310,
+        276
+      ],
+      "original_pixel_count": 10200,
+      "excluded_or_occluded": 998,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_belt_0": {
+      "source_box": [
+        232,
+        376,
+        379,
+        428
+      ],
+      "original_pixel_count": 7644,
+      "excluded_or_occluded": 1199,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_belt_1": {
+      "source_box": [
+        232,
+        376,
+        379,
+        428
+      ],
+      "original_pixel_count": 7644,
+      "excluded_or_occluded": 1199,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_belt_2": {
+      "source_box": [
+        728,
+        371,
+        852,
+        446
+      ],
+      "original_pixel_count": 9300,
+      "excluded_or_occluded": 1236,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_belt_3": {
+      "source_box": [
+        1155,
+        379,
+        1311,
+        440
+      ],
+      "original_pixel_count": 9516,
+      "excluded_or_occluded": 1969,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_belt_4": {
+      "source_box": [
+        1155,
+        379,
+        1311,
+        440
+      ],
+      "original_pixel_count": 9516,
+      "excluded_or_occluded": 1969,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_buckle_0": {
+      "source_box": [
+        279,
+        404,
+        350,
+        465
+      ],
+      "original_pixel_count": 4331,
+      "excluded_or_occluded": 1170,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_buckle_1": {
+      "source_box": [
+        279,
+        404,
+        350,
+        465
+      ],
+      "original_pixel_count": 4331,
+      "excluded_or_occluded": 1170,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_buckle_2": {
+      "source_box": [
+        827,
+        399,
+        852,
+        439
+      ],
+      "original_pixel_count": 1000,
+      "excluded_or_occluded": 283,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_buckle_3": {
+      "source_box": [
+        1208,
+        397,
+        1250,
+        429
+      ],
+      "original_pixel_count": 1344,
+      "excluded_or_occluded": 22,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_buckle_4": {
+      "source_box": [
+        1208,
+        397,
+        1250,
+        429
+      ],
+      "original_pixel_count": 1344,
+      "excluded_or_occluded": 22,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_shoulder_0": {
+      "source_box": [
+        125,
+        178,
+        247,
+        306
+      ],
+      "original_pixel_count": 15616,
+      "excluded_or_occluded": 4993,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_shoulder_1": {
+      "source_box": [
+        364,
+        176,
+        478,
+        306
+      ],
+      "original_pixel_count": 14820,
+      "excluded_or_occluded": 5527,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_shoulder_2": {
+      "source_box": [
+        668,
+        179,
+        844,
+        308
+      ],
+      "original_pixel_count": 22704,
+      "excluded_or_occluded": 6091,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_shoulder_3": {
+      "source_box": [
+        1057,
+        175,
+        1177,
+        308
+      ],
+      "original_pixel_count": 15960,
+      "excluded_or_occluded": 5697,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_shoulder_4": {
+      "source_box": [
+        1290,
+        175,
+        1412,
+        308
+      ],
+      "original_pixel_count": 16226,
+      "excluded_or_occluded": 5984,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_bracer_0": {
+      "source_box": [
+        60,
+        344,
+        160,
+        483
+      ],
+      "original_pixel_count": 13900,
+      "excluded_or_occluded": 6466,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_bracer_1": {
+      "source_box": [
+        439,
+        344,
+        551,
+        483
+      ],
+      "original_pixel_count": 15568,
+      "excluded_or_occluded": 8576,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_bracer_2": {
+      "source_box": [
+        691,
+        348,
+        806,
+        470
+      ],
+      "original_pixel_count": 14030,
+      "excluded_or_occluded": 3121,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_bracer_3": {
+      "source_box": [
+        983,
+        350,
+        1089,
+        480
+      ],
+      "original_pixel_count": 13780,
+      "excluded_or_occluded": 6545,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_bracer_4": {
+      "source_box": [
+        1387,
+        348,
+        1499,
+        477
+      ],
+      "original_pixel_count": 14448,
+      "excluded_or_occluded": 7819,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_tasset_0": {
+      "source_box": [
+        176,
+        411,
+        260,
+        571
+      ],
+      "original_pixel_count": 13440,
+      "excluded_or_occluded": 3135,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_tasset_1": {
+      "source_box": [
+        350,
+        410,
+        430,
+        574
+      ],
+      "original_pixel_count": 13120,
+      "excluded_or_occluded": 4105,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_tasset_2": {
+      "source_box": [
+        800,
+        443,
+        839,
+        540
+      ],
+      "original_pixel_count": 3783,
+      "excluded_or_occluded": 897,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_tasset_3": {
+      "source_box": [
+        1115,
+        412,
+        1202,
+        580
+      ],
+      "original_pixel_count": 14616,
+      "excluded_or_occluded": 4191,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_tasset_4": {
+      "source_box": [
+        1290,
+        413,
+        1361,
+        580
+      ],
+      "original_pixel_count": 11857,
+      "excluded_or_occluded": 3174,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_cloth_0": {
+      "source_box": [
+        267,
+        449,
+        356,
+        678
+      ],
+      "original_pixel_count": 20381,
+      "excluded_or_occluded": 5831,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_cloth_1": {
+      "source_box": [
+        267,
+        449,
+        356,
+        678
+      ],
+      "original_pixel_count": 20381,
+      "excluded_or_occluded": 5831,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_cloth_2": {
+      "source_box": [
+        653,
+        490,
+        715,
+        620
+      ],
+      "original_pixel_count": 8060,
+      "excluded_or_occluded": 4426,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_cloth_3": {
+      "source_box": [
+        1175,
+        429,
+        1297,
+        673
+      ],
+      "original_pixel_count": 29768,
+      "excluded_or_occluded": 6624,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_cloth_4": {
+      "source_box": [
+        1175,
+        429,
+        1297,
+        673
+      ],
+      "original_pixel_count": 29768,
+      "excluded_or_occluded": 6624,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_knee_0": {
+      "source_box": [
+        176,
+        596,
+        268,
+        668
+      ],
+      "original_pixel_count": 6624,
+      "excluded_or_occluded": 1417,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_knee_1": {
+      "source_box": [
+        345,
+        596,
+        433,
+        668
+      ],
+      "original_pixel_count": 6336,
+      "excluded_or_occluded": 1264,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_knee_2": {
+      "source_box": [
+        703,
+        597,
+        833,
+        675
+      ],
+      "original_pixel_count": 10140,
+      "excluded_or_occluded": 3138,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_knee_3": {
+      "source_box": [
+        1104,
+        599,
+        1194,
+        658
+      ],
+      "original_pixel_count": 5310,
+      "excluded_or_occluded": 846,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_knee_4": {
+      "source_box": [
+        1275,
+        599,
+        1355,
+        658
+      ],
+      "original_pixel_count": 4720,
+      "excluded_or_occluded": 526,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_shin_0": {
+      "source_box": [
+        188,
+        652,
+        255,
+        733
+      ],
+      "original_pixel_count": 5427,
+      "excluded_or_occluded": 699,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_shin_1": {
+      "source_box": [
+        356,
+        652,
+        425,
+        733
+      ],
+      "original_pixel_count": 5589,
+      "excluded_or_occluded": 760,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_shin_2": {
+      "source_box": [
+        705,
+        652,
+        810,
+        734
+      ],
+      "original_pixel_count": 8610,
+      "excluded_or_occluded": 2206,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_shin_3": {
+      "source_box": [
+        1119,
+        651,
+        1189,
+        726
+      ],
+      "original_pixel_count": 5250,
+      "excluded_or_occluded": 1057,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_shin_4": {
+      "source_box": [
+        1291,
+        651,
+        1355,
+        726
+      ],
+      "original_pixel_count": 4800,
+      "excluded_or_occluded": 504,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_ankle_0": {
+      "source_box": [
+        162,
+        711,
+        258,
+        771
+      ],
+      "original_pixel_count": 5760,
+      "excluded_or_occluded": 1384,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_ankle_1": {
+      "source_box": [
+        347,
+        711,
+        444,
+        771
+      ],
+      "original_pixel_count": 5820,
+      "excluded_or_occluded": 1239,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_ankle_2": {
+      "source_box": [
+        695,
+        708,
+        807,
+        766
+      ],
+      "original_pixel_count": 6496,
+      "excluded_or_occluded": 1494,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_ankle_3": {
+      "source_box": [
+        1105,
+        710,
+        1190,
+        767
+      ],
+      "original_pixel_count": 4845,
+      "excluded_or_occluded": 1077,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_ankle_4": {
+      "source_box": [
+        1283,
+        709,
+        1369,
+        768
+      ],
+      "original_pixel_count": 5074,
+      "excluded_or_occluded": 722,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_boot_0": {
+      "source_box": [
+        150,
+        750,
+        253,
+        817
+      ],
+      "original_pixel_count": 6901,
+      "excluded_or_occluded": 877,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_boot_1": {
+      "source_box": [
+        353,
+        750,
+        475,
+        817
+      ],
+      "original_pixel_count": 8174,
+      "excluded_or_occluded": 1236,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_boot_2": {
+      "source_box": [
+        696,
+        745,
+        871,
+        817
+      ],
+      "original_pixel_count": 12600,
+      "excluded_or_occluded": 2311,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_boot_3": {
+      "source_box": [
+        1073,
+        751,
+        1177,
+        817
+      ],
+      "original_pixel_count": 6864,
+      "excluded_or_occluded": 672,
+      "replacement": "nearest valid original pixel"
+    },
+    "semantic_boot_4": {
+      "source_box": [
+        1290,
+        751,
+        1411,
+        817
+      ],
+      "original_pixel_count": 7986,
+      "excluded_or_occluded": 1854,
+      "replacement": "nearest valid original pixel"
+    }
+  },
+  "head_lite_evaluation": "exact Git34733201f25ffec970df262211544ddd104edc93 480f source hull inspected; duplicate eye textures and planar jaw rejected; helmet source silhouette rebuilt on retained sculpted skull",
+  "review_status": "TECHNICAL_CANDIDATE_VISUAL_HOLD"
+}

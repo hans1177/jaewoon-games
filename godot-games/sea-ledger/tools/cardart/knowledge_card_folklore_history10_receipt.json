@@ -1,0 +1,248 @@
+{
+  "schema": "sea-ledger-knowledge-card-originals-v1",
+  "platform": "godot",
+  "canonical_route": "scripts/explore.gd::art (assets/cards/<id>.webp)",
+  "canonical_catalog": "data/explore.json",
+  "source_origin": "generated_original",
+  "generator": "Built-in OpenAI ImageGen; original naturalistic game illustration, no external image or Roblox source.",
+  "source_archive_commit": "ae5a238ea37fac096ef67979c6ef026d849aa0c7",
+  "source_archive_runtime_import": false,
+  "source_format": "PNG RGB exact original; dimensions per record",
+  "runtime_format": "358x512 RGB opaque WebP, center crop without aspect distortion, quality 85",
+  "runtime_placements_unchanged": true,
+  "card_data_unchanged": true,
+  "quest_conditions_unchanged": true,
+  "chronology_availability_changed": false,
+  "geometry_produced": false,
+  "native_render_verified": false,
+  "production_activation": false,
+  "visual_approval": false,
+  "records": [
+    {
+      "id": "lost_terra_incognita",
+      "source_git_blob": "4f4880ba6563cbdad525f45e3c9cff5712ed7307",
+      "source_path": "tools/cardart/references/lost_terra_incognita_reference.png",
+      "source_sha256": "dd5dc70c550e088bbd5722267a3b1b59c408c16bbbf68e59aa56c255d59a454a",
+      "source_bytes": 3275945,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "683dac20f571c6d5b9380513a17abb91674a76f64ec99d6da78aa3ca861cb5e9",
+      "output_bytes": 41946,
+      "output_path": "assets/cards/lost_terra_incognita.webp",
+      "output_git_blob": "4fe1e7dd66912b62c4aca2bc9b13b8c2980366e3",
+      "field": "Lost",
+      "canonical_sites": [
+        "auto_mystery_lost_terra_incognita"
+      ],
+      "subject": "Original imaginative map illustration, no actual historical cartography reproduced.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "lost_edge_dragons",
+      "source_git_blob": "9e655417d606b667b25996592e4060cf3b517564",
+      "source_path": "tools/cardart/references/lost_edge_dragons_reference.png",
+      "source_sha256": "ecfbd86ed2cbd02aad7c0543e3db74113b6a6a9ed9d53d322c59eff924e684f7",
+      "source_bytes": 3443631,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "7a74844eb5bc90b3d2f410f02b97f2e8c4d715960cb17a1b672b57005953a9e9",
+      "output_bytes": 59326,
+      "output_path": "assets/cards/lost_edge_dragons.webp",
+      "output_git_blob": "3d051a62c624c9f83fdbcdfccd01996554ab7c29",
+      "field": "Lost",
+      "canonical_sites": [
+        "auto_mystery_lost_edge_dragons"
+      ],
+      "subject": "Original imaginative map illustration, no actual historical cartography reproduced.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "myth_ghost_light",
+      "source_git_blob": "a62a2ff22bf72f7a0998911b00d185510fbea3df",
+      "source_path": "tools/cardart/references/myth_ghost_light_reference.png",
+      "source_sha256": "22760f6788c05f1e05dc5863bd5fa5e3339cc5c5ad398e9ab5d61783dbb78b94",
+      "source_bytes": 2473097,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "4e6c22cf85d6e2179e350d1a118bb8c249184bb51281d83614b8951239b67e62",
+      "output_bytes": 20078,
+      "output_path": "assets/cards/myth_ghost_light.webp",
+      "output_git_blob": "59c02d543320b62209764955e90cf2f51e3477ab",
+      "field": "Myth",
+      "canonical_sites": [
+        "auto_myth_gdansk_low"
+      ],
+      "subject": "Creative nautical legend scene, no claim paranormal reality.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "art_portrait",
+      "source_git_blob": "e07346aa853ec40aaea3bc05f32eba7ffd60f215",
+      "source_path": "tools/cardart/references/art_portrait_reference.png",
+      "source_sha256": "4317a700dd694c84325c9d5c864ca06c5e32c0c7327f9e315d927dba90956ebe",
+      "source_bytes": 2678952,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "4a9c8119d5b218cf972cfa19142e60bec81cc48bc64cf4446590dd2b6714be05",
+      "output_bytes": 26142,
+      "output_path": "assets/cards/art_portrait.webp",
+      "output_git_blob": "0e1e7665acc28f9455ae96e5ceec2c3c00ff6d8b",
+      "field": "Art",
+      "canonical_sites": [
+        "auto_art_antwerp_low"
+      ],
+      "subject": "Original fictional adult portrait, no specific historical person or copied painting.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "relic_icon",
+      "source_git_blob": "34ea51c0a02b50cd482ee5285e6b3678e46aeafc",
+      "source_path": "tools/cardart/references/relic_icon_reference.png",
+      "source_sha256": "26472372f8a1e5bde92d41c9518e1c9171af1d9f322afe8b1654df09c9726f58",
+      "source_bytes": 3149836,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "c8d1d78a6b618ff065d7a7901bc31237228b7744012e3b940c2b05bfecff2db4",
+      "output_bytes": 45412,
+      "output_path": "assets/cards/relic_icon.webp",
+      "output_git_blob": "91cb36ac5d21ff983a3712dbd98857348e781ebb",
+      "field": "Relic",
+      "canonical_sites": [
+        "istanbul_hagia",
+        "thessaloniki_walls",
+        "acre_crusader",
+        "beirut_cedars"
+      ],
+      "subject": "Creative Eastern Christian devotional panel, no exact historical icon or saint identity asserted.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "arch_castle",
+      "source_git_blob": "26ed7b9235b2fb209b46ed1f97909612f6dcdbcb",
+      "source_path": "tools/cardart/references/arch_castle_reference.png",
+      "source_sha256": "0476e0d5d4ee8862fe0a6042d59fc6ff7a3205f893f658da938f1849e127a0aa",
+      "source_bytes": 3402832,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "509fea413ab366f812736f34a16024b66fc3a1b18f8123098061e2ddb6cbe9e6",
+      "output_bytes": 53956,
+      "output_path": "assets/cards/arch_castle.webp",
+      "output_git_blob": "4c020bbcddacb0a3424ac67c593cd1959a518d85",
+      "field": "Architecture",
+      "canonical_sites": [
+        "auto_architecture_edinburgh_low"
+      ],
+      "subject": "Creative medieval castle exterior, not a measured plan.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "min_tin",
+      "source_git_blob": "e5756aa24904fbea42ba8b3ac9c6118b26599542",
+      "source_path": "tools/cardart/references/min_tin_reference.png",
+      "source_sha256": "4aa0644c61612a1eb7854fe910cbbbcd8d230bf2bc54164f2c7ee978a4a5104c",
+      "source_bytes": 2921162,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "19cc9fb8e9835943e157f8f6e6074d26fbe22f780c5f60fc48b80a5eb7486190",
+      "output_bytes": 43584,
+      "output_path": "assets/cards/min_tin.webp",
+      "output_git_blob": "1f4c9923552ad3b7bfaf3ca72e96d2d5b7abb266",
+      "field": "Mineral",
+      "canonical_sites": [
+        "auto_mineral_london_low"
+      ],
+      "subject": "Representative metal and mineral still life, no weapons or processing.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "min_lead",
+      "source_git_blob": "9fc17e19b7e7c18f7ccc7510cca557aa19666551",
+      "source_path": "tools/cardart/references/min_lead_reference.png",
+      "source_sha256": "a3c9481310b63746cb75e2d28f6d6d1b127cede79b084823c54295dcf551360a",
+      "source_bytes": 2928692,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "63beb57edd544f71e600bb8f46db1ab9bff10d00a943bf0f5b4f40c2dc1f6da2",
+      "output_bytes": 38314,
+      "output_path": "assets/cards/min_lead.webp",
+      "output_git_blob": "f2fc73ec577327cb7547105d4fb1c262b98391a4",
+      "field": "Mineral",
+      "canonical_sites": [
+        "gothenburg_beaver_lake",
+        "cartagena_mines"
+      ],
+      "subject": "Representative metal and mineral still life, no weapons or processing.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "geo_white_cliffs",
+      "source_git_blob": "e944a2ae4e26073fc4b442342e2c07c424e0aa80",
+      "source_path": "tools/cardart/references/geo_white_cliffs_reference.png",
+      "source_sha256": "43cc8a940d7b5a09adff3ab78ae3949d6d363ec12bbd32a7e006af1abaa9a01c",
+      "source_bytes": 2828045,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "fa49c8c1c2be0379ad5360d4fc8a5a1487bc7276826e9ce01c20b8750c21abc1",
+      "output_bytes": 37780,
+      "output_path": "assets/cards/geo_white_cliffs.webp",
+      "output_git_blob": "a278319f7a925fe9c09817c46850f10bee5300af",
+      "field": "Geography",
+      "canonical_sites": [
+        "london_chalk",
+        "plymouth_sound"
+      ],
+      "subject": "Creative recognizable coastal geographic scene, not exact measured reconstruction.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "relic_mask",
+      "source_git_blob": "da85468fe45f933820dc02f23e037e326d50775b",
+      "source_path": "tools/cardart/references/relic_mask_reference.png",
+      "source_sha256": "12c977c996bf1d40b5005e5e77914512b62b185f2be039e3f7d0f7b7643120f8",
+      "source_bytes": 2836371,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "b5a4f118682dc79428b2d19e8b8f921bbcbc474d1ee65a126ce2c1fcf4c6b277",
+      "output_bytes": 37932,
+      "output_path": "assets/cards/relic_mask.webp",
+      "output_git_blob": "cd4918784098651987a1a6a00e1788b9cc94134a",
+      "field": "Relic",
+      "canonical_sites": [
+        "safi_potters",
+        "ouidah_forest"
+      ],
+      "subject": "Creative West African-inspired carved mask, no specific cultural ritual identity or artifact asserted.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    }
+  ]
+}

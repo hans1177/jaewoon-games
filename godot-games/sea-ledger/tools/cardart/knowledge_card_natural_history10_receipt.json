@@ -1,0 +1,243 @@
+{
+  "schema": "sea-ledger-knowledge-card-originals-v1",
+  "platform": "godot",
+  "canonical_route": "scripts/explore.gd::art (assets/cards/<id>.webp)",
+  "canonical_catalog": "data/explore.json",
+  "source_origin": "generated_original",
+  "generator": "Built-in OpenAI ImageGen; original naturalistic game illustration, no external image or Roblox source.",
+  "source_archive_commit": "1d21c0935403e86bef5f85ee67bd17563bd7ebcc",
+  "source_archive_runtime_import": false,
+  "source_format": "PNG RGB exact original; dimensions per record",
+  "runtime_format": "358x512 RGB opaque WebP, center crop without aspect distortion, quality 85",
+  "runtime_placements_unchanged": true,
+  "card_data_unchanged": true,
+  "quest_conditions_unchanged": true,
+  "chronology_availability_changed": false,
+  "geometry_produced": false,
+  "native_render_verified": false,
+  "production_activation": false,
+  "visual_approval": false,
+  "records": [
+    {
+      "id": "bot_cactus",
+      "source_git_blob": "9ea1ac3ebd30c4eb9c27b0d4da99bedfe6a833e6",
+      "source_path": "tools/cardart/references/bot_cactus_reference.png",
+      "source_sha256": "8e12fd66f3080093ed0d5c9d4b22ae52236ff0342bb867730848ca60bc31dc2d",
+      "source_bytes": 3191277,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "a9140eb51132d41998e3acdfc842313fe952c0b51efcc033edfd227daedda023",
+      "output_bytes": 56388,
+      "output_path": "assets/cards/bot_cactus.webp",
+      "output_git_blob": "451c0e6a5bd0914f10e4a71d08c940cc561d93ad",
+      "field": "Botany",
+      "canonical_sites": [
+        "survey_04"
+      ],
+      "subject": "Representative plant and characteristic habitat, no exact species or site reconstruction assertion.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "bot_ebony_tree",
+      "source_git_blob": "e2dcd11916f1575536a1c3b7d9b6b54892c5c657",
+      "source_path": "tools/cardart/references/bot_ebony_tree_reference.png",
+      "source_sha256": "37966cc8aacab57c09d2315c577855d2bc61487488f79ab9f31d485f5e986e7b",
+      "source_bytes": 3201870,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "b697e05071667a2c04431739b2e5c73b5da5d39bcbaa2ce635a9ac2be6fc7be0",
+      "output_bytes": 63604,
+      "output_path": "assets/cards/bot_ebony_tree.webp",
+      "output_git_blob": "c9879f86c98a85c59c4eaa5da3ae9c25ce9169f7",
+      "field": "Botany",
+      "canonical_sites": [
+        "survey_27"
+      ],
+      "subject": "Representative plant and characteristic habitat, no exact species or site reconstruction assertion.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "bot_mahogany",
+      "source_git_blob": "a03337530e67e0c6e0206f7b3f3f9f73901002fe",
+      "source_path": "tools/cardart/references/bot_mahogany_reference.png",
+      "source_sha256": "3ac9b231551f0ad834e793c9fa07123eac326bdae13d54ebefb7c210a9b6d711",
+      "source_bytes": 3182710,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "e5c0cfc3a593022ee5ba1d102ab993122db644508b196ef01b3e821e33a0a0c9",
+      "output_bytes": 67664,
+      "output_path": "assets/cards/bot_mahogany.webp",
+      "output_git_blob": "166ba2579d23ea4e0f30058ae3253e75a65e8742",
+      "field": "Botany",
+      "canonical_sites": [
+        "survey_10"
+      ],
+      "subject": "Representative plant and characteristic habitat, no exact species or site reconstruction assertion.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "bot_rafflesia",
+      "source_git_blob": "3676535a4040e0de95c8f84362bfab8ef4464fdd",
+      "source_path": "tools/cardart/references/bot_rafflesia_reference.png",
+      "source_sha256": "0959b600791b767f6789db5d1a7e7c12448530f7e98568e416f8590a83994ca9",
+      "source_bytes": 3383042,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "79b0f3dad7f7e386569da5c4858da3ebe171ec1072d7115c99bafdcba1322210",
+      "output_bytes": 64878,
+      "output_path": "assets/cards/bot_rafflesia.webp",
+      "output_git_blob": "3cc3267d1881718301724d6595bb1f0aef5f76d8",
+      "field": "Botany",
+      "canonical_sites": [
+        "java_borobudur",
+        "borneo_rainforest"
+      ],
+      "subject": "Representative plant and characteristic habitat, no exact species or site reconstruction assertion.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "bot_samphire",
+      "source_git_blob": "06a46ddf8417e1dbf72f8e74f200b5666f564ed0",
+      "source_path": "tools/cardart/references/bot_samphire_reference.png",
+      "source_sha256": "235aa73ca7c77fd71f9f2877b28ec1d2f4303b950e817d37ad0ff1e5105f96f2",
+      "source_bytes": 3167436,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "92d14dc30bbd0219955443773d15bdd64dbc6da2288d6765ae9c366c95e0bc9a",
+      "output_bytes": 60974,
+      "output_path": "assets/cards/bot_samphire.webp",
+      "output_git_blob": "77044854e109f9b41c82876ecf85cb5a44d287f1",
+      "field": "Botany",
+      "canonical_sites": [
+        "survey_05"
+      ],
+      "subject": "Representative plant and characteristic habitat, no exact species or site reconstruction assertion.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "bot_teak",
+      "source_git_blob": "5ef7a8ab8a492cabafe3584b7fdbc4e6defd848c",
+      "source_path": "tools/cardart/references/bot_teak_reference.png",
+      "source_sha256": "a4c633dd45858321c80b72d2cae6a3ff972218309bf16f40ecea0551d42714dd",
+      "source_bytes": 3539219,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "1da71d121f60da03977a2ecd422d9224d9099a707d7efa5f82bcac9f3128aefc",
+      "output_bytes": 69196,
+      "output_path": "assets/cards/bot_teak.webp",
+      "output_git_blob": "aa323d487cecf0216adbd2b4399456fa63fa905a",
+      "field": "Botany",
+      "canonical_sites": [
+        "survey_13"
+      ],
+      "subject": "Representative plant and characteristic habitat, no exact species or site reconstruction assertion.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "min_gypsum",
+      "source_git_blob": "c7b3f6dfd3aad888c1d5575ce81bef295fd59847",
+      "source_path": "tools/cardart/references/min_gypsum_reference.png",
+      "source_sha256": "4d0be546e1a25f04a5752527c67e9ff44c920406f145db0911f265f735cf8b87",
+      "source_bytes": 3140749,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "9e71c4f7be2270ddc389c94dec61f6d9790d06599d52110c367b5573463f21c1",
+      "output_bytes": 51600,
+      "output_path": "assets/cards/min_gypsum.webp",
+      "output_git_blob": "4e85774453d041bb30df5fc69950160608b13c2c",
+      "field": "Mineral",
+      "canonical_sites": [
+        "survey_07"
+      ],
+      "subject": "Representative natural mineral or organic geological deposit, no exact specimen or site claim.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "min_kaolin",
+      "source_git_blob": "b583a22d2ccbc5d699a568ca2710e9e9e895abe7",
+      "source_path": "tools/cardart/references/min_kaolin_reference.png",
+      "source_sha256": "d90faeb77b4f3f71f4efff0f7423e4a828db151f8cf89cd995909847bf54b3f7",
+      "source_bytes": 3250898,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "08fc8f4b8f8b82d27b2aa404395fb691f3ceaf5d40d923065f87182d66278632",
+      "output_bytes": 55476,
+      "output_path": "assets/cards/min_kaolin.webp",
+      "output_git_blob": "e5ec6525164f53a1b93ab8b7c2e174bf7847ea46",
+      "field": "Mineral",
+      "canonical_sites": [
+        "canton_factories"
+      ],
+      "subject": "Representative natural mineral or organic geological deposit, no exact specimen or site claim.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "min_peat",
+      "source_git_blob": "58cf13f1d51e931ff665084ae02e4448e69e5af2",
+      "source_path": "tools/cardart/references/min_peat_reference.png",
+      "source_sha256": "1a24246f32015b54e7abdb58f62b562224d5a27f1a4d98c2b9a982e395ad05d4",
+      "source_bytes": 3398301,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "c0db5bf7f961ae0eedc55c962760363285e2fd8314a0d3a36971be0345e1e88a",
+      "output_bytes": 61860,
+      "output_path": "assets/cards/min_peat.webp",
+      "output_git_blob": "94c48207575365bf091c2d7d550b61e0703a12cb",
+      "field": "Mineral",
+      "canonical_sites": [
+        "edinburgh_highlands"
+      ],
+      "subject": "Representative natural mineral or organic geological deposit, no exact specimen or site claim.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "geo_ganges_delta",
+      "source_git_blob": "56f846b9c97234b55c1560ff3b85a4dd4cbec17a",
+      "source_path": "tools/cardart/references/geo_ganges_delta_reference.png",
+      "source_sha256": "df9b3769bc611785883a7a1168785c4055c3c6d53b7f207b45d1f175635e61fb",
+      "source_bytes": 3669636,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "7cf21844a6958e92c11f8c1e291ffb3d11034afff1f687fa115b5355229c84fc",
+      "output_bytes": 69584,
+      "output_path": "assets/cards/geo_ganges_delta.webp",
+      "output_git_blob": "ac511b5d2f355c99ddedb674caa36f15269166fc",
+      "field": "Geography",
+      "canonical_sites": [
+        "calcutta_delta"
+      ],
+      "subject": "Creative representative delta wetland vista, no exact cartography or measured site assertion.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    }
+  ]
+}

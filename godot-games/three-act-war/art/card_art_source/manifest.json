@@ -1,0 +1,529 @@
+{
+  "source": "Original project card art generated with ChatGPT image generation; exact model/provider receipt unavailable. No existing third-party game asset used.",
+  "sheets": {
+    "human": {
+      "sha256": "5fc86b175e2132ea08d53444384ea2e5de46906788d274cd26c70669c6d2af75",
+      "size": [
+        1619,
+        971
+      ],
+      "column_count": 5,
+      "row_count": 2
+    },
+    "undead": {
+      "sha256": "ce2356d75bb9c0ccfeec17e9617272404dac5590c8a229eab0c7469b497ef5bc",
+      "size": [
+        1774,
+        887
+      ],
+      "column_count": 5,
+      "row_count": 2
+    },
+    "spells": {
+      "sha256": "4c501b9035e514ab3d221a8475287ac512fc9527c66801242c8121e22470b8ef",
+      "size": [
+        1536,
+        1024
+      ],
+      "column_count": 3,
+      "row_count": 2
+    }
+  },
+  "cards": {
+    "shield": {
+      "sheet": "human",
+      "cell": [
+        0,
+        0
+      ],
+      "source_box": [
+        2,
+        2,
+        322,
+        484
+      ],
+      "size": [
+        319,
+        480
+      ],
+      "sha256": "5e49fb223ad3c767c615144af1ace262ecf61c4d31a6c85f7629e351fb9cddc3",
+      "bytes": 40258
+    },
+    "spear": {
+      "sheet": "human",
+      "cell": [
+        1,
+        0
+      ],
+      "source_box": [
+        326,
+        2,
+        646,
+        484
+      ],
+      "size": [
+        319,
+        480
+      ],
+      "sha256": "78ed65507ddaa655bcc2d819329c0fa278ce9530cd6f9230e393c7f9d50b4e90",
+      "bytes": 34158
+    },
+    "archer": {
+      "sheet": "human",
+      "cell": [
+        2,
+        0
+      ],
+      "source_box": [
+        650,
+        2,
+        969,
+        484
+      ],
+      "size": [
+        318,
+        480
+      ],
+      "sha256": "94682207d5fdf1a3d9fbc28eeeca9772a1726e34e9dc94ad7e243aac48365ad2",
+      "bytes": 37070
+    },
+    "sword": {
+      "sheet": "human",
+      "cell": [
+        3,
+        0
+      ],
+      "source_box": [
+        973,
+        2,
+        1293,
+        484
+      ],
+      "size": [
+        319,
+        480
+      ],
+      "sha256": "a1b111608c0aff191ded4aadaea9695c7dc1fad31b66a452ad07506e0b063795",
+      "bytes": 33414
+    },
+    "priest": {
+      "sheet": "human",
+      "cell": [
+        4,
+        0
+      ],
+      "source_box": [
+        1297,
+        2,
+        1617,
+        484
+      ],
+      "size": [
+        319,
+        480
+      ],
+      "sha256": "aafa31b42ad27b58f69789a8a8cc23397b3f6f2de6afafb2ac97808a9cd285a4",
+      "bytes": 41512
+    },
+    "standard": {
+      "sheet": "human",
+      "cell": [
+        0,
+        1
+      ],
+      "source_box": [
+        2,
+        488,
+        322,
+        969
+      ],
+      "size": [
+        319,
+        480
+      ],
+      "sha256": "d58e07852c17c887c1ef796b9ffe372c0fa5df7962c9d6b8ff3367b591a54348",
+      "bytes": 46230
+    },
+    "cavalry": {
+      "sheet": "human",
+      "cell": [
+        1,
+        1
+      ],
+      "source_box": [
+        326,
+        488,
+        646,
+        969
+      ],
+      "size": [
+        319,
+        480
+      ],
+      "sha256": "562e9920ae10a760afb9c9e58736f5dd41cddecf4fbe52059f434cc2ddb1c85e",
+      "bytes": 44760
+    },
+    "royal": {
+      "sheet": "human",
+      "cell": [
+        2,
+        1
+      ],
+      "source_box": [
+        650,
+        488,
+        969,
+        969
+      ],
+      "size": [
+        318,
+        480
+      ],
+      "sha256": "f2fcf04aa98fec0b2a715a7472f541406eb11d5e70cb92894ad10da32fbee96d",
+      "bytes": 49328
+    },
+    "paladin": {
+      "sheet": "human",
+      "cell": [
+        3,
+        1
+      ],
+      "source_box": [
+        973,
+        488,
+        1293,
+        969
+      ],
+      "size": [
+        319,
+        480
+      ],
+      "sha256": "25c767650e275fa5205a72123e5ef664765b4501597c42313e7c8874864e57fa",
+      "bytes": 50768
+    },
+    "leon": {
+      "sheet": "human",
+      "cell": [
+        4,
+        1
+      ],
+      "source_box": [
+        1297,
+        488,
+        1617,
+        969
+      ],
+      "size": [
+        319,
+        480
+      ],
+      "sha256": "b4be5cbb3d15bb9a422723489070abf8b31c2f0c9f3ae6f01bfd1727824212a5",
+      "bytes": 52324
+    },
+    "bones": {
+      "sheet": "undead",
+      "cell": [
+        0,
+        0
+      ],
+      "source_box": [
+        2,
+        2,
+        353,
+        442
+      ],
+      "size": [
+        351,
+        440
+      ],
+      "sha256": "22cc655187402db20a44cacfd524705135c175f298bdd16e5dd430816b64e16b",
+      "bytes": 43542
+    },
+    "bone_shield": {
+      "sheet": "undead",
+      "cell": [
+        1,
+        0
+      ],
+      "source_box": [
+        357,
+        2,
+        708,
+        442
+      ],
+      "size": [
+        351,
+        440
+      ],
+      "sha256": "577334f3c24aefea939066b7f9e7b946c9d38f9be667605a63747025f1d60d9d",
+      "bytes": 41842
+    },
+    "zombie": {
+      "sheet": "undead",
+      "cell": [
+        2,
+        0
+      ],
+      "source_box": [
+        712,
+        2,
+        1062,
+        442
+      ],
+      "size": [
+        350,
+        440
+      ],
+      "sha256": "b588521b758a83bf27d78dbe4bfe3637e9496da59fd52919d2e6e36b7cec9a0f",
+      "bytes": 36578
+    },
+    "bone_archer": {
+      "sheet": "undead",
+      "cell": [
+        3,
+        0
+      ],
+      "source_box": [
+        1066,
+        2,
+        1417,
+        442
+      ],
+      "size": [
+        351,
+        440
+      ],
+      "sha256": "67b6a8dadef4e1a20cb495a55efd00c85832870b0736fee2fc9a59280a838fa8",
+      "bytes": 40490
+    },
+    "ghoul": {
+      "sheet": "undead",
+      "cell": [
+        4,
+        0
+      ],
+      "source_box": [
+        1421,
+        2,
+        1772,
+        442
+      ],
+      "size": [
+        351,
+        440
+      ],
+      "sha256": "2b66e88ec6c861a555abc442dfa89fa89dbc8e904084bdafaa6d0ab0a57d8a0b",
+      "bytes": 34060
+    },
+    "soul": {
+      "sheet": "undead",
+      "cell": [
+        0,
+        1
+      ],
+      "source_box": [
+        2,
+        446,
+        353,
+        885
+      ],
+      "size": [
+        351,
+        439
+      ],
+      "sha256": "d8697889100da835b00ebf543c93e3ad29454d9b32d2592c779a2c9de6b206ef",
+      "bytes": 41890
+    },
+    "necromancer": {
+      "sheet": "undead",
+      "cell": [
+        1,
+        1
+      ],
+      "source_box": [
+        357,
+        446,
+        708,
+        885
+      ],
+      "size": [
+        351,
+        439
+      ],
+      "sha256": "d33ad9c7a76185ef0e984046c223737806ebb455cdbec79e4510f1bfd685f07d",
+      "bytes": 47118
+    },
+    "knight": {
+      "sheet": "undead",
+      "cell": [
+        2,
+        1
+      ],
+      "source_box": [
+        712,
+        446,
+        1062,
+        885
+      ],
+      "size": [
+        350,
+        439
+      ],
+      "sha256": "224eb03ecd94d886d0747e75e0c6899aff097fa2abcc486c9a23e1a628bd1820",
+      "bytes": 47608
+    },
+    "lich": {
+      "sheet": "undead",
+      "cell": [
+        3,
+        1
+      ],
+      "source_box": [
+        1066,
+        446,
+        1417,
+        885
+      ],
+      "size": [
+        351,
+        439
+      ],
+      "sha256": "ef516b9bf0927f730b49b2efd143005eb7fcda30d69b761f2c5e3e746f94eb35",
+      "bytes": 42304
+    },
+    "morden": {
+      "sheet": "undead",
+      "cell": [
+        4,
+        1
+      ],
+      "source_box": [
+        1421,
+        446,
+        1772,
+        885
+      ],
+      "size": [
+        351,
+        439
+      ],
+      "sha256": "7a04cd51d84fef5e0a1fb09adc2bb1e20fb826513fccb355b2e8c9deeba7ab73",
+      "bytes": 47312
+    },
+    "bless": {
+      "sheet": "spells",
+      "cell": [
+        0,
+        0
+      ],
+      "source_box": [
+        2,
+        2,
+        510,
+        510
+      ],
+      "size": [
+        480,
+        480
+      ],
+      "sha256": "8636ac216091dadf9513c99308a50cf7670558c6ca403a425446c1c57b520960",
+      "bytes": 84654
+    },
+    "order": {
+      "sheet": "spells",
+      "cell": [
+        1,
+        0
+      ],
+      "source_box": [
+        514,
+        2,
+        1022,
+        510
+      ],
+      "size": [
+        480,
+        480
+      ],
+      "sha256": "c5ad2b86fac8b793ba12883966680e282a3f7ff52c71eca37b7880ebcb10c071",
+      "bytes": 82386
+    },
+    "fire": {
+      "sheet": "spells",
+      "cell": [
+        2,
+        0
+      ],
+      "source_box": [
+        1026,
+        2,
+        1534,
+        510
+      ],
+      "size": [
+        480,
+        480
+      ],
+      "sha256": "ea77be5672b7bb2d76ff58873378da76d6011e716cc2263beb439fbef23d530b",
+      "bytes": 58998
+    },
+    "cleanse": {
+      "sheet": "spells",
+      "cell": [
+        0,
+        1
+      ],
+      "source_box": [
+        2,
+        514,
+        510,
+        1022
+      ],
+      "size": [
+        480,
+        480
+      ],
+      "sha256": "7f7170ac06d0123de0ab14ba10a5f2facced0c2524c7a9c24714229271afc28b",
+      "bytes": 78834
+    },
+    "revive": {
+      "sheet": "spells",
+      "cell": [
+        1,
+        1
+      ],
+      "source_box": [
+        514,
+        514,
+        1022,
+        1022
+      ],
+      "size": [
+        480,
+        480
+      ],
+      "sha256": "e59d74ab927d455aa8b2dd0df550b5afea7bc140af29bf5768efe9d09d88ad02",
+      "bytes": 77734
+    },
+    "mist": {
+      "sheet": "spells",
+      "cell": [
+        2,
+        1
+      ],
+      "source_box": [
+        1026,
+        514,
+        1534,
+        1022
+      ],
+      "size": [
+        480,
+        480
+      ],
+      "sha256": "6a9ba8ba694bf539c1353488e2b387447b1ebcb1bb50aeec79ba507db4a87f99",
+      "bytes": 47800
+    }
+  },
+  "visual_status": "2D card-art direction approved by owner; individual art draft and 3D appearance matching remain separate."
+}

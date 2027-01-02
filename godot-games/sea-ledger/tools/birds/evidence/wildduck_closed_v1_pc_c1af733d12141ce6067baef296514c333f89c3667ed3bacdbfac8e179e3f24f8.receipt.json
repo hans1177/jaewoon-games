@@ -1,0 +1,99 @@
+{
+  "schema": "sea-ledger-wildduck-closed-revision-candidate-v1",
+  "species": "wildduck",
+  "source_sha256": "49959b1b8e0401770e2bb0f19b1becae59e10c3f505939044397e5cd15e4b636",
+  "profile_sha256": "af7e9ec0e6d7db0ec4d76407be86befd6c44ed7fbd357a1a182450b6023c4c1f",
+  "source_panels": [
+    [
+      29,
+      169,
+      833,
+      829
+    ],
+    [
+      1046,
+      21,
+      1284,
+      462
+    ],
+    [
+      785,
+      485,
+      1521,
+      1000
+    ]
+  ],
+  "prior_candidate_sha256": "a5486e649a0cb98742e346297b3e3236419c612e3a3de88d54d6e4579ef331cc",
+  "prior_registration_proof_sha256": "7000df2a697fe90b01b87309932ffd1e0480f78eb9b90985034c1c7618157ebf",
+  "prior_visual_receipt_sha256": "4805368b3e1884d67978964b46fb244eebb229f6c0339a45c4559361eb994e3c",
+  "lod": "pc",
+  "file": "wildduck.glb",
+  "sha256": "c1af733d12141ce6067baef296514c333f89c3667ed3bacdbfac8e179e3f24f8",
+  "bytes": 1889680,
+  "triangles": 13536,
+  "joints": 39,
+  "clips": [
+    "Idle",
+    "Walk",
+    "Run",
+    "Peck",
+    "Alert",
+    "Fly_Takeoff",
+    "Fly_Flap",
+    "Fly_Glide",
+    "Fly_Land",
+    "Flee_Start"
+  ],
+  "parts": 29,
+  "loft_sections": 68,
+  "gait_attempts": {
+    "Walk": [
+      {
+        "factor": 0.4,
+        "reachable": false
+      },
+      {
+        "factor": 0.32,
+        "reachable": true
+      }
+    ],
+    "Run": [
+      {
+        "factor": 0.55,
+        "reachable": false
+      },
+      {
+        "factor": 0.44,
+        "reachable": false
+      },
+      {
+        "factor": 0.33,
+        "reachable": true
+      }
+    ]
+  },
+  "wing_root_fold_measurements": [
+    {
+      "wing": "L",
+      "original_shoulder_x_m": 0.1125,
+      "measured_surface_x_m": 0.09327829742048378,
+      "inward_anchor_x_m": 0.09077829742048378,
+      "span_fold_ratio": 0.9355977441990617,
+      "chord_fold_ratio": 0.55
+    },
+    {
+      "wing": "R",
+      "original_shoulder_x_m": -0.1125,
+      "measured_surface_x_m": 0.09327829742048378,
+      "inward_anchor_x_m": -0.09077829742048378,
+      "span_fold_ratio": 0.8984216748931387,
+      "chord_fold_ratio": 0.55
+    }
+  ],
+  "webbed_digits": 3,
+  "source_limit": "Exact original mallard side/front closed wings, standing orange legs observed; dorsal spread and speculum observed. Shared closed source silhouette loft, source-profile broad bill and three webbed forward toes; hidden knee, projected underside and authoring scale remain game-creative inference. No physical scan/taxonomy/visual/gameplay approval. Existing failed review remains untouched. Visible lower leg remains at x470 and foot x458; concealed knee is conservatively seated forward within observed belly feathers at x420,y660 for bounded existing IK reach. No geometry outside observed standing outline inferred except hidden joints.",
+  "visual_approval": false,
+  "native_render_verified": false,
+  "production_activation": false,
+  "status": "REVIEW_HOLD"
+}

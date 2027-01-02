@@ -1,0 +1,179 @@
+{
+  "input_git_blob": "d4238aa9d12657c96a9fcd00953d16b6d66937c3",
+  "output_git_blob": "e20aa8bbdb5923a412309cf7361bddee657a940e",
+  "output_sha256": "dfb19a1e16cdffa80aa9d3bfc7911da71532a746a36621ed1331f7a6ba446060",
+  "source_profile": {
+    "landmarks_px": {
+      "shoulder": [
+        884,
+        460
+      ],
+      "withers": [
+        779,
+        324
+      ],
+      "poll": [
+        1080,
+        145
+      ],
+      "neck_base_center": [
+        933,
+        330
+      ],
+      "neck_upper_center": [
+        1015,
+        235
+      ]
+    },
+    "scale_px_per_m": 288.19692899529,
+    "sections": {
+      "0.2": {
+        "center_px": [
+          949.4,
+          311.0
+        ],
+        "normal_px": [
+          0.7570021514409169,
+          0.653412383349002
+        ],
+        "mane_outer_px": -109,
+        "body_crest_manual_px": -75,
+        "throat_px": 84,
+        "body_depth_m": 0.5517060870645104,
+        "outer_depth_m": 0.6696809736066069
+      },
+      "0.4": {
+        "center_px": [
+          965.8,
+          292.0
+        ],
+        "normal_px": [
+          0.7570021514409169,
+          0.653412383349002
+        ],
+        "mane_outer_px": -119,
+        "body_crest_manual_px": -77,
+        "throat_px": 76,
+        "body_depth_m": 0.5308869894394346,
+        "outer_depth_m": 0.6766206728149656
+      },
+      "0.6": {
+        "center_px": [
+          982.2,
+          273.0
+        ],
+        "normal_px": [
+          0.7570021514409169,
+          0.653412383349002
+        ],
+        "mane_outer_px": -110,
+        "body_crest_manual_px": -68,
+        "throat_px": 65,
+        "body_depth_m": 0.46148999735584834,
+        "outer_depth_m": 0.6072236807313793
+      },
+      "0.8": {
+        "center_px": [
+          998.6,
+          254.0
+        ],
+        "normal_px": [
+          0.7570021514409169,
+          0.653412383349002
+        ],
+        "mane_outer_px": -107,
+        "body_crest_manual_px": -67,
+        "throat_px": 54,
+        "body_depth_m": 0.4198518021056966,
+        "outer_depth_m": 0.558645786272869
+      }
+    }
+  },
+  "old_body_profile": {
+    "0.2": {
+      "crest_m": -0.21124145325163696,
+      "throat_m": 0.11075700265568832,
+      "sagittal_depth_m": 0.3219984559073253,
+      "transverse_m": 0.33689929186077316
+    },
+    "0.4": {
+      "crest_m": -0.19426597555133993,
+      "throat_m": 0.11043445204240815,
+      "sagittal_depth_m": 0.30470042759374805,
+      "transverse_m": 0.35125380474917667
+    },
+    "0.6": {
+      "crest_m": -0.1699285645192844,
+      "throat_m": 0.11262207456030691,
+      "sagittal_depth_m": 0.2825506390795913,
+      "transverse_m": 0.339599093154229
+    },
+    "0.8": {
+      "crest_m": -0.1485348199473074,
+      "throat_m": 0.11237856237538754,
+      "sagittal_depth_m": 0.26091338232269495,
+      "transverse_m": 0.29384897559071227
+    }
+  },
+  "new_body_profile": {
+    "0.2": {
+      "crest_m": -0.25982084598954314,
+      "throat_m": 0.25662249330172393,
+      "sagittal_depth_m": 0.5164433392912671,
+      "transverse_m": 0.33689929186077316
+    },
+    "0.4": {
+      "crest_m": -0.2593162002814326,
+      "throat_m": 0.236306533134292,
+      "sagittal_depth_m": 0.4956227334157246,
+      "transverse_m": 0.3512538047491766
+    },
+    "0.6": {
+      "crest_m": -0.22889460462941968,
+      "throat_m": 0.20718319822605555,
+      "sagittal_depth_m": 0.43607780285547526,
+      "transverse_m": 0.33959909315422904
+    },
+    "0.8": {
+      "crest_m": -0.19912673768731873,
+      "throat_m": 0.18867308429243362,
+      "sagittal_depth_m": 0.3877998219797524,
+      "transverse_m": 0.2938489755907123
+    }
+  },
+  "station_crest_stretch": [
+    0,
+    0.1,
+    0.17,
+    0.23194910992893236,
+    0.37532276953561516,
+    0.3885233112612818,
+    0.5651543763441182,
+    0.12,
+    0
+  ],
+  "station_throat_stretch": [
+    0,
+    0.3,
+    0.9,
+    1.6315931251511957,
+    1.3879193950847908,
+    1.0026289264533377,
+    0.6673275993671175,
+    0.7,
+    0
+  ],
+  "mesh_changes": {
+    "body": {
+      "moved": 796,
+      "max_m": 0.1462137648245695,
+      "min_jacobian": 0.12000000000011021
+    },
+    "source_tack": {
+      "moved": 473,
+      "max_m": 0.11499697816528943,
+      "min_jacobian": 0.4098324104062727
+    }
+  },
+  "note": "Shoulder/poll/withers are approximate hand annotations. Source pose and 3D rig differ; profile normalized by front/hind shoulder distance; body crest underneath mane is estimated, outer mane and throat measured from foreground. X untouched."
+}

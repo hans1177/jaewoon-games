@@ -1,0 +1,68 @@
+{
+  "schema": "sea-ledger-ship-reference-intake-v1",
+  "platform": "godot",
+  "canonical_ship_id": "galley",
+  "reference": "galley_reference.png",
+  "reference_sha256": "4716802eeef900a5b7ff156105d6c2f5285c41ec1bef68b085a76849af187407",
+  "reference_git_blob": "cf850d518496c1a0d6a90c8bdbe5b86cd400b350",
+  "bytes": 1901295,
+  "image": {
+    "format": "PNG",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen, independent decorative game art; no external image, Roblox asset or existing model used as image source.",
+    "historical_text_reference": "https://brunelleschi.imss.fi.it/michaelofrhodes/ships_sails.html",
+    "period_inspiration": "early sixteenth-century Mediterranean merchant/passenger galley inspiration",
+    "exact_archival_ship": false
+  },
+  "current_game_identity": {
+    "roster": "data/ports.json Ships",
+    "current_route_owner": "scripts/ship_feel.gd STAND_IN",
+    "existing_legacy_model": {
+      "path": "assets/ships/galley.glb",
+      "git_blob": "f0d0ca2721ec4c1e5f5ad906dd2d8cb88bacf5f8",
+      "used_as_image_source": false
+    },
+    "current_surrogate_model": {
+      "path": "assets/ships/chola_warship.glb",
+      "git_blob": "eb78f48b75837010be72f64c03e4c515d9eccb81",
+      "used_as_image_source": false
+    },
+    "keep_existing": true
+  },
+  "layout": {
+    "kind": "decorative_broadside_quarter_elevated_views",
+    "panels": [
+      {
+        "view": "broadside",
+        "region": "upper left"
+      },
+      {
+        "view": "quarter",
+        "region": "upper right"
+      },
+      {
+        "view": "elevated_oblique",
+        "region": "bottom"
+      }
+    ],
+    "status": "VISUAL_INSPECTION_ONLY_NOT_TECHNICAL_PLAN",
+    "notes": "No true plan/front/underbody, hull exact correspondence not measured; lateen orientation differs subtly across angular views."
+  },
+  "era_review": "EARLY_PERIOD_CANDIDATE_NOT_DATE_CERTIFIED",
+  "visual_observation": "Long low weathered hull, two cream triangular sails, plain open deck and curved aft silhouette. Three consistent broad visual views.",
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false,
+  "chronology_activation": false
+}

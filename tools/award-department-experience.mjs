@@ -50,6 +50,11 @@ const matchers = {
   ],
   graphics: [
     /(^|\/)(graphics|visual|ui|animation|animated|asset|art)(-|_|\/|\.)/i,
+    // [바이브 3D 제작기] 2026-12-22 오너 "바이브 제작 경험치 축적": 생성기·자산(glb·검수 영수증·매니페스트)도 그래픽 경험.
+    /^tools\/vibe_[a-z0-9_]+\.py$/,
+    /\.glb(\.license\.json)?$/i,
+    /(^|\/)vibe-field-manifest\.json$/,
+    /^roblox-games\/[^/]+\/assets\/(animals|town|naval|terrain|cardart|people|cargo|interior)\//,
     /^ASSET_RULES\.md$/,
     /^\.github\/agents\/graphics\.agent\.md$/
   ],
@@ -100,9 +105,21 @@ const levelForXp = (xp) => {
 };
 
 const XP_PER_VERIFIED_QA_PASS = 40;
+// [제작·가공 경험치] 2026-12-22 오너 "경험치도 먹으면서 제작 경험치 가공 경험치 포함":
+// QA PASS 된 커밋이 새로 추가한 3D 원본(.glb) 수만큼 그래픽 부서에 추가 경험치. 생성기 제작 10, 가공 개정판(_rN) 5, 커밋당 최대 400.
+const added = execFileSync('git', ['diff', '--name-status', '--diff-filter=A', `${sourceCommit}^1`, sourceCommit], { encoding: 'utf8' })
+  .split(/\r?\n/).map((l) => l.split('\t').pop()).filter((p) => /^roblox-games\/[^/]+\/assets\/.+\.glb$/.test(p || ''));
+const refined = added.filter((p) => /_r[2-9]\.glb$/.test(p)).length;
+const produced = added.length - refined;
+const productionXp = Math.min(400, produced * 10 + refined * 5);
+ledger.production = ledger.production || { produced: 0, refined: 0, xp: 0 };
+ledger.production.produced += produced;
+ledger.production.refined += refined;
+ledger.production.xp += productionXp;
+if (productionXp && !departments.includes('graphics')) departments.push('graphics');
 for (const department of departments) {
   const current = ledger.departments[department] || { xp: 0, level: 1, verifiedCompletions: 0, learningEvents: 0, lastEvidence: null };
-  const xp = Math.max(0, Number(current.xp) || 0) + XP_PER_VERIFIED_QA_PASS;
+  const xp = Math.max(0, Number(current.xp) || 0) + XP_PER_VERIFIED_QA_PASS + (department === 'graphics' ? productionXp : 0);
   ledger.departments[department] = {
     ...current,
     xp,
@@ -119,6 +136,9 @@ ledger.history.push({
   sourceCommit,
   runId: runId || null,
   xpPerDepartment: XP_PER_VERIFIED_QA_PASS,
+  productionAssets: produced,
+  refinedAssets: refined,
+  productionXp,
   departments,
   changedFilesCount: changed.length,
   evidence: `Vibe QA PASS for ${sourceCommit}`,
@@ -141,4 +161,4 @@ const runtimeState = `// AUTO-GENERATED FROM department-experience.json. Do not 
 
 fs.writeFileSync(ledgerPath, `${JSON.stringify(ledger, null, 2)}\n`);
 fs.writeFileSync(runtimeStatePath, runtimeState);
-console.log(`XP_AWARDED=${departments.join(',')} XP=${XP_PER_VERIFIED_QA_PASS} SOURCE=${sourceCommit}`);
+console.log(`XP_AWARDED=${departments.join(',')} XP=${XP_PER_VERIFIED_QA_PASS} PRODUCTION_XP=${productionXp} (made ${produced}, refined ${refined}) SOURCE=${sourceCommit}`);

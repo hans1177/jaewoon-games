@@ -1,0 +1,2230 @@
+{
+  "schema": "sea-ledger-crustacean-native-observation-v2",
+  "source_commit": "e5c2b1156f9b70adfe83ddd9cc08457b824bbf01",
+  "source_sha256": "6e3a05052fe263636c23973c651d6eee9ee55aef5ee378c185f8ebefb46e247a",
+  "source_git_blob": "d8356dcacde451d2e7800b5ec2bafe523f208293",
+  "receipt_blob": "ed3568e14bdc90e235cc19f4ba5ff6092db2202c",
+  "producer_blob": "4319b973e83bc1df21cbf3cefd2cc0e216da4b9a",
+  "probe_blob": "591533c9ac11c8aed91a9f22b238438488eb0f02",
+  "native_engine_sha256": "6e100966e49c69a2d4c163673f606eec1bafe54b4c6170eec5a6a2ee50756ddd",
+  "pc": {
+    "receipt": {
+      "schema": "sea-ledger-crustacean-candidate-v1",
+      "source_sha256": "6e3a05052fe263636c23973c651d6eee9ee55aef5ee378c185f8ebefb46e247a",
+      "asset_key": "zoo_lobster",
+      "lod": "pc",
+      "glb_sha256": "4b195e2ff639ca507d94736e95c7fae3c4351f598c4736bd7bebd6ac3157de0a",
+      "triangles": 5600,
+      "parts": 60,
+      "bones": 59,
+      "walking_pairs": 4,
+      "claws": 2,
+      "abdomen_segments": 6,
+      "fan_paddles": 5,
+      "long_antennae": 2,
+      "individual_parts_watertight": true,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Antenna_Scan",
+        "Claw_Display",
+        "Tail_Flex",
+        "Alert"
+      ],
+      "source_conflict": "Dorsal upper-side four walking roots; lower side five. Unmatched lower x637 omitted using four homologous root stations. Hidden depth and underside inferred.",
+      "visual_approval": false,
+      "native_render_verified": false,
+      "production_activation": false,
+      "status": "REVIEW_HOLD"
+    },
+    "native": {
+      "bones": 59,
+      "engine": "4.3-stable (official)",
+      "failures": 0,
+      "rows": [
+        {
+          "clip": "Walk",
+          "driven_bones": 8,
+          "max_step_m": 0.000505873002111912,
+          "min_motion_combined_m": 0.00856443122029305,
+          "pass": true,
+          "seam_distance_m": 0
+        },
+        {
+          "clip": "Antenna_Scan",
+          "driven_bones": 2,
+          "max_step_m": 0.000778633635491133,
+          "min_motion_combined_m": 0.0568852946162224,
+          "pass": true,
+          "seam_distance_m": 0
+        },
+        {
+          "clip": "Claw_Display",
+          "driven_bones": 2,
+          "max_step_m": 0.000511772639583796,
+          "min_motion_combined_m": 0.0190233457833529,
+          "pass": true,
+          "seam_distance_m": 0
+        },
+        {
+          "clip": "Tail_Flex",
+          "driven_bones": 2,
+          "max_step_m": 0.00395580474287271,
+          "min_motion_combined_m": 0.06204604357481,
+          "pass": true,
+          "seam_distance_m": 0
+        },
+        {
+          "clip": "Idle",
+          "driven_bones": 2,
+          "max_step_m": 0.00026402305229567,
+          "min_motion_combined_m": 0.0244724620133638,
+          "pass": true,
+          "seam_distance_m": 0
+        },
+        {
+          "clip": "Alert",
+          "driven_bones": 2,
+          "max_step_m": 0.000946555403061211,
+          "min_motion_combined_m": 0.0130253788083792,
+          "pass": true,
+          "seam_distance_m": 0
+        }
+      ]
+    },
+    "bytes": 1550028
+  },
+  "mobile": {
+    "receipt": {
+      "schema": "sea-ledger-crustacean-candidate-v1",
+      "source_sha256": "6e3a05052fe263636c23973c651d6eee9ee55aef5ee378c185f8ebefb46e247a",
+      "asset_key": "zoo_lobster",
+      "lod": "mobile",
+      "glb_sha256": "78efc5e38d20ab2b1cbeda18e14a62d26f3d37dd9fc1207abacecae82fd4f616",
+      "triangles": 3600,
+      "parts": 60,
+      "bones": 59,
+      "walking_pairs": 4,
+      "claws": 2,
+      "abdomen_segments": 6,
+      "fan_paddles": 5,
+      "long_antennae": 2,
+      "individual_parts_watertight": true,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Antenna_Scan",
+        "Claw_Display",
+        "Tail_Flex",
+        "Alert"
+      ],
+      "source_conflict": "Dorsal upper-side four walking roots; lower side five. Unmatched lower x637 omitted using four homologous root stations. Hidden depth and underside inferred.",
+      "visual_approval": false,
+      "native_render_verified": false,
+      "production_activation": false,
+      "status": "REVIEW_HOLD"
+    },
+    "native": {
+      "bones": 59,
+      "engine": "4.3-stable (official)",
+      "failures": 0,
+      "rows": [
+        {
+          "clip": "Walk",
+          "driven_bones": 8,
+          "max_step_m": 0.000505873002111912,
+          "min_motion_combined_m": 0.00856443122029305,
+          "pass": true,
+          "seam_distance_m": 0
+        },
+        {
+          "clip": "Antenna_Scan",
+          "driven_bones": 2,
+          "max_step_m": 0.000778633635491133,
+          "min_motion_combined_m": 0.0568852946162224,
+          "pass": true,
+          "seam_distance_m": 0
+        },
+        {
+          "clip": "Claw_Display",
+          "driven_bones": 2,
+          "max_step_m": 0.000511772639583796,
+          "min_motion_combined_m": 0.0190233457833529,
+          "pass": true,
+          "seam_distance_m": 0
+        },
+        {
+          "clip": "Tail_Flex",
+          "driven_bones": 2,
+          "max_step_m": 0.00395580474287271,
+          "min_motion_combined_m": 0.06204604357481,
+          "pass": true,
+          "seam_distance_m": 0
+        },
+        {
+          "clip": "Idle",
+          "driven_bones": 2,
+          "max_step_m": 0.00026402305229567,
+          "min_motion_combined_m": 0.0244724620133638,
+          "pass": true,
+          "seam_distance_m": 0
+        },
+        {
+          "clip": "Alert",
+          "driven_bones": 2,
+          "max_step_m": 0.000946555403061211,
+          "min_motion_combined_m": 0.0130253788083792,
+          "pass": true,
+          "seam_distance_m": 0
+        }
+      ]
+    },
+    "bytes": 1474020
+  },
+  "pc_repair": {
+    "receipt": {
+      "schema": "sea-ledger-crustacean-candidate-v2",
+      "source_sha256": "6e3a05052fe263636c23973c651d6eee9ee55aef5ee378c185f8ebefb46e247a",
+      "asset_key": "zoo_lobster",
+      "lod": "pc",
+      "glb_sha256": "b8ab78f2058c62d9de6931ba27913e2b34ed91ca9cf22bc6e0d0501cc8d90eeb",
+      "triangles": 25920,
+      "parts": 60,
+      "bones": 59,
+      "walking_pairs": 4,
+      "claws": 2,
+      "abdomen_segments": 6,
+      "fan_paddles": 5,
+      "long_antennae": 2,
+      "root_attachments": [
+        {
+          "source_xy": [
+            567,
+            260
+          ],
+          "old_nearest_vertex_distance_m": 0.004428921085634697,
+          "anchor_offset_inward_m": 0.001547212741751993,
+          "source_to_anchor_m": 0.004178291600117216
+        },
+        {
+          "source_xy": [
+            680,
+            253
+          ],
+          "old_nearest_vertex_distance_m": 0.0068388128812326135,
+          "anchor_offset_inward_m": 0.001547212741751994,
+          "source_to_anchor_m": 0.007926370879190089
+        },
+        {
+          "source_xy": [
+            729,
+            257
+          ],
+          "old_nearest_vertex_distance_m": 0.005807432723220498,
+          "anchor_offset_inward_m": 0.0015472127417519926,
+          "source_to_anchor_m": 0.007165749518230523
+        },
+        {
+          "source_xy": [
+            774,
+            269
+          ],
+          "old_nearest_vertex_distance_m": 0.005407413420923768,
+          "anchor_offset_inward_m": 0.0015472127417519926,
+          "source_to_anchor_m": 0.006702186278569015
+        },
+        {
+          "source_xy": [
+            573,
+            469
+          ],
+          "old_nearest_vertex_distance_m": 0.0057779985790539405,
+          "anchor_offset_inward_m": 0.0015472127417519893,
+          "source_to_anchor_m": 0.006767447236028655
+        },
+        {
+          "source_xy": [
+            675,
+            475
+          ],
+          "old_nearest_vertex_distance_m": 0.008667598801087329,
+          "anchor_offset_inward_m": 0.0015472127417519939,
+          "source_to_anchor_m": 0.009592394386217389
+        },
+        {
+          "source_xy": [
+            727,
+            468
+          ],
+          "old_nearest_vertex_distance_m": 0.006334871271717889,
+          "anchor_offset_inward_m": 0.0015472127417519917,
+          "source_to_anchor_m": 0.007693560687532657
+        },
+        {
+          "source_xy": [
+            779,
+            455
+          ],
+          "old_nearest_vertex_distance_m": 0.006554005222946486,
+          "anchor_offset_inward_m": 0.0015472127417519943,
+          "source_to_anchor_m": 0.007671177119520945
+        },
+        {
+          "source_xy": [
+            518,
+            277
+          ],
+          "old_nearest_vertex_distance_m": 0.0038336913263667407,
+          "anchor_offset_inward_m": 0.0015472127417519887,
+          "source_to_anchor_m": 0.0029473991561016757
+        },
+        {
+          "source_xy": [
+            524,
+            452
+          ],
+          "old_nearest_vertex_distance_m": 0.004328363262332256,
+          "anchor_offset_inward_m": 0.0015472127417519945,
+          "source_to_anchor_m": 0.004889574447597859
+        }
+      ],
+      "individual_parts_watertight": true,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Antenna_Scan",
+        "Claw_Display",
+        "Tail_Flex",
+        "Alert"
+      ],
+      "source_conflict": "Dorsal upper-side four walking roots; lower side five. Unmatched lower x637 omitted using four homologous root stations. Hidden depth and underside inferred.",
+      "visual_approval": false,
+      "native_render_verified": false,
+      "production_activation": false,
+      "status": "REVIEW_HOLD"
+    },
+    "native": {
+      "bones": 59,
+      "engine": "4.3-stable (official)",
+      "failures": 0,
+      "rows": [
+        {
+          "clip": "Walk",
+          "driven_bones": 8,
+          "max_step_m": 0.000545122951734811,
+          "min_motion_combined_m": 0.00859898887574673,
+          "pass": true,
+          "seam_distance_m": 0
+        },
+        {
+          "clip": "Antenna_Scan",
+          "driven_bones": 2,
+          "max_step_m": 0.000778633635491133,
+          "min_motion_combined_m": 0.0568852946162224,
+          "pass": true,
+          "seam_distance_m": 0
+        },
+        {
+          "clip": "Claw_Display",
+          "driven_bones": 2,
+          "max_step_m": 0.00052172364667058,
+          "min_motion_combined_m": 0.0188005063682795,
+          "pass": true,
+          "seam_distance_m": 0
+        },
+        {
+          "clip": "Tail_Flex",
+          "driven_bones": 2,
+          "max_step_m": 0.00395580474287271,
+          "min_motion_combined_m": 0.06204604357481,
+          "pass": true,
+          "seam_distance_m": 0
+        },
+        {
+          "clip": "Idle",
+          "driven_bones": 2,
+          "max_step_m": 0.00026402305229567,
+          "min_motion_combined_m": 0.0244724620133638,
+          "pass": true,
+          "seam_distance_m": 0
+        },
+        {
+          "clip": "Alert",
+          "driven_bones": 2,
+          "max_step_m": 0.000946555403061211,
+          "min_motion_combined_m": 0.0130253788083792,
+          "pass": true,
+          "seam_distance_m": 0
+        }
+      ]
+    },
+    "bytes": 2322348
+  },
+  "mobile_repair": {
+    "receipt": {
+      "schema": "sea-ledger-crustacean-candidate-v2",
+      "source_sha256": "6e3a05052fe263636c23973c651d6eee9ee55aef5ee378c185f8ebefb46e247a",
+      "asset_key": "zoo_lobster",
+      "lod": "mobile",
+      "glb_sha256": "6a6c8f8ef611d8e58b688056ae902471a09b2b6abf64aef69ce0770dc7840df3",
+      "triangles": 11040,
+      "parts": 60,
+      "bones": 59,
+      "walking_pairs": 4,
+      "claws": 2,
+      "abdomen_segments": 6,
+      "fan_paddles": 5,
+      "long_antennae": 2,
+      "root_attachments": [
+        {
+          "source_xy": [
+            567,
+            260
+          ],
+          "old_nearest_vertex_distance_m": 0.007285341808941112,
+          "anchor_offset_inward_m": 0.0015472127417519928,
+          "source_to_anchor_m": 0.007543619049756291
+        },
+        {
+          "source_xy": [
+            680,
+            253
+          ],
+          "old_nearest_vertex_distance_m": 0.008571451656882653,
+          "anchor_offset_inward_m": 0.0015472127417519924,
+          "source_to_anchor_m": 0.009178592207419853
+        },
+        {
+          "source_xy": [
+            729,
+            257
+          ],
+          "old_nearest_vertex_distance_m": 0.008060699748630799,
+          "anchor_offset_inward_m": 0.0015472127417519924,
+          "source_to_anchor_m": 0.008689635375162874
+        },
+        {
+          "source_xy": [
+            774,
+            269
+          ],
+          "old_nearest_vertex_distance_m": 0.00825681124188282,
+          "anchor_offset_inward_m": 0.0015472127417519924,
+          "source_to_anchor_m": 0.008723968645335594
+        },
+        {
+          "source_xy": [
+            573,
+            469
+          ],
+          "old_nearest_vertex_distance_m": 0.01096153881316609,
+          "anchor_offset_inward_m": 0.0015472127417519924,
+          "source_to_anchor_m": 0.010968171749371203
+        },
+        {
+          "source_xy": [
+            675,
+            475
+          ],
+          "old_nearest_vertex_distance_m": 0.009823113276207527,
+          "anchor_offset_inward_m": 0.0015472127417519924,
+          "source_to_anchor_m": 0.010585747983846776
+        },
+        {
+          "source_xy": [
+            727,
+            468
+          ],
+          "old_nearest_vertex_distance_m": 0.00793536047943484,
+          "anchor_offset_inward_m": 0.0015472127417519924,
+          "source_to_anchor_m": 0.008643018112233804
+        },
+        {
+          "source_xy": [
+            779,
+            455
+          ],
+          "old_nearest_vertex_distance_m": 0.009194206758046879,
+          "anchor_offset_inward_m": 0.0015472127417519924,
+          "source_to_anchor_m": 0.00977536702529609
+        },
+        {
+          "source_xy": [
+            518,
+            277
+          ],
+          "old_nearest_vertex_distance_m": 0.004044095905687078,
+          "anchor_offset_inward_m": 0.0015472127417519908,
+          "source_to_anchor_m": 0.0037734983519867632
+        },
+        {
+          "source_xy": [
+            524,
+            452
+          ],
+          "old_nearest_vertex_distance_m": 0.009928813610406631,
+          "anchor_offset_inward_m": 0.0015472127417519926,
+          "source_to_anchor_m": 0.010842508315706498
+        }
+      ],
+      "individual_parts_watertight": true,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Antenna_Scan",
+        "Claw_Display",
+        "Tail_Flex",
+        "Alert"
+      ],
+      "source_conflict": "Dorsal upper-side four walking roots; lower side five. Unmatched lower x637 omitted using four homologous root stations. Hidden depth and underside inferred.",
+      "visual_approval": false,
+      "native_render_verified": false,
+      "production_activation": false,
+      "status": "REVIEW_HOLD"
+    },
+    "native": {
+      "bones": 59,
+      "engine": "4.3-stable (official)",
+      "failures": 0,
+      "rows": [
+        {
+          "clip": "Walk",
+          "driven_bones": 8,
+          "max_step_m": 0.000534127349965274,
+          "min_motion_combined_m": 0.00929292943328619,
+          "pass": true,
+          "seam_distance_m": 0
+        },
+        {
+          "clip": "Antenna_Scan",
+          "driven_bones": 2,
+          "max_step_m": 0.000778633635491133,
+          "min_motion_combined_m": 0.0568852946162224,
+          "pass": true,
+          "seam_distance_m": 0
+        },
+        {
+          "clip": "Claw_Display",
+          "driven_bones": 2,
+          "max_step_m": 0.000497680681291968,
+          "min_motion_combined_m": 0.0188144892454147,
+          "pass": true,
+          "seam_distance_m": 0
+        },
+        {
+          "clip": "Tail_Flex",
+          "driven_bones": 2,
+          "max_step_m": 0.00395580474287271,
+          "min_motion_combined_m": 0.06204604357481,
+          "pass": true,
+          "seam_distance_m": 0
+        },
+        {
+          "clip": "Idle",
+          "driven_bones": 2,
+          "max_step_m": 0.00026402305229567,
+          "min_motion_combined_m": 0.0244724620133638,
+          "pass": true,
+          "seam_distance_m": 0
+        },
+        {
+          "clip": "Alert",
+          "driven_bones": 2,
+          "max_step_m": 0.000946555403061211,
+          "min_motion_combined_m": 0.0130253788083792,
+          "pass": true,
+          "seam_distance_m": 0
+        }
+      ]
+    },
+    "bytes": 1756888
+  },
+  "render": {
+    "engine": "Blender 4.3.2 Cycles CPU",
+    "same_camera_lighting": true,
+    "previous_dorsal_sha256": "10625c810254a5b98d71c3399b0436078caca2a79302a0a3f1ae72e337e82765",
+    "previous_threequarter_sha256": "7a2876ff590a1d0de6fb9c888c046f19facf289cc9e246208af9b3dc8f7b645c",
+    "repaired_dorsal_sha256": "54a23b3b9d29a65f5b1bdb4cc9524b6adbc4df3e085a8a2118e4b927b5d4dc06",
+    "repaired_threequarter_sha256": "8399d65a7011aaa28b70f8ebe7717474d9fefbcee659b924a21203b751ab2ccc",
+    "visual": "Actual candidate renders. First proximal legs visible detached and angular palms/fan. Repaired matched view visibly attached and smoother. White/bright projected textures remain, teeth and hidden underside simplified, source lower-side extra limb excluded explicitly."
+  },
+  "limitations": [
+    "Source exact witnessed anatomical landmarks manually annotated; automatic deterministic generation and attachment repair only for this exact profile; no general species recognition claimed.",
+    "Actual headless Godot imports and named bone motion passed. Dummy renderer cleanup emits mesh_get_surface_count null, no actual Godot screenshot/native rendering/FPS claim.",
+    "No full mesh self-collision, ground contact, source silhouette match, or commercial grade proof. No game promotion, no active roster edits."
+  ],
+  "visual_approval": false,
+  "native_render_verified": false,
+  "production_activation": false,
+  "status": "REVIEW_HOLD",
+  "previous_producer_blob": "9fd2264d497de39bf34f08bd831b8e35d0f841d1",
+  "detail_repair": {
+    "pc": {
+      "receipt": {
+        "schema": "sea-ledger-crustacean-candidate-v3",
+        "source_sha256": "6e3a05052fe263636c23973c651d6eee9ee55aef5ee378c185f8ebefb46e247a",
+        "asset_key": "zoo_lobster",
+        "lod": "pc",
+        "glb_sha256": "70c3eb59d52f439c8b9efa9725b4e03d85c133690b5623b8bacbb29423774933",
+        "triangles": 30240,
+        "parts": 87,
+        "bones": 59,
+        "walking_pairs": 4,
+        "claws": 2,
+        "abdomen_segments": 6,
+        "fan_paddles": 5,
+        "long_antennae": 2,
+        "root_attachments": [
+          {
+            "source_xy": [
+              567,
+              260
+            ],
+            "old_nearest_vertex_distance_m": 0.004428921085634697,
+            "anchor_offset_inward_m": 0.001547212741751993,
+            "source_to_anchor_m": 0.004178291600117216
+          },
+          {
+            "source_xy": [
+              680,
+              253
+            ],
+            "old_nearest_vertex_distance_m": 0.0068388128812326135,
+            "anchor_offset_inward_m": 0.001547212741751994,
+            "source_to_anchor_m": 0.007926370879190089
+          },
+          {
+            "source_xy": [
+              729,
+              257
+            ],
+            "old_nearest_vertex_distance_m": 0.005807432723220498,
+            "anchor_offset_inward_m": 0.0015472127417519926,
+            "source_to_anchor_m": 0.007165749518230523
+          },
+          {
+            "source_xy": [
+              774,
+              269
+            ],
+            "old_nearest_vertex_distance_m": 0.005407413420923768,
+            "anchor_offset_inward_m": 0.0015472127417519926,
+            "source_to_anchor_m": 0.006702186278569015
+          },
+          {
+            "source_xy": [
+              573,
+              469
+            ],
+            "old_nearest_vertex_distance_m": 0.0057779985790539405,
+            "anchor_offset_inward_m": 0.0015472127417519893,
+            "source_to_anchor_m": 0.006767447236028655
+          },
+          {
+            "source_xy": [
+              675,
+              475
+            ],
+            "old_nearest_vertex_distance_m": 0.008667598801087329,
+            "anchor_offset_inward_m": 0.0015472127417519939,
+            "source_to_anchor_m": 0.009592394386217389
+          },
+          {
+            "source_xy": [
+              727,
+              468
+            ],
+            "old_nearest_vertex_distance_m": 0.006334871271717889,
+            "anchor_offset_inward_m": 0.0015472127417519917,
+            "source_to_anchor_m": 0.007693560687532657
+          },
+          {
+            "source_xy": [
+              779,
+              455
+            ],
+            "old_nearest_vertex_distance_m": 0.006554005222946486,
+            "anchor_offset_inward_m": 0.0015472127417519943,
+            "source_to_anchor_m": 0.007671177119520945
+          },
+          {
+            "source_xy": [
+              518,
+              277
+            ],
+            "old_nearest_vertex_distance_m": 0.0038336913263667407,
+            "anchor_offset_inward_m": 0.0015472127417519887,
+            "source_to_anchor_m": 0.0029473991561016757
+          },
+          {
+            "source_xy": [
+              524,
+              452
+            ],
+            "old_nearest_vertex_distance_m": 0.004328363262332256,
+            "anchor_offset_inward_m": 0.0015472127417519945,
+            "source_to_anchor_m": 0.004889574447597859
+          }
+        ],
+        "texture_repair": {
+          "source_rejected_neutral_bright_pixels": 5212,
+          "sample_vertices": 12680,
+          "neutral_bright_before": 1784,
+          "neutral_bright_after": 0,
+          "source_remap_distance_px_p95": 6.708203932499369
+        },
+        "teeth_evidence": [
+          {
+            "claw": "L",
+            "jaw": "fixed",
+            "source_xy": [
+              234,
+              220
+            ],
+            "source_radius_px": 9,
+            "status": "HOLD_INSUFFICIENT_JAW_GAP",
+            "gap_m": 0.0003503853242961055
+          },
+          {
+            "claw": "L",
+            "jaw": "fixed",
+            "source_xy": [
+              209,
+              225
+            ],
+            "source_radius_px": 10,
+            "status": "SOURCE_TOOTH_FIT",
+            "sample_xy": [
+              209,
+              225
+            ],
+            "gap_m": 0.00878522144783958,
+            "protrusion_m": 0.0030170648464163826,
+            "anchor_m": [
+              -0.0433536843708474,
+              0.01559500789091424,
+              0.21312855517633678
+            ],
+            "bone": "claw_L_palm"
+          },
+          {
+            "claw": "L",
+            "jaw": "fixed",
+            "source_xy": [
+              182,
+              231
+            ],
+            "source_radius_px": 11,
+            "status": "SOURCE_TOOTH_FIT",
+            "sample_xy": [
+              182,
+              231
+            ],
+            "gap_m": 0.016131878632233268,
+            "protrusion_m": 0.003318771331058021,
+            "anchor_m": [
+              -0.044251104595228796,
+              0.01532145152683414,
+              0.2235722411831627
+            ],
+            "bone": "claw_L_palm"
+          },
+          {
+            "claw": "L",
+            "jaw": "fixed",
+            "source_xy": [
+              147,
+              245
+            ],
+            "source_radius_px": 10,
+            "status": "SOURCE_TOOTH_FIT",
+            "sample_xy": [
+              147,
+              245
+            ],
+            "gap_m": 0.017078392856936887,
+            "protrusion_m": 0.0030170648464163826,
+            "anchor_m": [
+              -0.04238156214691515,
+              0.014945164249502103,
+              0.23711035267349262
+            ],
+            "bone": "claw_L_palm"
+          },
+          {
+            "claw": "L",
+            "jaw": "fixed",
+            "source_xy": [
+              126,
+              249
+            ],
+            "source_radius_px": 7,
+            "status": "SOURCE_TOOTH_FIT",
+            "sample_xy": [
+              126,
+              249
+            ],
+            "gap_m": 0.013665330576241471,
+            "protrusion_m": 0.0021119453924914678,
+            "anchor_m": [
+              -0.03971301549118976,
+              0.014631749250849532,
+              0.2452332195676906
+            ],
+            "bone": "claw_L_palm"
+          },
+          {
+            "claw": "L",
+            "jaw": "fixed",
+            "source_xy": [
+              108,
+              259
+            ],
+            "source_radius_px": 4,
+            "status": "SOURCE_TOOTH_FIT",
+            "sample_xy": [
+              108,
+              259
+            ],
+            "gap_m": 0.00909092249696104,
+            "protrusion_m": 0.0012068259385665532,
+            "anchor_m": [
+              -0.03440015281228813,
+              0.014094717791647336,
+              0.25219567690557454
+            ],
+            "bone": "claw_L_palm"
+          },
+          {
+            "claw": "L",
+            "jaw": "movable",
+            "source_xy": [
+              226,
+              236
+            ],
+            "source_radius_px": 8,
+            "status": "SOURCE_TOOTH_FIT",
+            "sample_xy": [
+              226,
+              236
+            ],
+            "gap_m": 0.0033024716130850423,
+            "protrusion_m": 0.0011888897807106151,
+            "anchor_m": [
+              -0.039218493554698815,
+              0.01542708957069409,
+              0.20655290102389082
+            ],
+            "bone": "claw_L_finger"
+          },
+          {
+            "claw": "L",
+            "jaw": "movable",
+            "source_xy": [
+              198,
+              250
+            ],
+            "source_radius_px": 10,
+            "status": "SOURCE_TOOTH_FIT",
+            "sample_xy": [
+              198,
+              250
+            ],
+            "gap_m": 0.012110317348657924,
+            "protrusion_m": 0.0030170648464163826,
+            "anchor_m": [
+              -0.031782767794297756,
+              0.014955529442291414,
+              0.21738339021615474
+            ],
+            "bone": "claw_L_finger"
+          },
+          {
+            "claw": "L",
+            "jaw": "movable",
+            "source_xy": [
+              155,
+              271
+            ],
+            "source_radius_px": 8,
+            "status": "SOURCE_TOOTH_FIT",
+            "sample_xy": [
+              155,
+              271
+            ],
+            "gap_m": 0.017818382035818467,
+            "protrusion_m": 0.0024136518771331063,
+            "anchor_m": [
+              -0.02529453439528663,
+              0.014143850231896338,
+              0.23401592718998865
+            ],
+            "bone": "claw_L_finger"
+          },
+          {
+            "claw": "L",
+            "jaw": "movable",
+            "source_xy": [
+              126,
+              286
+            ],
+            "source_radius_px": 5,
+            "status": "SOURCE_TOOTH_FIT",
+            "sample_xy": [
+              126,
+              286
+            ],
+            "gap_m": 0.013665330576241471,
+            "protrusion_m": 0.0015085324232081913,
+            "anchor_m": [
+              -0.02604768491494829,
+              0.013583421426129992,
+              0.2452332195676906
+            ],
+            "bone": "claw_L_finger"
+          },
+          {
+            "claw": "R",
+            "jaw": "fixed",
+            "source_xy": [
+              132,
+              461
+            ],
+            "source_radius_px": 3,
+            "status": "SOURCE_TOOTH_FIT",
+            "sample_xy": [
+              132,
+              461
+            ],
+            "gap_m": 0.015098548296232035,
+            "protrusion_m": 0.0009051194539249149,
+            "anchor_m": [
+              0.0449256895211031,
+              0.015176443026391722,
+              0.2429124004550626
+            ],
+            "bone": "claw_R_palm"
+          },
+          {
+            "claw": "R",
+            "jaw": "fixed",
+            "source_xy": [
+              147,
+              467
+            ],
+            "source_radius_px": 3,
+            "status": "SOURCE_TOOTH_FIT",
+            "sample_xy": [
+              147,
+              467
+            ],
+            "gap_m": 0.01723696513980428,
+            "protrusion_m": 0.0009051194539249149,
+            "anchor_m": [
+              0.048746345896550004,
+              0.015308706633588342,
+              0.23711035267349262
+            ],
+            "bone": "claw_R_palm"
+          },
+          {
+            "claw": "R",
+            "jaw": "fixed",
+            "source_xy": [
+              160,
+              472
+            ],
+            "source_radius_px": 4,
+            "status": "SOURCE_TOOTH_FIT",
+            "sample_xy": [
+              160,
+              472
+            ],
+            "gap_m": 0.01663483828003861,
+            "protrusion_m": 0.0012068259385665532,
+            "anchor_m": [
+              0.05142663708915248,
+              0.01539961353677419,
+              0.23208191126279865
+            ],
+            "bone": "claw_R_palm"
+          },
+          {
+            "claw": "R",
+            "jaw": "fixed",
+            "source_xy": [
+              171,
+              476
+            ],
+            "source_radius_px": 3,
+            "status": "SOURCE_TOOTH_FIT",
+            "sample_xy": [
+              171,
+              475
+            ],
+            "gap_m": 0.01430934006033966,
+            "protrusion_m": 0.0009051194539249149,
+            "anchor_m": [
+              0.053664397280936076,
+              0.015478250200865731,
+              0.22782707622298068
+            ],
+            "bone": "claw_R_palm"
+          },
+          {
+            "claw": "R",
+            "jaw": "fixed",
+            "source_xy": [
+              181,
+              480
+            ],
+            "source_radius_px": 3,
+            "status": "SOURCE_TOOTH_FIT",
+            "sample_xy": [
+              181,
+              480
+            ],
+            "gap_m": 0.012055727422900293,
+            "protrusion_m": 0.0009051194539249149,
+            "anchor_m": [
+              0.055247337568122716,
+              0.015575396297010411,
+              0.2239590443686007
+            ],
+            "bone": "claw_R_palm"
+          },
+          {
+            "claw": "R",
+            "jaw": "fixed",
+            "source_xy": [
+              197,
+              486
+            ],
+            "source_radius_px": 4,
+            "status": "SOURCE_TOOTH_FIT",
+            "sample_xy": [
+              197,
+              486
+            ],
+            "gap_m": 0.008781981447248184,
+            "protrusion_m": 0.0012068259385665532,
+            "anchor_m": [
+              0.057780042027621346,
+              0.015730830050841898,
+              0.21777019340159273
+            ],
+            "bone": "claw_R_palm"
+          },
+          {
+            "claw": "R",
+            "jaw": "fixed",
+            "source_xy": [
+              215,
+              491
+            ],
+            "source_radius_px": 3,
+            "status": "SOURCE_TOOTH_FIT",
+            "sample_xy": [
+              215,
+              491
+            ],
+            "gap_m": 0.005566220738023639,
+            "protrusion_m": 0.0009051194539249149,
+            "anchor_m": [
+              0.06037077737423695,
+              0.01590089014550311,
+              0.21080773606370878
+            ],
+            "bone": "claw_R_palm"
+          },
+          {
+            "claw": "R",
+            "jaw": "fixed",
+            "source_xy": [
+              219,
+              493
+            ],
+            "source_radius_px": 2,
+            "status": "SOURCE_TOOTH_FIT",
+            "sample_xy": [
+              220,
+              493
+            ],
+            "gap_m": 0.004129475204506829,
+            "protrusion_m": 0.0006034129692832766,
+            "anchor_m": [
+              0.06094362725958095,
+              0.015938627982492615,
+              0.2092605233219568
+            ],
+            "bone": "claw_R_palm"
+          },
+          {
+            "claw": "R",
+            "jaw": "fixed",
+            "source_xy": [
+              231,
+              495
+            ],
+            "source_radius_px": 2,
+            "status": "HOLD_INSUFFICIENT_JAW_GAP",
+            "gap_m": -0.0032596854489459273
+          },
+          {
+            "claw": "R",
+            "jaw": "movable",
+            "source_xy": [
+              111,
+              477
+            ],
+            "source_radius_px": 2,
+            "status": "SOURCE_TOOTH_FIT",
+            "sample_xy": [
+              111,
+              477
+            ],
+            "gap_m": 0.012043342852080828,
+            "protrusion_m": 0.0006034129692832766,
+            "anchor_m": [
+              0.051827455978699415,
+              0.013315928648017469,
+              0.25103526734926057
+            ],
+            "bone": "claw_R_finger"
+          },
+          {
+            "claw": "R",
+            "jaw": "movable",
+            "source_xy": [
+              123,
+              482
+            ],
+            "source_radius_px": 2,
+            "status": "SOURCE_TOOTH_FIT",
+            "sample_xy": [
+              123,
+              482
+            ],
+            "gap_m": 0.013406074722768231,
+            "protrusion_m": 0.0006034129692832766,
+            "anchor_m": [
+              0.05607855359119101,
+              0.01349875390967474,
+              0.2463936291240046
+            ],
+            "bone": "claw_R_finger"
+          },
+          {
+            "claw": "R",
+            "jaw": "movable",
+            "source_xy": [
+              137,
+              489
+            ],
+            "source_radius_px": 3,
+            "status": "SOURCE_TOOTH_FIT",
+            "sample_xy": [
+              137,
+              489
+            ],
+            "gap_m": 0.01608370901215611,
+            "protrusion_m": 0.0009051194539249149,
+            "anchor_m": [
+              0.0622899222963134,
+              0.013754354642821168,
+              0.2409783845278726
+            ],
+            "bone": "claw_R_finger"
+          },
+          {
+            "claw": "R",
+            "jaw": "movable",
+            "source_xy": [
+              147,
+              493
+            ],
+            "source_radius_px": 4,
+            "status": "SOURCE_TOOTH_FIT",
+            "sample_xy": [
+              147,
+              493
+            ],
+            "gap_m": 0.01723696513980428,
+            "protrusion_m": 0.0012068259385665532,
+            "anchor_m": [
+              0.06598331103635428,
+              0.013951121588014022,
+              0.23711035267349262
+            ],
+            "bone": "claw_R_finger"
+          },
+          {
+            "claw": "R",
+            "jaw": "movable",
+            "source_xy": [
+              166,
+              501
+            ],
+            "source_radius_px": 4,
+            "status": "SOURCE_TOOTH_FIT",
+            "sample_xy": [
+              166,
+              501
+            ],
+            "gap_m": 0.015676251212023595,
+            "protrusion_m": 0.0012068259385665532,
+            "anchor_m": [
+              0.0683399457746849,
+              0.014381538016122773,
+              0.22976109215017068
+            ],
+            "bone": "claw_R_finger"
+          },
+          {
+            "claw": "R",
+            "jaw": "movable",
+            "source_xy": [
+              179,
+              503
+            ],
+            "source_radius_px": 3,
+            "status": "SOURCE_TOOTH_FIT",
+            "sample_xy": [
+              179,
+              502
+            ],
+            "gap_m": 0.012464945669856814,
+            "protrusion_m": 0.0009051194539249149,
+            "anchor_m": [
+              0.0673956951805422,
+              0.014691299413173757,
+              0.2247326507394767
+            ],
+            "bone": "claw_R_finger"
+          },
+          {
+            "claw": "R",
+            "jaw": "movable",
+            "source_xy": [
+              192,
+              506
+            ],
+            "source_radius_px": 4,
+            "status": "SOURCE_TOOTH_FIT",
+            "sample_xy": [
+              192,
+              506
+            ],
+            "gap_m": 0.009805027064639468,
+            "protrusion_m": 0.0012068259385665532,
+            "anchor_m": [
+              0.06679359894866749,
+              0.014954731023634616,
+              0.21970420932878273
+            ],
+            "bone": "claw_R_finger"
+          },
+          {
+            "claw": "R",
+            "jaw": "movable",
+            "source_xy": [
+              200,
+              508
+            ],
+            "source_radius_px": 2,
+            "status": "SOURCE_TOOTH_FIT",
+            "sample_xy": [
+              202,
+              509
+            ],
+            "gap_m": 0.008212659662246047,
+            "protrusion_m": 0.0006034129692832766,
+            "anchor_m": [
+              0.06643524996644298,
+              0.015119056672562416,
+              0.21660978384527874
+            ],
+            "bone": "claw_R_finger"
+          },
+          {
+            "claw": "R",
+            "jaw": "movable",
+            "source_xy": [
+              211,
+              508
+            ],
+            "source_radius_px": 2,
+            "status": "SOURCE_TOOTH_FIT",
+            "sample_xy": [
+              211,
+              508
+            ],
+            "gap_m": 0.006456676974487263,
+            "protrusion_m": 0.0006034129692832766,
+            "anchor_m": [
+              0.0662546044633802,
+              0.015401768547338988,
+              0.21235494880546077
+            ],
+            "bone": "claw_R_finger"
+          },
+          {
+            "claw": "R",
+            "jaw": "movable",
+            "source_xy": [
+              222,
+              510
+            ],
+            "source_radius_px": 3,
+            "status": "SOURCE_TOOTH_FIT",
+            "sample_xy": [
+              222,
+              511
+            ],
+            "gap_m": 0.0028208230981633733,
+            "protrusion_m": 0.0009051194539249149,
+            "anchor_m": [
+              0.06419408777175233,
+              0.01577224243026542,
+              0.2081001137656428
+            ],
+            "bone": "claw_R_finger"
+          },
+          {
+            "claw": "R",
+            "jaw": "movable",
+            "source_xy": [
+              234,
+              510
+            ],
+            "source_radius_px": 2,
+            "status": "HOLD_NO_VISIBLE_WARM_TOOTH_PIXEL"
+          },
+          {
+            "claw": "R",
+            "jaw": "movable",
+            "source_xy": [
+              245,
+              509
+            ],
+            "source_radius_px": 2,
+            "status": "HOLD_INSUFFICIENT_JAW_GAP",
+            "gap_m": -0.012224055885729994
+          }
+        ],
+        "source_side_corroboration": "Side panel shows larger rounded crusher nodules and smaller cutter teeth; not used as exact repeated count.",
+        "individual_parts_watertight": true,
+        "clips": [
+          "Idle",
+          "Walk",
+          "Antenna_Scan",
+          "Claw_Display",
+          "Tail_Flex",
+          "Alert"
+        ],
+        "source_conflict": "Dorsal upper-side four walking roots; lower side five. Unmatched lower x637 omitted using four homologous root stations. Hidden depth and underside inferred.",
+        "visual_approval": false,
+        "native_render_verified": false,
+        "production_activation": false,
+        "status": "REVIEW_HOLD"
+      },
+      "native": {
+        "bones": 59,
+        "engine": "4.3-stable (official)",
+        "failures": 0,
+        "rows": [
+          {
+            "clip": "Walk",
+            "driven_bones": 8,
+            "max_step_m": 0.000545122951734811,
+            "min_motion_combined_m": 0.00859898887574673,
+            "pass": true,
+            "seam_distance_m": 0
+          },
+          {
+            "clip": "Antenna_Scan",
+            "driven_bones": 2,
+            "max_step_m": 0.000778633635491133,
+            "min_motion_combined_m": 0.0568852946162224,
+            "pass": true,
+            "seam_distance_m": 0
+          },
+          {
+            "clip": "Claw_Display",
+            "driven_bones": 2,
+            "max_step_m": 0.00052172364667058,
+            "min_motion_combined_m": 0.0188005063682795,
+            "pass": true,
+            "seam_distance_m": 0
+          },
+          {
+            "clip": "Tail_Flex",
+            "driven_bones": 2,
+            "max_step_m": 0.00395580474287271,
+            "min_motion_combined_m": 0.06204604357481,
+            "pass": true,
+            "seam_distance_m": 0
+          },
+          {
+            "clip": "Idle",
+            "driven_bones": 2,
+            "max_step_m": 0.00026402305229567,
+            "min_motion_combined_m": 0.0244724620133638,
+            "pass": true,
+            "seam_distance_m": 0
+          },
+          {
+            "clip": "Alert",
+            "driven_bones": 2,
+            "max_step_m": 0.000946555403061211,
+            "min_motion_combined_m": 0.0130253788083792,
+            "pass": true,
+            "seam_distance_m": 0
+          }
+        ]
+      },
+      "bytes": 2477768
+    },
+    "mobile": {
+      "receipt": {
+        "schema": "sea-ledger-crustacean-candidate-v3",
+        "source_sha256": "6e3a05052fe263636c23973c651d6eee9ee55aef5ee378c185f8ebefb46e247a",
+        "asset_key": "zoo_lobster",
+        "lod": "mobile",
+        "glb_sha256": "e69c5fa2c0bd25374664362874f263e0becba399b883b3dcf3ee8666efd3d3e8",
+        "triangles": 12930,
+        "parts": 87,
+        "bones": 59,
+        "walking_pairs": 4,
+        "claws": 2,
+        "abdomen_segments": 6,
+        "fan_paddles": 5,
+        "long_antennae": 2,
+        "root_attachments": [
+          {
+            "source_xy": [
+              567,
+              260
+            ],
+            "old_nearest_vertex_distance_m": 0.007285341808941112,
+            "anchor_offset_inward_m": 0.0015472127417519928,
+            "source_to_anchor_m": 0.007543619049756291
+          },
+          {
+            "source_xy": [
+              680,
+              253
+            ],
+            "old_nearest_vertex_distance_m": 0.008571451656882653,
+            "anchor_offset_inward_m": 0.0015472127417519924,
+            "source_to_anchor_m": 0.009178592207419853
+          },
+          {
+            "source_xy": [
+              729,
+              257
+            ],
+            "old_nearest_vertex_distance_m": 0.008060699748630799,
+            "anchor_offset_inward_m": 0.0015472127417519924,
+            "source_to_anchor_m": 0.008689635375162874
+          },
+          {
+            "source_xy": [
+              774,
+              269
+            ],
+            "old_nearest_vertex_distance_m": 0.00825681124188282,
+            "anchor_offset_inward_m": 0.0015472127417519924,
+            "source_to_anchor_m": 0.008723968645335594
+          },
+          {
+            "source_xy": [
+              573,
+              469
+            ],
+            "old_nearest_vertex_distance_m": 0.01096153881316609,
+            "anchor_offset_inward_m": 0.0015472127417519924,
+            "source_to_anchor_m": 0.010968171749371203
+          },
+          {
+            "source_xy": [
+              675,
+              475
+            ],
+            "old_nearest_vertex_distance_m": 0.009823113276207527,
+            "anchor_offset_inward_m": 0.0015472127417519924,
+            "source_to_anchor_m": 0.010585747983846776
+          },
+          {
+            "source_xy": [
+              727,
+              468
+            ],
+            "old_nearest_vertex_distance_m": 0.00793536047943484,
+            "anchor_offset_inward_m": 0.0015472127417519924,
+            "source_to_anchor_m": 0.008643018112233804
+          },
+          {
+            "source_xy": [
+              779,
+              455
+            ],
+            "old_nearest_vertex_distance_m": 0.009194206758046879,
+            "anchor_offset_inward_m": 0.0015472127417519924,
+            "source_to_anchor_m": 0.00977536702529609
+          },
+          {
+            "source_xy": [
+              518,
+              277
+            ],
+            "old_nearest_vertex_distance_m": 0.004044095905687078,
+            "anchor_offset_inward_m": 0.0015472127417519908,
+            "source_to_anchor_m": 0.0037734983519867632
+          },
+          {
+            "source_xy": [
+              524,
+              452
+            ],
+            "old_nearest_vertex_distance_m": 0.009928813610406631,
+            "anchor_offset_inward_m": 0.0015472127417519926,
+            "source_to_anchor_m": 0.010842508315706498
+          }
+        ],
+        "texture_repair": {
+          "source_rejected_neutral_bright_pixels": 5212,
+          "sample_vertices": 5468,
+          "neutral_bright_before": 720,
+          "neutral_bright_after": 0,
+          "source_remap_distance_px_p95": 6.4031242374328485
+        },
+        "teeth_evidence": [
+          {
+            "claw": "L",
+            "jaw": "fixed",
+            "source_xy": [
+              234,
+              220
+            ],
+            "source_radius_px": 9,
+            "status": "HOLD_INSUFFICIENT_JAW_GAP",
+            "gap_m": 0.00015523891077443702
+          },
+          {
+            "claw": "L",
+            "jaw": "fixed",
+            "source_xy": [
+              209,
+              225
+            ],
+            "source_radius_px": 10,
+            "status": "SOURCE_TOOTH_FIT",
+            "sample_xy": [
+              209,
+              225
+            ],
+            "gap_m": 0.008825254838594962,
+            "protrusion_m": 0.0030170648464163826,
+            "anchor_m": [
+              -0.04341590222179451,
+              0.015581148831729306,
+              0.21312855517633678
+            ],
+            "bone": "claw_L_palm"
+          },
+          {
+            "claw": "L",
+            "jaw": "fixed",
+            "source_xy": [
+              182,
+              231
+            ],
+            "source_radius_px": 11,
+            "status": "SOURCE_TOOTH_FIT",
+            "sample_xy": [
+              182,
+              231
+            ],
+            "gap_m": 0.015241782551520276,
+            "protrusion_m": 0.003318771331058021,
+            "anchor_m": [
+              -0.04393376113814069,
+              0.015325358173360011,
+              0.2235722411831627
+            ],
+            "bone": "claw_L_palm"
+          },
+          {
+            "claw": "L",
+            "jaw": "fixed",
+            "source_xy": [
+              147,
+              245
+            ],
+            "source_radius_px": 10,
+            "status": "SOURCE_TOOTH_FIT",
+            "sample_xy": [
+              147,
+              245
+            ],
+            "gap_m": 0.016576724607388103,
+            "protrusion_m": 0.0030170648464163826,
+            "anchor_m": [
+              -0.042150453891104424,
+              0.014928334205769162,
+              0.23711035267349262
+            ],
+            "bone": "claw_L_palm"
+          },
+          {
+            "claw": "L",
+            "jaw": "fixed",
+            "source_xy": [
+              126,
+              249
+            ],
+            "source_radius_px": 7,
+            "status": "SOURCE_TOOTH_FIT",
+            "sample_xy": [
+              126,
+              249
+            ],
+            "gap_m": 0.014022662682858032,
+            "protrusion_m": 0.0021119453924914678,
+            "anchor_m": [
+              -0.03959982990557301,
+              0.014623123573752526,
+              0.2452332195676906
+            ],
+            "bone": "claw_L_palm"
+          },
+          {
+            "claw": "L",
+            "jaw": "fixed",
+            "source_xy": [
+              108,
+              259
+            ],
+            "source_radius_px": 4,
+            "status": "SOURCE_TOOTH_FIT",
+            "sample_xy": [
+              108,
+              259
+            ],
+            "gap_m": 0.008980650115139342,
+            "protrusion_m": 0.0012068259385665532,
+            "anchor_m": [
+              -0.0341019066268908,
+              0.014083321713020505,
+              0.25219567690557454
+            ],
+            "bone": "claw_L_palm"
+          },
+          {
+            "claw": "L",
+            "jaw": "movable",
+            "source_xy": [
+              226,
+              236
+            ],
+            "source_radius_px": 8,
+            "status": "SOURCE_TOOTH_FIT",
+            "sample_xy": [
+              226,
+              236
+            ],
+            "gap_m": 0.0033520350377916203,
+            "protrusion_m": 0.0012067326136049833,
+            "anchor_m": [
+              -0.03921804372345927,
+              0.015429078397494859,
+              0.20655290102389082
+            ],
+            "bone": "claw_L_finger"
+          },
+          {
+            "claw": "L",
+            "jaw": "movable",
+            "source_xy": [
+              198,
+              250
+            ],
+            "source_radius_px": 10,
+            "status": "SOURCE_TOOTH_FIT",
+            "sample_xy": [
+              198,
+              250
+            ],
+            "gap_m": 0.012366750003820641,
+            "protrusion_m": 0.0030170648464163826,
+            "anchor_m": [
+              -0.0315964497512668,
+              0.014952411704354403,
+              0.21738339021615474
+            ],
+            "bone": "claw_L_finger"
+          },
+          {
+            "claw": "L",
+            "jaw": "movable",
+            "source_xy": [
+              155,
+              271
+            ],
+            "source_radius_px": 8,
+            "status": "SOURCE_TOOTH_FIT",
+            "sample_xy": [
+              155,
+              271
+            ],
+            "gap_m": 0.017501043496005342,
+            "protrusion_m": 0.0024136518771331063,
+            "anchor_m": [
+              -0.025420896493048906,
+              0.014157047594449372,
+              0.23401592718998865
+            ],
+            "bone": "claw_L_finger"
+          },
+          {
+            "claw": "L",
+            "jaw": "movable",
+            "source_xy": [
+              126,
+              286
+            ],
+            "source_radius_px": 5,
+            "status": "SOURCE_TOOTH_FIT",
+            "sample_xy": [
+              126,
+              286
+            ],
+            "gap_m": 0.014022662682858032,
+            "protrusion_m": 0.0015085324232081913,
+            "anchor_m": [
+              -0.025577167222714976,
+              0.013595687434399756,
+              0.2452332195676906
+            ],
+            "bone": "claw_L_finger"
+          },
+          {
+            "claw": "R",
+            "jaw": "fixed",
+            "source_xy": [
+              132,
+              461
+            ],
+            "source_radius_px": 3,
+            "status": "SOURCE_TOOTH_FIT",
+            "sample_xy": [
+              132,
+              461
+            ],
+            "gap_m": 0.015418958339015264,
+            "protrusion_m": 0.0009051194539249149,
+            "anchor_m": [
+              0.0449901179349873,
+              0.015145231275238546,
+              0.2429124004550626
+            ],
+            "bone": "claw_R_palm"
+          },
+          {
+            "claw": "R",
+            "jaw": "fixed",
+            "source_xy": [
+              147,
+              467
+            ],
+            "source_radius_px": 3,
+            "status": "SOURCE_TOOTH_FIT",
+            "sample_xy": [
+              147,
+              467
+            ],
+            "gap_m": 0.016040577904882357,
+            "protrusion_m": 0.0009051194539249149,
+            "anchor_m": [
+              0.04840595906520304,
+              0.015306327218250537,
+              0.23711035267349262
+            ],
+            "bone": "claw_R_palm"
+          },
+          {
+            "claw": "R",
+            "jaw": "fixed",
+            "source_xy": [
+              160,
+              472
+            ],
+            "source_radius_px": 4,
+            "status": "SOURCE_TOOTH_FIT",
+            "sample_xy": [
+              160,
+              472
+            ],
+            "gap_m": 0.016396632268981498,
+            "protrusion_m": 0.0012068259385665532,
+            "anchor_m": [
+              0.05127874436235534,
+              0.015398869980006934,
+              0.23208191126279865
+            ],
+            "bone": "claw_R_palm"
+          },
+          {
+            "claw": "R",
+            "jaw": "fixed",
+            "source_xy": [
+              171,
+              476
+            ],
+            "source_radius_px": 3,
+            "status": "SOURCE_TOOTH_FIT",
+            "sample_xy": [
+              171,
+              475
+            ],
+            "gap_m": 0.01452061143311336,
+            "protrusion_m": 0.0009051194539249149,
+            "anchor_m": [
+              0.05366246392117225,
+              0.015478965693272144,
+              0.22782707622298068
+            ],
+            "bone": "claw_R_palm"
+          },
+          {
+            "claw": "R",
+            "jaw": "fixed",
+            "source_xy": [
+              181,
+              480
+            ],
+            "source_radius_px": 3,
+            "status": "SOURCE_TOOTH_FIT",
+            "sample_xy": [
+              181,
+              480
+            ],
+            "gap_m": 0.012264286924846726,
+            "protrusion_m": 0.0009051194539249149,
+            "anchor_m": [
+              0.05520811025347029,
+              0.01557539929946461,
+              0.2239590443686007
+            ],
+            "bone": "claw_R_palm"
+          },
+          {
+            "claw": "R",
+            "jaw": "fixed",
+            "source_xy": [
+              197,
+              486
+            ],
+            "source_radius_px": 4,
+            "status": "SOURCE_TOOTH_FIT",
+            "sample_xy": [
+              197,
+              486
+            ],
+            "gap_m": 0.009031564345078714,
+            "protrusion_m": 0.0012068259385665532,
+            "anchor_m": [
+              0.05768114438514716,
+              0.015729693069372556,
+              0.21777019340159273
+            ],
+            "bone": "claw_R_palm"
+          },
+          {
+            "claw": "R",
+            "jaw": "fixed",
+            "source_xy": [
+              215,
+              491
+            ],
+            "source_radius_px": 3,
+            "status": "SOURCE_TOOTH_FIT",
+            "sample_xy": [
+              215,
+              491
+            ],
+            "gap_m": 0.005149144317559473,
+            "protrusion_m": 0.0009051194539249149,
+            "anchor_m": [
+              0.060382204574270945,
+              0.015902284808432636,
+              0.21080773606370878
+            ],
+            "bone": "claw_R_palm"
+          },
+          {
+            "claw": "R",
+            "jaw": "fixed",
+            "source_xy": [
+              219,
+              493
+            ],
+            "source_radius_px": 2,
+            "status": "SOURCE_TOOTH_FIT",
+            "sample_xy": [
+              220,
+              493
+            ],
+            "gap_m": 0.0033295689751085475,
+            "protrusion_m": 0.0006034129692832766,
+            "anchor_m": [
+              0.060915039288984875,
+              0.015939816825058493,
+              0.2092605233219568
+            ],
+            "bone": "claw_R_palm"
+          },
+          {
+            "claw": "R",
+            "jaw": "fixed",
+            "source_xy": [
+              231,
+              495
+            ],
+            "source_radius_px": 2,
+            "status": "HOLD_INSUFFICIENT_JAW_GAP",
+            "gap_m": -0.002888320953648278
+          },
+          {
+            "claw": "R",
+            "jaw": "movable",
+            "source_xy": [
+              111,
+              477
+            ],
+            "source_radius_px": 2,
+            "status": "SOURCE_TOOTH_FIT",
+            "sample_xy": [
+              111,
+              477
+            ],
+            "gap_m": 0.012326592080646785,
+            "protrusion_m": 0.0006034129692832766,
+            "anchor_m": [
+              0.05221650422443923,
+              0.01332538152689588,
+              0.25103526734926057
+            ],
+            "bone": "claw_R_finger"
+          },
+          {
+            "claw": "R",
+            "jaw": "movable",
+            "source_xy": [
+              123,
+              482
+            ],
+            "source_radius_px": 2,
+            "status": "SOURCE_TOOTH_FIT",
+            "sample_xy": [
+              123,
+              482
+            ],
+            "gap_m": 0.014093658514000205,
+            "protrusion_m": 0.0006034129692832766,
+            "anchor_m": [
+              0.05689797396704685,
+              0.013518921297048106,
+              0.2463936291240046
+            ],
+            "bone": "claw_R_finger"
+          },
+          {
+            "claw": "R",
+            "jaw": "movable",
+            "source_xy": [
+              137,
+              489
+            ],
+            "source_radius_px": 3,
+            "status": "SOURCE_TOOTH_FIT",
+            "sample_xy": [
+              137,
+              489
+            ],
+            "gap_m": 0.015766689932498405,
+            "protrusion_m": 0.0009051194539249149,
+            "anchor_m": [
+              0.06196281415373814,
+              0.013757005509130352,
+              0.2409783845278726
+            ],
+            "bone": "claw_R_finger"
+          },
+          {
+            "claw": "R",
+            "jaw": "movable",
+            "source_xy": [
+              147,
+              493
+            ],
+            "source_radius_px": 4,
+            "status": "SOURCE_TOOTH_FIT",
+            "sample_xy": [
+              147,
+              493
+            ],
+            "gap_m": 0.016040577904882357,
+            "protrusion_m": 0.0012068259385665532,
+            "anchor_m": [
+              0.0644465369700854,
+              0.013962176578625663,
+              0.23711035267349262
+            ],
+            "bone": "claw_R_finger"
+          },
+          {
+            "claw": "R",
+            "jaw": "movable",
+            "source_xy": [
+              166,
+              501
+            ],
+            "source_radius_px": 4,
+            "status": "SOURCE_TOOTH_FIT",
+            "sample_xy": [
+              166,
+              501
+            ],
+            "gap_m": 0.015933769173536595,
+            "protrusion_m": 0.0012068259385665532,
+            "anchor_m": [
+              0.06853841444226991,
+              0.014357490110239587,
+              0.22976109215017068
+            ],
+            "bone": "claw_R_finger"
+          },
+          {
+            "claw": "R",
+            "jaw": "movable",
+            "source_xy": [
+              179,
+              503
+            ],
+            "source_radius_px": 3,
+            "status": "SOURCE_TOOTH_FIT",
+            "sample_xy": [
+              179,
+              502
+            ],
+            "gap_m": 0.012715551826500054,
+            "protrusion_m": 0.0009051194539249149,
+            "anchor_m": [
+              0.06761453281351074,
+              0.014660552358344046,
+              0.2247326507394767
+            ],
+            "bone": "claw_R_finger"
+          },
+          {
+            "claw": "R",
+            "jaw": "movable",
+            "source_xy": [
+              192,
+              506
+            ],
+            "source_radius_px": 4,
+            "status": "SOURCE_TOOTH_FIT",
+            "sample_xy": [
+              192,
+              506
+            ],
+            "gap_m": 0.009918775366233742,
+            "protrusion_m": 0.0012068259385665532,
+            "anchor_m": [
+              0.06682709658523188,
+              0.014967555120203957,
+              0.21970420932878273
+            ],
+            "bone": "claw_R_finger"
+          },
+          {
+            "claw": "R",
+            "jaw": "movable",
+            "source_xy": [
+              200,
+              508
+            ],
+            "source_radius_px": 2,
+            "status": "SOURCE_TOOTH_FIT",
+            "sample_xy": [
+              202,
+              509
+            ],
+            "gap_m": 0.0084992377323857,
+            "protrusion_m": 0.0006034129692832766,
+            "anchor_m": [
+              0.06664407601722228,
+              0.015165188756666607,
+              0.21660978384527874
+            ],
+            "bone": "claw_R_finger"
+          },
+          {
+            "claw": "R",
+            "jaw": "movable",
+            "source_xy": [
+              211,
+              508
+            ],
+            "source_radius_px": 2,
+            "status": "SOURCE_TOOTH_FIT",
+            "sample_xy": [
+              211,
+              508
+            ],
+            "gap_m": 0.006547373485844679,
+            "protrusion_m": 0.0006034129692832766,
+            "anchor_m": [
+              0.0663924227362091,
+              0.015436935006802752,
+              0.21235494880546077
+            ],
+            "bone": "claw_R_finger"
+          },
+          {
+            "claw": "R",
+            "jaw": "movable",
+            "source_xy": [
+              222,
+              510
+            ],
+            "source_radius_px": 3,
+            "status": "SOURCE_TOOTH_FIT",
+            "sample_xy": [
+              222,
+              511
+            ],
+            "gap_m": 0.0019648874682703446,
+            "protrusion_m": 0.0007073594885773241,
+            "anchor_m": [
+              0.06327955279329067,
+              0.015735210596529253,
+              0.2081001137656428
+            ],
+            "bone": "claw_R_finger"
+          },
+          {
+            "claw": "R",
+            "jaw": "movable",
+            "source_xy": [
+              234,
+              510
+            ],
+            "source_radius_px": 2,
+            "status": "HOLD_NO_VISIBLE_WARM_TOOTH_PIXEL"
+          },
+          {
+            "claw": "R",
+            "jaw": "movable",
+            "source_xy": [
+              245,
+              509
+            ],
+            "source_radius_px": 2,
+            "status": "HOLD_INSUFFICIENT_JAW_GAP",
+            "gap_m": -0.01215851342071781
+          }
+        ],
+        "source_side_corroboration": "Side panel shows larger rounded crusher nodules and smaller cutter teeth; not used as exact repeated count.",
+        "individual_parts_watertight": true,
+        "clips": [
+          "Idle",
+          "Walk",
+          "Antenna_Scan",
+          "Claw_Display",
+          "Tail_Flex",
+          "Alert"
+        ],
+        "source_conflict": "Dorsal upper-side four walking roots; lower side five. Unmatched lower x637 omitted using four homologous root stations. Hidden depth and underside inferred.",
+        "visual_approval": false,
+        "native_render_verified": false,
+        "production_activation": false,
+        "status": "REVIEW_HOLD"
+      },
+      "native": {
+        "bones": 59,
+        "engine": "4.3-stable (official)",
+        "failures": 0,
+        "rows": [
+          {
+            "clip": "Walk",
+            "driven_bones": 8,
+            "max_step_m": 0.000534127349965274,
+            "min_motion_combined_m": 0.00929292943328619,
+            "pass": true,
+            "seam_distance_m": 0
+          },
+          {
+            "clip": "Antenna_Scan",
+            "driven_bones": 2,
+            "max_step_m": 0.000778633635491133,
+            "min_motion_combined_m": 0.0568852946162224,
+            "pass": true,
+            "seam_distance_m": 0
+          },
+          {
+            "clip": "Claw_Display",
+            "driven_bones": 2,
+            "max_step_m": 0.000497680681291968,
+            "min_motion_combined_m": 0.0188144892454147,
+            "pass": true,
+            "seam_distance_m": 0
+          },
+          {
+            "clip": "Tail_Flex",
+            "driven_bones": 2,
+            "max_step_m": 0.00395580474287271,
+            "min_motion_combined_m": 0.06204604357481,
+            "pass": true,
+            "seam_distance_m": 0
+          },
+          {
+            "clip": "Idle",
+            "driven_bones": 2,
+            "max_step_m": 0.00026402305229567,
+            "min_motion_combined_m": 0.0244724620133638,
+            "pass": true,
+            "seam_distance_m": 0
+          },
+          {
+            "clip": "Alert",
+            "driven_bones": 2,
+            "max_step_m": 0.000946555403061211,
+            "min_motion_combined_m": 0.0130253788083792,
+            "pass": true,
+            "seam_distance_m": 0
+          }
+        ]
+      },
+      "bytes": 1819956
+    },
+    "method": "Reject measured neutral-bright edge samples only; source nearest-neighbour mapping; tooth fit via exact generated triangle/longitudinal plane jaw intersection, physical gap bounded. Same 27 fit identities PC/mobile, crusher L9 and cutter R18; four observed candidates withheld. Cutter finger sign aligns to source jaw opening direction.",
+    "render": {
+      "engine": "Blender 4.3.2 Cycles CPU",
+      "same_camera_lighting": true,
+      "previous_dorsal": "54a23b3b9d29a65f5b1bdb4cc9524b6adbc4df3e085a8a2118e4b927b5d4dc06",
+      "previous_threequarter": "8399d65a7011aaa28b70f8ebe7717474d9fefbcee659b924a21203b751ab2ccc",
+      "detail_dorsal_sha256": "291a8b8574f07586443eafc64e4cd7e80c3700f8da317a4ca460601b2945e10a",
+      "detail_threequarter_sha256": "faa52ed67d6aa428f722e063ab04cdad5d394cf50d3a0ba71c03cb4fba8dbf4f",
+      "visual": "Actual matched camera renders show reduced light neutral tips/antenna and visible tooth nodules. Remaining pale striping, limited tooth shapes and source asymmetry prevent approval."
+    },
+    "limitations": [
+      "Neutral bright metric is a specific atlas contamination classifier, not full visual correctness.",
+      "Exact source landmarks manually annotated; no hidden teeth inferred; tooth depth and projection approximate. Clearance at generated rest cross-section not full animated collision proof.",
+      "Native motion probe passes; dummy cleanup null message remains, no native/game visual claim."
+    ]
+  }
+}

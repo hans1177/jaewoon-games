@@ -1,7 +1,7 @@
 -- 파일명: roblox-games/mare-essentia/tests/mockstate.luau
 -- 스모크 테스트 공용 상태: 에셋 라이브러리(등록된 에셋만 '있음')와 사용 기록
 local AssetIds = require("./AssetIds")
-local State = { used = {}, missing = {}, built = 0, peopleChildAddedConnections = 0 }
+local State = { used = {}, missing = {}, built = 0, peopleChildAddedConnections = 0, peopleDescendantAddedConnections = 0, townDescendantAddedConnections = 0 }
 local kinds = {}
 for key in AssetIds do
 	local k, n = key:match("^(%w+)/(.+)$")
@@ -46,6 +46,14 @@ State.library = setmetatable({}, { __index = function(_, k)
 				category.ChildAdded = { Connect = function(_, callback)
 					if type(callback) ~= "function" then error(kind .. ".ChildAdded requires a callback") end
 					if kind == "People" then State.peopleChildAddedConnections += 1 end
+					return { Disconnect = function() end }
+				end }
+			end
+			if kind == "Town" or kind == "People" then
+				category.DescendantAdded = { Connect = function(_, callback)
+					assert(type(callback) == "function", kind .. ".DescendantAdded requires a callback")
+					if kind == "People" then State.peopleDescendantAddedConnections += 1
+					else State.townDescendantAddedConnections += 1 end
 					return { Disconnect = function() end }
 				end }
 			end

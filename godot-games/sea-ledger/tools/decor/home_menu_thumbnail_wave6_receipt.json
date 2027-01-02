@@ -1,0 +1,360 @@
+{
+  "schema": "sea-ledger-home-decor-originals-v1",
+  "platform": "godot",
+  "canonical_route": "scripts/room_view.gd::art (assets/ui/decor/<id>.webp) called by _chip(..., art(d) if ok else null, ...) in menu",
+  "catalog": "data/homes.json::decor",
+  "source_origin": "generated_original",
+  "generator": "Built-in OpenAI ImageGen; independent original decorative inventory-thumbnail artwork.",
+  "source_archive_commit": "ed6fddef744db35f2e1ba147f386ac0c27429352",
+  "source_archive_runtime_import": false,
+  "source_format": "PNG RGBA 1254x1254 exact original",
+  "runtime_format": "512x512 RGBA lossless WebP, centered fit without aspect distortion",
+  "runtime_placements_unchanged": true,
+  "world_trinket_and_ceiling_procedural_unchanged": true,
+  "quest_conditions_unchanged": true,
+  "chronology_availability_changed": false,
+  "fallback_unchanged": true,
+  "geometry_produced": false,
+  "native_render_verified": false,
+  "production_activation": false,
+  "visual_approval": false,
+  "music_audio_notation_lyrics_generated": false,
+  "records": [
+    {
+      "id": "seed_cabinet",
+      "catalog_need": {
+        "count": 12,
+        "field": "Botany"
+      },
+      "spot": "shelf",
+      "subject": "Creative representative object thumbnail for existing decor; no exact historical artifact asserted.",
+      "source_path": "tools/decor/references/seed_cabinet_reference.png",
+      "source_sha256": "6d9711a937a7d52ff36eabfc8fd9995b1b7a9859deec40059387cc8c21cbc17f",
+      "source_git_blob": "f670842674dea4c1730215f56072f503a9f3338b",
+      "source_bytes": 2418269,
+      "output_path": "assets/ui/decor/seed_cabinet.webp",
+      "output_sha256": "335d1599cb00f450b6d532243efffeca55f02995ef000f95b6127c777994577c",
+      "output_git_blob": "f4016b8340dad8ec6a57e7b92a2fe218f3b07fbe",
+      "output_bytes": 190776,
+      "source_alpha_bbox": [
+        0,
+        0,
+        1253,
+        1254
+      ],
+      "output_alpha_bbox": [
+        44,
+        44,
+        466,
+        464
+      ],
+      "art_review": "VISUALLY_INSPECTED_SOURCE_ONLY",
+      "status": "DIRECT2D_MENU_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "herb_bundles",
+      "catalog_need": {
+        "count": 3,
+        "field": "Medicine"
+      },
+      "spot": "ceiling",
+      "subject": "Creative representative object thumbnail for existing decor; no exact historical artifact asserted.",
+      "source_path": "tools/decor/references/herb_bundles_reference.png",
+      "source_sha256": "be956d57283acdc7983548e28fea6192f38d739011ab0fa0dc30781c338a8830",
+      "source_git_blob": "5e2239e8c8dfdf67f579d46d257519ce8aecaa5a",
+      "source_bytes": 2339922,
+      "output_path": "assets/ui/decor/herb_bundles.webp",
+      "output_sha256": "7be6fa31ae8a9cca322a100a91a526539b4d7eb6b6f7c4018b157b27f27ef9c3",
+      "output_git_blob": "8094a05f1c26a94634ce02fa813d656a82254753",
+      "output_bytes": 211654,
+      "source_alpha_bbox": [
+        0,
+        7,
+        1240,
+        1254
+      ],
+      "output_alpha_bbox": [
+        45,
+        51,
+        467,
+        464
+      ],
+      "art_review": "VISUALLY_INSPECTED_SOURCE_ONLY",
+      "status": "DIRECT2D_MENU_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "mineral_shelf",
+      "catalog_need": {
+        "count": 5,
+        "field": "Mineral"
+      },
+      "spot": "shelf",
+      "subject": "Creative representative object thumbnail for existing decor; no exact historical artifact asserted.",
+      "source_path": "tools/decor/references/mineral_shelf_reference.png",
+      "source_sha256": "d6d5fa97f2c7d176fb1943878696fbfb337c0fa0ac8dc58dccd8587542aa14f0",
+      "source_git_blob": "5b41b22369b76e59f75ea039762d9a40cd755617",
+      "source_bytes": 2010000,
+      "output_path": "assets/ui/decor/mineral_shelf.webp",
+      "output_sha256": "df8cb2c76f360a020c58c1d58b0a2f5b333d88c28788f700600b904482e6f0c1",
+      "output_git_blob": "8eb6db48ffa75a74094444bce642dde69686360e",
+      "output_bytes": 175462,
+      "source_alpha_bbox": [
+        49,
+        9,
+        1236,
+        1254
+      ],
+      "output_alpha_bbox": [
+        54,
+        49,
+        452,
+        449
+      ],
+      "art_review": "VISUALLY_INSPECTED_SOURCE_ONLY",
+      "status": "DIRECT2D_MENU_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "glowing_gem",
+      "catalog_need": {
+        "card": "min_ruby"
+      },
+      "spot": "shelf",
+      "subject": "Creative representative object thumbnail for existing decor; no exact historical artifact asserted.",
+      "source_path": "tools/decor/references/glowing_gem_reference.png",
+      "source_sha256": "5a911b67e452a70f26aa148bf562c530037be3bfe1dd679cd06c456422a05ddb",
+      "source_git_blob": "27fd26edbc5f83975820466dab232b1059dc225f",
+      "source_bytes": 908783,
+      "output_path": "assets/ui/decor/glowing_gem.webp",
+      "output_sha256": "7552e981e1254a86047597b236b8bfca72daa780995ad6ae86c62971d407a59e",
+      "output_git_blob": "10fe67fb1ff2bd7af14071b713c484e444c73e2f",
+      "output_bytes": 86398,
+      "source_alpha_bbox": [
+        0,
+        23,
+        1240,
+        1254
+      ],
+      "output_alpha_bbox": [
+        57,
+        56,
+        458,
+        459
+      ],
+      "art_review": "VISUALLY_INSPECTED_SOURCE_ONLY",
+      "status": "DIRECT2D_MENU_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "relic_stand",
+      "catalog_need": {
+        "count": 5,
+        "field": "Relic"
+      },
+      "spot": "shelf",
+      "subject": "Creative representative object thumbnail for existing decor; no exact historical artifact asserted.",
+      "source_path": "tools/decor/references/relic_stand_reference.png",
+      "source_sha256": "d0118b120d4beee047631c0613cdb4ff9ae488c4b0524c1fc0824b031c621593",
+      "source_git_blob": "a1748b35fa311c02cf47bd68ca92289dd238f3ea",
+      "source_bytes": 1739199,
+      "output_path": "assets/ui/decor/relic_stand.webp",
+      "output_sha256": "b98e898c93618a73dd83aa8515af7e84fb4be150a53338a5293cb7f46106d218",
+      "output_git_blob": "257c420191805eec6bbf207e2aef96b1325c6126",
+      "output_bytes": 147098,
+      "source_alpha_bbox": [
+        0,
+        32,
+        1236,
+        1254
+      ],
+      "output_alpha_bbox": [
+        44,
+        54,
+        451,
+        454
+      ],
+      "art_review": "VISUALLY_INSPECTED_SOURCE_ONLY",
+      "status": "DIRECT2D_MENU_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "star_globe",
+      "catalog_need": {
+        "count": 4,
+        "field": "Astronomy"
+      },
+      "spot": "table",
+      "subject": "Creative representative object thumbnail for existing decor; no exact historical artifact asserted.",
+      "source_path": "tools/decor/references/star_globe_reference.png",
+      "source_sha256": "56eeb4aad31ea4444d02817e6e083ec954ba7afef82de5c01c66c700f3060465",
+      "source_git_blob": "caa6e26cd68ba6a89a39baed9006fea957a43be9",
+      "source_bytes": 1434958,
+      "output_path": "assets/ui/decor/star_globe.webp",
+      "output_sha256": "57a62f7fe47bef9c9802c2f8931db107e24d10c131ce432d58c96c74c833759c",
+      "output_git_blob": "00ea327d4f6d4fbe1b7837809d6466ead4db61b5",
+      "output_bytes": 133582,
+      "source_alpha_bbox": [
+        25,
+        0,
+        1232,
+        1254
+      ],
+      "output_alpha_bbox": [
+        52,
+        44,
+        437,
+        468
+      ],
+      "art_review": "VISUALLY_INSPECTED_SOURCE_ONLY",
+      "status": "DIRECT2D_MENU_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "lost_land_globe",
+      "catalog_need": {
+        "count": 3,
+        "field": "Lost"
+      },
+      "spot": "table",
+      "subject": "Creative representative object thumbnail for existing decor; no exact historical artifact asserted.",
+      "source_path": "tools/decor/references/lost_land_globe_reference.png",
+      "source_sha256": "5a12f8fdc76bb35315ead8c49ada0292e54034e847f4dba9bb73101ba03a7fda",
+      "source_git_blob": "b6d9904061586b7a8e5e65ad33e5f62216f43596",
+      "source_bytes": 1681287,
+      "output_path": "assets/ui/decor/lost_land_globe.webp",
+      "output_sha256": "3860827b9de9a6a5b8443e5df2cf0ce64be6635dfbd8d9f230e212b584122d5f",
+      "output_git_blob": "e8d48fb8c6cd844474286003b9fcabdaba4e16c8",
+      "output_bytes": 145170,
+      "source_alpha_bbox": [
+        0,
+        0,
+        1240,
+        1254
+      ],
+      "output_alpha_bbox": [
+        79,
+        44,
+        441,
+        468
+      ],
+      "art_review": "VISUALLY_INSPECTED_SOURCE_ONLY",
+      "status": "DIRECT2D_MENU_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "gp_trophy_art",
+      "catalog_need": {
+        "quest": "gp_art_noble_3"
+      },
+      "spot": "table",
+      "subject": "Creative representative object thumbnail for existing decor; no exact historical artifact asserted.",
+      "source_path": "tools/decor/references/gp_trophy_art_reference.png",
+      "source_sha256": "059db568d3273aaa8afa2889447a12b4aa3df52a94d49ff7fe52b5aef2104853",
+      "source_git_blob": "82c88474ebf6397ab6b0b7346a0bf12cd842758e",
+      "source_bytes": 1639899,
+      "output_path": "assets/ui/decor/gp_trophy_art.webp",
+      "output_sha256": "d58417a3500ac30c9f434e625e6690631953cc5b3d1913978a128ebdf6228b3d",
+      "output_git_blob": "de456c235c1b9f080eadc045bf84d3df909b38f1",
+      "output_bytes": 152486,
+      "source_alpha_bbox": [
+        0,
+        33,
+        1232,
+        1224
+      ],
+      "output_alpha_bbox": [
+        44,
+        54,
+        443,
+        461
+      ],
+      "art_review": "VISUALLY_INSPECTED_SOURCE_ONLY",
+      "status": "DIRECT2D_MENU_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "gp_trophy_music",
+      "catalog_need": {
+        "quest": "gp_music_noble_3"
+      },
+      "spot": "table",
+      "subject": "Silent lyre ornament on trophy; no musical notation, lyrics, audio, or music.",
+      "source_path": "tools/decor/references/gp_trophy_music_reference.png",
+      "source_sha256": "e092ae02f8aa5865ffb47c3062bcb51e5773b31c318becc2632079b12510d3ff",
+      "source_git_blob": "5bb343d6e31b20e102a4de04216597f8bbf89108",
+      "source_bytes": 1519869,
+      "output_path": "assets/ui/decor/gp_trophy_music.webp",
+      "output_sha256": "c7e10a59984bb7eeda0b9ea593ac34f08e2516ebf964f39095c2162bf5d72249",
+      "output_git_blob": "71ce6698943b94919a615c8a85055e310560ee49",
+      "output_bytes": 140906,
+      "source_alpha_bbox": [
+        0,
+        23,
+        1240,
+        1254
+      ],
+      "output_alpha_bbox": [
+        44,
+        48,
+        466,
+        460
+      ],
+      "art_review": "VISUALLY_INSPECTED_SOURCE_ONLY",
+      "status": "DIRECT2D_MENU_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "gp_trophy_letters",
+      "catalog_need": {
+        "quest": "gp_letters_noble_3"
+      },
+      "spot": "table",
+      "subject": "Creative representative object thumbnail for existing decor; no exact historical artifact asserted.",
+      "source_path": "tools/decor/references/gp_trophy_letters_reference.png",
+      "source_sha256": "772e021477006a45800903a4cd151c7985d3fbbdffe8b4c49d18d8744a1df8b9",
+      "source_git_blob": "f5cba7652d1fb4e592ba70a7b7f3a1a34051cb0f",
+      "source_bytes": 1635107,
+      "output_path": "assets/ui/decor/gp_trophy_letters.webp",
+      "output_sha256": "f7c993bf5ae945e6ba2d6eb76c8c9ab481c650614625b9f0df2cce4525bfd028",
+      "output_git_blob": "e6e9f331ddbc8e0f0d8b3d2b105edc81693da500",
+      "output_bytes": 154062,
+      "source_alpha_bbox": [
+        0,
+        21,
+        1235,
+        1240
+      ],
+      "output_alpha_bbox": [
+        61,
+        49,
+        465,
+        465
+      ],
+      "art_review": "VISUALLY_INSPECTED_SOURCE_ONLY",
+      "status": "DIRECT2D_MENU_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "gp_trophy_thought",
+      "catalog_need": {
+        "quest": "gp_thought_noble_3"
+      },
+      "spot": "table",
+      "subject": "Creative representative object thumbnail for existing decor; no exact historical artifact asserted.",
+      "source_path": "tools/decor/references/gp_trophy_thought_reference.png",
+      "source_sha256": "949c4f6f8b14cbce99241bcb719aed4a671237307a00425ebdeb5d04d9c8f37a",
+      "source_git_blob": "51e6b47c0cdc1f365a8e0e4e8c670780399b086a",
+      "source_bytes": 1425820,
+      "output_path": "assets/ui/decor/gp_trophy_thought.webp",
+      "output_sha256": "df04f3c2350882ce69a773eb4bf6c0df5c8e070ad226348d73908ff021343647",
+      "output_git_blob": "05898d5bd113a773f6b079d99a7f8b31da037879",
+      "output_bytes": 131318,
+      "source_alpha_bbox": [
+        0,
+        21,
+        1240,
+        1230
+      ],
+      "output_alpha_bbox": [
+        44,
+        59,
+        448,
+        462
+      ],
+      "art_review": "VISUALLY_INSPECTED_SOURCE_ONLY",
+      "status": "DIRECT2D_MENU_PENDING_MERGE_AND_NATIVE_RENDER"
+    }
+  ]
+}

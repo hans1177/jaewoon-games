@@ -1,0 +1,22 @@
+{
+  "visual_approval": false,
+  "game_registration": false,
+  "prior_helmet_outputs_byte_exact": {
+    "pc.xatlas.glb": true,
+    "mobile.xatlas.glb": true,
+    "pc.meshopt.glb": true,
+    "mobile.meshopt.glb": true
+  },
+  "source_sha256": "4c239446c0ac78c0559ec06b209ec760ad6cea5746263ec3b04e7ce3acdcd4fd",
+  "profile_sha256": "217c60ebb5eb47219f557d75eff5bd8c460ef5d744630adf635a20781b78a3ef",
+  "actual_render_input_sha256": "9f5a01fc3ee578053155f62b85e73e1559fcb6efc2e5b1e62db5c34f0574f105",
+  "render_sha256": {
+    "front.png": "1054812a2ead1ad4ad4479bc38fe2740ad4194973a0f9e07dde4450029400dc6",
+    "threequarter.png": "277f340172ea97b16d6a71d6137f42806cd73982fa6fbac57b186f6cb0981eca",
+    "side.png": "317624276a9539e8b375f8fa92c1e57c8ab58bd7e87af318d59852cf0f3f67d4",
+    "rear.png": "65847da12af99a6c0653f10ccd28bbbdef17a163ed41ed2af23eb438c4157735"
+  },
+  "render_method": "Actual imported pc.meshopt.glb, Blender Cycles 48 samples 560x560 orthographic, same studio settings shifted to shoulder location; standalone single shoulder, no body/fit proof.",
+  "native": "Godot 4.3 actual four exports imported; each mesh1 skeleton1 skin1 rigid upper_arm.L joint1, PC3832 mobile1528 tris textured",
+  "visual_observation": "Source-calibrated curved upper plate and separately closed lower lame, clear outer edge/rivet pigment; side fit and lower-lame seating onto body unproven, some jagged source color boundaries and broad shape simplification. HOLD."
+}

@@ -1,0 +1,63 @@
+{
+  "status": "HOLD_SOURCE_DETAIL_REQUIRED",
+  "source_sha256": "a664ea43d382de96130c06fcef975fcd5dd842d87d8a211c19726c1d486f45f6",
+  "cc0_base_commit": "a8bc2d54ff0ac92e78ff71431b1023eda42bf482",
+  "canonical_maker_commit": "df7b56b4341444a5382007e651e55e64ea2745f8",
+  "v11": {
+    "glb_sha256": "6cac2c5df2bb0120bc2ebf458adee5428a2a7949db043e63a981f8bf5b8435b5",
+    "triangles": 7763,
+    "bytes": 2379948,
+    "mesh_count": 1,
+    "cpu_raster_sha256": "9542dd83a03582a3c9679e376265972e84da96089fa585dc2e8be7d2812668eb",
+    "native_receipt_sha256": "5bc40ec4ff33089713b582f1d498a55d50143ce5fb6bd33ebbf3a37dc4807700",
+    "native_godot": "4.3",
+    "pose_samples": 680,
+    "max_pose_delta": 0,
+    "clips": 5,
+    "joints": 17,
+    "description": "Source-sensitive knee trouser seam, boot cuff and ridged sword seam correction."
+  },
+  "v12": {
+    "glb_sha256": "b564a3d6e5bcffa8a15db3b599cdb7e31d945be9fefad2bfbe6a746656a3ae66",
+    "triangles": 9903,
+    "bytes": 2583012,
+    "native_receipt_sha256": "c293d0211f79a3dd3ea3ca7b663a2313bf3c1e15d623d9127c4509bad74583c9",
+    "pose_samples": 680,
+    "max_pose_delta": 0,
+    "source_face_mask_pixels": 5694,
+    "source_face_crop": [
+      92,
+      106
+    ],
+    "source_back_head_crop": [
+      94,
+      106
+    ],
+    "source_hand_crop_dimensions": [
+      [
+        67,
+        98
+      ],
+      [
+        68,
+        98
+      ],
+      [
+        66,
+        98
+      ],
+      [
+        68,
+        98
+      ]
+    ],
+    "face_raster_sha256": "6ee5876d6e006965f8108706522c578f9191d8d7eb168c4f96ef5e69aed1630f",
+    "grip_raster_sha256": "6cb2e4adbc4f268639009ef9fcafc727160d83f5dacdc5fedac80c08bf4ca526",
+    "game_raster_sha256": "36aaec901730b3af79beb5db1d67c0db837213b9be5587e6b28ce4b64f5dd7a7",
+    "visual_status": "REJECTED: little actual detail improvement; gray ear seam regression. 2x chart allocation does not increase original pixel support."
+  },
+  "archive_limit": "Actual exact source scripts, raw receipts and images were generated and hashed, but executor workspace was lost during transfer; raw files not present in this commit. This is a historical summary of observed evidence, not a reconstructed exact artifact.",
+  "visual_approval": false,
+  "game_registration": false,
+  "production_activation": false
+}

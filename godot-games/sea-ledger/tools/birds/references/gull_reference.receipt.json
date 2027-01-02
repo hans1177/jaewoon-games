@@ -1,0 +1,75 @@
+{
+  "schema": "sea-ledger-bird-reference-intake-v1",
+  "platform": "godot",
+  "species": "gull",
+  "reference": "gull_reference.png",
+  "reference_sha256": "e3f3645e840da14ed61976ee841c0add996e38e19ee512b14275779021bbc5aa",
+  "reference_git_blob": "174dc133a79d07d0d11ccd0e0f2adb8f30d123c0",
+  "bytes": 1108439,
+  "image": {
+    "format": "PNG",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "built-in OpenAI ImageGen",
+    "evidence": "Actual owner-requested missing knowledge bird reference, exact raw PNG retained; no model/version/seed asserted."
+  },
+  "layout": {
+    "kind": "avian_side_front_dorsal",
+    "status": "SOURCE_NATIVE_LAYOUT_MEASURED_NOT_ACCEPTED_BY_BAKER",
+    "coordinates": "Native source pixels xyxy right/bottom exclusive; diagnostic foreground components, not approved crop windows.",
+    "foreground_method": "Median opaque four-pixel border RGB [199,199,199]; border max delta 6; max channel difference >12; binary closing3; components >1.5% source pixels. Lower threshold 12 for white plumage, no false border component.",
+    "panels": [
+      {
+        "view": "side_left_facing",
+        "bbox": [
+          50,
+          145,
+          885,
+          869
+        ],
+        "foreground_pixels": 188040
+      },
+      {
+        "view": "front",
+        "bbox": [
+          1075,
+          55,
+          1301,
+          498
+        ],
+        "foreground_pixels": 44817
+      },
+      {
+        "view": "dorsal_overhead_spread",
+        "bbox": [
+          825,
+          577,
+          1516,
+          937
+        ],
+        "foreground_pixels": 79572
+      }
+    ],
+    "limit": "Three separated measured components; bounding rectangles can overlap without actual masks overlapping. No fixed crop, view-scale alignment, hidden anatomy, actual rigging or visual proof."
+  },
+  "canonical_mapping": {
+    "canonical_card_key": "zoo_gull",
+    "label_ko": "갈매기",
+    "creative_reference": "Broad canonical gull category; a representative herring-gull-like adult only, not an assertion of exact biological species or region.",
+    "scope": "Existing zoology knowledge subject only; no hunting species, live runtime placement or new game content."
+  },
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "visual_observation": "White head/body, gray wings, dark tips/white mirrors, pink feet and yellow red-spotted bill. Right wingtip margin 20px; dorsal and side not precisely pose registered.",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}

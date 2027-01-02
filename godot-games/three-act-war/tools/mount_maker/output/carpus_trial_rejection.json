@@ -1,0 +1,196 @@
+{
+  "status": "REJECTED_NOT_APPLIED",
+  "reason": "Both candidates improved run severe compression and mean area strain but increased walk severe compression and stretch counts; retained exact V5 skin/weights.",
+  "trials": {
+    "narrow_full": {
+      "old_blob": "21798accefc5833b1b3c47aac30570b382b3ef68",
+      "new_blob": "aed4009bbf566051c4ca68e58dcfe7b6a39c8639",
+      "measurement": {
+        "l": {
+          "actual_knee_radius_m": 0.060499937011560014,
+          "gradient_half_width_m": 0.029039969765548804,
+          "ring_vertices": 51,
+          "edited_vertices": 306
+        },
+        "r": {
+          "actual_knee_radius_m": 0.06566701112047925,
+          "gradient_half_width_m": 0.03152016533783004,
+          "ring_vertices": 37,
+          "edited_vertices": 215
+        }
+      },
+      "old": {
+        "idle": {
+          "samples": 181,
+          "faces": 648,
+          "area_ratio_p05": 0.9665847997135001,
+          "area_ratio_min": 0.5800862507892748,
+          "compressed_area_below_0p25": 0,
+          "stretched_area_above_2": 0,
+          "edge_ratio_p05": 0.9762492165153059,
+          "edge_ratio_p95": 1.024484710613702,
+          "edge_ratio_max": 1.3670706868011229,
+          "mean_abs_log_area_ratio": 0.01570235725628496
+        },
+        "walk": {
+          "samples": 63,
+          "faces": 648,
+          "area_ratio_p05": 0.736937560095302,
+          "area_ratio_min": 0.010486242643555441,
+          "compressed_area_below_0p25": 49,
+          "stretched_area_above_2": 496,
+          "edge_ratio_p05": 0.832347530626742,
+          "edge_ratio_p95": 1.2433247050491756,
+          "edge_ratio_max": 6.1705754085175455,
+          "mean_abs_log_area_ratio": 0.1043662777791874
+        },
+        "run": {
+          "samples": 27,
+          "faces": 648,
+          "area_ratio_p05": 0.497998850723418,
+          "area_ratio_min": 0.039292310297188854,
+          "compressed_area_below_0p25": 241,
+          "stretched_area_above_2": 305,
+          "edge_ratio_p05": 0.6856737389982466,
+          "edge_ratio_p95": 1.3443868253338926,
+          "edge_ratio_max": 6.673071098714487,
+          "mean_abs_log_area_ratio": 0.19392779459920545
+        }
+      },
+      "new": {
+        "idle": {
+          "samples": 181,
+          "faces": 648,
+          "area_ratio_p05": 0.9563608594465913,
+          "area_ratio_min": 0.4993742554866495,
+          "compressed_area_below_0p25": 0,
+          "stretched_area_above_2": 0,
+          "edge_ratio_p05": 0.9691777431613577,
+          "edge_ratio_p95": 1.0338058404228512,
+          "edge_ratio_max": 1.4184613312018526,
+          "mean_abs_log_area_ratio": 0.017526719232562004
+        },
+        "walk": {
+          "samples": 63,
+          "faces": 648,
+          "area_ratio_p05": 0.811192625640451,
+          "area_ratio_min": 0.032001429218522545,
+          "compressed_area_below_0p25": 101,
+          "stretched_area_above_2": 634,
+          "edge_ratio_p05": 0.8964563983362881,
+          "edge_ratio_p95": 1.2606645407508612,
+          "edge_ratio_max": 6.725541538790203,
+          "mean_abs_log_area_ratio": 0.09311273553367481
+        },
+        "run": {
+          "samples": 27,
+          "faces": 648,
+          "area_ratio_p05": 0.7517683771888785,
+          "area_ratio_min": 0.02863169196818592,
+          "compressed_area_below_0p25": 65,
+          "stretched_area_above_2": 507,
+          "edge_ratio_p05": 0.856328865638189,
+          "edge_ratio_p95": 1.3842885553021151,
+          "edge_ratio_max": 7.317822446104815,
+          "mean_abs_log_area_ratio": 0.13438242950078189
+        }
+      },
+      "note": "Strain ratios on real skinned triangles around edited vertices; local deformation proxy, not volume or full collision proof."
+    },
+    "moderate": {
+      "old_blob": "21798accefc5833b1b3c47aac30570b382b3ef68",
+      "new_blob": "5aa63892952f9defdac29a12d83d7c26d8b559c3",
+      "measurement": {
+        "l": {
+          "actual_knee_radius_m": 0.060499937011560014,
+          "gradient_half_width_m": 0.05142494645982601,
+          "ring_vertices": 51,
+          "edited_vertices": 306
+        },
+        "r": {
+          "actual_knee_radius_m": 0.06566701112047925,
+          "gradient_half_width_m": 0.05581695945240736,
+          "ring_vertices": 37,
+          "edited_vertices": 215
+        }
+      },
+      "old": {
+        "idle": {
+          "samples": 181,
+          "faces": 648,
+          "area_ratio_p05": 0.9665847997135001,
+          "area_ratio_min": 0.5800862507892748,
+          "compressed_area_below_0p25": 0,
+          "stretched_area_above_2": 0,
+          "edge_ratio_p05": 0.9762492165153059,
+          "edge_ratio_p95": 1.024484710613702,
+          "edge_ratio_max": 1.3670706868011229,
+          "mean_abs_log_area_ratio": 0.01570235725628496
+        },
+        "walk": {
+          "samples": 63,
+          "faces": 648,
+          "area_ratio_p05": 0.736937560095302,
+          "area_ratio_min": 0.010486242643555441,
+          "compressed_area_below_0p25": 49,
+          "stretched_area_above_2": 496,
+          "edge_ratio_p05": 0.832347530626742,
+          "edge_ratio_p95": 1.2433247050491756,
+          "edge_ratio_max": 6.1705754085175455,
+          "mean_abs_log_area_ratio": 0.1043662777791874
+        },
+        "run": {
+          "samples": 27,
+          "faces": 648,
+          "area_ratio_p05": 0.497998850723418,
+          "area_ratio_min": 0.039292310297188854,
+          "compressed_area_below_0p25": 241,
+          "stretched_area_above_2": 305,
+          "edge_ratio_p05": 0.6856737389982466,
+          "edge_ratio_p95": 1.3443868253338926,
+          "edge_ratio_max": 6.673071098714487,
+          "mean_abs_log_area_ratio": 0.19392779459920545
+        }
+      },
+      "new": {
+        "idle": {
+          "samples": 181,
+          "faces": 648,
+          "area_ratio_p05": 0.9616442270421031,
+          "area_ratio_min": 0.5275795641674985,
+          "compressed_area_below_0p25": 0,
+          "stretched_area_above_2": 0,
+          "edge_ratio_p05": 0.9728133179832887,
+          "edge_ratio_p95": 1.0292784843221483,
+          "edge_ratio_max": 1.4003769807674311,
+          "mean_abs_log_area_ratio": 0.01646550378035878
+        },
+        "walk": {
+          "samples": 63,
+          "faces": 648,
+          "area_ratio_p05": 0.7837466912474463,
+          "area_ratio_min": 0.03677443811809906,
+          "compressed_area_below_0p25": 114,
+          "stretched_area_above_2": 528,
+          "edge_ratio_p05": 0.8781219790308916,
+          "edge_ratio_p95": 1.2200925938890514,
+          "edge_ratio_max": 6.531220512106465,
+          "mean_abs_log_area_ratio": 0.09612598959687453
+        },
+        "run": {
+          "samples": 27,
+          "faces": 648,
+          "area_ratio_p05": 0.6685727469270386,
+          "area_ratio_min": 0.013398459613308477,
+          "compressed_area_below_0p25": 112,
+          "stretched_area_above_2": 356,
+          "edge_ratio_p05": 0.8205113855935514,
+          "edge_ratio_p95": 1.3057771626781034,
+          "edge_ratio_max": 7.092077057871914,
+          "mean_abs_log_area_ratio": 0.14895095367113542
+        }
+      },
+      "note": "Strain ratios on real skinned triangles around edited vertices; local deformation proxy, not volume or full collision proof."
+    }
+  }
+}

@@ -1,0 +1,219 @@
+{
+  "schema": "sea-ledger-camelid-source-observation-v1",
+  "species": "camel",
+  "source_sha256": "f3cf2d8905f49687cb131907b771d1c53953d34e3d28cab54921ed12d7d5aab5",
+  "source_git_blob": "7353faa6ee605ac3daa987bcb0281ee944df6517",
+  "source_receipt_git_blob": "64902b1ea45652b77cb4651c9db0fad5694e1d3e",
+  "source_layout": "Exact independent 1536x1024 side/front/rear; occupied crop avoids blank-margin leg threshold. Three observed distinct side limb tracks, far fore inferred from separate frontal paired feet. No old Roblox asset.",
+  "status": "HOLD_BODY_OPEN",
+  "automatic_dispatch": false,
+  "source_only": true,
+  "source_semantics_verified": false,
+  "geometry_produced": true,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false,
+  "actual": {
+    "candidate_sha256": "d25cd9457d2b7225694535ee897369928e2b124ff3d2c0b78c0d2c2fb8fae758",
+    "bytes": 1248896,
+    "triangles": 11694,
+    "joints": 39,
+    "clips": [
+      "idle",
+      "walk",
+      "trot",
+      "run",
+      "graze",
+      "die"
+    ],
+    "source_skin_sha256": "e425cd8b38a58d6a7e2587f8f65f203b5f96879a7f26618b37c7fa3de98e39be",
+    "raw_glb_sha256": "f21ec359c2ca021d64bcc8ec1ee5f0d8b1356c2f27e3edd25ca659d74a980de6",
+    "topology": {
+      "body": {
+        "triangles": 9998,
+        "boundary": 6,
+        "nonmanifold": 0
+      },
+      "ears": {
+        "triangles": 256,
+        "boundary": 48
+      },
+      "mouth": {
+        "triangles": 480,
+        "boundary": 64
+      },
+      "eyes": {
+        "triangles": 960,
+        "boundary": 0
+      },
+      "total_boundary": 118,
+      "nonmanifold": 0,
+      "degenerate": 0,
+      "invalid_normals": 0,
+      "closed_body": false
+    },
+    "body_repair_status": "HOLD_UNREPAIRED_BODY",
+    "body_repair_reason": "body boundary exceeds 0.5mm numeric repair limit",
+    "body_boundary_loops": [
+      {
+        "vertex_indices": [
+          4886,
+          4888,
+          4951
+        ],
+        "center_m": [
+          0.32579228,
+          0.98605251,
+          -0.45062804
+        ],
+        "span_m": 0.00018587726
+      },
+      {
+        "vertex_indices": [
+          4786,
+          4887,
+          4891
+        ],
+        "center_m": [
+          0.31324092,
+          0.99071503,
+          -0.43188396
+        ],
+        "span_m": 0.023375573
+      }
+    ],
+    "scope": "Open hind body/hip area; not a distal pad or antler seam. Do not enlarge existing numeric repair cap. Needs future actual body remesh/closed topology proof."
+  },
+  "original_measurements": {
+    "side_bbox": [
+      37,
+      96,
+      1044,
+      940
+    ],
+    "front_bbox": [
+      133,
+      20,
+      287,
+      472
+    ],
+    "rear_bbox": [
+      130,
+      11,
+      295,
+      506
+    ],
+    "side_tracks": [
+      167,
+      138,
+      138
+    ],
+    "side_floor_normalized": [
+      445,
+      436,
+      442
+    ],
+    "shoulder_m": 1.75,
+    "body_side_iou_observed": 0.968363338445056,
+    "head_side_iou_observed": 0.9391947411668036,
+    "pad_width_m": 0.20369070926984625,
+    "pad_length_m": 0.19911504424778761,
+    "pad_height_m": 0.07964601769911504,
+    "source_front_rear_pad_width_m": [
+      0.2082073772417574,
+      0.19917404129793512
+    ],
+    "inferred_hidden_depth": true
+  },
+  "actual_mesh_pads": {
+    "method": "Ray intersection with exact final GLB body triangle mesh at nine distal sections per foot. Four distinct crossings and >2mm central gap in each section.",
+    "passed_sections": 36,
+    "total_sections": 36,
+    "fpaw_l": [
+      0.11476,
+      0.19711,
+      0.22513,
+      0.30253
+    ],
+    "fpaw_r": [
+      -0.29158,
+      -0.2103,
+      -0.18277,
+      -0.10097
+    ],
+    "hpaw_l": [
+      0.13385,
+      0.21856,
+      0.24381,
+      0.32276
+    ],
+    "hpaw_r": [
+      -0.31061,
+      -0.23338,
+      -0.20254,
+      -0.12525
+    ],
+    "no_pad_replacement_existing_asset": true
+  },
+  "bounded_attempts": [
+    {
+      "body_target": 9000,
+      "triangles": 10694,
+      "body_boundary": 6,
+      "body_nonmanifold": 1,
+      "candidate_sha256": "763d146ba762e10a664063e84cd760299072471e4bdc9a3679d6254387825e77",
+      "result": "HOLD"
+    },
+    {
+      "body_target": 10000,
+      "triangles": 11694,
+      "body_boundary": 6,
+      "body_nonmanifold": 0,
+      "candidate_sha256": "d25cd9457d2b7225694535ee897369928e2b124ff3d2c0b78c0d2c2fb8fae758",
+      "result": "HOLD"
+    }
+  ],
+  "retry_same_identity": false,
+  "local_motion": {
+    "engine": "Godot 4.8-stable official 6b1d9928d",
+    "target43": false,
+    "bones": 39,
+    "failures": 0,
+    "rows": [
+      {
+        "clip": "idle",
+        "driven_bones": 2,
+        "moving_bones": 2,
+        "max_step_m": 0.00459271483123302,
+        "seam_distance_m": 5.908183433684e-18,
+        "pass": true
+      },
+      {
+        "clip": "walk",
+        "driven_bones": 4,
+        "moving_bones": 4,
+        "max_step_m": 0.0567730702459812,
+        "seam_distance_m": 1.19209289550781e-7,
+        "pass": true
+      },
+      {
+        "clip": "run",
+        "driven_bones": 4,
+        "moving_bones": 4,
+        "max_step_m": 0.0906312093138695,
+        "seam_distance_m": 6.82857006495396e-8,
+        "pass": true
+      },
+      {
+        "clip": "die",
+        "driven_bones": 2,
+        "moving_bones": 2,
+        "max_step_m": 0.0298056714236736,
+        "seam_distance_m": 2.00567936897278,
+        "pass": true
+      }
+    ],
+    "scope": "Headless existing native motion probe; lateral camel pace derived from existing trot trajectory, no target4.3 or visual approval."
+  },
+  "runtime_fallback": "Preserve existing Country.beast()/PortTraffic procedural camel, no active model or registry changes."
+}

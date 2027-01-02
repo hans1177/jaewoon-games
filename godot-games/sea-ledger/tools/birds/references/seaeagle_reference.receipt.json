@@ -1,0 +1,73 @@
+{
+  "schema": "sea-ledger-bird-reference-intake-v1",
+  "platform": "godot",
+  "species": "seaeagle",
+  "reference": "seaeagle_reference.png",
+  "reference_sha256": "6ef006c90149f02f57cb32aa4e4cd6f99d5fa468391418e29da14a5e4abb35eb",
+  "reference_git_blob": "10c6b17a4730ac1cd40ff3886bbfd40350392aa9",
+  "bytes": 1861966,
+  "image": {
+    "format": "PNG",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen; independently generated original, no legacy Roblox/knowledge-card source",
+    "taxon": "Haliaeetus albicilla adult",
+    "existing_game_species": "seaeagle, Animals/zoo_sea_eagle conceptual identity, 흰꼬리수리 rare six ports (Amsterdam, Busan, Copenhagen, Gothenburg, London, Nagasaki)",
+    "anatomy_text_references": [
+      "https://www.rspb.org.uk/birds-and-wildlife/white-tailed-eagle"
+    ]
+  },
+  "layout": {
+    "kind": "avian_side_front_dorsal",
+    "status": "EXISTING_READ_SOURCE_PARSER_ACCEPTED_LAYOUT_ONLY",
+    "coordinates": "source-native bbox xyxy right/bottom exclusive",
+    "foreground_method": "Existing turkey_native_mesh.read_source exact layout parser, light neutral border, >35, closure3, 3 components >1.5%.",
+    "panels": [
+      {
+        "view": "side",
+        "bbox": [
+          31,
+          105,
+          674,
+          893
+        ],
+        "pixels": 247104
+      },
+      {
+        "view": "front",
+        "bbox": [
+          953,
+          20,
+          1236,
+          547
+        ],
+        "pixels": 98898
+      },
+      {
+        "view": "dorsal",
+        "bbox": [
+          704,
+          600,
+          1518,
+          922
+        ],
+        "pixels": 122697
+      }
+    ],
+    "limit": "Pale white tail may be partly omitted from mask because light backdrop; right wingtip near edge. Raptor traits, hooked beak/talons/flight require dedicated profile, not turkey/duck substitute."
+  },
+  "visual_observation": "Brown adult plumage, tawny pale head/neck, white short tail, giant hooked yellow beak and feet; full standing side/front and spread dorsal. No exact semantic/native approval.",
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}

@@ -1,0 +1,529 @@
+{
+  "schema": "sea-ledger-toucan-family-profile-v1",
+  "profile": {
+    "runtime_species": "toucan",
+    "label": "큰부리새",
+    "card_label": "큰부리새",
+    "card": "am_toucan",
+    "source_sha256": "ada5dc52e93414d6cb2d768517afcdcceb3a540275f01889e82f2289f985729c",
+    "source_git_blob": "a6e7ab0ee51999a9a2bd373cd42d27f73027f145",
+    "receipt_git_blob": "5f4fcc6b6a1e0039c6fb63c1ca7a87fd5ba13e12",
+    "supplement_sha256": "178fad23208d77dc5a8a25b6a046d066024736666784fd8a3bf199ff52377e58",
+    "supplement_git_blob": "a7201a409287d69eff526ce51da2dfd7beff37b5",
+    "supplement_receipt_git_blob": "62355745832572269e67bb36207f83e2e9f85975",
+    "threshold": 12,
+    "image_size": [
+      1536,
+      1024
+    ],
+    "component_bounds": [
+      [
+        10,
+        24,
+        1054,
+        654
+      ],
+      [
+        1135,
+        14,
+        1470,
+        671
+      ],
+      [
+        134,
+        680,
+        1402,
+        1009
+      ]
+    ],
+    "spread_image_size": [
+      1536,
+      1024
+    ],
+    "spread_threshold": 12,
+    "spread_bbox": [
+      45,
+      13,
+      1489,
+      1010
+    ],
+    "authoring_height_m": 0.34,
+    "side_origin_x": 600,
+    "front_center_x": 1303,
+    "side_core_bottom_y": 554,
+    "side_pelvis": [
+      661,
+      466
+    ],
+    "side_chest": [
+      513,
+      323
+    ],
+    "side_neck": [
+      450,
+      204
+    ],
+    "side_head": [
+      450,
+      104
+    ],
+    "side_beak_base": [
+      373,
+      120
+    ],
+    "side_beak_tip": [
+      11,
+      204
+    ],
+    "side_tail_base": [
+      827,
+      482
+    ],
+    "side_tail_tip": [
+      1050,
+      638
+    ],
+    "side_wing_root": [
+      505,
+      272
+    ],
+    "side_wing_tip": [
+      883,
+      455
+    ],
+    "side_leg": [
+      [
+        627,
+        510
+      ],
+      [
+        607,
+        566
+      ],
+      [
+        570,
+        606
+      ],
+      [
+        580,
+        631
+      ]
+    ],
+    "front_foot_centers": {
+      "L": 1398,
+      "R": 1208
+    },
+    "front_toe_span_px": 111,
+    "side_forward_toe": [
+      451,
+      644
+    ],
+    "side_rear_toe": [
+      687,
+      648
+    ],
+    "leg_radii_px": [
+      23,
+      15,
+      12,
+      9
+    ],
+    "beak_curve": [
+      [
+        372,
+        95,
+        30
+      ],
+      [
+        200,
+        72,
+        25
+      ],
+      [
+        80,
+        128,
+        15
+      ],
+      [
+        11,
+        204,
+        2
+      ]
+    ],
+    "lower_bill_curve": [
+      [
+        365,
+        122,
+        17
+      ],
+      [
+        190,
+        146,
+        14
+      ],
+      [
+        11,
+        204,
+        2
+      ]
+    ],
+    "digit_radius_px": 12,
+    "claw_curve_px": 17,
+    "side_beak_cut_y": [
+      -1,
+      -1
+    ],
+    "tail_thickness_m": 0.0105,
+    "front_wing_root_lateral_px": 120,
+    "dorsal_wings": {
+      "L": {
+        "anchor": [
+          869,
+          416
+        ],
+        "box": [
+          864,
+          352,
+          1489,
+          735
+        ],
+        "center": [
+          1120,
+          544
+        ]
+      },
+      "R": {
+        "anchor": [
+          667,
+          415
+        ],
+        "box": [
+          45,
+          352,
+          672,
+          735
+        ],
+        "center": [
+          412,
+          544
+        ]
+      }
+    },
+    "dorsal_tail": {
+      "anchor": [
+        769,
+        829
+      ],
+      "box": [
+        688,
+        829,
+        847,
+        1010
+      ],
+      "center": [
+        768,
+        919
+      ]
+    },
+    "visual_approval": false,
+    "production_activation": false,
+    "folded_chord_ratio": 0.44,
+    "bill_silhouettes": [
+      {
+        "name": "upper",
+        "center": [
+          211,
+          88
+        ],
+        "boundary": [
+          [
+            13,
+            207
+          ],
+          [
+            16,
+            174
+          ],
+          [
+            34,
+            139
+          ],
+          [
+            63,
+            110
+          ],
+          [
+            108,
+            80
+          ],
+          [
+            160,
+            58
+          ],
+          [
+            220,
+            42
+          ],
+          [
+            270,
+            32
+          ],
+          [
+            321,
+            31
+          ],
+          [
+            365,
+            36
+          ],
+          [
+            374,
+            43
+          ],
+          [
+            369,
+            122
+          ],
+          [
+            314,
+            122
+          ],
+          [
+            257,
+            126
+          ],
+          [
+            198,
+            137
+          ],
+          [
+            141,
+            148
+          ],
+          [
+            88,
+            168
+          ],
+          [
+            45,
+            184
+          ]
+        ],
+        "half_width_px": 38
+      },
+      {
+        "name": "lower",
+        "center": [
+          210,
+          151
+        ],
+        "boundary": [
+          [
+            13,
+            208
+          ],
+          [
+            45,
+            188
+          ],
+          [
+            90,
+            168
+          ],
+          [
+            140,
+            148
+          ],
+          [
+            198,
+            137
+          ],
+          [
+            257,
+            126
+          ],
+          [
+            314,
+            122
+          ],
+          [
+            368,
+            122
+          ],
+          [
+            362,
+            143
+          ],
+          [
+            345,
+            158
+          ],
+          [
+            321,
+            173
+          ],
+          [
+            247,
+            175
+          ],
+          [
+            170,
+            177
+          ],
+          [
+            104,
+            184
+          ],
+          [
+            50,
+            196
+          ]
+        ],
+        "half_width_px": 35
+      }
+    ],
+    "front_landmark_rows": [
+      [
+        24,
+        14
+      ],
+      [
+        104,
+        100
+      ],
+      [
+        204,
+        204
+      ],
+      [
+        323,
+        338
+      ],
+      [
+        466,
+        493
+      ],
+      [
+        554,
+        550
+      ],
+      [
+        653,
+        670
+      ]
+    ],
+    "side_face_boundary": [
+      [
+        24,
+        379
+      ],
+      [
+        30,
+        378
+      ],
+      [
+        50,
+        374
+      ],
+      [
+        105,
+        372
+      ],
+      [
+        126,
+        369
+      ],
+      [
+        151,
+        352
+      ],
+      [
+        175,
+        341
+      ],
+      [
+        207,
+        348
+      ],
+      [
+        235,
+        350
+      ]
+    ],
+    "source_pose_note": "Exact original side/front/folded dorsal; only new source-separated spread dorsal provides observed flight wings. Distinct elongated toucan bill, zygodactyl feet. Hidden underside/depth inferred; no live approval.",
+    "front_bill_occlusion": [
+      [
+        1303,
+        37
+      ],
+      [
+        1280,
+        43
+      ],
+      [
+        1268,
+        55
+      ],
+      [
+        1262,
+        85
+      ],
+      [
+        1261,
+        120
+      ],
+      [
+        1265,
+        151
+      ],
+      [
+        1272,
+        180
+      ],
+      [
+        1284,
+        220
+      ],
+      [
+        1293,
+        260
+      ],
+      [
+        1303,
+        290
+      ],
+      [
+        1311,
+        260
+      ],
+      [
+        1323,
+        220
+      ],
+      [
+        1336,
+        181
+      ],
+      [
+        1345,
+        150
+      ],
+      [
+        1348,
+        115
+      ],
+      [
+        1346,
+        83
+      ],
+      [
+        1339,
+        56
+      ],
+      [
+        1324,
+        43
+      ]
+    ]
+  }
+}

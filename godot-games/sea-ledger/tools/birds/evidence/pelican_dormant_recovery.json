@@ -1,0 +1,29 @@
+{
+  "schema": "sea-ledger-pelican-dormant-source-recovery-v1",
+  "status": "HOLD_EXACT_SPREAD_SOURCE_MISSING",
+  "production_activation": false,
+  "visual_approval": false,
+  "queue_enrolled": false,
+  "source_restored": false,
+  "required_spread_source": {
+    "path": "tools/birds/supplements/pelican_spread_dorsal.png",
+    "sha256": "f6feabae2d2c31c85675b18c42fde015a27f9fa05516d2ec395f084cdce97b45",
+    "git_blob": "7f68172e8da69841b47878e427304b1cb4bb5522",
+    "bytes": 1568124
+  },
+  "recovered_profile_sha256": "9cf13bf37ba782ca8394c0a20215434f3dffdb7dd1e892a27d8e4de46cadbd06",
+  "recovered_supplement_receipt_git_blob": "83b1f8c4460ecc9bc75e49f234f90b8a9ec9515b",
+  "recovered_producer_git_blob": "ce4b8bb6fe9244fff844384adbe7b20702feb060",
+  "recovered_probe_git_blob": "fdaf88e8e38b1a126a82186230fc574aee0d6bf4",
+  "producer_and_probe_reconstructed_from_visible_prior_source_call_no_prior_git_hash_available": true,
+  "prior_observation": {
+    "status": "REPORTED_LOCAL_NATIVE_RUN_BEFORE_EXECUTOR_RESET_NOT_REVERIFIED",
+    "engine": "4.3.stable.official.77dcf97d8",
+    "measured_clips": 24,
+    "failed": 0,
+    "pc_candidate_sha256": "e6c3155d07287eab5b08962c12f35d4fbcc49e4cc68ae79860636411bffe2257",
+    "mobile_candidate_sha256": "600df113fa2355beac9dc02ee172256db69d17b37ad741b8f389427b81cdb20a",
+    "native_assets_retained": false
+  },
+  "required_next": "Recover exact supplementary raw PNG by hash. Then rerun producer against pinned current shared source, both native 4.3 LODs, and existing trusted queue integration. No substitute, receipt-only approval or live activation."
+}

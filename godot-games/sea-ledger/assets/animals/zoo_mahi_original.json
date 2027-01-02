@@ -1,0 +1,917 @@
+{
+  "species": "Coryphaena hippurus (mahi-mahi (bull dolphinfish) representative)",
+  "sourceReferenceSha256": "a05516a05eb584e96f3269f6f175b9d63800b0d9bcbb25f328aa514b3508aeb3",
+  "sourceReferenceGitBlob": "515306030000d55c5fe6064b72de11d83b9ecda3",
+  "created": "Godot-only independently lofted body, own fin mesh, photographic reference bake and custom swimmer rig/motions",
+  "license": "PROJECT_ORIGINAL_ART",
+  "aiDisclosure": "Generated reference art; independently written modeling/baking/animation code; Steam AI disclosure required",
+  "noRobloxSource": true,
+  "triangles": 2377,
+  "meshes": 1,
+  "materialSurfaces": 3,
+  "sourceMeshParts": 10,
+  "bones": 17,
+  "clips": [
+    "Idle",
+    "Idle_Look",
+    "Swim_Slow",
+    "Swim_Fast",
+    "Swim_Start",
+    "Swim_Stop",
+    "Turn_L",
+    "Turn_R",
+    "Feed",
+    "Alert",
+    "Flee_Start",
+    "Surface",
+    "Dive"
+  ],
+  "bodyTexture": "1024x512 circumferential side/top and landmark-aligned frontal oral bake",
+  "finTexture": "1024x418 nearest-filled side projection",
+  "normalTexture": "512x256 band-limited source scale detail",
+  "status": "REVIEW_ONLY",
+  "multiViewFinRepair": {
+    "mode": "top_silhouette_bounded_fin_spread",
+    "sourceWidthPx": 316,
+    "sourceLengthPx": 1226,
+    "targetWidth": 0.26372106387337413,
+    "beforeWidth": 0.24949299063301292,
+    "afterWidth": 0.26372106387337413,
+    "maxFinScale": 1.8
+  },
+  "ribbonVisibleOutline": {
+    "used": 40,
+    "total": 40,
+    "maxCorrection": 23.0
+  },
+  "visibleProfileInference": {
+    "mode": "bounded_visible_profile",
+    "accepted": 39,
+    "anchors": 84,
+    "maxCorrectionPixels": 5.0,
+    "rows": [
+      {
+        "boundary": "side_up",
+        "x": 20.0,
+        "prior": 267.0,
+        "observed": 269.0,
+        "medianAbsDev": 42.0,
+        "used": false,
+        "result": 267.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "side_up",
+        "x": 28.0,
+        "prior": 215.0,
+        "observed": 199.0,
+        "medianAbsDev": 10.0,
+        "used": false,
+        "result": 215.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "side_up",
+        "x": 40.0,
+        "prior": 165.0,
+        "observed": 161.0,
+        "medianAbsDev": 5.0,
+        "used": false,
+        "result": 165.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "side_up",
+        "x": 60.0,
+        "prior": 135.0,
+        "observed": 131.0,
+        "medianAbsDev": 3.0,
+        "used": true,
+        "result": 132.0,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "side_up",
+        "x": 85.0,
+        "prior": 112.0,
+        "observed": 110.0,
+        "medianAbsDev": 1.0,
+        "used": true,
+        "result": 110.5,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "side_up",
+        "x": 120.0,
+        "prior": 99.0,
+        "observed": 90.0,
+        "medianAbsDev": 2.0,
+        "used": true,
+        "result": 94.0,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "side_up",
+        "x": 160.0,
+        "prior": 99.0,
+        "observed": 61.0,
+        "medianAbsDev": 2.0,
+        "used": false,
+        "result": 99.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "side_up",
+        "x": 200.0,
+        "prior": 104.0,
+        "observed": 36.0,
+        "medianAbsDev": 2.0,
+        "used": false,
+        "result": 104.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "side_up",
+        "x": 260.0,
+        "prior": 118.0,
+        "observed": 13.0,
+        "medianAbsDev": 0.0,
+        "used": false,
+        "result": 118.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "side_up",
+        "x": 320.0,
+        "prior": 128.0,
+        "observed": 18.0,
+        "medianAbsDev": 0.0,
+        "used": false,
+        "result": 128.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "side_up",
+        "x": 400.0,
+        "prior": 143.0,
+        "observed": 34.0,
+        "medianAbsDev": 1.0,
+        "used": false,
+        "result": 143.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "side_up",
+        "x": 480.0,
+        "prior": 157.0,
+        "observed": 72.0,
+        "medianAbsDev": 0.0,
+        "used": false,
+        "result": 157.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "side_up",
+        "x": 560.0,
+        "prior": 174.0,
+        "observed": 100.0,
+        "medianAbsDev": 1.0,
+        "used": false,
+        "result": 174.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "side_up",
+        "x": 640.0,
+        "prior": 190.0,
+        "observed": 130.0,
+        "medianAbsDev": 1.0,
+        "used": false,
+        "result": 190.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "side_up",
+        "x": 720.0,
+        "prior": 207.0,
+        "observed": 155.0,
+        "medianAbsDev": 1.0,
+        "used": false,
+        "result": 207.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "side_up",
+        "x": 800.0,
+        "prior": 224.0,
+        "observed": 177.0,
+        "medianAbsDev": 0.0,
+        "used": false,
+        "result": 224.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "side_up",
+        "x": 880.0,
+        "prior": 242.0,
+        "observed": 197.0,
+        "medianAbsDev": 0.0,
+        "used": false,
+        "result": 242.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "side_up",
+        "x": 950.0,
+        "prior": 255.0,
+        "observed": 215.0,
+        "medianAbsDev": 0.0,
+        "used": false,
+        "result": 255.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "side_up",
+        "x": 1000.0,
+        "prior": 260.0,
+        "observed": 242.0,
+        "medianAbsDev": 0.0,
+        "used": false,
+        "result": 260.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "side_up",
+        "x": 1040.0,
+        "prior": 260.0,
+        "observed": 238.0,
+        "medianAbsDev": 2.0,
+        "used": false,
+        "result": 260.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "side_up",
+        "x": 1065.0,
+        "prior": 260.0,
+        "observed": 216.0,
+        "medianAbsDev": 2.0,
+        "used": false,
+        "result": 260.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "side_down",
+        "x": 20.0,
+        "prior": 320.0,
+        "observed": 338.0,
+        "medianAbsDev": 2.0,
+        "used": false,
+        "result": 320.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "side_down",
+        "x": 28.0,
+        "prior": 338.0,
+        "observed": 344.0,
+        "medianAbsDev": 1.0,
+        "used": true,
+        "result": 342.5,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "side_down",
+        "x": 40.0,
+        "prior": 351.0,
+        "observed": 351.0,
+        "medianAbsDev": 2.0,
+        "used": true,
+        "result": 351.0,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "side_down",
+        "x": 60.0,
+        "prior": 366.0,
+        "observed": 363.0,
+        "medianAbsDev": 1.0,
+        "used": true,
+        "result": 363.75,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "side_down",
+        "x": 85.0,
+        "prior": 380.0,
+        "observed": 373.0,
+        "medianAbsDev": 1.0,
+        "used": true,
+        "result": 375.0,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "side_down",
+        "x": 120.0,
+        "prior": 388.0,
+        "observed": 384.0,
+        "medianAbsDev": 1.0,
+        "used": true,
+        "result": 385.0,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "side_down",
+        "x": 160.0,
+        "prior": 391.0,
+        "observed": 391.0,
+        "medianAbsDev": 0.0,
+        "used": true,
+        "result": 391.0,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "side_down",
+        "x": 200.0,
+        "prior": 393.0,
+        "observed": 391.0,
+        "medianAbsDev": 0.0,
+        "used": true,
+        "result": 391.5,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "side_down",
+        "x": 260.0,
+        "prior": 395.0,
+        "observed": 393.0,
+        "medianAbsDev": 0.0,
+        "used": true,
+        "result": 393.5,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "side_down",
+        "x": 320.0,
+        "prior": 395.0,
+        "observed": 491.0,
+        "medianAbsDev": 2.0,
+        "used": false,
+        "result": 395.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "side_down",
+        "x": 400.0,
+        "prior": 394.0,
+        "observed": 394.0,
+        "medianAbsDev": 0.0,
+        "used": true,
+        "result": 394.0,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "side_down",
+        "x": 480.0,
+        "prior": 389.0,
+        "observed": 391.0,
+        "medianAbsDev": 0.0,
+        "used": true,
+        "result": 390.5,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "side_down",
+        "x": 560.0,
+        "prior": 381.0,
+        "observed": 400.0,
+        "medianAbsDev": 2.0,
+        "used": false,
+        "result": 381.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "side_down",
+        "x": 640.0,
+        "prior": 370.0,
+        "observed": 415.0,
+        "medianAbsDev": 1.0,
+        "used": false,
+        "result": 370.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "side_down",
+        "x": 720.0,
+        "prior": 356.0,
+        "observed": 399.0,
+        "medianAbsDev": 0.0,
+        "used": false,
+        "result": 356.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "side_down",
+        "x": 800.0,
+        "prior": 342.0,
+        "observed": 383.0,
+        "medianAbsDev": 0.0,
+        "used": false,
+        "result": 342.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "side_down",
+        "x": 880.0,
+        "prior": 326.0,
+        "observed": 366.0,
+        "medianAbsDev": 0.0,
+        "used": false,
+        "result": 326.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "side_down",
+        "x": 950.0,
+        "prior": 316.0,
+        "observed": 344.0,
+        "medianAbsDev": 0.0,
+        "used": false,
+        "result": 316.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "side_down",
+        "x": 1000.0,
+        "prior": 314.0,
+        "observed": 338.0,
+        "medianAbsDev": 0.0,
+        "used": false,
+        "result": 314.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "side_down",
+        "x": 1040.0,
+        "prior": 315.0,
+        "observed": 337.0,
+        "medianAbsDev": 2.0,
+        "used": false,
+        "result": 315.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "side_down",
+        "x": 1065.0,
+        "prior": 316.0,
+        "observed": 360.0,
+        "medianAbsDev": 2.0,
+        "used": false,
+        "result": 316.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "top_left",
+        "x": 20.0,
+        "prior": 665.0,
+        "observed": 653.0,
+        "medianAbsDev": 4.0,
+        "used": false,
+        "result": 665.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "top_left",
+        "x": 28.0,
+        "prior": 650.0,
+        "observed": 644.0,
+        "medianAbsDev": 3.0,
+        "used": true,
+        "result": 645.5,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "top_left",
+        "x": 40.0,
+        "prior": 630.0,
+        "observed": 632.0,
+        "medianAbsDev": 2.0,
+        "used": true,
+        "result": 631.5,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "top_left",
+        "x": 60.0,
+        "prior": 618.0,
+        "observed": 620.0,
+        "medianAbsDev": 1.0,
+        "used": true,
+        "result": 619.5,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "top_left",
+        "x": 85.0,
+        "prior": 610.0,
+        "observed": 606.0,
+        "medianAbsDev": 1.0,
+        "used": true,
+        "result": 607.0,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "top_left",
+        "x": 120.0,
+        "prior": 600.0,
+        "observed": 599.0,
+        "medianAbsDev": 0.0,
+        "used": true,
+        "result": 599.25,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "top_left",
+        "x": 160.0,
+        "prior": 589.0,
+        "observed": 590.0,
+        "medianAbsDev": 0.0,
+        "used": true,
+        "result": 589.75,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "top_left",
+        "x": 200.0,
+        "prior": 586.0,
+        "observed": 584.0,
+        "medianAbsDev": 0.0,
+        "used": true,
+        "result": 584.5,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "top_left",
+        "x": 260.0,
+        "prior": 590.0,
+        "observed": 571.0,
+        "medianAbsDev": 2.0,
+        "used": false,
+        "result": 590.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "top_left",
+        "x": 320.0,
+        "prior": 595.0,
+        "observed": 527.0,
+        "medianAbsDev": 1.0,
+        "used": false,
+        "result": 595.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "top_left",
+        "x": 400.0,
+        "prior": 601.0,
+        "observed": 595.0,
+        "medianAbsDev": 0.0,
+        "used": true,
+        "result": 596.5,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "top_left",
+        "x": 480.0,
+        "prior": 607.0,
+        "observed": 601.0,
+        "medianAbsDev": 0.0,
+        "used": true,
+        "result": 602.5,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "top_left",
+        "x": 560.0,
+        "prior": 616.0,
+        "observed": 610.0,
+        "medianAbsDev": 0.0,
+        "used": true,
+        "result": 611.5,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "top_left",
+        "x": 640.0,
+        "prior": 627.0,
+        "observed": 618.0,
+        "medianAbsDev": 0.0,
+        "used": true,
+        "result": 622.0,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "top_left",
+        "x": 720.0,
+        "prior": 638.0,
+        "observed": 627.0,
+        "medianAbsDev": 0.0,
+        "used": false,
+        "result": 638.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "top_left",
+        "x": 800.0,
+        "prior": 648.0,
+        "observed": 635.0,
+        "medianAbsDev": 0.0,
+        "used": false,
+        "result": 648.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "top_left",
+        "x": 880.0,
+        "prior": 654.0,
+        "observed": 644.0,
+        "medianAbsDev": 0.0,
+        "used": false,
+        "result": 654.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "top_left",
+        "x": 950.0,
+        "prior": 659.0,
+        "observed": 652.0,
+        "medianAbsDev": 0.0,
+        "used": true,
+        "result": 654.0,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "top_left",
+        "x": 1000.0,
+        "prior": 660.0,
+        "observed": 656.0,
+        "medianAbsDev": 0.0,
+        "used": true,
+        "result": 657.0,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "top_left",
+        "x": 1040.0,
+        "prior": 660.0,
+        "observed": 651.0,
+        "medianAbsDev": 1.0,
+        "used": true,
+        "result": 655.0,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "top_left",
+        "x": 1065.0,
+        "prior": 660.0,
+        "observed": 644.0,
+        "medianAbsDev": 1.0,
+        "used": false,
+        "result": 660.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "top_right",
+        "x": 20.0,
+        "prior": 685.0,
+        "observed": 688.0,
+        "medianAbsDev": 3.0,
+        "used": true,
+        "result": 687.25,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "top_right",
+        "x": 28.0,
+        "prior": 705.0,
+        "observed": 699.0,
+        "medianAbsDev": 3.0,
+        "used": true,
+        "result": 700.5,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "top_right",
+        "x": 40.0,
+        "prior": 722.0,
+        "observed": 711.0,
+        "medianAbsDev": 2.0,
+        "used": false,
+        "result": 722.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "top_right",
+        "x": 60.0,
+        "prior": 735.0,
+        "observed": 723.0,
+        "medianAbsDev": 1.0,
+        "used": false,
+        "result": 735.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "top_right",
+        "x": 85.0,
+        "prior": 740.0,
+        "observed": 734.0,
+        "medianAbsDev": 1.0,
+        "used": true,
+        "result": 735.5,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "top_right",
+        "x": 120.0,
+        "prior": 745.0,
+        "observed": 741.0,
+        "medianAbsDev": 1.0,
+        "used": true,
+        "result": 742.0,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "top_right",
+        "x": 160.0,
+        "prior": 752.0,
+        "observed": 748.0,
+        "medianAbsDev": 0.0,
+        "used": true,
+        "result": 749.0,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "top_right",
+        "x": 200.0,
+        "prior": 755.0,
+        "observed": 753.0,
+        "medianAbsDev": 0.0,
+        "used": true,
+        "result": 753.5,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "top_right",
+        "x": 260.0,
+        "prior": 750.0,
+        "observed": 764.0,
+        "medianAbsDev": 2.0,
+        "used": false,
+        "result": 750.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "top_right",
+        "x": 320.0,
+        "prior": 746.0,
+        "observed": 807.0,
+        "medianAbsDev": 1.0,
+        "used": false,
+        "result": 746.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "top_right",
+        "x": 400.0,
+        "prior": 739.0,
+        "observed": 740.0,
+        "medianAbsDev": 0.0,
+        "used": true,
+        "result": 739.75,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "top_right",
+        "x": 480.0,
+        "prior": 732.0,
+        "observed": 734.0,
+        "medianAbsDev": 0.0,
+        "used": true,
+        "result": 733.5,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "top_right",
+        "x": 560.0,
+        "prior": 724.0,
+        "observed": 727.0,
+        "medianAbsDev": 0.0,
+        "used": true,
+        "result": 726.25,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "top_right",
+        "x": 640.0,
+        "prior": 714.0,
+        "observed": 720.0,
+        "medianAbsDev": 0.0,
+        "used": true,
+        "result": 718.5,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "top_right",
+        "x": 720.0,
+        "prior": 701.0,
+        "observed": 713.0,
+        "medianAbsDev": 0.0,
+        "used": false,
+        "result": 701.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "top_right",
+        "x": 800.0,
+        "prior": 691.0,
+        "observed": 706.0,
+        "medianAbsDev": 0.0,
+        "used": false,
+        "result": 691.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "top_right",
+        "x": 880.0,
+        "prior": 685.0,
+        "observed": 698.0,
+        "medianAbsDev": 0.0,
+        "used": false,
+        "result": 685.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "top_right",
+        "x": 950.0,
+        "prior": 683.0,
+        "observed": 691.0,
+        "medianAbsDev": 0.0,
+        "used": true,
+        "result": 688.0,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "top_right",
+        "x": 1000.0,
+        "prior": 680.0,
+        "observed": 688.0,
+        "medianAbsDev": 0.0,
+        "used": true,
+        "result": 685.0,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "top_right",
+        "x": 1040.0,
+        "prior": 678.0,
+        "observed": 692.0,
+        "medianAbsDev": 1.0,
+        "used": false,
+        "result": 678.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "top_right",
+        "x": 1065.0,
+        "prior": 677.0,
+        "observed": 698.0,
+        "medianAbsDev": 1.0,
+        "used": false,
+        "result": 677.0,
+        "reason": "occluded_or_uncertain"
+      }
+    ]
+  },
+  "runtimeSpeciesNote": "Coryphaena hippurus as existing mahi kind; mature bull-like tall forehead from original reference; no global ecology inference.",
+  "frontMaster": {
+    "mode": "closed nonplanar radial head dome with mouth relief and blended actual front atlas seam",
+    "headJoinPx": 85,
+    "interiorRings": 5,
+    "mouthDepthMeters": 0.048
+  },
+  "numericRepair": {
+    "degenerate_faces_removed": 0,
+    "nonunit_weight_rows_normalized": 0,
+    "zero_weight_joint_indices_cleaned": 0,
+    "invalid_normals_recomputed": 0
+  },
+  "motionRecipe": {
+    "fps": 30,
+    "axialStiffnessPower": 1.8,
+    "swimSlowSeconds": 1.0,
+    "swimFastSeconds": 0.72,
+    "source": "own parametric bone rotations; runtime displacement not implied"
+  },
+  "glbSha256": "ec53b52323c2e60419de5b1937f9d34a464f7c715a379d827a2a5022c23f5dcd",
+  "bytes": 770872
+}

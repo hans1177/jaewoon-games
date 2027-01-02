@@ -1,0 +1,205 @@
+{
+  "schema": "sea-ledger-recovered-native-locomotion-evidence-v1",
+  "source_asset_metadata": {
+    "engine": "4.3-stable (official)",
+    "f_bone_count": 69,
+    "f_clip_count": 132,
+    "m_bone_count": 69,
+    "m_clip_count": 132,
+    "rig_f_sha256": "ed31c3eed56d67137a81ccaf33b565daf9f7e933cb2cf0dffbe1e35cdccabcc3",
+    "rig_m_sha256": "072e0568d275b5a418134dad2644c7778e2803e86d2daa590b1bc1f1e6f33661"
+  },
+  "actual_native_source_git_blobs": {
+    "human_m.glb": "8c4c5315a13498b591b8ce2ca5f348bae2566304",
+    "human_f.glb": "2b7e3ff5c5d743969c423d7745b479117c9f2201",
+    "body_layer.gd": "aa0fc8925309ded85a84efbae41be133e37bfa73",
+    "human.gd": "598a22203ba62a7398a35046b8e3cb65031cee10"
+  },
+  "native_sample_sha256": "a760f86bad6c5c432c506183b3b5705fc2ca11297f7d7edbdbeeb96cd39db93e",
+  "contact_pose_sha256": "381a0c37c0d4edfcf536c31b6f5aefd352530015be316eedfba6aa5df6121d16",
+  "profile_sha256": "f13b3064568fb9f51c21f28be51b172d1c0a58824de42286472a9a1aecc6595e",
+  "receipt_sha256": "9a4d5befedb0b6b34d2fe046e688ead11c55c3fcf3108b760cf79b3886dd7ef2",
+  "actual_receipt": {
+    "schema": "sea-ledger-native-human-locomotion-review-v1",
+    "status": "HOLD",
+    "issues": [
+      "m run max regression",
+      "f run p95 regression",
+      "f run max regression"
+    ],
+    "units": "world ankle horizontal joint proxy m/s, not physical sole/force/COM",
+    "metrics": {
+      "m_before": {
+        "walk": {
+          "samples": 126,
+          "mean": 0.07776036381170916,
+          "p95": 0.226919092182773,
+          "max": 0.30730485983297146,
+          "ankle_y_range": [
+            0.076182633638382,
+            0.13624769449234
+          ]
+        },
+        "run": {
+          "samples": 60,
+          "mean": 0.30597560451173644,
+          "p95": 0.72142532395956,
+          "max": 0.7214623376433678,
+          "ankle_y_range": [
+            0.0705949068069458,
+            0.12186872959137
+          ]
+        },
+        "transition": {
+          "samples": 150,
+          "mean": 0.2586583662435587,
+          "p95": 0.9450505200351252,
+          "max": 2.1831062769036373,
+          "ankle_y_range": [
+            0.0708944499492645,
+            0.136184602975845
+          ]
+        },
+        "all": {
+          "samples": 336,
+          "mean": 0.1992711221652183,
+          "p95": 0.6300198128661307,
+          "max": 2.1831062769036373,
+          "ankle_y_range": [
+            0.0705949068069458,
+            0.13624769449234
+          ]
+        }
+      },
+      "m_after": {
+        "walk": {
+          "samples": 126,
+          "mean": 0.020706917614429065,
+          "p95": 0.06544845597400509,
+          "max": 0.29245450429894543,
+          "ankle_y_range": [
+            0.076182633638382,
+            0.145843833684921
+          ]
+        },
+        "run": {
+          "samples": 67,
+          "mean": 0.12964214702841168,
+          "p95": 0.41534322937171547,
+          "max": 0.8094428734250768,
+          "ankle_y_range": [
+            0.0706609189510345,
+            0.124571979045868
+          ]
+        },
+        "transition": {
+          "samples": 154,
+          "mean": 0.10081823913149318,
+          "p95": 0.5927942612736277,
+          "max": 0.9825611931081122,
+          "ankle_y_range": [
+            0.0706484019756317,
+            0.140395700931549
+          ]
+        },
+        "all": {
+          "samples": 347,
+          "mean": 0.0772942486932899,
+          "p95": 0.4394059299265731,
+          "max": 0.9825611931081122,
+          "ankle_y_range": [
+            0.0706484019756317,
+            0.145843833684921
+          ]
+        }
+      },
+      "f_before": {
+        "walk": {
+          "samples": 148,
+          "mean": 0.03805690298313602,
+          "p95": 0.09963248644995656,
+          "max": 0.14935326470137483,
+          "ankle_y_range": [
+            0.0711547434329987,
+            0.131040036678314
+          ]
+        },
+        "run": {
+          "samples": 69,
+          "mean": 0.22845396773323215,
+          "p95": 0.4958854646743349,
+          "max": 0.4959385422461261,
+          "ankle_y_range": [
+            0.0678267478942871,
+            0.11434081196785
+          ]
+        },
+        "transition": {
+          "samples": 159,
+          "mean": 0.5119162378983055,
+          "p95": 3.234663131214547,
+          "max": 5.218170742133957,
+          "ankle_y_range": [
+            0.0611988604068756,
+            0.242168486118317
+          ]
+        },
+        "all": {
+          "samples": 376,
+          "mean": 0.2733787958535312,
+          "p95": 0.5794273921382265,
+          "max": 5.218170742133957,
+          "ankle_y_range": [
+            0.0611988604068756,
+            0.242168486118317
+          ]
+        }
+      },
+      "f_after": {
+        "walk": {
+          "samples": 148,
+          "mean": 0.03805690298313602,
+          "p95": 0.09963248644995656,
+          "max": 0.14935326470137483,
+          "ankle_y_range": [
+            0.0711547434329987,
+            0.131040036678314
+          ]
+        },
+        "run": {
+          "samples": 70,
+          "mean": 0.2431262484375019,
+          "p95": 0.5618655369890578,
+          "max": 0.5620075193444627,
+          "ankle_y_range": [
+            0.0675859451293945,
+            0.108584046363831
+          ]
+        },
+        "transition": {
+          "samples": 159,
+          "mean": 0.31785070730727844,
+          "p95": 1.209566593075929,
+          "max": 3.352089992533032,
+          "ankle_y_range": [
+            0.0611988604068756,
+            0.129767119884491
+          ]
+        },
+        "all": {
+          "samples": 377,
+          "mean": 0.1941366617877627,
+          "p95": 0.5619875215193163,
+          "max": 3.352089992533032,
+          "ankle_y_range": [
+            0.0611988604068756,
+            0.131040036678314
+          ]
+        }
+      }
+    },
+    "production_activation": false,
+    "visual_approval": false
+  },
+  "native_rerun": "Godot4.3 original exact binary/source/motion, optional reconstructed prepare_review_fixture ran end-to-end exit0; initial missing dependency fixed using exact source. Numeric fixture lacks some visual textures; no visual approval."
+}

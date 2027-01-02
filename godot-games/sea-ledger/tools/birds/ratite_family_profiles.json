@@ -1,0 +1,466 @@
+{
+  "schema": "sea-ledger-ratite-family-profile-v1",
+  "profiles": {
+    "ostrich": {
+      "runtime_species": "ostrich",
+      "label": "타조",
+      "card": "zoo_ostrich",
+      "source_sha256": "d30d0a2c31a24319982c8b31b8553dee423575d1c30af11aed5f0e86a4800072",
+      "source_git_blob": "5bdb7ae911821dc1fed0765aa241431abb15438e",
+      "receipt_git_blob": "46b0af54b64c5a89bbf95cc7dcf0ca90400956d9",
+      "threshold": 12,
+      "image_size": [
+        1536,
+        1024
+      ],
+      "component_bounds": [
+        [
+          51,
+          25,
+          594,
+          986
+        ],
+        [
+          664,
+          24,
+          1019,
+          993
+        ],
+        [
+          1143,
+          25,
+          1491,
+          976
+        ]
+      ],
+      "authoring_height_m": 2.25,
+      "side_origin_x": 300,
+      "front_center_x": 842,
+      "side_core_bottom_y": 580,
+      "side_pelvis": [
+        331,
+        442
+      ],
+      "side_chest": [
+        166,
+        390
+      ],
+      "side_neck": [
+        88,
+        322
+      ],
+      "neck_intermediate": [
+        [
+          114,
+          220
+        ],
+        [
+          144,
+          118
+        ]
+      ],
+      "side_head": [
+        132,
+        58
+      ],
+      "side_beak_base": [
+        94,
+        61
+      ],
+      "side_beak_cut_y": [
+        42,
+        84
+      ],
+      "beak_curve": [
+        [
+          99,
+          57,
+          14
+        ],
+        [
+          71,
+          63,
+          8
+        ],
+        [
+          56,
+          66,
+          3
+        ]
+      ],
+      "side_tail_base": [
+        604,
+        2000
+      ],
+      "side_leg": [
+        [
+          316,
+          525
+        ],
+        [
+          287,
+          633
+        ],
+        [
+          344,
+          700
+        ],
+        [
+          318,
+          942
+        ]
+      ],
+      "front_foot_centers": {
+        "L": 894,
+        "R": 770
+      },
+      "front_toe_span_px": 70,
+      "side_forward_toe": [
+        224,
+        970
+      ],
+      "leg_radii_px": [
+        32,
+        27,
+        21,
+        15
+      ],
+      "digit_radius_px": 12,
+      "toe_rays": [
+        [
+          -0.18,
+          1
+        ],
+        [
+          0.4,
+          0.68
+        ]
+      ],
+      "toe_radius_scale": [
+        1.0,
+        0.66
+      ],
+      "forward_toe_count": 2,
+      "peck_neck_degrees": 52,
+      "peck_head_degrees": 27,
+      "third_view": "rear",
+      "visual_approval": false,
+      "production_activation": false,
+      "side_beak_tip": [
+        56,
+        66
+      ]
+    },
+    "emu": {
+      "runtime_species": "emu",
+      "label": "에뮤",
+      "card": "pac_emu",
+      "source_sha256": "4aef061be704f99372da45236552bf979e7ebd18719a1d521d69e4953c8f356f",
+      "source_git_blob": "caef23e52361cebe10c6e28c4aecda6f7df9efbd",
+      "receipt_git_blob": "31a6094319514349caedbd3d0a72178b99c96544",
+      "threshold": 15,
+      "image_size": [
+        1536,
+        1024
+      ],
+      "component_bounds": [
+        [
+          131,
+          40,
+          967,
+          967
+        ],
+        [
+          1140,
+          8,
+          1317,
+          449
+        ],
+        [
+          1118,
+          493,
+          1340,
+          1014
+        ]
+      ],
+      "authoring_height_m": 1.64,
+      "side_origin_x": 610,
+      "front_center_x": 1228,
+      "side_core_bottom_y": 590,
+      "side_pelvis": [
+        639,
+        467
+      ],
+      "side_chest": [
+        410,
+        390
+      ],
+      "side_neck": [
+        270,
+        318
+      ],
+      "neck_intermediate": [
+        [
+          254,
+          236
+        ],
+        [
+          260,
+          156
+        ]
+      ],
+      "side_head": [
+        248,
+        96
+      ],
+      "side_beak_base": [
+        209,
+        112
+      ],
+      "side_beak_cut_y": [
+        90,
+        149
+      ],
+      "beak_curve": [
+        [
+          213,
+          110,
+          21
+        ],
+        [
+          176,
+          121,
+          12
+        ],
+        [
+          133,
+          135,
+          3
+        ]
+      ],
+      "side_tail_base": [
+        977,
+        2000
+      ],
+      "side_leg": [
+        [
+          692,
+          525
+        ],
+        [
+          678,
+          622
+        ],
+        [
+          747,
+          679
+        ],
+        [
+          735,
+          923
+        ]
+      ],
+      "front_foot_centers": {
+        "L": 1267,
+        "R": 1190
+      },
+      "front_toe_span_px": 63,
+      "side_forward_toe": [
+        630,
+        947
+      ],
+      "leg_radii_px": [
+        37,
+        30,
+        24,
+        15
+      ],
+      "digit_radius_px": 13,
+      "toe_rays": [
+        [
+          -0.44,
+          0.79
+        ],
+        [
+          0.02,
+          1
+        ],
+        [
+          0.45,
+          0.72
+        ]
+      ],
+      "toe_radius_scale": [
+        0.78,
+        1.0,
+        0.8
+      ],
+      "forward_toe_count": 3,
+      "peck_neck_degrees": 45,
+      "peck_head_degrees": 25,
+      "third_view": "dorsal",
+      "visual_approval": false,
+      "production_activation": false,
+      "side_beak_tip": [
+        133,
+        135
+      ]
+    },
+    "kiwi": {
+      "runtime_species": "kiwi",
+      "label": "키위",
+      "card": "pac_kiwi",
+      "source_sha256": "2a787af999bfaef0e6ba63fe6c9714366fa7876ffe862397c0364bcc2837ffa4",
+      "source_git_blob": "e80f8d0a3906ad0d02b654ec433493eaa6d968de",
+      "receipt_git_blob": "d81a56b18bf0bfe4242f2c36ca051c92faf3df8c",
+      "threshold": 15,
+      "image_size": [
+        1536,
+        1024
+      ],
+      "component_bounds": [
+        [
+          38,
+          169,
+          1027,
+          824
+        ],
+        [
+          1111,
+          17,
+          1424,
+          447
+        ],
+        [
+          1134,
+          475,
+          1406,
+          1012
+        ]
+      ],
+      "authoring_height_m": 0.38,
+      "side_origin_x": 650,
+      "front_center_x": 1267,
+      "side_core_bottom_y": 651,
+      "side_pelvis": [
+        740,
+        480
+      ],
+      "side_chest": [
+        465,
+        433
+      ],
+      "side_neck": [
+        356,
+        411
+      ],
+      "neck_intermediate": [],
+      "side_head": [
+        298,
+        386
+      ],
+      "side_beak_base": [
+        276,
+        414
+      ],
+      "side_beak_cut_y": [
+        389,
+        631
+      ],
+      "beak_curve": [
+        [
+          282,
+          416,
+          18
+        ],
+        [
+          220,
+          468,
+          12
+        ],
+        [
+          136,
+          535,
+          9
+        ],
+        [
+          43,
+          621,
+          2
+        ]
+      ],
+      "side_tail_base": [
+        1037,
+        2000
+      ],
+      "side_leg": [
+        [
+          858,
+          579
+        ],
+        [
+          855,
+          643
+        ],
+        [
+          882,
+          704
+        ],
+        [
+          850,
+          771
+        ]
+      ],
+      "front_foot_centers": {
+        "L": 1336,
+        "R": 1205
+      },
+      "front_toe_span_px": 112,
+      "side_forward_toe": [
+        708,
+        803
+      ],
+      "leg_radii_px": [
+        33,
+        27,
+        22,
+        17
+      ],
+      "digit_radius_px": 11,
+      "toe_rays": [
+        [
+          -0.4,
+          0.72
+        ],
+        [
+          0.0,
+          1
+        ],
+        [
+          0.42,
+          0.76
+        ],
+        [
+          0.24,
+          -0.26
+        ]
+      ],
+      "toe_radius_scale": [
+        0.83,
+        1,
+        0.8,
+        0.36
+      ],
+      "forward_toe_count": 3,
+      "peck_neck_degrees": 17,
+      "peck_head_degrees": 23,
+      "third_view": "dorsal",
+      "visual_approval": false,
+      "production_activation": false,
+      "side_beak_tip": [
+        43,
+        621
+      ]
+    }
+  }
+}

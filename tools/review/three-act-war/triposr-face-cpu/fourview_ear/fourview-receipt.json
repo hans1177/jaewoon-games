@@ -1,0 +1,125 @@
+{
+  "status": "HOLD_ACTUAL_SOURCE_TEXTURE_REVIEW",
+  "original_geometry_sha256": "5956e2bdc5abc3ee5e6a1f62b0140bf35501f9715b89e257ed0dd2b8c21a629c",
+  "source_sha256": "92b1b9d8d768269bf1f5ca1abe4abd64afcc21c41dfdff54ed468737e22eb4cd",
+  "opposite_source_sha256": "37d3eff986a6b8f531e7193e6a55f484e0380ddaabc624c809c1e1291c43ea68",
+  "opposite_source_iris_center_px": [
+    407.0,
+    457.0
+  ],
+  "opposite_source_identity_status": "generated supplement; owner final visual acceptance absent",
+  "output_sha256": "e5a19c644b0c051aa622ce3db5f3ab43381eee66aabf64c82af57c6fbf3ff05e",
+  "source_vertices": 73655,
+  "triangles": 147298,
+  "uv_vertices": 101893,
+  "charts": 4418,
+  "uv_method": "Blender 4.3.2 smart UV, independent overlap raster",
+  "raster_stats": {
+    "view0": 272820,
+    "view1": 297243,
+    "view2": 271951,
+    "view3": 697389,
+    "atlas": 0
+  },
+  "atlas_size": [
+    2048,
+    2048
+  ],
+  "occupied_atlas_pixels": 401822,
+  "chart_match_fraction": 1.0,
+  "source_view_support_px": [
+    138448,
+    109454,
+    137847,
+    114222
+  ],
+  "unsupported_texels": 36799,
+  "unsupported_texels_preserve_neural_rgb": 32050,
+  "unsupported_texels_neural_palette_adjusted": 4749,
+  "unsupported_color_note": "Neural detail preserved; local decayed source-observed RGB residual may correct nearby fallback, never hidden source pixels",
+  "fallback_calibrated_texels": 105674,
+  "source_residual_supported_vertices": 63483,
+  "local_residual_field_vertices": 62973,
+  "projection_confidence_only_smoothed_normals": true,
+  "front_features_px": 12313,
+  "front_face_visibility_priority": true,
+  "review_sampler": "linear_no_mipmap (not mobile policy)",
+  "cross_semantic_mix_rejected_samples": 14331,
+  "island_padding_px": 437482,
+  "source_projection_views": [
+    {
+      "view": 0,
+      "view_name": "front",
+      "source_dimensions": [
+        724,
+        724
+      ],
+      "source_bounds_px": [
+        148,
+        11,
+        586,
+        712
+      ],
+      "foreground_iou": 0.9548529546039362,
+      "source_mask_px": 234596,
+      "projected_px": 236418
+    },
+    {
+      "view": 1,
+      "view_name": "provided_right_facing_profile",
+      "source_dimensions": [
+        724,
+        724
+      ],
+      "source_bounds_px": [
+        60,
+        14,
+        584,
+        712
+      ],
+      "foreground_iou": 0.8650782666709251,
+      "source_mask_px": 258359,
+      "projected_px": 267207
+    },
+    {
+      "view": 2,
+      "view_name": "rear",
+      "source_dimensions": [
+        724,
+        724
+      ],
+      "source_bounds_px": [
+        134,
+        11,
+        575,
+        709
+      ],
+      "foreground_iou": 0.9571672453943497,
+      "source_mask_px": 237468,
+      "projected_px": 234863
+    },
+    {
+      "view": 3,
+      "view_name": "opposite_left_facing_profile",
+      "source_dimensions": [
+        1312,
+        1199
+      ],
+      "source_bounds_px": [
+        269,
+        14,
+        1044,
+        1128
+      ],
+      "foreground_iou": 0.8817355623100304,
+      "source_mask_px": 611405,
+      "projected_px": 626777
+    }
+  ],
+  "original_triangle_position_order_exact": true,
+  "hidden_opposite_view_not_invented": true,
+  "actual_four_observed_source_views": true,
+  "normal_geometry_unchanged": true,
+  "visual_approval": false,
+  "game_registration": false
+}

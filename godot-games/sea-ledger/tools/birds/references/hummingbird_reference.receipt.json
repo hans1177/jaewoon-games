@@ -1,0 +1,81 @@
+{
+  "schema": "sea-ledger-bird-reference-intake-v1",
+  "platform": "godot",
+  "species": "hummingbird",
+  "reference": "hummingbird_reference.png",
+  "reference_sha256": "252b695ac97f45f9095e77ff6bc88ad70f7aafd6bbd692f8f7d58e1aaf753385",
+  "reference_git_blob": "4a4ae8cb7ad503bf54ae5e0a3fa23db111b1f9c9",
+  "bytes": 1615549,
+  "image": {
+    "format": "PNG",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen; actual distinct original",
+    "project_original": true,
+    "taxon": "Archilochus colubris adult male",
+    "scope": "representative only for broad hummingbird label; exact card taxonomy not asserted",
+    "raw_original_untouched": true
+  },
+  "canonical_mapping": {
+    "card_id": "am_hummingbird",
+    "runtime_key": "hummingbird",
+    "runtime_label_ko": "벌새",
+    "source_subject": "Archilochus colubris adult male",
+    "routing": "knowledge_source_only; not existing hunting slot"
+  },
+  "layout": {
+    "kind": "avian_side_front_dorsal",
+    "status": "EXISTING_READ_SOURCE_PARSER_ACCEPTED_LAYOUT_ONLY",
+    "coordinates": "original native pixels; xyxy right/bottom exclusive",
+    "panels": [
+      {
+        "view": "side",
+        "bbox": [
+          22,
+          182,
+          794,
+          696
+        ],
+        "pixels": 114582
+      },
+      {
+        "view": "front",
+        "bbox": [
+          1073,
+          25,
+          1271,
+          420
+        ],
+        "pixels": 42045
+      },
+      {
+        "view": "dorsal",
+        "bbox": [
+          818,
+          456,
+          1522,
+          976
+        ],
+        "pixels": 89024
+      }
+    ],
+    "unassigned_major_components": [],
+    "parser_reason": null,
+    "flightless": false,
+    "dorsal_pose": "extended wings, source artistic impression",
+    "limit": "Source-native component measurements only; not biological, anatomical or 3D approval. Relative scales inferred."
+  },
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}

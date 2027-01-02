@@ -1,0 +1,164 @@
+{
+  "schema": "sea-ledger-llama-camelid-repair-observation-v1",
+  "source_commit": "140aed08a7e7f003387d8471f78d3f63c19c52e0",
+  "source_sha256": "60a9f151148d2dc8786c1861ca683740b0346087203f3e988b947f1f9805a5ab",
+  "baseline_sha256": "ad93bb279efabb421a259961ca6b337cd59e6821bbb5bee0ee01ebc6934fa9f9",
+  "candidate_sha256": "a5d421f1570fbf5914c041d7d7469eaee8ec2e04cb705de86925eff905069b1f",
+  "raw_sha256": "3b666947d056718c4d5430695f0eee29f929628c91b3686b9e898fbfec791264",
+  "skin_sha256": "c3d6ffc4e5258ae25eee92917ef6494fab3ef8fb5d02dd3065b9044c6134203e",
+  "metadata_sha256": "c49d117ae061ed95e3911b6cb0b67268206ecbfe89ca0fa0dc7281a547ef6827",
+  "normalized_source_sha256": "a5d99367b21504ced58955c24e5f17ec5122fecc813ee1a43a96837cb92b9b58",
+  "actual_seating": {
+    "schema": "sea-ledger-llama-ear-root-seating-v1",
+    "baseline_sha256": "ad93bb279efabb421a259961ca6b337cd59e6821bbb5bee0ee01ebc6934fa9f9",
+    "candidate_sha256": "a5d421f1570fbf5914c041d7d7469eaee8ec2e04cb705de86925eff905069b1f",
+    "source_sha256": "60a9f151148d2dc8786c1861ca683740b0346087203f3e988b947f1f9805a5ab",
+    "root_vertices_changed": 26,
+    "root_position_delta_m": 0.036,
+    "root_joint_rebound": "head",
+    "all_other_attributes_and_payload_unchanged": true,
+    "ear_indices_unchanged": true,
+    "body_unchanged": true,
+    "rest_root_winding_before_max": 1.0601848938211722e-16,
+    "rest_root_winding_after_min": 0.9999999999999997,
+    "source_support": {
+      "side_source_foreground_min_px": 27.48475995643386,
+      "front_source_foreground_min_px": 5.979519662618328,
+      "side_source_y_range_px": [
+        104.75539988737407,
+        104.75539988737407
+      ]
+    },
+    "authored_frame_attachment": [
+      {
+        "clip": "idle",
+        "sampled_authored_frames": 5,
+        "root_winding_min": 0.9999999999999984,
+        "tip_winding_max": 4.1965652047088066e-17,
+        "pass": true
+      },
+      {
+        "clip": "walk",
+        "sampled_authored_frames": 5,
+        "root_winding_min": 0.9999999999999997,
+        "tip_winding_max": 4.417437057588218e-17,
+        "pass": true
+      },
+      {
+        "clip": "trot",
+        "sampled_authored_frames": 5,
+        "root_winding_min": 0.9999999999999993,
+        "tip_winding_max": 5.300924469105861e-17,
+        "pass": true
+      },
+      {
+        "clip": "run",
+        "sampled_authored_frames": 5,
+        "root_winding_min": 0.9999999999999997,
+        "tip_winding_max": 5.300924469105861e-17,
+        "pass": true
+      },
+      {
+        "clip": "graze",
+        "sampled_authored_frames": 5,
+        "root_winding_min": 0.9999999999999996,
+        "tip_winding_max": 4.1965652047088066e-17,
+        "pass": true
+      },
+      {
+        "clip": "die",
+        "sampled_authored_frames": 5,
+        "root_winding_min": 0.9999999999999997,
+        "tip_winding_max": 7.288771145020559e-17,
+        "pass": true
+      }
+    ],
+    "visual_approval": false,
+    "native_render_verified": false,
+    "production_activation": false
+  },
+  "actual_candidate": {
+    "bytes": 1223816,
+    "triangles": 11616,
+    "joints": 39,
+    "clips": [
+      "idle",
+      "walk",
+      "trot",
+      "run",
+      "graze",
+      "die"
+    ],
+    "parts": [
+      [
+        "body",
+        10000
+      ],
+      [
+        "eyes",
+        960
+      ],
+      [
+        "ears",
+        432
+      ],
+      [
+        "mouth",
+        224
+      ]
+    ],
+    "all_primitive_boundary_edges": 0,
+    "all_primitive_nonmanifold_edges": 0,
+    "all_primitive_degenerate_faces": 0,
+    "all_primitive_invalid_normals": 0
+  },
+  "existing_local_godot48_motion": {
+    "bones": 39,
+    "engine": "4.8-stable (official)",
+    "failures": 0,
+    "rows": [
+      {
+        "clip": "idle",
+        "driven_bones": 2,
+        "max_step_m": 0.000991479144431651,
+        "moving_bones": 2,
+        "pass": true,
+        "seam_distance_m": 4.2266902708959e-18
+      },
+      {
+        "clip": "walk",
+        "driven_bones": 4,
+        "max_step_m": 0.0403837077319622,
+        "moving_bones": 4,
+        "pass": true,
+        "seam_distance_m": 1.08482090865891e-7
+      },
+      {
+        "clip": "run",
+        "driven_bones": 4,
+        "max_step_m": 0.11150811612606,
+        "moving_bones": 4,
+        "pass": true,
+        "seam_distance_m": 7.48774056091861e-8
+      },
+      {
+        "clip": "die",
+        "driven_bones": 2,
+        "max_step_m": 0.025891374796629,
+        "moving_bones": 2,
+        "pass": true,
+        "seam_distance_m": 1.46091437339783
+      }
+    ]
+  },
+  "local_motion_log_sha256": "9e68b66cb6d0821f2ea80b2b3cc9871cdaaabff797190beb96cc8e2c0efdd9df",
+  "local_native_before_after_log_byte_identical": true,
+  "source_ear_seating_receipt_sha256": "784e9032cf177638f29c9b58b4db7b834031d782235250f6c298f83bf6e82a7e",
+  "baseline_rebaked": false,
+  "stage_validator_retained_candidate_pass": true,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false,
+  "target43_verified": false,
+  "scope": "Rest body winding plus exact exported GLB skin transforms at five authored frames per six clips; not exhaustive continuous visual contact or physical printability. Actual Godot4.8 existing four motion-probe rows passed. Godot4.3 proof and visual remain held."
+}

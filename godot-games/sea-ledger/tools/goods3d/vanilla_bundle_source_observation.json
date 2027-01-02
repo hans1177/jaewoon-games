@@ -1,0 +1,1172 @@
+{
+  "schema": "sea-ledger-vanilla-bundle-source-local-observation-v1",
+  "profile": "exact_six_pod_bound_vanilla_source_v1",
+  "runtime_sha256": "e5fb847dbde781525a17a9d7e7ec6fd32a5c5db38472be460b06f2f4b574d3b8",
+  "source_sha256": "de1c97a401e2ef2cac0954b9d5a0ce5eb18386a6370b37661e36ee83ebbadf57",
+  "source_receipt_sha256": "7bcc7a0163ed0979fbaae834e1bdc62ef8de2b899ba24d339b0e9d884ed52e9e",
+  "manifest_sha256": "5b8875b869af22786e5617b87b5623c5ba9b1ec7d5b0a8e91778327dbde6ba67",
+  "legacy_broad_iou": 0.6290477139251796,
+  "legacy_topology": {
+    "triangles": 10000,
+    "welded_boundary_edges": 96,
+    "welded_nonmanifold_edges": 19,
+    "degenerate_faces": 0,
+    "invalid_or_missing_normals": 20
+  },
+  "first_source_fit": [
+    0.678527512320756,
+    0.6709388451545353
+  ],
+  "intermediate_sampled_pod_overlap_over_1mm": {
+    "pc": 9,
+    "mobile": 11
+  },
+  "correction": "Actual source column runs and outer mask restore visible branch silhouette; hidden thickness packed within illustrative source edge envelope; local final pod6 depth and station-specific rope support corrected measured overlaps. Bound rope intentionally compressed; actual signed vertex penetration up to 7.34mm is still source-inferred, no physical collision proof.",
+  "canonical_limit": "Existing vanilla good, Korean 바닐라, bot_vanilla. Source supplement conditioned on exact current icon and thumbnail. Decorative flower from icon absent native pod model and source, so not invented.",
+  "rows": [
+    {
+      "lod": "pc",
+      "candidate": "pc/pc.glb",
+      "sha256": "99a1a4fb1afd52aeaa49478201131aa103ce91a8990a9e89b44ebe4e5efba128",
+      "bytes": 867352,
+      "triangles": 8352,
+      "fit_iou": 0.8256988250160503,
+      "pod_measurements": [
+        {
+          "pod": 1,
+          "source_stations": [
+            [
+              303,
+              514,
+              2
+            ],
+            [
+              350,
+              481,
+              9
+            ],
+            [
+              430,
+              444,
+              15
+            ],
+            [
+              520,
+              415,
+              17
+            ],
+            [
+              600,
+              398,
+              15
+            ],
+            [
+              700,
+              380,
+              11
+            ],
+            [
+              800,
+              365,
+              9
+            ],
+            [
+              861,
+              355,
+              5
+            ],
+            [
+              872,
+              348,
+              2
+            ]
+          ],
+          "length_m": 0.9524672813904591
+        },
+        {
+          "pod": 2,
+          "source_stations": [
+            [
+              306,
+              514,
+              2
+            ],
+            [
+              350,
+              497,
+              8
+            ],
+            [
+              430,
+              472,
+              12
+            ],
+            [
+              520,
+              454,
+              14
+            ],
+            [
+              600,
+              447,
+              12
+            ],
+            [
+              700,
+              435,
+              10
+            ],
+            [
+              800,
+              428,
+              8
+            ],
+            [
+              870,
+              429,
+              4
+            ],
+            [
+              881,
+              424,
+              2
+            ]
+          ],
+          "length_m": 0.9625108731098665
+        },
+        {
+          "pod": 3,
+          "source_stations": [
+            [
+              308,
+              514,
+              2
+            ],
+            [
+              350,
+              506,
+              7
+            ],
+            [
+              430,
+              495,
+              12
+            ],
+            [
+              520,
+              489,
+              14
+            ],
+            [
+              600,
+              489,
+              14
+            ],
+            [
+              700,
+              488,
+              13
+            ],
+            [
+              800,
+              490,
+              10
+            ],
+            [
+              876,
+              494,
+              5
+            ],
+            [
+              888,
+              498,
+              2
+            ]
+          ],
+          "length_m": 0.9708805328760393
+        },
+        {
+          "pod": 4,
+          "source_stations": [
+            [
+              310,
+              515,
+              2
+            ],
+            [
+              350,
+              519,
+              7
+            ],
+            [
+              430,
+              522,
+              10
+            ],
+            [
+              520,
+              527,
+              13
+            ],
+            [
+              600,
+              535,
+              15
+            ],
+            [
+              700,
+              544,
+              13
+            ],
+            [
+              800,
+              555,
+              9
+            ],
+            [
+              871,
+              565,
+              4
+            ],
+            [
+              885,
+              560,
+              2
+            ]
+          ],
+          "length_m": 0.9625108731098665
+        },
+        {
+          "pod": 5,
+          "source_stations": [
+            [
+              311,
+              517,
+              2
+            ],
+            [
+              350,
+              530,
+              8
+            ],
+            [
+              430,
+              547,
+              11
+            ],
+            [
+              520,
+              561,
+              13
+            ],
+            [
+              600,
+              573,
+              14
+            ],
+            [
+              700,
+              592,
+              12
+            ],
+            [
+              800,
+              610,
+              9
+            ],
+            [
+              860,
+              625,
+              4
+            ],
+            [
+              874,
+              625,
+              2
+            ]
+          ],
+          "length_m": 0.9424236896710518
+        },
+        {
+          "pod": 6,
+          "source_stations": [
+            [
+              314,
+              520,
+              2
+            ],
+            [
+              350,
+              540,
+              9
+            ],
+            [
+              430,
+              567,
+              14
+            ],
+            [
+              520,
+              588,
+              17
+            ],
+            [
+              600,
+              612,
+              15
+            ],
+            [
+              700,
+              634,
+              11
+            ],
+            [
+              800,
+              652,
+              8
+            ],
+            [
+              851,
+              661,
+              4
+            ],
+            [
+              863,
+              656,
+              2
+            ]
+          ],
+          "length_m": 0.9189886423257682
+        }
+      ],
+      "rope_geometry": {
+        "source_rope_station_x": 576.0,
+        "rope_centerline_points": 96,
+        "rope_radius_m": 0.0115,
+        "measured_pod_hull_width_m": 0.099628140300981,
+        "measured_pod_hull_height_m": 0.3900769223263434,
+        "intended_bound_contact": true,
+        "rope_support_each_actual_station": true
+      },
+      "actual_bounds": [
+        [
+          -0.00016065103409346193,
+          -0.352140873670578,
+          -0.47113659977912903
+        ],
+        [
+          0.12367965281009674,
+          0.18623560667037964,
+          0.5115084052085876
+        ]
+      ],
+      "topology": {
+        "welded_boundary_edges": 0,
+        "welded_nonmanifold_edges": 0,
+        "degenerate_faces": 0,
+        "invalid_or_missing_normals": 0
+      },
+      "sampled_depth_proof": {
+        "sample_grid": 360,
+        "separate_pod_pairs": [
+          {
+            "pods": [
+              1,
+              2
+            ],
+            "samples": 154,
+            "overlap_count": 0,
+            "min_sampled_gap_m": 0.004509136103405961
+          },
+          {
+            "pods": [
+              1,
+              3
+            ],
+            "samples": 6,
+            "overlap_count": 0,
+            "min_sampled_gap_m": 0.017981147673513297
+          },
+          {
+            "pods": [
+              1,
+              4
+            ],
+            "samples": 0,
+            "overlap_count": 0,
+            "min_sampled_gap_m": null
+          },
+          {
+            "pods": [
+              1,
+              5
+            ],
+            "samples": 0,
+            "overlap_count": 0,
+            "min_sampled_gap_m": null
+          },
+          {
+            "pods": [
+              1,
+              6
+            ],
+            "samples": 0,
+            "overlap_count": 0,
+            "min_sampled_gap_m": null
+          },
+          {
+            "pods": [
+              2,
+              3
+            ],
+            "samples": 343,
+            "overlap_count": 0,
+            "min_sampled_gap_m": 0.0028307288215982107
+          },
+          {
+            "pods": [
+              2,
+              4
+            ],
+            "samples": 18,
+            "overlap_count": 0,
+            "min_sampled_gap_m": 0.013274066430351186
+          },
+          {
+            "pods": [
+              2,
+              5
+            ],
+            "samples": 0,
+            "overlap_count": 0,
+            "min_sampled_gap_m": null
+          },
+          {
+            "pods": [
+              2,
+              6
+            ],
+            "samples": 0,
+            "overlap_count": 0,
+            "min_sampled_gap_m": null
+          },
+          {
+            "pods": [
+              3,
+              4
+            ],
+            "samples": 75,
+            "overlap_count": 0,
+            "min_sampled_gap_m": 0.000683491821557275
+          },
+          {
+            "pods": [
+              3,
+              5
+            ],
+            "samples": 10,
+            "overlap_count": 0,
+            "min_sampled_gap_m": 0.012150038184450485
+          },
+          {
+            "pods": [
+              3,
+              6
+            ],
+            "samples": 0,
+            "overlap_count": 0,
+            "min_sampled_gap_m": null
+          },
+          {
+            "pods": [
+              4,
+              5
+            ],
+            "samples": 132,
+            "overlap_count": 0,
+            "min_sampled_gap_m": 0.0032736583279977804
+          },
+          {
+            "pods": [
+              4,
+              6
+            ],
+            "samples": 4,
+            "overlap_count": 0,
+            "min_sampled_gap_m": 0.015329866766750369
+          },
+          {
+            "pods": [
+              5,
+              6
+            ],
+            "samples": 741,
+            "overlap_count": 0,
+            "min_sampled_gap_m": 0.0022982116461547075
+          }
+        ],
+        "pod_overlap_count_over_1mm": 0,
+        "rope_contact": [
+          {
+            "pod": 1,
+            "rope_vertices": 1152,
+            "near_contact_vertices": 19,
+            "penetrating_rope_vertices": 7,
+            "minimum_signed_vertex_distance_m": -0.004461460281163454
+          },
+          {
+            "pod": 2,
+            "rope_vertices": 1152,
+            "near_contact_vertices": 13,
+            "penetrating_rope_vertices": 6,
+            "minimum_signed_vertex_distance_m": -0.003396051935851574
+          },
+          {
+            "pod": 3,
+            "rope_vertices": 1152,
+            "near_contact_vertices": 51,
+            "penetrating_rope_vertices": 0,
+            "minimum_signed_vertex_distance_m": 2.226253491244279e-05
+          },
+          {
+            "pod": 4,
+            "rope_vertices": 1152,
+            "near_contact_vertices": 46,
+            "penetrating_rope_vertices": 11,
+            "minimum_signed_vertex_distance_m": -0.005857388023287058
+          },
+          {
+            "pod": 5,
+            "rope_vertices": 1152,
+            "near_contact_vertices": 11,
+            "penetrating_rope_vertices": 5,
+            "minimum_signed_vertex_distance_m": -0.005034839268773794
+          },
+          {
+            "pod": 6,
+            "rope_vertices": 1152,
+            "near_contact_vertices": 22,
+            "penetrating_rope_vertices": 11,
+            "minimum_signed_vertex_distance_m": -0.007336337119340897
+          }
+        ],
+        "note": "Actual conservative broad-ray pod depth intervals and exact rope-vertex to pod-triangle signed distances. Bound rope intentionally contacts pods; no continuous collision or print claim."
+      },
+      "local_48_static_import": {
+        "albedo_surfaces": 7,
+        "engine": "4.8-stable (official)",
+        "materials": 7,
+        "mesh_instances": 7,
+        "normal_surfaces": 7,
+        "pass": true,
+        "texture_sizes": [
+          [
+            1024,
+            512
+          ],
+          [
+            1024,
+            512
+          ],
+          [
+            1024,
+            512
+          ],
+          [
+            1024,
+            512
+          ],
+          [
+            1024,
+            512
+          ],
+          [
+            1024,
+            512
+          ],
+          [
+            768,
+            512
+          ]
+        ],
+        "triangles": 8352,
+        "uv_surfaces": 7
+      },
+      "repeat_byte_identical": true
+    },
+    {
+      "lod": "mobile",
+      "candidate": "mobile/mobile.glb",
+      "sha256": "cd9df71727aaefeba502c8dbf0f426b662065d63a6e13fff7d07013b22819ccb",
+      "bytes": 289644,
+      "triangles": 2624,
+      "fit_iou": 0.8091288428889934,
+      "pod_measurements": [
+        {
+          "pod": 1,
+          "source_stations": [
+            [
+              303,
+              514,
+              2
+            ],
+            [
+              350,
+              481,
+              9
+            ],
+            [
+              430,
+              444,
+              15
+            ],
+            [
+              520,
+              415,
+              17
+            ],
+            [
+              600,
+              398,
+              15
+            ],
+            [
+              700,
+              380,
+              11
+            ],
+            [
+              800,
+              365,
+              9
+            ],
+            [
+              861,
+              355,
+              5
+            ],
+            [
+              872,
+              348,
+              2
+            ]
+          ],
+          "length_m": 0.9524672813904591
+        },
+        {
+          "pod": 2,
+          "source_stations": [
+            [
+              306,
+              514,
+              2
+            ],
+            [
+              350,
+              497,
+              8
+            ],
+            [
+              430,
+              472,
+              12
+            ],
+            [
+              520,
+              454,
+              14
+            ],
+            [
+              600,
+              447,
+              12
+            ],
+            [
+              700,
+              435,
+              10
+            ],
+            [
+              800,
+              428,
+              8
+            ],
+            [
+              870,
+              429,
+              4
+            ],
+            [
+              881,
+              424,
+              2
+            ]
+          ],
+          "length_m": 0.9625108731098665
+        },
+        {
+          "pod": 3,
+          "source_stations": [
+            [
+              308,
+              514,
+              2
+            ],
+            [
+              350,
+              506,
+              7
+            ],
+            [
+              430,
+              495,
+              12
+            ],
+            [
+              520,
+              489,
+              14
+            ],
+            [
+              600,
+              489,
+              14
+            ],
+            [
+              700,
+              488,
+              13
+            ],
+            [
+              800,
+              490,
+              10
+            ],
+            [
+              876,
+              494,
+              5
+            ],
+            [
+              888,
+              498,
+              2
+            ]
+          ],
+          "length_m": 0.9708805328760393
+        },
+        {
+          "pod": 4,
+          "source_stations": [
+            [
+              310,
+              515,
+              2
+            ],
+            [
+              350,
+              519,
+              7
+            ],
+            [
+              430,
+              522,
+              10
+            ],
+            [
+              520,
+              527,
+              13
+            ],
+            [
+              600,
+              535,
+              15
+            ],
+            [
+              700,
+              544,
+              13
+            ],
+            [
+              800,
+              555,
+              9
+            ],
+            [
+              871,
+              565,
+              4
+            ],
+            [
+              885,
+              560,
+              2
+            ]
+          ],
+          "length_m": 0.9625108731098665
+        },
+        {
+          "pod": 5,
+          "source_stations": [
+            [
+              311,
+              517,
+              2
+            ],
+            [
+              350,
+              530,
+              8
+            ],
+            [
+              430,
+              547,
+              11
+            ],
+            [
+              520,
+              561,
+              13
+            ],
+            [
+              600,
+              573,
+              14
+            ],
+            [
+              700,
+              592,
+              12
+            ],
+            [
+              800,
+              610,
+              9
+            ],
+            [
+              860,
+              625,
+              4
+            ],
+            [
+              874,
+              625,
+              2
+            ]
+          ],
+          "length_m": 0.9424236896710518
+        },
+        {
+          "pod": 6,
+          "source_stations": [
+            [
+              314,
+              520,
+              2
+            ],
+            [
+              350,
+              540,
+              9
+            ],
+            [
+              430,
+              567,
+              14
+            ],
+            [
+              520,
+              588,
+              17
+            ],
+            [
+              600,
+              612,
+              15
+            ],
+            [
+              700,
+              634,
+              11
+            ],
+            [
+              800,
+              652,
+              8
+            ],
+            [
+              851,
+              661,
+              4
+            ],
+            [
+              863,
+              656,
+              2
+            ]
+          ],
+          "length_m": 0.9189886423257682
+        }
+      ],
+      "rope_geometry": {
+        "source_rope_station_x": 576.0,
+        "rope_centerline_points": 44,
+        "rope_radius_m": 0.0115,
+        "measured_pod_hull_width_m": 0.099628140300981,
+        "measured_pod_hull_height_m": 0.3900769223263434,
+        "intended_bound_contact": true,
+        "rope_support_each_actual_station": true
+      },
+      "actual_bounds": [
+        [
+          -0.0022282577119767666,
+          -0.35017016530036926,
+          -0.47113659977912903
+        ],
+        [
+          0.12586167454719543,
+          0.18623560667037964,
+          0.5115084052085876
+        ]
+      ],
+      "topology": {
+        "welded_boundary_edges": 0,
+        "welded_nonmanifold_edges": 0,
+        "degenerate_faces": 0,
+        "invalid_or_missing_normals": 0
+      },
+      "sampled_depth_proof": {
+        "sample_grid": 360,
+        "separate_pod_pairs": [
+          {
+            "pods": [
+              1,
+              2
+            ],
+            "samples": 164,
+            "overlap_count": 0,
+            "min_sampled_gap_m": 0.002678093815549336
+          },
+          {
+            "pods": [
+              1,
+              3
+            ],
+            "samples": 12,
+            "overlap_count": 0,
+            "min_sampled_gap_m": 0.014736864956462876
+          },
+          {
+            "pods": [
+              1,
+              4
+            ],
+            "samples": 0,
+            "overlap_count": 0,
+            "min_sampled_gap_m": null
+          },
+          {
+            "pods": [
+              1,
+              5
+            ],
+            "samples": 0,
+            "overlap_count": 0,
+            "min_sampled_gap_m": null
+          },
+          {
+            "pods": [
+              1,
+              6
+            ],
+            "samples": 0,
+            "overlap_count": 0,
+            "min_sampled_gap_m": null
+          },
+          {
+            "pods": [
+              2,
+              3
+            ],
+            "samples": 342,
+            "overlap_count": 0,
+            "min_sampled_gap_m": 0.0019430793218883635
+          },
+          {
+            "pods": [
+              2,
+              4
+            ],
+            "samples": 22,
+            "overlap_count": 0,
+            "min_sampled_gap_m": 0.010890928963588481
+          },
+          {
+            "pods": [
+              2,
+              5
+            ],
+            "samples": 0,
+            "overlap_count": 0,
+            "min_sampled_gap_m": null
+          },
+          {
+            "pods": [
+              2,
+              6
+            ],
+            "samples": 0,
+            "overlap_count": 0,
+            "min_sampled_gap_m": null
+          },
+          {
+            "pods": [
+              3,
+              4
+            ],
+            "samples": 83,
+            "overlap_count": 0,
+            "min_sampled_gap_m": -8.937268642994489e-05
+          },
+          {
+            "pods": [
+              3,
+              5
+            ],
+            "samples": 13,
+            "overlap_count": 0,
+            "min_sampled_gap_m": 0.010529073317586485
+          },
+          {
+            "pods": [
+              3,
+              6
+            ],
+            "samples": 0,
+            "overlap_count": 0,
+            "min_sampled_gap_m": null
+          },
+          {
+            "pods": [
+              4,
+              5
+            ],
+            "samples": 133,
+            "overlap_count": 0,
+            "min_sampled_gap_m": 0.0033179841995534948
+          },
+          {
+            "pods": [
+              4,
+              6
+            ],
+            "samples": 7,
+            "overlap_count": 0,
+            "min_sampled_gap_m": 0.013463897349409781
+          },
+          {
+            "pods": [
+              5,
+              6
+            ],
+            "samples": 696,
+            "overlap_count": 0,
+            "min_sampled_gap_m": 0.0015689691671486317
+          }
+        ],
+        "pod_overlap_count_over_1mm": 0,
+        "rope_contact": [
+          {
+            "pod": 1,
+            "rope_vertices": 352,
+            "near_contact_vertices": 4,
+            "penetrating_rope_vertices": 3,
+            "minimum_signed_vertex_distance_m": -0.006020902190357447
+          },
+          {
+            "pod": 2,
+            "rope_vertices": 352,
+            "near_contact_vertices": 4,
+            "penetrating_rope_vertices": 0,
+            "minimum_signed_vertex_distance_m": 0.003817247459664941
+          },
+          {
+            "pod": 3,
+            "rope_vertices": 352,
+            "near_contact_vertices": 15,
+            "penetrating_rope_vertices": 0,
+            "minimum_signed_vertex_distance_m": 0.001551136840134859
+          },
+          {
+            "pod": 4,
+            "rope_vertices": 352,
+            "near_contact_vertices": 9,
+            "penetrating_rope_vertices": 1,
+            "minimum_signed_vertex_distance_m": -0.0035264722537249327
+          },
+          {
+            "pod": 5,
+            "rope_vertices": 352,
+            "near_contact_vertices": 5,
+            "penetrating_rope_vertices": 0,
+            "minimum_signed_vertex_distance_m": 0.0002185562625527382
+          },
+          {
+            "pod": 6,
+            "rope_vertices": 352,
+            "near_contact_vertices": 4,
+            "penetrating_rope_vertices": 0,
+            "minimum_signed_vertex_distance_m": 0.0006485804915428162
+          }
+        ],
+        "note": "Actual conservative broad-ray pod depth intervals and exact rope-vertex to pod-triangle signed distances. Bound rope intentionally contacts pods; no continuous collision or print claim."
+      },
+      "local_48_static_import": {
+        "albedo_surfaces": 7,
+        "engine": "4.8-stable (official)",
+        "materials": 7,
+        "mesh_instances": 7,
+        "normal_surfaces": 7,
+        "pass": true,
+        "texture_sizes": [
+          [
+            512,
+            256
+          ],
+          [
+            512,
+            256
+          ],
+          [
+            512,
+            256
+          ],
+          [
+            512,
+            256
+          ],
+          [
+            512,
+            256
+          ],
+          [
+            512,
+            256
+          ],
+          [
+            384,
+            256
+          ]
+        ],
+        "triangles": 2624,
+        "uv_surfaces": 7
+      },
+      "repeat_byte_identical": true
+    }
+  ],
+  "target43": "HOLD_TARGET43_UNAVAILABLE",
+  "visual_approval": false,
+  "native_render_verified": false,
+  "production_activation": false
+}

@@ -1,0 +1,33 @@
+{
+  "source": "vibe-refine",
+  "ownerDirective": "2026-12-22-vibe-refine-all",
+  "refineVersion": 1,
+  "license": "CC0-1.0",
+  "author": "Frakassets (Pixor)",
+  "attribution": "Frakassets (Pixor)",
+  "original": {
+    "source": "https://pixor.art/library/files/clock-tower/pixor-library-clock-tower.glb",
+    "license": "CC0-1.0",
+    "author": "Frakassets (Pixor)"
+  },
+  "revisionOf": "Town/clock-tower-source",
+  "refinedFrom": "clock-tower-source.glb",
+  "originalSha256": "d46eef4624890796297b33f457066eeda1c0bfffa3a525e58d87b9c56d0de8cb",
+  "operations": [
+    "color"
+  ],
+  "projectOriginal": false,
+  "derived": true,
+  "commercialUseAllowed": true,
+  "bytes": 120764,
+  "sourceSha256": "ab395db25ebb8341a6b6630e7dcfffcf964656e46206ea3989166969ae0bc1aa",
+  "sha256": "ab395db25ebb8341a6b6630e7dcfffcf964656e46206ea3989166969ae0bc1aa",
+  "sourceGitBlobSha1": "98e3cd8b04a815f399ac0e34aed594f7dee446e8",
+  "sourceScript": "tools/vibe_refine.py",
+  "workflowRun": "52236951372",
+  "automatedQa": {
+    "result": "PASS",
+    "rigAndMeshUnchanged": true,
+    "bytes": 120764
+  }
+}

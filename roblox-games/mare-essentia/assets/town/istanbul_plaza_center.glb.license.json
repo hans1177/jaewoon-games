@@ -1,0 +1,30 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/istanbul_plaza_center",
+  "bytes": 186936,
+  "triangles": 846,
+  "sourceSha256": "f01bc7ff3571413c1a3b00ed4fa10d657f49bb22f0760e31805e8c68014b7a31",
+  "sha256": "f01bc7ff3571413c1a3b00ed4fa10d657f49bb22f0760e31805e8c68014b7a31",
+  "sourceGitBlobSha1": "4442d9bc9901244d1a20a74302a1b3dabaee2684",
+  "sourceScript": "tools/vibe_town_plaza.py",
+  "generatorCommit": "c9040ac9ed2a72c0d26ea492ab719845725f06c3",
+  "workflowRun": "local",
+  "params": {
+    "port": "istanbul",
+    "style": "plaza"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=plaza)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 846,
+    "bytes": 186936
+  }
+}

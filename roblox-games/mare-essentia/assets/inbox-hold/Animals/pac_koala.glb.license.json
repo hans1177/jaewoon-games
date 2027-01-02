@@ -1,0 +1,56 @@
+{
+  "targetAssetKey": "Animals/pac_koala",
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "Mare Essentia project (ChatGPT-assisted original production)",
+  "source": "owner-directed-original-production",
+  "ownerDirective": "2026-12-14",
+  "date": "2026-12-15",
+  "tool": "Python anatomical profile mesh, skinning, original procedural PBR maps and glTF export",
+  "derived": true,
+  "projectOriginal": true,
+  "externalInputs": [],
+  "originalFiles": [
+    {
+      "file": "am_sloth.glb",
+      "sha256": "80b2eff9f145f51ff2f8ce6825d487deb0781e38ea462d0b911d936a73ef7a3d"
+    }
+  ],
+  "modification": "Internal QUAD hierarchy and draft rotation clips reused. New koala anatomy, ear profiles, muzzle, grasping feet, rest joint coordinates, color markings and textures authored separately.",
+  "sourceSha256": "8bae3721e8412e38f7c79b4a793d0688e232f095fa9923d1750b23bbc7ab9c49",
+  "sha256": "8bae3721e8412e38f7c79b4a793d0688e232f095fa9923d1750b23bbc7ab9c49",
+  "sourceGitBlobSha1": "c29289f28c65587938985cd6c41e8755d1ae7ece",
+  "bytes": 3942420,
+  "triangles": 2808,
+  "rigBones": 31,
+  "animations": [
+    "Idle",
+    "Idle_Look",
+    "Walk",
+    "Run",
+    "Climb",
+    "Hang",
+    "Sniff",
+    "Eat",
+    "Alert",
+    "Flee_Start",
+    "Threat",
+    "Attack",
+    "Hit",
+    "Death"
+  ],
+  "textureDimensions": [
+    1024,
+    1024
+  ],
+  "registrationStatus": "HOLD_VISUAL_FIT_QA",
+  "registrationApproved": false,
+  "visualQualityApproved": false,
+  "nativeRuntimeVerified": false,
+  "archiveApproved": true,
+  "intakeMode": "OWNER_AUTHORIZED_PUBLIC_REVIEW",
+  "notes": "Anatomical draft, profile surface patches with partly rigid weights and adapted sloth clips. Tail joints retained for hierarchy only; no visible tail. Surface joins, branch grip, eye and nose fit, root/foot contact, attack markers, death and Studio runtime unverified. Archive only; not a verified production replacement.",
+  "priorIntakeMode": "PRIVATE_ARCHIVE_ONLY",
+  "publicReviewOwnerDirective": "2026-12-20",
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true
+}

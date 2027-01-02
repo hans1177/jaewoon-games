@@ -1,0 +1,52 @@
+{
+  "schema": "sea-ledger-original-source-art-v1",
+  "target_asset_key": "zoo_stingray",
+  "platform": "godot",
+  "source_origin": "generated_original",
+  "authoring": "Built-in OpenAI ImageGen using the exact existing source PNG as a visual conditioning reference; owner requested one missing underside supplement. Raw source unmodified; model/version/seed not asserted.",
+  "source_sha256": "5773302df0a9cf6c7df4ef6f361ca1e16fad91aed9c24e66f92f7735760b8bdc",
+  "source_git_blob": "3ef4b36844aa51b175137aa3ad68c1f939307bdc",
+  "source_bytes": 1643905,
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "layout": "single ventral underside view, head left, tail right",
+  "view": "ventral",
+  "parent_source": "tools/fish/references/stingray_reference.png",
+  "parent_source_sha256": "d3e389dde132f67ffd857ec570b400fc6fc015c4e526e2495398d3f90b2b3fae",
+  "parent_source_git_blob": "09d8994d0f8dc0ab3924ce3c79e2407e66cdfa6e",
+  "parent_source_bytes": 1542457,
+  "source_conditioning_sha256_verified": true,
+  "anatomy_text_references": [
+    "https://www.floridamuseum.ufl.edu/discover-fish/skates-rays/faq/"
+  ],
+  "visual_observation": "Single complete inferred underside, pale disc with golden perimeter, pointed snout, paired nostrils, transverse mouth, visually countable five gill slits on each side, two rear pelvic lobes, very long thin whip tail. First source-conditioned draft had four slits per side and was rejected; this is corrected second candidate. Hidden anatomy and exact species not certified.",
+  "diagnostic_foreground": {
+    "method": "Median border RGB max channel difference >30; binary closing 3x3; connected component >0.8% of pixels; diagnostic not calibrated crop",
+    "median_border_rgb": [
+      171,
+      170,
+      170
+    ],
+    "components": [
+      {
+        "bbox": [
+          22,
+          110,
+          1515,
+          902
+        ],
+        "foreground_pixels": 312665
+      }
+    ]
+  },
+  "notes": "Creative inferred view supplementary to exact existing triptych; not photograph, not independently observed source semantics, not orthographic measurement, not native geometry, not source/visual approval. Normalize scale to existing parent without claiming exact projected fit.",
+  "project_original": true,
+  "source_review": "HOLD source supplement supplied; independent family semantics/calibration and native render required",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}

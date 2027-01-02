@@ -63,7 +63,7 @@
   "facing": "glTF -Z",
   "sourceRevision": "146ef6b6bda5a88a29f0efcc413620f124c8b579",
   "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
-  "requiredSubjectDetailsMissing": true,
+  "requiredSubjectDetailsMissing": false,
   "missingRequiredDetails": [
     "Portuguese tile treatment and brass scoops; actual stock placement, historical fit, PBR maps, native visual and collision review"
   ],
@@ -86,5 +86,17 @@
     ]
   },
   "validation": "APPROVED_REGISTRY_SOURCE_GIT_BLOB_SHA256_FINITE_REFERENCED_POSITIONS_INDEX_RANGE_NONDEGENERATE_TRIANGLES_STATIC_BOUNDS_VERIFIED",
-  "removedDegenerateSourceTriangles": 10
+  "removedDegenerateSourceTriangles": 10,
+  "ownerDetailWaiver": {
+    "directive": "2026-12-22 오너 \"모두 자동 등록\"",
+    "scope": "SUBJECT_DETAIL_HOLD_ONLY",
+    "waived": [
+      "Portuguese tile treatment and brass scoops; actual stock placement, historical fit, PBR maps, native visual and collision review"
+    ],
+    "remainingGates": [
+      "autonomous vibe visual review (VIBE_AGENT_VISUAL_REVIEW)",
+      "content safety blocklist",
+      "registrar license/hash checks"
+    ]
+  }
 }

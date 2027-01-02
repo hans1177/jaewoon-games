@@ -36,13 +36,20 @@ local function hash(text: string): number
 end
 
 -- goods: Ports.Goods 표, sortedGoodIds: 정렬된 상품 id 목록
-function Bounties.board(portId: string, day: number, goods: { [string]: { id: string, name: string, basePrice: number, knowledgeId: string? } }, sortedGoodIds: { string }, regionTier: number?, portName: string?, latitude: number?): { Bounty }
+function Bounties.board(portId: string, day: number, goods: { [string]: { id: string, name: string, basePrice: number, knowledgeId: string?, captureOnly: boolean? } }, sortedGoodIds: { string }, regionTier: number?, portName: string?, latitude: number?): { Bounty }
 	local tier = regionTier or 1
 	local index = if tier == 1 then (if (latitude or 52) >= 45 then 1 else 2) else tier + 1
 	local context = Context[index] or Context[1]
 	local place = portName or context[1]
 	local week = math.floor(day / 7)
 	local list: { Bounty } = {}
+	-- A capture-only cargo never belongs in ordinary weekly delivery offers.
+	-- Centralize filtering here so every board caller uses the same hash pool.
+	local ordinaryGoodIds: { string } = {}
+	for _, goodId in sortedGoodIds do
+		local good = goods[goodId]
+		if good and good.captureOnly ~= true then table.insert(ordinaryGoodIds, goodId) end
+	end
 	for i = 1, 3 do
 		local h = hash(portId .. ":" .. week .. ":" .. i)
 		local id = string.format("%s:%d:%d", portId, week, i)
@@ -51,8 +58,8 @@ function Bounties.board(portId: string, day: number, goods: { [string]: { id: st
 			table.insert(list, { id = id, kind = "hunt", title = string.format("해적 소탕: 해전 %d번 승리", n), count = n, coins = 220 * n, fame = 3 * n,
 				story = place .. "의 길드 서기: " .. context[3] .. ". 새 해전 승리 기록을 제출해 주시오.",
 				ending = "길드가 새 해전 승리 기록을 확인했다. 이번 주 현상금 의뢰가 종결됐다.", loreCardId = "geo_pirate_waters" })
-		else
-			local goodId = sortedGoodIds[h % #sortedGoodIds + 1]
+		elseif #ordinaryGoodIds > 0 then
+			local goodId = ordinaryGoodIds[h % #ordinaryGoodIds + 1]
 			local g = goods[goodId]
 			local n = 4 + (h // 7) % 9
 			table.insert(list, {

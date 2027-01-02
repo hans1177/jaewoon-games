@@ -1,0 +1,34 @@
+{
+ "good": "coral",
+ "art": "coral.png",
+ "art_sha256": "a209c170a34310d7d4b225e84c89470c3b5b7e3b2add1b6b45b96591cc3b98a3",
+ "model": "stabilityai/TripoSR (MIT)",
+ "mc_resolution": 224,
+ "smooth": 6,
+ "tris": 10000,
+ "chosen": {
+  "fg": 0.95,
+  "strip": true
+ },
+ "candidates": [
+  {
+   "id": "fg0.95-strip1",
+   "params": {
+    "fg": 0.95,
+    "strip": true
+   },
+   "score": 0.8689,
+   "iou": 0.8877
+  }
+ ],
+ "used_prior": true,
+ "tris_raw": 141544,
+ "backdrop_faces_removed": 0,
+ "art_projected_vertices": 22296,
+ "score": 0.8689,
+ "iou": 0.8877,
+ "roughness": 0.28,
+ "texture": 768,
+ "seconds": 23.1,
+ "license_note": "AI 생성 3D(원판 PROJECT_ORIGINAL_ART 원화 기반) — ASSET_SOURCES·Steam AI 공개 대상"
+}

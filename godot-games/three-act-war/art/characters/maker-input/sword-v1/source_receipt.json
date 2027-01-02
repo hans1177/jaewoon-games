@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "card_id": "sword",
+  "status": "SOURCE_ONLY_REVIEW",
+  "provider": "ChatGPT built-in image generation",
+  "authenticated_model_receipt": false,
+  "source_reference": "art/characters/shield.png",
+  "workflow": "maker orthographic art -> actual 3D validation -> card art",
+  "notes": "Original generated game asset concepts; do not use as runtime model or card; identity and orthographic consistency must be confirmed by Claude against actual GLB. No gameplay files changed.",
+  "images": [
+    {
+      "file": "sword_body.png",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "sha256": "1d6297c7a36816a7ab12ffd011dbd463f74a17ed50225edd10c7556cd46bac1c",
+      "views": [
+        "front",
+        "right profile",
+        "rear"
+      ]
+    },
+    {
+      "file": "sword_head.png",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "sha256": "001fb5a10c412eff3f536ae2a236f71e8646c52df3791758abfe668de12154a7",
+      "views": [
+        "front",
+        "right profile",
+        "rear"
+      ]
+    },
+    {
+      "file": "sword_prop.png",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "sha256": "4c3f563aa07dc62cf1795248d63de28abaf518db9a52119c41321b794ef3a4eb",
+      "views": [
+        "front",
+        "side",
+        "back"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "schema": "sea-ledger-quadruped-source-observation-v1",
+  "species": "zoo_arctic_fox",
+  "source_sha256": "518ca04b989c3dcd4fc6cae3bf821b57e800ead0416b088db6982535e129b63f",
+  "source_git_blob": "689c20e89cc6fcc30e9d2397465624c5b794df95",
+  "source_receipt_git_blob": "7f12cfa025adcea80b05b469e38d49b8c7f7d292",
+  "producer_route": "common fresh_quadruped; independent winter-white source; no reused red fox head or mesh",
+  "source_leg_tracks": [
+    148,
+    148,
+    133,
+    133
+  ],
+  "floor_normalized": [
+    448.1658692185008,
+    445.77352472089314,
+    444.97607655502395,
+    447.36842105263156
+  ],
+  "front_rear_widths": [
+    0.5257510729613734,
+    0.5407725321888412
+  ],
+  "body_side_iou_observed": 0.942,
+  "head_side_iou_observed": 0.868,
+  "legacy_raw_glb_sha256": "208e313a57d6a5c17ea524868bb5c16f2e220be2dec0f71544cf8cd8be4e56aa",
+  "candidate_bytes": 2064464,
+  "joints": 39,
+  "observation": "tools/beasts/evidence/arctic_fox_independent_source_observation.json",
+  "candidate_sha256": "c6b951ebdd299b918074fdc1a664aa1cc1778175921620cee0e87836e2f61596",
+  "source_skin_sha256": "6b147a2132c7780a48ed3e993b6cf2dfd77317fded8c7332e718f81cf8f76e50",
+  "triangles": 12040,
+  "clips": 22,
+  "parts": [
+    {
+      "mesh": "body",
+      "triangles": 9000,
+      "boundary": 0
+    },
+    {
+      "mesh": "eyes",
+      "triangles": 1184,
+      "boundary": 0
+    },
+    {
+      "mesh": "horn",
+      "triangles": 1120,
+      "boundary": 224
+    },
+    {
+      "mesh": "ears",
+      "triangles": 256,
+      "boundary": 48
+    },
+    {
+      "mesh": "mouth",
+      "triangles": 480,
+      "boundary": 64
+    }
+  ],
+  "body_repair_status": "NO_BODY_REPAIR_NEEDED",
+  "body_repair_before": {
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0
+  },
+  "body_repair_after": {
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0
+  },
+  "semantic_limit": "Original closed body and existing legacy open accessory classes; not whole-model closed topology, not anatomy or visual approval.",
+  "candidate_topology_limit": "No welded nonmanifold, degenerate, invalid/missing normals; 336 intentional open accessory edges; original body closed; physical printability and self-intersection not verified.",
+  "native_target43_status": "UNVERIFIED_HOST_REQUIRED",
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false,
+  "local_native_motion": {
+    "engine": "Godot 4.8-stable official 6b1d9928d",
+    "target43": false,
+    "bones": 39,
+    "failures": 0,
+    "rows": [
+      {
+        "clip": "idle",
+        "driven_bones": 2,
+        "moving_bones": 2,
+        "max_step_m": 0.00117007037624717,
+        "seam_distance_m": 3.10287921652278e-17,
+        "pass": true
+      },
+      {
+        "clip": "walk",
+        "driven_bones": 4,
+        "moving_bones": 4,
+        "max_step_m": 0.0106310294941068,
+        "seam_distance_m": 7.45058059692383e-9,
+        "pass": true
+      },
+      {
+        "clip": "run",
+        "driven_bones": 4,
+        "moving_bones": 4,
+        "max_step_m": 0.0384598933160305,
+        "seam_distance_m": 4.20231884845634e-8,
+        "pass": true
+      },
+      {
+        "clip": "die",
+        "driven_bones": 2,
+        "moving_bones": 2,
+        "max_step_m": 0.00615597469732165,
+        "seam_distance_m": 0.328698426485062,
+        "pass": true
+      }
+    ],
+    "scope": "Existing native motion probe; headless only."
+  }
+}

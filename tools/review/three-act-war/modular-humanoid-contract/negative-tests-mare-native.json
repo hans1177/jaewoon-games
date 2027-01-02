@@ -1,0 +1,34 @@
+{
+  "tamper-mare.json": {
+    "exit": 2,
+    "result": {
+      "status": "REJECT_MISSING_OR_MISMATCHED_EVIDENCE",
+      "reason": "shield_archive missing/hash mismatch",
+      "visual_approval": false
+    }
+  },
+  "missing-mare.json": {
+    "exit": 2,
+    "result": {
+      "status": "REJECT_MISSING_OR_MISMATCHED_EVIDENCE",
+      "reason": "wardrobe_archive missing/hash mismatch",
+      "visual_approval": false
+    }
+  },
+  "variant-mare.json": {
+    "exit": 2,
+    "result": {
+      "status": "REJECT_MISSING_OR_MISMATCHED_EVIDENCE",
+      "reason": "cosmetic_model missing/hash mismatch",
+      "visual_approval": false
+    }
+  },
+  "hybrid-mare.json": {
+    "exit": 2,
+    "result": {
+      "status": "REJECT_MISSING_OR_MISMATCHED_EVIDENCE",
+      "reason": "Mare original body missing/hash mismatch",
+      "visual_approval": false
+    }
+  }
+}

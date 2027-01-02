@@ -1,0 +1,404 @@
+{
+  "status": "HOLD_TECHNICAL_ONLY",
+  "source_base_sha256": "8e761e6624b8f54536409135d1636da63b32486a90d4897f84e121d144f6fb4c",
+  "original_source_triangles": 9056,
+  "ordinary_v10_head_triangles": 3621,
+  "protected_head_triangles": 3980,
+  "protected_head_vertices": 2024,
+  "target_support_ids": 1535,
+  "protected_source_vertices_exact": 2005,
+  "fully_protected_triangles_exact": 3612,
+  "protected_boundary_count": 58,
+  "lineage_direct_attribute_residual_m": {
+    "source_position": 1.928971773584325e-07,
+    "eye-left-closure": 4.269064596373734e-10,
+    "eye-right-closure": 4.269064596373734e-10,
+    "eyebrows-left-down": 2.747079779012486e-10,
+    "eyebrows-right-down": 2.747079779012486e-10,
+    "mouth-corner-puller": 5.349981764381208e-10,
+    "mouth-open": 1.5422055451851721e-09
+  },
+  "max_lineage_weight_sum_error": 1.1244264896959066e-07,
+  "thresholds": {
+    "min_area_ratio": 0.2,
+    "max_area_ratio": 5,
+    "min_rest_normal_cos": 0.2
+  },
+  "targets": {
+    "eye-left-closure": {
+      "original_raw_same_triangles": {
+        "full_weight": {
+          "area_min": 0.08851244953731319,
+          "area_max": 13.709389700343822,
+          "normal_cos_min": -0.9594468755589732,
+          "orientation_reversals": 17,
+          "violating_faces": 38
+        },
+        "safe_contiguous_weight_sample": 0.23,
+        "full_range_pass": false,
+        "range_samples": 101,
+        "worst_range_area_min": 0.010701330735627896,
+        "worst_range_area_max": 13.709389700343822,
+        "worst_range_normal_cos": -0.9594468755589732
+      },
+      "fitted_full": {
+        "full_weight": {
+          "area_min": 0.0744696409100968,
+          "area_max": 16.212698088230912,
+          "normal_cos_min": -0.9746865285450073,
+          "orientation_reversals": 20,
+          "violating_faces": 43
+        },
+        "safe_contiguous_weight_sample": 0.21,
+        "full_range_pass": false,
+        "range_samples": 101,
+        "worst_range_area_min": 0.010545310774086936,
+        "worst_range_area_max": 16.212698088230912,
+        "worst_range_normal_cos": -0.9746865285450073
+      },
+      "ordinary_v10_decimated": {
+        "full_weight": {
+          "area_min": 0.014896549639009637,
+          "area_max": 5.05628793148891,
+          "normal_cos_min": -0.8760327878796286,
+          "orientation_reversals": 7,
+          "violating_faces": 10
+        },
+        "safe_contiguous_weight_sample": 0.4,
+        "full_range_pass": false,
+        "range_samples": 101,
+        "worst_range_area_min": 0.014896549639009637,
+        "worst_range_area_max": 5.05628793148891,
+        "worst_range_normal_cos": -0.8760327878796286
+      },
+      "feature_protected_decimated": {
+        "full_weight": {
+          "area_min": 0.07446963587024699,
+          "area_max": 16.212698629319174,
+          "normal_cos_min": -0.9746865297559557,
+          "orientation_reversals": 21,
+          "violating_faces": 44
+        },
+        "safe_contiguous_weight_sample": 0.21,
+        "full_range_pass": false,
+        "range_samples": 101,
+        "worst_range_area_min": 0.010545311751718937,
+        "worst_range_area_max": 16.212698629319174,
+        "worst_range_normal_cos": -0.9746865297559557
+      }
+    },
+    "eye-right-closure": {
+      "original_raw_same_triangles": {
+        "full_weight": {
+          "area_min": 0.08851244953731319,
+          "area_max": 13.709389700343822,
+          "normal_cos_min": -0.9594468755589732,
+          "orientation_reversals": 17,
+          "violating_faces": 38
+        },
+        "safe_contiguous_weight_sample": 0.23,
+        "full_range_pass": false,
+        "range_samples": 101,
+        "worst_range_area_min": 0.010701330735627896,
+        "worst_range_area_max": 13.709389700343822,
+        "worst_range_normal_cos": -0.9594468755589732
+      },
+      "fitted_full": {
+        "full_weight": {
+          "area_min": 0.0744696409100968,
+          "area_max": 16.212698088230912,
+          "normal_cos_min": -0.9746865285450073,
+          "orientation_reversals": 20,
+          "violating_faces": 43
+        },
+        "safe_contiguous_weight_sample": 0.21,
+        "full_range_pass": false,
+        "range_samples": 101,
+        "worst_range_area_min": 0.010545310774086936,
+        "worst_range_area_max": 16.212698088230912,
+        "worst_range_normal_cos": -0.9746865285450073
+      },
+      "ordinary_v10_decimated": {
+        "full_weight": {
+          "area_min": 0.43144491283414893,
+          "area_max": 6.104970015459962,
+          "normal_cos_min": -0.8685656041912229,
+          "orientation_reversals": 5,
+          "violating_faces": 8
+        },
+        "safe_contiguous_weight_sample": 0.36,
+        "full_range_pass": false,
+        "range_samples": 101,
+        "worst_range_area_min": 0.17361899958605256,
+        "worst_range_area_max": 6.104970015459962,
+        "worst_range_normal_cos": -0.8685656041912229
+      },
+      "feature_protected_decimated": {
+        "full_weight": {
+          "area_min": 0.07446963587024699,
+          "area_max": 16.212698629319174,
+          "normal_cos_min": -0.9746865297559557,
+          "orientation_reversals": 21,
+          "violating_faces": 44
+        },
+        "safe_contiguous_weight_sample": 0.21,
+        "full_range_pass": false,
+        "range_samples": 101,
+        "worst_range_area_min": 0.010545311751718937,
+        "worst_range_area_max": 16.212698629319174,
+        "worst_range_normal_cos": -0.9746865297559557
+      }
+    },
+    "eyebrows-left-down": {
+      "original_raw_same_triangles": {
+        "full_weight": {
+          "area_min": 0.6173211560073657,
+          "area_max": 1.6153767820499627,
+          "normal_cos_min": 0.8975114497184958,
+          "orientation_reversals": 0,
+          "violating_faces": 0
+        },
+        "safe_contiguous_weight_sample": 1.0,
+        "full_range_pass": true,
+        "range_samples": 101,
+        "worst_range_area_min": 0.6173211560073657,
+        "worst_range_area_max": 1.6153767820499627,
+        "worst_range_normal_cos": 0.8975114497184958
+      },
+      "fitted_full": {
+        "full_weight": {
+          "area_min": 0.5932082395553672,
+          "area_max": 1.5508349495114733,
+          "normal_cos_min": 0.8968995069687404,
+          "orientation_reversals": 0,
+          "violating_faces": 0
+        },
+        "safe_contiguous_weight_sample": 1.0,
+        "full_range_pass": true,
+        "range_samples": 101,
+        "worst_range_area_min": 0.5932082395553672,
+        "worst_range_area_max": 1.5508349495114733,
+        "worst_range_normal_cos": 0.8968995069687404
+      },
+      "ordinary_v10_decimated": {
+        "full_weight": {
+          "area_min": 0.552615670601032,
+          "area_max": 1.2390812857578837,
+          "normal_cos_min": 0.9712691536944469,
+          "orientation_reversals": 0,
+          "violating_faces": 0
+        },
+        "safe_contiguous_weight_sample": 1.0,
+        "full_range_pass": true,
+        "range_samples": 101,
+        "worst_range_area_min": 0.552615670601032,
+        "worst_range_area_max": 1.2390812857578837,
+        "worst_range_normal_cos": 0.9712691536944469
+      },
+      "feature_protected_decimated": {
+        "full_weight": {
+          "area_min": 0.5932082365022596,
+          "area_max": 1.550834990909863,
+          "normal_cos_min": 0.8968994992418632,
+          "orientation_reversals": 0,
+          "violating_faces": 0
+        },
+        "safe_contiguous_weight_sample": 1.0,
+        "full_range_pass": true,
+        "range_samples": 101,
+        "worst_range_area_min": 0.5932082365022596,
+        "worst_range_area_max": 1.550834990909863,
+        "worst_range_normal_cos": 0.8968994992418632
+      }
+    },
+    "eyebrows-right-down": {
+      "original_raw_same_triangles": {
+        "full_weight": {
+          "area_min": 0.6173211560073657,
+          "area_max": 1.6153767820499627,
+          "normal_cos_min": 0.8975114497184958,
+          "orientation_reversals": 0,
+          "violating_faces": 0
+        },
+        "safe_contiguous_weight_sample": 1.0,
+        "full_range_pass": true,
+        "range_samples": 101,
+        "worst_range_area_min": 0.6173211560073657,
+        "worst_range_area_max": 1.6153767820499627,
+        "worst_range_normal_cos": 0.8975114497184958
+      },
+      "fitted_full": {
+        "full_weight": {
+          "area_min": 0.5932082395553672,
+          "area_max": 1.5508349495114733,
+          "normal_cos_min": 0.8968995069687404,
+          "orientation_reversals": 0,
+          "violating_faces": 0
+        },
+        "safe_contiguous_weight_sample": 1.0,
+        "full_range_pass": true,
+        "range_samples": 101,
+        "worst_range_area_min": 0.5932082395553672,
+        "worst_range_area_max": 1.5508349495114733,
+        "worst_range_normal_cos": 0.8968995069687404
+      },
+      "ordinary_v10_decimated": {
+        "full_weight": {
+          "area_min": 0.4470971876616667,
+          "area_max": 3.926743108326927,
+          "normal_cos_min": 0.919081127792803,
+          "orientation_reversals": 0,
+          "violating_faces": 0
+        },
+        "safe_contiguous_weight_sample": 1.0,
+        "full_range_pass": true,
+        "range_samples": 101,
+        "worst_range_area_min": 0.4470971876616667,
+        "worst_range_area_max": 3.926743108326927,
+        "worst_range_normal_cos": 0.919081127792803
+      },
+      "feature_protected_decimated": {
+        "full_weight": {
+          "area_min": 0.5932082365022596,
+          "area_max": 1.550834990909863,
+          "normal_cos_min": 0.8968994992418632,
+          "orientation_reversals": 0,
+          "violating_faces": 0
+        },
+        "safe_contiguous_weight_sample": 1.0,
+        "full_range_pass": true,
+        "range_samples": 101,
+        "worst_range_area_min": 0.5932082365022596,
+        "worst_range_area_max": 1.550834990909863,
+        "worst_range_normal_cos": 0.8968994992418632
+      }
+    },
+    "mouth-corner-puller": {
+      "original_raw_same_triangles": {
+        "full_weight": {
+          "area_min": 0.09212047190490213,
+          "area_max": 4.2041258464857965,
+          "normal_cos_min": -0.9506444394171983,
+          "orientation_reversals": 8,
+          "violating_faces": 18
+        },
+        "safe_contiguous_weight_sample": 0.74,
+        "full_range_pass": false,
+        "range_samples": 101,
+        "worst_range_area_min": 0.026041954018001977,
+        "worst_range_area_max": 4.2041258464857965,
+        "worst_range_normal_cos": -0.9506444394171983
+      },
+      "fitted_full": {
+        "full_weight": {
+          "area_min": 0.09356358054764535,
+          "area_max": 5.894687689663703,
+          "normal_cos_min": -0.9775298821556754,
+          "orientation_reversals": 20,
+          "violating_faces": 42
+        },
+        "safe_contiguous_weight_sample": 0.64,
+        "full_range_pass": false,
+        "range_samples": 101,
+        "worst_range_area_min": 0.01802585611558732,
+        "worst_range_area_max": 5.894687689663703,
+        "worst_range_normal_cos": -0.9775298821556754
+      },
+      "ordinary_v10_decimated": {
+        "full_weight": {
+          "area_min": 0.26735392151383697,
+          "area_max": 3.484356197817727,
+          "normal_cos_min": -0.9978304400830722,
+          "orientation_reversals": 4,
+          "violating_faces": 6
+        },
+        "safe_contiguous_weight_sample": 0.48,
+        "full_range_pass": false,
+        "range_samples": 101,
+        "worst_range_area_min": 0.01497201370067796,
+        "worst_range_area_max": 3.484356197817727,
+        "worst_range_normal_cos": -0.9978304400830722
+      },
+      "feature_protected_decimated": {
+        "full_weight": {
+          "area_min": 0.0935635883223474,
+          "area_max": 5.89468634347457,
+          "normal_cos_min": -0.9775298585477541,
+          "orientation_reversals": 20,
+          "violating_faces": 42
+        },
+        "safe_contiguous_weight_sample": 0.64,
+        "full_range_pass": false,
+        "range_samples": 101,
+        "worst_range_area_min": 0.018025866728265044,
+        "worst_range_area_max": 5.89468634347457,
+        "worst_range_normal_cos": -0.9775298585477541
+      }
+    },
+    "mouth-open": {
+      "original_raw_same_triangles": {
+        "full_weight": {
+          "area_min": 0.044627185472622156,
+          "area_max": 21.693720054912337,
+          "normal_cos_min": -0.9992559081190697,
+          "orientation_reversals": 56,
+          "violating_faces": 192
+        },
+        "safe_contiguous_weight_sample": 0.23,
+        "full_range_pass": false,
+        "range_samples": 101,
+        "worst_range_area_min": 0.015825320640817212,
+        "worst_range_area_max": 21.693720054912337,
+        "worst_range_normal_cos": -0.9992688661757773
+      },
+      "fitted_full": {
+        "full_weight": {
+          "area_min": 0.041088323068991774,
+          "area_max": 17.23503415639087,
+          "normal_cos_min": -0.9993117117950462,
+          "orientation_reversals": 56,
+          "violating_faces": 174
+        },
+        "safe_contiguous_weight_sample": 0.23,
+        "full_range_pass": false,
+        "range_samples": 101,
+        "worst_range_area_min": 0.01583988592254964,
+        "worst_range_area_max": 17.23503415639087,
+        "worst_range_normal_cos": -0.9993117117950462
+      },
+      "ordinary_v10_decimated": {
+        "full_weight": {
+          "area_min": 0.06574252506436404,
+          "area_max": 31.106750871949547,
+          "normal_cos_min": -0.9964839239858192,
+          "orientation_reversals": 24,
+          "violating_faces": 52
+        },
+        "safe_contiguous_weight_sample": 0.2,
+        "full_range_pass": false,
+        "range_samples": 101,
+        "worst_range_area_min": 0.01295174694317474,
+        "worst_range_area_max": 31.106750871949547,
+        "worst_range_normal_cos": -0.9964839239858192
+      },
+      "feature_protected_decimated": {
+        "full_weight": {
+          "area_min": 0.04108824635167451,
+          "area_max": 17.23502975060593,
+          "normal_cos_min": -0.9993117113184756,
+          "orientation_reversals": 56,
+          "violating_faces": 174
+        },
+        "safe_contiguous_weight_sample": 0.23,
+        "full_range_pass": false,
+        "range_samples": 101,
+        "worst_range_area_min": 0.015839964703473295,
+        "worst_range_area_max": 17.23502975060593,
+        "worst_range_normal_cos": -0.9993117113184756
+      }
+    }
+  },
+  "scope": "same original source, no new texture or geometry artwork, sampled conservative orientation/area checks only; not full collision or visual proof",
+  "visual_approval": false,
+  "game_registration": false
+}

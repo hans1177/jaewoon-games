@@ -1,0 +1,32 @@
+{
+  "source": "vibe-field-backdrop-generator",
+  "author": "Mare Essentia project original (vibe generator)",
+  "ownerDirective": "2026-12-21-vibe-field-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "bytes": 174248,
+  "triangles": 2400,
+  "sourceSha256": "67ec93678f1e8051e9d0367dcb5db5ae8d0c7644249cc4137be25425fd1766f4",
+  "sha256": "67ec93678f1e8051e9d0367dcb5db5ae8d0c7644249cc4137be25425fd1766f4",
+  "sourceGitBlobSha1": "b1be59fd335019dae5a55363750f2dc010d4e239",
+  "targetAssetKey": "Terrain/field_genoa_olive",
+  "sourceScript": "tools/vibe_field_backdrop.py",
+  "generatorCommit": "f6697523607e563904b4e08c8ef3bc56b1714856",
+  "workflowRun": "50749501265",
+  "params": {
+    "archetype": "fields",
+    "palette": "mediterranean",
+    "crop": "olive",
+    "coast": null,
+    "seed": 7011
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 2400,
+    "bytes": 174248,
+    "autofix": ""
+  },
+  "externalSources": []
+}

@@ -1,0 +1,92 @@
+{
+  "schema": "sea-ledger-original-source-supplement-v1",
+  "target_asset_key": "zoo_squid_giant",
+  "species_label": "대왕오징어",
+  "platform": "godot",
+  "purpose": "supplement ambiguous extra arm endpoints in existing parent front view; preserve original side/dorsal source and raw parent receipt",
+  "parent": {
+    "commit": "9dd47d180ec64817d5f7533f33176bd3cd5c7bf2",
+    "path": "godot-games/sea-ledger/tools/fish/references/squid_giant_reference.png",
+    "git_blob": "6b7992f7a0c55c3dadfffbd70606f497296d153d",
+    "sha256": "373e40d3ed64112ca4df2f975137c03c292aac32f14757009d92d8a1a9b7f187",
+    "receipt_path": "godot-games/sea-ledger/tools/fish/references/squid_giant_reference_receipt.json",
+    "receipt_git_blob": "1d36f8908f4577a9ff402e54c684fc1c76892514",
+    "unchanged": true
+  },
+  "supplement": {
+    "path": "godot-games/sea-ledger/tools/fish/references/squid_giant_front_ventral_supplement.png",
+    "archive_commit": "08c8f9f7749cc1d1b274de6d83e9c91af66c0bc4",
+    "git_blob": "951d982091d31701502e38991ca3e82cfc84f9b6",
+    "sha256": "0269d2ca51df957cd7d239e495feddb54a23fc84d004873c1906745c5611d95b",
+    "bytes": 1376157,
+    "width": 1254,
+    "height": 1254,
+    "mode": "RGB",
+    "source_origin": "generated_original_supplement",
+    "authoring": "One built-in ImageGen call with exact parent source supplied as image reference. New inferred artistic view, not recovered hidden pixels or a scan. Tool observed; no authenticated provider generation receipt, model/version/seed or signed rights evidence available.",
+    "provider_authenticated": false,
+    "owner_signed": false,
+    "independent_rights_verification": false
+  },
+  "visual_review": {
+    "status": "VISIBLE_DISTAL_COUNT_PASS_ONLY",
+    "left_short_arms": 4,
+    "right_short_arms": 4,
+    "long_feeding_tentacles": 2,
+    "visible_total_tips": 10,
+    "approximate_short_tip_xy_left": [
+      [
+        226,
+        604
+      ],
+      [
+        269,
+        731
+      ],
+      [
+        353,
+        812
+      ],
+      [
+        460,
+        842
+      ]
+    ],
+    "approximate_short_tip_xy_right": [
+      [
+        1023,
+        605
+      ],
+      [
+        981,
+        731
+      ],
+      [
+        896,
+        811
+      ],
+      [
+        790,
+        843
+      ]
+    ],
+    "approximate_long_club_tip_xy": [
+      [
+        533,
+        1238
+      ],
+      [
+        717,
+        1238
+      ]
+    ],
+    "all_tips_within_frame": true,
+    "annotation": "Four projected short arm contours on each side, two longer central club-bearing tentacles, no central extra short tips. Parent color and mantle/fins preserved stylistically. Proximal anatomy merges at head as a two-dimensional inferred projection: source cannot prove exact independently separated three-dimensional roots, hidden surfaces, biological taxon or an orthographic scan. No labels or text; neutral background."
+  },
+  "source_review": "HOLD_ENGINE_TOPOLOGY_ROOT_ATTACHMENT_AND_VIEW_CORRESPONDENCE_PENDING; visible distal count passed only",
+  "project_original": true,
+  "visual_approval": false,
+  "production_activation": false,
+  "three_d_asset_unchanged": true,
+  "knowledge_card_unchanged": true
+}

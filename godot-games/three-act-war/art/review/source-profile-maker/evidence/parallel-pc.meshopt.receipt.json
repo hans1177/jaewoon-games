@@ -1,0 +1,34 @@
+{
+  "status": "REVIEW_ONLY_NO_REGISTRATION",
+  "library_version": "1.3",
+  "upstream_commit": "9e1f07b159d3cb777f1c67ed31fc11fd117986f4",
+  "adapter_sha256": "9dc6c24fd3a6860d2dc27bf96a7e9270ef624264e6b9e73af9b910ec9582ea63",
+  "library_sha256": "0e28d7e1ec7f644a754d9aa6fb34c07e53b051d1bbeb1aa2a023427ea8cbfc68",
+  "source_pin_manifest_sha256": "b44899af3f66b6947c8a437fd7368a20c201c7e393100a5b99431020fd806dd1",
+  "license": "MIT",
+  "input_sha256": "30c3b8a340011457b4a76d4807b929a983299a6646fe6c262605f825a31eae91",
+  "output_sha256": "0a111efa41ec32d96eee9f4e2f857d3ac673a84432398e18515570ab6e1eab5a",
+  "before": {
+    "bytes": 444972,
+    "mesh_primitives": 1,
+    "vertices": 941,
+    "triangles": 1536,
+    "lru16_misses": 1744,
+    "lru32_misses": 1744
+  },
+  "after": {
+    "bytes": 434364,
+    "mesh_primitives": 1,
+    "vertices": 915,
+    "triangles": 1536,
+    "lru16_misses": 1048,
+    "lru32_misses": 999
+  },
+  "equivalence": {
+    "oriented_triangle_full_attribute_bytes": "EXACT",
+    "animation_and_skin_accessor_bytes": "EXACT",
+    "embedded_images": "EXACT",
+    "node_names_and_joint_order": "EXACT"
+  },
+  "note": "Software LRU proxy only; not measured mobile GPU/FPS or visual approval."
+}

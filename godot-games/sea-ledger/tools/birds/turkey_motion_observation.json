@@ -1,0 +1,153 @@
+{
+  "schema": "sea-ledger-turkey-native-motion-observation-v1",
+  "source_sha256": "1ba8495d0e1ce8c1c9b597989842a73d582f5bef65c1ebf0151c628100fcca24",
+  "engine": "4.3.stable.official.77dcf97d8",
+  "sample_hz": 60,
+  "mode": "headless native Skeleton3D/AnimationPlayer; not real renderer or device",
+  "production_activation": false,
+  "visual_approval": false,
+  "baseline": {
+    "pc": {
+      "sha256": "e21bedb37752ede01222a9aa92f0f62585c3767ea7a640764709e4d4891295ef",
+      "gait_identity": "99975fbf39ff677edc63b424eefe9ba9ec92e5b78471a9967c28ff0932bf02bb",
+      "gait": {
+        "Walk": {
+          "max_adjacent_stance_slide_m": 0.000904127082321793,
+          "min_toe_y_m": -0.00135575467721
+        },
+        "Run": {
+          "max_adjacent_stance_slide_m": 0.000598368118517101,
+          "min_toe_y_m": -0.00069917319342
+        }
+      }
+    },
+    "mobile": {
+      "sha256": "a3f9441d53cd2130cdb392425c589fd3d9b7ca5623593c3ce96323b1f22cf52c",
+      "gait_identity": "99975fbf39ff677edc63b424eefe9ba9ec92e5b78471a9967c28ff0932bf02bb",
+      "gait": {
+        "Walk": {
+          "max_adjacent_stance_slide_m": 0.000904127082321793,
+          "min_toe_y_m": -0.00135575467721
+        },
+        "Run": {
+          "max_adjacent_stance_slide_m": 0.000598368118517101,
+          "min_toe_y_m": -0.00069917319342
+        }
+      }
+    }
+  },
+  "post_repair": {
+    "pc": {
+      "sha256": "a8590ae77f9c813b74168da9ee6c791e08a3c436a11c647093f3590706bbcac5",
+      "gait_identity": "bc0dd25dfaa5382538dca6e3928405cec730d1d88b2e8d5853f471d4ad005b53",
+      "gait": {
+        "Walk": {
+          "max_adjacent_stance_slide_m": 0.000655870826449245,
+          "min_toe_y_m": -0.00163522642106
+        },
+        "Run": {
+          "max_adjacent_stance_slide_m": 0.00059717777185142,
+          "min_toe_y_m": -0.00062735658139
+        }
+      }
+    },
+    "mobile": {
+      "sha256": "3a3b1e9b467a020385feb2b26fc09eedfc8a45133c53feac3fb1228332387465",
+      "gait_identity": "bc0dd25dfaa5382538dca6e3928405cec730d1d88b2e8d5853f471d4ad005b53",
+      "gait": {
+        "Walk": {
+          "max_adjacent_stance_slide_m": 0.000655870826449245,
+          "min_toe_y_m": -0.00163522642106
+        },
+        "Run": {
+          "max_adjacent_stance_slide_m": 0.00059717777185142,
+          "min_toe_y_m": -0.00062735658139
+        }
+      }
+    },
+    "result": "NATIVE_CONTACT_REMAINS_HOLD",
+    "import_warning_count": 0,
+    "folded_span_m": 0.273848086595535,
+    "glide_span_m": 1.21800005435944,
+    "landing_span_m": 0.273848086595535,
+    "morph_takeoff_max_step": 0.039136528968811,
+    "morph_landing_max_step": 0.0316537022590637,
+    "source_projection_components": 1,
+    "visual_review_hold": "Remaining head/profile and ventral shape; not a visual approval."
+  },
+  "gait_identity_scope": "Exact skeleton hierarchy and inverse bind, leg primitive geometry/skin, and all Walk/Run bone input/output track bytes; no dorsal mesh/render approval.",
+  "prior_native_evidence": {
+    "baseline": {
+      "pc": {
+        "sha256": "53bcec9dae1971560ec009a84dba6a49aa4861c9198d69d8b22318223c176867",
+        "gait": {
+          "Walk": {
+            "max_adjacent_stance_slide_m": 0.003850202774629,
+            "min_toe_y_m": -0.00225858343765
+          },
+          "Run": {
+            "max_adjacent_stance_slide_m": 0.00223745265975595,
+            "min_toe_y_m": -0.00085709989071
+          }
+        },
+        "gait_identity": "d67a5385f023896e5ec584c88c358cb659c8343e8fbe9244154fc0b9da2d9970"
+      },
+      "mobile": {
+        "sha256": "7444dd2dee9db7d0e3f0b4612c895f00273de0f8cca1eb17839143e5c945ad35",
+        "gait": {
+          "Walk": {
+            "max_adjacent_stance_slide_m": 0.003850202774629,
+            "min_toe_y_m": -0.00225858343765
+          },
+          "Run": {
+            "max_adjacent_stance_slide_m": 0.00223745265975595,
+            "min_toe_y_m": -0.00085709989071
+          }
+        },
+        "gait_identity": "d67a5385f023896e5ec584c88c358cb659c8343e8fbe9244154fc0b9da2d9970"
+      }
+    },
+    "post_repair": {
+      "pc": {
+        "sha256": "24b97c3e5c5a8f7a5985f527fe638786d8aab0314d26fd1689837364005ab8e7",
+        "gait": {
+          "Walk": {
+            "max_adjacent_stance_slide_m": 0.00361775560304523,
+            "min_toe_y_m": -0.00075873499736
+          },
+          "Run": {
+            "max_adjacent_stance_slide_m": 0.00204329215921462,
+            "min_toe_y_m": -0.0007281890139
+          }
+        },
+        "gait_identity": "a750374a03ac09ff482b991f8194cbd20b1518066a355c873aee81b00a490f8e"
+      },
+      "mobile": {
+        "sha256": "e2a1ec1f1fef62a47f48f8a97997b0ee80796b897a9523e2474efd6eb35e0022",
+        "gait": {
+          "Walk": {
+            "max_adjacent_stance_slide_m": 0.00361775560304523,
+            "min_toe_y_m": -0.00075873499736
+          },
+          "Run": {
+            "max_adjacent_stance_slide_m": 0.00204329215921462,
+            "min_toe_y_m": -0.0007281890139
+          }
+        },
+        "gait_identity": "a750374a03ac09ff482b991f8194cbd20b1518066a355c873aee81b00a490f8e"
+      },
+      "result": "NATIVE_CONTACT_REMAINS_HOLD",
+      "auto_lod_import_warning": "Ignoring face with non-finite normal in LOD generation",
+      "folded_span_m": 0.273848086595535,
+      "glide_span_m": 1.21800005435944,
+      "landing_span_m": 0.273848086595535,
+      "max_loop_endpoint_delta_m": 5.96119207330048e-8
+    },
+    "import_profile": "default import (30fps, generated LOD)"
+  },
+  "import_profile": {
+    "animation_fps": 60,
+    "generate_lods": false,
+    "remove_immutable_tracks": false
+  }
+}

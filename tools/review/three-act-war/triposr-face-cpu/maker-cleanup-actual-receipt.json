@@ -1,0 +1,31 @@
+{
+  "identity": {
+    "ear": "9462a00e33353ef14f6e84bbcff0566fc0644fa5cda204f01399b075eb744342",
+    "raw": "43860d098fc5b9215eeae39b7c2b6149f269e1ede89023a4fa52efd04fed8f38",
+    "primary": "92b1b9d8d768269bf1f5ca1abe4abd64afcc21c41dfdff54ed468737e22eb4cd",
+    "opposite": "37d3eff986a6b8f531e7193e6a55f484e0380ddaabc624c809c1e1291c43ea68",
+    "stage_files": {
+      "smooth_visible_skin.py": "0691b656101250560433d9754a47b0391c2ddb396e0c1190935e6cfc31bb8af5",
+      "repair_uv_coverage.py": "cdd706d29aa2e7c2389035b3e2bf7118b9789a272e9f24d881be4ecce6fe8f53",
+      "raster.cpp": "7f8d2250f38d99e92abd265acb1343f93bc34903a339671dafa4265bae4b796e",
+      "chart_coverage.cpp": "237447611736f27f0a13dc3cb2c01cccb424f75524d4ac722fab4abccd41f9d7",
+      "skin-surface-receipt.json": "c92d67ff2370d6e0ced99af520b2ad778349a4f99118c6a94e46d39f8794cb51",
+      "coverage-receipt.json": "708ac97fc8ff32a693ed33b1a31941dda5977ad19f75497dbdbecb49f6cc2e38"
+    },
+    "entry_sha": "29ae339277426d6e55fdc713d29902098b91fad7e93c0cad242efbb30f5628b7"
+  },
+  "status": "REVIEW_CANDIDATE_READY",
+  "stages": [
+    "skin_geometry",
+    "uv_coverage"
+  ],
+  "artifacts": {
+    "skin.glb": "6e8290d0981003072d38993a43c8cd97203dc1202f9a18b458fa12ffa63224e1",
+    "candidate.glb": "0c5865b0112ec3b1fa98d1bc72f3dcea120d6dc35024f2bd1902da4414a099ce",
+    "skin-surface-receipt.json": "c92d67ff2370d6e0ced99af520b2ad778349a4f99118c6a94e46d39f8794cb51",
+    "coverage-receipt.json": "708ac97fc8ff32a693ed33b1a31941dda5977ad19f75497dbdbecb49f6cc2e38"
+  },
+  "error": null,
+  "visual_approval": false,
+  "game_registration": false
+}

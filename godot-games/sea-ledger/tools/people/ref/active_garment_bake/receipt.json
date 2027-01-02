@@ -1,0 +1,270 @@
+{
+  "source": "human_m.glb",
+  "source_sha256": "072e0568d275b5a418134dad2644c7778e2803e86d2daa590b1bc1f1e6f33661",
+  "reference_source": "Exact current Godot fabric PBR base tiles, original human UV geometry (no Roblox)",
+  "pieces": [
+    {
+      "piece": "jerkin",
+      "material": "leather",
+      "triangles": 1636,
+      "vertices": 1051,
+      "uv_min": [
+        0.13519999384880066,
+        -6.8856000900268555
+      ],
+      "uv_max": [
+        7.860799789428711,
+        0.7864000201225281
+      ],
+      "shader_transform": [
+        -0.057940006256103516,
+        -7.077400207519531,
+        0.1232759952545166,
+        0.1241372600197792
+      ],
+      "occupancy": 0.3492774963378906,
+      "overlap_conflict_pixels": 0,
+      "occupied_pixels": 91561,
+      "physical_boundary_edges": 142,
+      "files": [
+        {
+          "file": "bake_jerkin_m_dif.jpg",
+          "bytes": 108439,
+          "sha256": "ce1d1c4722a0a15896ae7fc795a563e97a74acffa028927279aeceef5b906114"
+        },
+        {
+          "file": "bake_jerkin_m_nor.jpg",
+          "bytes": 159473,
+          "sha256": "9810a6cc2a536830b56fea73f03be428e32409941a6041fd08d4892833290d49"
+        },
+        {
+          "file": "bake_jerkin_m_rou.jpg",
+          "bytes": 50830,
+          "sha256": "b85741685ba1926e54cad0af12d4c755e9068bb77cc2160cbb2a47e1c6af22e8"
+        }
+      ]
+    },
+    {
+      "piece": "jerkin_skirt",
+      "material": "leather",
+      "triangles": 2354,
+      "vertices": 1296,
+      "uv_min": [
+        0.0,
+        -0.8083886504173279
+      ],
+      "uv_max": [
+        6.636723041534424,
+        1.0
+      ],
+      "shader_transform": [
+        -0.16591808199882507,
+        -0.8535983562469482,
+        0.14350169897079468,
+        0.5266461968421936
+      ],
+      "occupancy": 0.9022102355957031,
+      "overlap_conflict_pixels": 0,
+      "occupied_pixels": 236509,
+      "physical_boundary_edges": 236,
+      "files": [
+        {
+          "file": "bake_jerkin_skirt_m_dif.jpg",
+          "bytes": 152270,
+          "sha256": "bc45a58ea9fc9c15ce78478fdc0a138df70ff4dbf5f3b3d6dfc0b31bc1e82614"
+        },
+        {
+          "file": "bake_jerkin_skirt_m_nor.jpg",
+          "bytes": 218362,
+          "sha256": "a83031d5826dd34e51701c7e02336c04c997d7e29a20964b64b196df893ff82c"
+        },
+        {
+          "file": "bake_jerkin_skirt_m_rou.jpg",
+          "bytes": 71323,
+          "sha256": "b975091cde8b936da0a87eda567479b797d2203b71973dd2ca5fa43562621ced"
+        }
+      ]
+    },
+    {
+      "piece": "coat",
+      "material": "velvet",
+      "triangles": 1304,
+      "vertices": 876,
+      "uv_min": [
+        0.1128000020980835,
+        -6.8856000900268555
+      ],
+      "uv_max": [
+        7.860799789428711,
+        0.7864000201225281
+      ],
+      "shader_transform": [
+        -0.08089999854564667,
+        -7.077400207519531,
+        0.12291960418224335,
+        0.1241372600197792
+      ],
+      "occupancy": 0.285797119140625,
+      "overlap_conflict_pixels": 0,
+      "occupied_pixels": 74920,
+      "physical_boundary_edges": 148,
+      "files": [
+        {
+          "file": "bake_coat_m_dif.jpg",
+          "bytes": 53882,
+          "sha256": "26b8a5c8e5eb590d646be2e398ed7656ff6c9777e50e66916f2bd4fe8c08ce95"
+        },
+        {
+          "file": "bake_coat_m_nor.jpg",
+          "bytes": 54064,
+          "sha256": "d1d93f11d72b149428cbf2571853c0240f71a08f6d6ca0ac84dbf99f1bc7415f"
+        },
+        {
+          "file": "bake_coat_m_rou.jpg",
+          "bytes": 70615,
+          "sha256": "53372f5fb5277831374810d185a850be5ebd1e50c35b49f367348c59fda34c2e"
+        }
+      ]
+    },
+    {
+      "piece": "coat_skirt",
+      "material": "velvet",
+      "triangles": 3210,
+      "vertices": 1728,
+      "uv_min": [
+        0.0,
+        -1.980863094329834
+      ],
+      "uv_max": [
+        7.575363636016846,
+        1.0
+      ],
+      "shader_transform": [
+        -0.1893840879201889,
+        -2.055384635925293,
+        0.1257208287715912,
+        0.3194983899593353
+      ],
+      "occupancy": 0.8904075622558594,
+      "overlap_conflict_pixels": 0,
+      "occupied_pixels": 233415,
+      "physical_boundary_edges": 244,
+      "files": [
+        {
+          "file": "bake_coat_skirt_m_dif.jpg",
+          "bytes": 90580,
+          "sha256": "3fa540137ea31bea08538bf38e701d0283aca5b6f3cf138f00a6055e5b4ba3f4"
+        },
+        {
+          "file": "bake_coat_skirt_m_nor.jpg",
+          "bytes": 85636,
+          "sha256": "d5aa6ff438882117c7810465c196bf260c435ca8ccfb5384fe9c845a2b0bbf76"
+        },
+        {
+          "file": "bake_coat_skirt_m_rou.jpg",
+          "bytes": 121706,
+          "sha256": "50ea35c9d43394f89dc0d2dd0a17fe8b5cc63df29282472c9adfc8f28d426628"
+        }
+      ]
+    },
+    {
+      "piece": "doublet",
+      "material": "satin",
+      "triangles": 3012,
+      "vertices": 1894,
+      "uv_min": [
+        0.00419999985024333,
+        0.007400000002235174
+      ],
+      "uv_max": [
+        0.9825999736785889,
+        0.9927999973297119
+      ],
+      "shader_transform": [
+        -0.020260000601410866,
+        -0.01723499968647957,
+        0.9734066128730774,
+        0.9664917588233948
+      ],
+      "occupancy": 0.35097503662109375,
+      "overlap_conflict_pixels": 0,
+      "occupied_pixels": 92006,
+      "physical_boundary_edges": 196,
+      "files": [
+        {
+          "file": "bake_doublet_m_dif.jpg",
+          "bytes": 128621,
+          "sha256": "6d5d1d72280d35488a4c0f0a507f6ac661885f6ed22d893858783a10ccdd8beb"
+        },
+        {
+          "file": "bake_doublet_m_nor.jpg",
+          "bytes": 168359,
+          "sha256": "d5eb1004c3deaa7f8b02076e856a87d44593e8a949ac51e48929efc06b656249"
+        },
+        {
+          "file": "bake_doublet_m_rou.jpg",
+          "bytes": 59851,
+          "sha256": "cb853e7084da002fa26b79d4ca1d821211a48b164bff62a438ab066833be69f6"
+        }
+      ]
+    },
+    {
+      "piece": "doublet_in",
+      "material": "satin",
+      "triangles": 1152,
+      "vertices": 728,
+      "uv_min": [
+        0.04960000142455101,
+        0.5356000065803528
+      ],
+      "uv_max": [
+        0.9496999979019165,
+        0.9732999801635742
+      ],
+      "shader_transform": [
+        0.02709750086069107,
+        0.5246574878692627,
+        1.0580835342407227,
+        2.1758763790130615
+      ],
+      "occupancy": 0.6065826416015625,
+      "overlap_conflict_pixels": 0,
+      "occupied_pixels": 159012,
+      "physical_boundary_edges": 110,
+      "files": [
+        {
+          "file": "bake_doublet_in_m_dif.jpg",
+          "bytes": 144783,
+          "sha256": "d3583bbf9fb00425dd28f867628073842c5cd524e55bf8979e857ed8d7aab906"
+        },
+        {
+          "file": "bake_doublet_in_m_nor.jpg",
+          "bytes": 193150,
+          "sha256": "a37b884ea80853b7c2a3f8bc650c34e2fdd34c3ce0425155d0af5818ff0ae37a"
+        },
+        {
+          "file": "bake_doublet_in_m_rou.jpg",
+          "bytes": 68214,
+          "sha256": "e508e6c407aed410d11d08f79370150ee464dcfdc76de569659d4f58de9aa683"
+        }
+      ]
+    }
+  ],
+  "source_commit": "a7624d678ca486324a0a143e753f12b35f597ddb",
+  "source_git_blob": "8c4c5315a13498b591b8ce2ca5f348bae2566304",
+  "source_art": {
+    "satin": {
+      "AI_generated_original_sha256": "6e1142b055efd1f8057331b429e3d3c7fddf836b3265ca178f0fa5d80eaa0826",
+      "derivative_sha256": "f7381c774abd378b64e04abc1aa1104917076522ad7fca0355c4b00721615f81"
+    },
+    "leather": {
+      "AI_generated_original_sha256": "13969251509c3660b07bd6cfe440a97c2c1dc750c4bb95558a1946ec980af96c",
+      "derivative_sha256": "3c82fef2e82a632576e3240607ab1697a455bf1be4e1d58d9157d13546789188"
+    },
+    "velvet": "Original Godot fab_velvet files from tools/people/tex.py."
+  },
+  "state": "DRAFT Native exact Human.build wardrobe fixture; no main merge/production release",
+  "runtime": "Existing surfaces only; per-piece UV transform on exact male material kind, no body/geometry/weights/pose/dye/customization/placement changes; no new sampler.",
+  "remaining": "Female defaults, caftan, other native non-baked garments, non-human ogre garments require independent work.",
+  "mobile": "512x512 each, mipmapped, no extra sampler, geometry unchanged; actual native 800x360 fixture rendered, no Android device FPS."
+}

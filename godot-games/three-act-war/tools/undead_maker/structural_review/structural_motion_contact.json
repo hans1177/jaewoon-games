@@ -1,0 +1,175 @@
+{
+  "bones": {
+    "idle": {
+      "cloth_nearest_pelvis_sample_mm": [
+        7.343738497046269,
+        7.343738497046366
+      ],
+      "cloth_belt_intentional_intersections": [
+        14.0,
+        14.0
+      ],
+      "sample_count": 25
+    },
+    "walk": {
+      "cloth_nearest_pelvis_sample_mm": [
+        7.34373849704627,
+        7.343738497046364
+      ],
+      "cloth_belt_intentional_intersections": [
+        14.0,
+        14.0
+      ],
+      "sample_count": 25
+    },
+    "run": {
+      "cloth_nearest_pelvis_sample_mm": [
+        7.343738497046275,
+        7.343738497046388
+      ],
+      "cloth_belt_intentional_intersections": [
+        14.0,
+        14.0
+      ],
+      "sample_count": 25
+    },
+    "attack": {
+      "cloth_nearest_pelvis_sample_mm": [
+        7.343738497046308,
+        7.343738497046362
+      ],
+      "cloth_belt_intentional_intersections": [
+        14.0,
+        14.0
+      ],
+      "sample_count": 25
+    }
+  },
+  "bone_archer": {
+    "idle": {
+      "cloth_nearest_pelvis_sample_mm": [
+        7.343738497046269,
+        7.343738497046366
+      ],
+      "cloth_belt_intentional_intersections": [
+        14.0,
+        14.0
+      ],
+      "wrist_nearest_forearm_sample_mm": [
+        0.8812396786365074,
+        0.8822198699836802
+      ],
+      "wrist_nearest_source_hand_sample_mm": [
+        0.7594377607830317,
+        0.7597211634446395
+      ],
+      "wrist_forearm_intentional_intersections": [
+        87.0,
+        87.0
+      ],
+      "wrist_hand_intentional_intersections": [
+        34.0,
+        34.0
+      ],
+      "max_wrist_edge_ratio": [
+        1.0543952166761656,
+        1.0544170163291748
+      ],
+      "sample_count": 25
+    },
+    "walk": {
+      "cloth_nearest_pelvis_sample_mm": [
+        7.34373849704627,
+        7.343738497046366
+      ],
+      "cloth_belt_intentional_intersections": [
+        14.0,
+        14.0
+      ],
+      "wrist_nearest_forearm_sample_mm": [
+        0.5442406752069847,
+        0.6898665929906219
+      ],
+      "wrist_nearest_source_hand_sample_mm": [
+        0.5561463376440783,
+        0.8720302230578934
+      ],
+      "wrist_forearm_intentional_intersections": [
+        85.0,
+        89.0
+      ],
+      "wrist_hand_intentional_intersections": [
+        27.0,
+        30.0
+      ],
+      "max_wrist_edge_ratio": [
+        1.1174340965900516,
+        1.2222868829407192
+      ],
+      "sample_count": 25
+    },
+    "run": {
+      "cloth_nearest_pelvis_sample_mm": [
+        7.343738497046275,
+        7.343738497046363
+      ],
+      "cloth_belt_intentional_intersections": [
+        14.0,
+        14.0
+      ],
+      "wrist_nearest_forearm_sample_mm": [
+        0.6463975070346434,
+        0.9197804776420165
+      ],
+      "wrist_nearest_source_hand_sample_mm": [
+        0.411529088946128,
+        1.2937805220512355
+      ],
+      "wrist_forearm_intentional_intersections": [
+        85.0,
+        87.0
+      ],
+      "wrist_hand_intentional_intersections": [
+        31.0,
+        35.0
+      ],
+      "max_wrist_edge_ratio": [
+        1.04020642041335,
+        1.1590103050747702
+      ],
+      "sample_count": 25
+    },
+    "fire": {
+      "cloth_nearest_pelvis_sample_mm": [
+        7.343738497046307,
+        7.343738497046365
+      ],
+      "cloth_belt_intentional_intersections": [
+        14.0,
+        14.0
+      ],
+      "wrist_nearest_forearm_sample_mm": [
+        0.032465618022161656,
+        0.7781658301767307
+      ],
+      "wrist_nearest_source_hand_sample_mm": [
+        0.7319502762343294,
+        1.0246177076017233
+      ],
+      "wrist_forearm_intentional_intersections": [
+        85.0,
+        93.0
+      ],
+      "wrist_hand_intentional_intersections": [
+        27.0,
+        31.0
+      ],
+      "max_wrist_edge_ratio": [
+        1.0002183887209133,
+        1.1063335224155773
+      ],
+      "sample_count": 25
+    }
+  },
+  "limitation": "10 barycentric surface points per triangle and exact non-coplanar edge/triangle intersection of intended attachment pairs; not complete whole-body collision certification."
+}

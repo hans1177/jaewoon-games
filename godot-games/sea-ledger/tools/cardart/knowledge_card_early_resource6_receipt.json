@@ -1,0 +1,160 @@
+{
+  "schema": "sea-ledger-knowledge-card-originals-v1",
+  "platform": "godot",
+  "canonical_route": "scripts/explore.gd::art (assets/cards/<id>.webp)",
+  "canonical_catalog": "data/explore.json",
+  "source_origin": "generated_original",
+  "generator": "Built-in OpenAI ImageGen; original naturalistic game illustration, no external image or Roblox source.",
+  "source_archive_commit": "55390f9b633f3309ce33979fb5e1f99a79ef0a5e",
+  "source_archive_runtime_import": false,
+  "source_format": "PNG RGB exact original; dimensions per record",
+  "runtime_format": "358x512 RGB opaque WebP, center crop without aspect distortion, quality 85",
+  "runtime_placements_unchanged": true,
+  "card_data_unchanged": true,
+  "quest_conditions_unchanged": true,
+  "chronology_availability_changed": false,
+  "geometry_produced": false,
+  "native_render_verified": false,
+  "production_activation": false,
+  "visual_approval": false,
+  "records": [
+    {
+      "id": "min_coal_seam",
+      "source_git_blob": "deadfe08d958d37edefcc1599efe7d39db74903e",
+      "source_path": "tools/cardart/references/min_coal_seam_reference.png",
+      "source_sha256": "c24f0fa591a9032d4feccf51381f6cea20b47084a1652c5e8036276d2cf50dd3",
+      "source_bytes": 3354588,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "ab6e4074cbadfdf98918f4318c99e0d29b9744a86e3ee37abe56f9a7c0f1b470",
+      "output_bytes": 61856,
+      "output_path": "assets/cards/min_coal_seam.webp",
+      "output_git_blob": "3d3f12d8451e8aa0074f2fd1482e83868f066f9c",
+      "field": "Mineral",
+      "canonical_sites": [
+        "edinburgh_colliery",
+        "survey_00"
+      ],
+      "subject": "Representative natural subject, no exact site reconstruction asserted.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "site_edinburgh_castle",
+      "source_git_blob": "f3feba1c0bc7d5ae3081868b4575b6935d86853b",
+      "source_path": "tools/cardart/references/site_edinburgh_castle_reference.png",
+      "source_sha256": "385d7d9aa557430dc0f4e1254e3df3fed2879f4de1fc529f957bbac4298f5409",
+      "source_bytes": 3071573,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "33fa48d11b59a4116938e2dc3a45ef5df3a5e6527a5821bf7c7c899197a63bde",
+      "output_bytes": 45242,
+      "output_path": "assets/cards/site_edinburgh_castle.webp",
+      "output_git_blob": "5e0f3029157935b3caf0385954dec495c014cb08",
+      "field": "Site",
+      "canonical_sites": [
+        "edinburgh_castle_rock",
+        "valletta_bastions"
+      ],
+      "subject": "Creative early Renaissance castle exterior on volcanic Castle Rock, not measured historical reconstruction.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "bot_mango",
+      "source_git_blob": "328913417bd6f3342fc33610e21b987eb4da3904",
+      "source_path": "tools/cardart/references/bot_mango_reference.png",
+      "source_sha256": "2d7aa3510511466bdce968863e8772ebafb64d22c397f4a03555e1fa53af6779",
+      "source_bytes": 3120508,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "7705807a3d6b71f6bfa811c4d6da9221bf23b2418617afd03344c66290fe3aab",
+      "output_bytes": 60002,
+      "output_path": "assets/cards/bot_mango.webp",
+      "output_git_blob": "f081ba7d6d7b5aebf56a54509ad8ee7ef3eba14b",
+      "field": "Botany",
+      "canonical_sites": [
+        "mocha_coffee",
+        "goa_church"
+      ],
+      "subject": "Representative natural subject, no exact site reconstruction asserted.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "bot_cinnamon_tree",
+      "source_git_blob": "5efbc2e21f8f96a10436256282ea457a5e2d7160",
+      "source_path": "tools/cardart/references/bot_cinnamon_tree_reference.png",
+      "source_sha256": "913c44628e8e00b26b1da8af3445e95e0c7eb6d630481d2097242da31bdcb3e7",
+      "source_bytes": 3079022,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "49175fa55fb891944c15cbd9590e2d13ba28bed8b033ac9e15afc8c8702cc86f",
+      "output_bytes": 63984,
+      "output_path": "assets/cards/bot_cinnamon_tree.webp",
+      "output_git_blob": "fc771b1fc037e2f196a00447a5ff869a1338348d",
+      "field": "Botany",
+      "canonical_sites": [
+        "cochin_backwaters",
+        "colombo_cinnamon"
+      ],
+      "subject": "Representative natural subject, no exact site reconstruction asserted.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "relic_ming_vase",
+      "source_git_blob": "3b77d36c0e026f315b34dd7831ca6e5d9b5f7911",
+      "source_path": "tools/cardart/references/relic_ming_vase_reference.png",
+      "source_sha256": "3cd324bd0739fb5041f0492259405d24fd04e0092d3939fad4d22edeec6ef60c",
+      "source_bytes": 2578303,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "288a46139c68c5886a5c9dba1ed89ff74d4ff1dda7521f38c1a22c4f9ab135ca",
+      "output_bytes": 40392,
+      "output_path": "assets/cards/relic_ming_vase.webp",
+      "output_git_blob": "bf0e06c1e238515288f04e72998e3a86f8f5a255",
+      "field": "Relic",
+      "canonical_sites": [
+        "macau_ruins",
+        "canton_factories"
+      ],
+      "subject": "Creative Ming-inspired porcelain, no exact archaeological artifact asserted.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "bot_mulberry",
+      "source_git_blob": "ae5a79b2d488f0cec0711249a47d85a8b470082b",
+      "source_path": "tools/cardart/references/bot_mulberry_reference.png",
+      "source_sha256": "3994c995475d0a1af13a901d6607a9dd39985e7964085e7f724fb5f3e91e99b7",
+      "source_bytes": 3154438,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "3aad625c3f462b42b0e43800ddb628cca5b0dc3435ed796fed511d42662b5b83",
+      "output_bytes": 57406,
+      "output_path": "assets/cards/bot_mulberry.webp",
+      "output_git_blob": "674b75ef8eb7772acac4efb4e8429897a15e0979",
+      "field": "Botany",
+      "canonical_sites": [
+        "shanghai_estuary",
+        "shanghai_silk"
+      ],
+      "subject": "Representative natural subject, no exact site reconstruction asserted.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    }
+  ]
+}

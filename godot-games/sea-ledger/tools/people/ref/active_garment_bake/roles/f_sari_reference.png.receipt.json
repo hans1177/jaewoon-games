@@ -1,0 +1,67 @@
+{
+  "schema": "sea-ledger-original-source-art-v1",
+  "platform": "godot",
+  "source_origin": "generated_original",
+  "project_original": true,
+  "target_asset_key": "f_sari",
+  "source_path": "tools/people/ref/active_garment_bake/roles/f_sari_reference.png",
+  "source_kind": "active_outfit_role_front_side_rear_reference",
+  "source_sha256": "04459a500850338acb0d4bd0910f9d364f24078a19b29d47feafb5393af07ce2",
+  "source_git_blob": "73a59294285b86b61630754b532045994e843b88",
+  "source_bytes": 1932936,
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "png_integrity": {
+    "width": 1536,
+    "height": 1024,
+    "bit_depth": 8,
+    "color_type": 2,
+    "chunks": 4,
+    "idat_bytes": 1909213,
+    "crc_all": true
+  },
+  "source_review": "HOLD_SOURCE_NATIVE_VALIDATION_PENDING",
+  "source_semantics_verified": false,
+  "production_activation": false,
+  "visual_approval": false,
+  "geometry_produced": false,
+  "existing_source_preserved": true,
+  "role_identity": {
+    "sex": "f",
+    "outfit": "sari",
+    "existing_runtime_path": "assets/people/human_f.glb",
+    "runtime_glb_git_blob": "2b7e3ff5c5d743969c423d7745b479117c9f2201",
+    "existing_selection_origins": [
+      "malabar:f",
+      "se_asia:f",
+      "swahili:f",
+      "west_africa:f"
+    ],
+    "current_declared_missing_mesh_material_bindings": [
+      "gown_skirt:satin",
+      "shawl:satin",
+      "shawl_trim:satin"
+    ],
+    "source_focus": [
+      "gown_skirt:satin",
+      "shawl:satin",
+      "shawl_trim:satin"
+    ],
+    "pinned_route_commit": "c149a106eeac96fb594c09e109da21aaeba64335",
+    "pinned_route_git_blobs": {
+      "scripts/port_folk.gd": "d048774470c56fade37c282000a00e50e0402cc4",
+      "tools/char_design.json": "d990b6294f66046f152002916e42ef05b27e9d0c",
+      "tools/people/active_garment_female_sailor.py": "1e2ca9903adaef09aa10d9c87adde5945d14b7b0",
+      "scripts/human.gd": "598a22203ba62a7398a35046b8e3cb65031cee10"
+    }
+  },
+  "view_layout": {
+    "left": "front",
+    "center": "side",
+    "right": "rear",
+    "side_orientation": "faces_left"
+  },
+  "notes": "Maroon upper, rust-orange sari-inspired drape and skirt with muted gold trim. Side faces left while others in this batch face right; role view orientation explicitly recorded. Malabar creative inspiration only, does not assert exact regional historical dress for other existing shared-slot regions. Stage excludes skirt pieces; source does not approve new garment geometry. Reference for role-specific garment material/appearance only; head/hair/boots remain existing selectable assets. Creative historically inspired; exact anatomy/metric projection or historical authenticity not proven.",
+  "source_integrity_boundary": "PNG byte hashes, complete chunk CRCs and header checked in source tool; actual generated render visually inspected; no pixel decoder or silhouette metrics claimed after executor lost connection."
+}

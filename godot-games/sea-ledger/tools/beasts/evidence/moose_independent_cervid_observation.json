@@ -1,0 +1,136 @@
+{
+  "schema": "sea-ledger-quadruped-source-observation-v1",
+  "species": "moose",
+  "source_sha256": "df6369fe14d93a362552f1c71050a505195f96e06712164b85e044bfefa3e20c",
+  "source_git_blob": "449570055c6c510db51ccdbbc8b02978d426d04b",
+  "source_receipt_git_blob": "71439136eb3b284b5254e4bf06dc873a7be637de",
+  "producer_route": "common measured hoof body/rig + source-derived palmate antler two-projection visual hull + cervid fast trot",
+  "source_leg_tracks": [
+    258,
+    258,
+    271,
+    271
+  ],
+  "floor_normalized": [
+    443.359375,
+    441.89453125,
+    439.453125,
+    445.3125
+  ],
+  "front_rear_widths": [
+    0.27631578947368424,
+    0.2753303964757709
+  ],
+  "body_side_iou_observed": 0.979,
+  "head_side_iou_observed": 0.938,
+  "shoulder_m": 1.74,
+  "legacy_raw_glb_sha256": "a7b1a13f56f7a0ce5147f7240dc13cbb523c104163e7cea51340d2ea319b9641",
+  "candidate_bytes": 2205228,
+  "joints": 39,
+  "observation": "tools/beasts/evidence/moose_independent_cervid_observation.json",
+  "candidate_sha256": "a79eedf364a214478d7c7f78a2f5c5c2b78823232c100bab2d3217b1fc97ac8b",
+  "source_skin_sha256": "da3a27019232dbf0117d95301bc5c860e7d8f189c5ddadbd715a484994240954",
+  "triangles": 17874,
+  "clips": 20,
+  "parts": [
+    {
+      "mesh": "body",
+      "triangles": 9000,
+      "boundary": 0
+    },
+    {
+      "mesh": "eyes",
+      "triangles": 960,
+      "boundary": 0
+    },
+    {
+      "mesh": "ears",
+      "triangles": 634,
+      "boundary": 66
+    },
+    {
+      "mesh": "mouth",
+      "triangles": 480,
+      "boundary": 64
+    },
+    {
+      "mesh": "antlers",
+      "triangles": 6800,
+      "boundary": 0
+    }
+  ],
+  "body_repair_status": "NO_BODY_REPAIR_NEEDED",
+  "body_repair_before": {
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0
+  },
+  "body_repair_after": {
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0
+  },
+  "semantic_limit": "Both source visual-hull antlers and body closed, legacy ears/mouth 130 open edges. Hidden depth inferred, no visual or gameplay approval.",
+  "antler_root_seating": [
+    {
+      "before_m": 0.012710923371891926,
+      "after_m": -0.004552536851496827,
+      "max_adjust_m": 0.01871092337189192,
+      "moved_vertices": 82,
+      "total_vertices": 1694
+    },
+    {
+      "before_m": 0.03245212722353369,
+      "after_m": -0.0018648186917400527,
+      "max_adjust_m": 0.038452127223533694,
+      "moved_vertices": 69,
+      "total_vertices": 1692
+    }
+  ],
+  "antler_scope": "Exact independent side/front silhouettes, inferred visual hull depth and bounded hidden root seating. All source antler palm/tine vertices outside 0.15m root neighborhood unchanged. No old model or horn geometry. Closed individual meshes; no self-intersection/physical printability guarantee.",
+  "run_previous_max_step_m": 0.190193608403206,
+  "run_corrected_max_step_m": 0.0987908393144608,
+  "native_target43_status": "UNVERIFIED_HOST_REQUIRED",
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false,
+  "local_native_motion": {
+    "engine": "Godot 4.8-stable official 6b1d9928d",
+    "target43": false,
+    "bones": 39,
+    "failures": 0,
+    "rows": [
+      {
+        "clip": "idle",
+        "driven_bones": 2,
+        "moving_bones": 2,
+        "max_step_m": 0.00443621957674623,
+        "seam_distance_m": 1.13870667468979e-17,
+        "pass": true
+      },
+      {
+        "clip": "walk",
+        "driven_bones": 4,
+        "moving_bones": 4,
+        "max_step_m": 0.0705288946628571,
+        "seam_distance_m": 2.98023223876953e-8,
+        "pass": true
+      },
+      {
+        "clip": "run",
+        "driven_bones": 4,
+        "moving_bones": 4,
+        "max_step_m": 0.0987908393144608,
+        "seam_distance_m": 1.37381917397761e-7,
+        "pass": true
+      },
+      {
+        "clip": "die",
+        "driven_bones": 2,
+        "moving_bones": 2,
+        "max_step_m": 0.0269350931048393,
+        "seam_distance_m": 1.7775319814682,
+        "pass": true
+      }
+    ],
+    "scope": "Existing native motion probe, headless 4.8 only; no visual or gameplay."
+  }
+}

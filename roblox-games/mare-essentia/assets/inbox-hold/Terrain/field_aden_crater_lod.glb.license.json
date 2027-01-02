@@ -1,0 +1,237 @@
+{
+  "author": "Mare Essentia · derived from registered Kenney CC0 sources",
+  "source": "https://kenney.nl/assets/nature-kit",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/rock-tallc.glb",
+      "originalUrl": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "8035f73944befed8e81034760423b3adea80009bccf51112d72fcea9db234093",
+      "gitBlobSha1": "8f3c255ad7fab4bde714b71e90cf67733a58aa37",
+      "assetId": "91496467906711"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/rock-talli.glb",
+      "originalUrl": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "c398db5a217eb7beac6227bfd852c6cebc2eb95df16b5c705e24295339a701cb",
+      "gitBlobSha1": "a8e2a0670e2bd60fdb548cd6684df42af1c8f5b7",
+      "assetId": "135935628408294"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/rock-largea.glb",
+      "originalUrl": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "54d1af74f985b9fa7e2419afec7440541189ad8ee870f41841c180a62cbde247",
+      "gitBlobSha1": "3df13f56ceaa9da68e02a55e60a6961a33499d42",
+      "assetId": "115744463078304"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/plant-bushsmall.glb",
+      "originalUrl": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "db1c6af8cfe80d52419339f64cb4215465ba737fe3258a55a1eeb75461ce8664",
+      "gitBlobSha1": "de5e7840512f0ca9d465eab5bc7c078bf1d613b0",
+      "assetId": "113136651411692"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/castle/stairs-stone.glb",
+      "originalUrl": "https://kenney.nl/assets/castle-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "ee53f363c725cc737a8621e4999285cbbd41785859d898fbe9f8152bfe349c92",
+      "gitBlobSha1": "5026a92897405d47e18dbe60f82fdf5cd26d27f4",
+      "assetId": "102781851492955"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/kenney_grey_wall_01.glb",
+      "originalUrl": "https://opengameart.org/content/medieval-town-base-3d-assets",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "80f02dd08c88395cb8af2d28b5719c815cd8ae011e72bc136fe2c650ca824b2e",
+      "gitBlobSha1": "572f05119437287f370beaea56a0926484120d78",
+      "assetId": "105429716294792"
+    }
+  ],
+  "tool": "Blender 4.3.2",
+  "modification": "Budget rebuild of exact Aden source design. Simplified sampled ravine, prominent three basin rims and visible water, reduced source geometry detail, one padded 1024×512 truecolor base-color atlas for masonry and soil; water/shallow/channel use three untextured roughness grades. For hold review only, no active registration or compatibility claim.",
+  "sourceSha256": "40b676e9cfed0633272e65a27a78e621c77633945b98c8c64d133e6186f41a3e",
+  "sourceGitBlobSha1": "68c34f57c4e67eece3e83e202f173ffb75de7089",
+  "bytes": 236828,
+  "registrationStatus": "HOLD_SOURCE_REVIEW",
+  "reviewState": "MOBILE_GEOMETRY_AND_TEXTURE_BUDGET_LOCAL_ONLY",
+  "visualQualityApproved": false,
+  "nativeRuntimeVerified": false,
+  "targetAssetKey": "Terrain/field_aden_crater",
+  "sourceBrief": "docs/battle_backdrops/field/aden.md",
+  "historicDesignReferences": [
+    "https://whc.unesco.org/en/tentativelists/6858/",
+    "https://yemenembassy.it/aden/",
+    "https://unhabitat.org/sites/default/files/2020/11/01_aden_city_profile.pdf#page=34"
+  ],
+  "reimport": {
+    "master": {
+      "GLBBytes": 950276,
+      "triangles": 12985,
+      "materialSlots": 10,
+      "drawPrimitives": 10,
+      "colorImagesByExactDigest": 6,
+      "distinctTexturedMapSets": 6,
+      "embeddedImageBytesByExactDigest": 106389,
+      "uniqueImageTexels": 1572864,
+      "estimatedRGBA8BytesWithMips": 8388600,
+      "embeddedImageEvidence": [
+        {
+          "sha256": "442b32e54ec0ed8726679574c57fef79357e50dc09cb35bf460034c661e32909",
+          "width": 512,
+          "height": 512,
+          "channels": 3,
+          "bytes": 15522
+        },
+        {
+          "sha256": "6b88da4babd4bdb5f81dec521043ddf7aaff25611f0ce8f45998ca281ccc79d9",
+          "width": 512,
+          "height": 512,
+          "channels": 3,
+          "bytes": 15520
+        },
+        {
+          "sha256": "8a89a2458e1f0ab6c1cd197f270b0b73700dff1a364518e6d1067d3c5905f3e4",
+          "width": 512,
+          "height": 512,
+          "channels": 3,
+          "bytes": 17596
+        },
+        {
+          "sha256": "4f05e9224cc6f43c07557f2000c867fc28bc2c8e11668773008c70360eac8588",
+          "width": 512,
+          "height": 512,
+          "channels": 3,
+          "bytes": 19736
+        },
+        {
+          "sha256": "3c2d86b267c1eace0f5e7a746704c41e03ff776aca68960db3e8cfb0e2d73d8c",
+          "width": 512,
+          "height": 512,
+          "channels": 3,
+          "bytes": 20611
+        },
+        {
+          "sha256": "47c298f6ca17031979c0afd0359e3d99a301962c4b3c96c49f568b0526661591",
+          "width": 512,
+          "height": 512,
+          "channels": 3,
+          "bytes": 17404
+        }
+      ]
+    },
+    "mobile": {
+      "GLBBytes": 236828,
+      "triangles": 2471,
+      "materialSlots": 4,
+      "drawPrimitives": 4,
+      "colorImagesByExactDigest": 1,
+      "distinctTexturedMapSets": 1,
+      "embeddedImageBytesByExactDigest": 51931,
+      "uniqueImageTexels": 524288,
+      "estimatedRGBA8BytesWithMips": 2796204,
+      "embeddedImageEvidence": [
+        {
+          "sha256": "5819b6fce04cbf21ce99542b678c53f6922a910ad2894e8f49946f0464d709c4",
+          "width": 1024,
+          "height": 512,
+          "channels": 3,
+          "bytes": 51931
+        }
+      ]
+    },
+    "dimensions": [
+      76.0,
+      58.0,
+      34.9111
+    ],
+    "floor": 0.0,
+    "stagedBasins": [
+      {
+        "height": 1.518,
+        "footprint": [
+          15.9254,
+          9.9985
+        ],
+        "area": 118.2906,
+        "waterCoreSamples": 30,
+        "occludedByGeometry": 0
+      },
+      {
+        "height": 3.888,
+        "footprint": [
+          12.06,
+          9.2342
+        ],
+        "area": 82.5374,
+        "waterCoreSamples": 25,
+        "occludedByGeometry": 0
+      },
+      {
+        "height": 6.198,
+        "footprint": [
+          10.0614,
+          7.6454
+        ],
+        "area": 56.4081,
+        "waterCoreSamples": 23,
+        "occludedByGeometry": 0
+      }
+    ],
+    "masterBasins": [
+      {
+        "height": 1.518,
+        "footprint": [
+          16.0117,
+          10.0309
+        ],
+        "area": 119.1004,
+        "waterCoreSamples": 74,
+        "occludedByGeometry": 0
+      },
+      {
+        "height": 3.888,
+        "footprint": [
+          12.0586,
+          9.2865
+        ],
+        "area": 83.3552,
+        "waterCoreSamples": 63,
+        "occludedByGeometry": 0
+      },
+      {
+        "height": 6.198,
+        "footprint": [
+          10.0678,
+          7.6734
+        ],
+        "area": 57.0866,
+        "waterCoreSamples": 63,
+        "occludedByGeometry": 0
+      }
+    ],
+    "originalPreserved": true,
+    "userEntryPoint": "홍해의 물길 → aden_crater → Terrain/field_aden_crater"
+  },
+  "approvalRequired": true,
+  "runtimeAliasProposalOnly": true,
+  "derivedFrom": {
+    "repositoryPath": "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_aden_crater.glb",
+    "gitBlobSha1": "9b51f725578e880d69484c0724a0152a682b9a12",
+    "sha256": "411b43393d4ef31fa2586013bcb2c707e842a51cedfeb09c5290dae1f68a5ece",
+    "exactReviewHead": "b532f70e4d962828f85ae9bbdd238311ccfb1a6e"
+  },
+  "textureBudgetScope": "Local GLB digest and RGBA8 mip estimate only; not Roblox requests, Mesh API or asset-operation quota, actual runtime draw calls, or off-device memory."
+}

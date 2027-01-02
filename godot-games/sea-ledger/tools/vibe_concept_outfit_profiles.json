@@ -1,0 +1,129 @@
+{
+  "schema": "sea-ledger-vibe-concept-outfit-queue-v1",
+  "recipe": "tools/people/merchant_baker.py",
+  "recipe_sha256": "270a55da0177697b961dbcf362557108e788cea95ddb598adbe38e5f6d0695d3",
+  "profiles": [
+    {
+      "profile": "male_merchant",
+      "source": "assets/people/human_m.glb",
+      "reference_sha256": "c04a7476c781c1ed770a23cf41950e9d767f85d37aa154d0ed0a0be23a8c20db",
+      "input_sha256": {
+        "assets/people/human_m.glb": "072e0568d275b5a418134dad2644c7778e2803e86d2daa590b1bc1f1e6f33661",
+        "assets/people/tex/bake_doublet_m_dif.jpg": "93fa65cd8231f2b9298f84eaa9c3110fc35075f4a59932b250974b159dadbc80",
+        "assets/people/tex/bake_coat_skirt_m_dif.jpg": "24c4b98b3960a07bff6e2413f6cc86c6242d45766cfae94b34b845dc8d22fc2a",
+        "assets/people/tex/bake_doublet_m_nor.jpg": "a0e60a81d68c3f2027fae215b7091e7db77bdba261573780818e52980e5a1a08",
+        "assets/people/tex/bake_coat_skirt_m_nor.jpg": "e88ce2a7e8c26bc93df275eb031ba29087e41714db24f57573e5591c532abcf8"
+      },
+      "output_sha256": {
+        "assets/people/merchant_concept_m.glb": "c7a1143e6afa056c29efe642048a91942b6025f5f0df11bc14811a9ebdcc39e5",
+        "tools/people/merchant_bake_receipt.json": "830cf8a13508fd34de9246ded3526c2aa35634708f8ea444b266fbc8a35ff23a",
+        "assets/people/tex/bake_merchant_jacket_m_dif.jpg": "3710bffd1d329b76cd523d085c814901f9f7fe0fd73aa768d692c2a9663c8939",
+        "assets/people/tex/bake_merchant_peplum_skirt_m_dif.jpg": "414350e6c8432303a80d38a0eee6d0890b4aa26755df99fa3e8ee4be1647fd04",
+        "assets/people/tex/bake_merchant_jacket_m_nor.jpg": "ce96db334b239f7a9c9473e60c815c4caec24e3aa23d17ebf43253f91627f50d",
+        "assets/people/tex/bake_merchant_peplum_skirt_m_nor.jpg": "596f4ff157f2637995025d31c543ff292a2491a9bf46cfe972db5de89a239f66"
+      },
+      "output_bytes": {
+        "assets/people/merchant_concept_m.glb": 1676268,
+        "tools/people/merchant_bake_receipt.json": 6466,
+        "assets/people/tex/bake_merchant_jacket_m_dif.jpg": 62934,
+        "assets/people/tex/bake_merchant_peplum_skirt_m_dif.jpg": 37145,
+        "assets/people/tex/bake_merchant_jacket_m_nor.jpg": 167479,
+        "assets/people/tex/bake_merchant_peplum_skirt_m_nor.jpg": 88269
+      },
+      "prior": {
+        "commit": "aa74607facb44dfa54ad7fd6035da63ab3b1667c",
+        "reference_path": "tools/people/merchant_bake_receipt.json",
+        "reference_sha256": "cf9d695718a1801926462c0f0bd19756ef4ba3138833bbfd63558855a3d36374",
+        "candidate_path": "assets/people/merchant_concept_m.glb",
+        "candidate_sha256": "1a618cb55bfdaae0084717663800a1954377c8c4bb77fcff58024967011a5ca9"
+      }
+    },
+    {
+      "profile": "female_voyager",
+      "source": "assets/people/human_f.glb",
+      "reference_sha256": "c04a7476c781c1ed770a23cf41950e9d767f85d37aa154d0ed0a0be23a8c20db",
+      "input_sha256": {
+        "assets/people/human_f.glb": "ed31c3eed56d67137a81ccaf33b565daf9f7e933cb2cf0dffbe1e35cdccabcc3",
+        "assets/people/tex/bake_doublet_f_linen_dif.jpg": "08858b6035b87df4e5dd083963f9790969bbd48c8207bbaf4715cecd51cb1462",
+        "assets/people/tex/bake_jerkin_f_dif.jpg": "f3e9065cc4fb60607f218a42d7f7db543c31ae8ea1190c1a628ca1a0a31ae0fe",
+        "assets/people/tex/bake_jerkin_skirt_f_dif.jpg": "6bc759dfd309a988213bd47d92f9d6c40646a0ff0b227bdfc08e659726d9a47a",
+        "assets/people/tex/bake_doublet_f_linen_nor.jpg": "1233c25d9d5d4bfed4ce90cf468c34806cdf691249c558a5124517a2d4bb1071",
+        "assets/people/tex/bake_jerkin_f_nor.jpg": "e41b2652d2fb744dc627dd40506e86835838143bf40ce49f5906657e30ef2b7f",
+        "assets/people/tex/bake_jerkin_skirt_f_nor.jpg": "60818b5765fd3e131871b607fba66410a9094d9781a7990da3872d150db19f43"
+      },
+      "output_sha256": {
+        "assets/people/voyager_concept_f.glb": "f23efba67df29fb72cfc2201874d82a2f0a786706ffdb3a221ebf9647ec7bf8a",
+        "tools/people/voyager_bake_receipt.json": "e685b50f80818c80becee6ebd5110715a164c0db573adb40b4d4c782ec439450",
+        "assets/people/tex/bake_voyager_blouse_f_dif.jpg": "584ea2029f4a470df141b8e6676fbaa59b63a47c168ac9a65c51b88448ceb74a",
+        "assets/people/tex/bake_voyager_jacket_f_dif.jpg": "08138e87b13f4575751a9b6320d2fbb4e481a886fb128ccbcb7978c6f3f6f6db",
+        "assets/people/tex/bake_voyager_panel_skirt_f_dif.jpg": "1c82467df30b00b7b04e6cf30c8cfc83ac5a7d85f19ea2ec7ff4d578bc42f877",
+        "assets/people/tex/bake_voyager_blouse_f_nor.jpg": "5437c3156b6951b8fcdca0aaae754b51a42dab7c11e797b4150eee8af6408cf5",
+        "assets/people/tex/bake_voyager_jacket_f_nor.jpg": "303884435495bb20a58bbec728dddb01450d0a4c4f5ed7d12a4547bf24ef85dc",
+        "assets/people/tex/bake_voyager_panel_skirt_f_nor.jpg": "88442215248cf31f9dc1b9c28a5993af0edb219a70456ac1991d33c7f8609541"
+      },
+      "output_bytes": {
+        "assets/people/voyager_concept_f.glb": 1766612,
+        "tools/people/voyager_bake_receipt.json": 7604,
+        "assets/people/tex/bake_voyager_blouse_f_dif.jpg": 48639,
+        "assets/people/tex/bake_voyager_jacket_f_dif.jpg": 46975,
+        "assets/people/tex/bake_voyager_panel_skirt_f_dif.jpg": 79378,
+        "assets/people/tex/bake_voyager_blouse_f_nor.jpg": 50362,
+        "assets/people/tex/bake_voyager_jacket_f_nor.jpg": 160233,
+        "assets/people/tex/bake_voyager_panel_skirt_f_nor.jpg": 212941
+      },
+      "prior": {
+        "commit": "91328a65c0fb251a6fd2d8c5ed98019364af93fd",
+        "reference_path": "tools/people/voyager_bake_receipt.json",
+        "reference_sha256": "3998da95279fde0a8c10da33c3c1cc8f74bcd718a4cd0c3539fd15adf5d9c0e7",
+        "candidate_path": "assets/people/voyager_concept_f.glb",
+        "candidate_sha256": "35fdc6d0ad6ccc806a078ee6d4684455b6482fb4be2ae8c549c5044fd0e5940b"
+      }
+    },
+    {
+      "profile": "male_dockhand",
+      "source": "assets/people/human_m.glb",
+      "reference_sha256": "c04a7476c781c1ed770a23cf41950e9d767f85d37aa154d0ed0a0be23a8c20db",
+      "input_sha256": {
+        "assets/people/human_m.glb": "072e0568d275b5a418134dad2644c7778e2803e86d2daa590b1bc1f1e6f33661",
+        "assets/people/tex/bake_jerkin_m_dif.jpg": "eb41931ca34219bb6780d72fd31904b03088fc6810d76b382b8ea9a56eac8ceb",
+        "assets/people/tex/bake_jerkin_skirt_m_dif.jpg": "3f7bbb362f137ddd4aa6224758dd6cc10e85bb94228a3bce4e888fe5b901a3dc",
+        "assets/people/tex/bake_shirt_m_linen_dif.jpg": "5574fa99d9e2775754df7ef369d71f49b0faa379765037f384696d8928109a4a",
+        "assets/people/tex/bake_wide_m_linen_dif.jpg": "339ab261a5cdcf5c94300f60caa22e5a11cdb0b68eadfeb0244e13b2f0bfebf6",
+        "assets/people/tex/bake_jerkin_m_nor.jpg": "49a62dfab0c0038dfd3ff5aebfed117e06c2c675a2440556aff954f1adbe10c8",
+        "assets/people/tex/bake_jerkin_m_rou.jpg": "42dff90798a230bf2a8d13d0662d7cc386171c58f26fec6e37309a16efa501d1",
+        "assets/people/tex/bake_jerkin_skirt_m_nor.jpg": "5892d2ae783c9c38892dc27900bac92df10605a78b2b898f038a42c2ddf46c43",
+        "assets/people/tex/bake_jerkin_skirt_m_rou.jpg": "387361781377e25fef3d5014a67a41d1119fc3017bb58e47fc41ed300fdab951",
+        "assets/people/tex/bake_shirt_m_linen_nor.jpg": "3b67769258038dd4aaf5237e26d039a9a519d5ea87bc8a9cf96832497b1c643c",
+        "assets/people/tex/bake_shirt_m_linen_rou.jpg": "d81246d8063baf7efa80814995000945b77f2bb4048039cf038af00819ae34f5",
+        "assets/people/tex/bake_wide_m_linen_nor.jpg": "a340e96dd8833d0754a78d1626982a1a3e117d170fe7e0819fa5b4a74b18d60e",
+        "assets/people/tex/bake_wide_m_linen_rou.jpg": "088365407621a4513e1135c3b48cec201c436e3d91b6f6172ba6ee578a71ca0e",
+        "tools/people/dockhand_prior_palette.json": "921d7a8b3f585d589c64bed3afce3b367780494cdc1bb910352cd9c9043cccce"
+      },
+      "output_sha256": {
+        "assets/people/dockhand_concept_m.glb": "392e06494867eb8e478217f1aaae585fd77c61fb2d6396fe81126260f0238685",
+        "tools/people/dockhand_bake_receipt.json": "83f4b9d6c4185e912963ca46b3d656d5bb19eb88168ff0f6adb84e2d342b2598",
+        "assets/people/tex/bake_dockhand_hem_skirt_m_dif.jpg": "47d1ca91b3625956dee3aa352917f08dc1f0b5026854918b6b3bf351c5d7e0bd",
+        "assets/people/tex/bake_dockhand_shirt_m_dif.jpg": "1ffbea2fe1c6ff635bd666e893292fe551080e84495267fc8f5afacda529a321",
+        "assets/people/tex/bake_dockhand_trousers_m_dif.jpg": "ef4e3e0add04c86a822a8792395533f44d85abf9074c43ebd6fef72ab51ee8d6",
+        "assets/people/tex/bake_dockhand_vest_m_dif.jpg": "bb7567dfea70485c397b7c4e857650a7a1d2799e4be6bf866ac867ca448af54a",
+        "assets/people/tex/bake_dockhand_hem_skirt_m_nor.jpg": "ecc2e482f608341b5b6637c9d2b76897ebe1765a2951b0b174a68fffb79741b4",
+        "assets/people/tex/bake_dockhand_shirt_m_nor.jpg": "2f5bb034246be3ff44fda795f628364e2c4c949336454d378bec0ca6e82f3470",
+        "assets/people/tex/bake_dockhand_trousers_m_nor.jpg": "ba71e7541f70b9253977f33dcf3c2924abbf064cda364c56886ff752f824253e",
+        "assets/people/tex/bake_dockhand_vest_m_nor.jpg": "7e7a251ee616794b25bdf1cbb21aab3bcfa393058d733b04686e9077b58de100"
+      },
+      "output_bytes": {
+        "assets/people/dockhand_concept_m.glb": 2150196,
+        "tools/people/dockhand_bake_receipt.json": 8079,
+        "assets/people/tex/bake_dockhand_hem_skirt_m_dif.jpg": 111757,
+        "assets/people/tex/bake_dockhand_shirt_m_dif.jpg": 59264,
+        "assets/people/tex/bake_dockhand_trousers_m_dif.jpg": 35161,
+        "assets/people/tex/bake_dockhand_vest_m_dif.jpg": 82210,
+        "assets/people/tex/bake_dockhand_hem_skirt_m_nor.jpg": 219840,
+        "assets/people/tex/bake_dockhand_shirt_m_nor.jpg": 54019,
+        "assets/people/tex/bake_dockhand_trousers_m_nor.jpg": 54550,
+        "assets/people/tex/bake_dockhand_vest_m_nor.jpg": 162310
+      },
+      "palette": "tools/people/dockhand_prior_palette.json"
+    }
+  ]
+}

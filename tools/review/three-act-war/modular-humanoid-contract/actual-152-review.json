@@ -1,0 +1,277 @@
+{
+  "candidate152_structure": {
+    "active_mesh_nodes": 34,
+    "clips": 152,
+    "local_segment_ratio_to_hips_translation": {
+      "foot_l": 0.39735087952828063,
+      "foot_r": 0.39735087952828063,
+      "head": 0.19032259902708526,
+      "neck": 0.3064516924205373,
+      "wrist_l": 0.2252758263971433,
+      "wrist_r": 0.2252758263971433
+    },
+    "mesh_records": 37,
+    "nodes": 89,
+    "scene_nodes": 86,
+    "skins": 2,
+    "unique_skin_joints": 51,
+    "unreferenced_mesh_records": [
+      "CC0 fitted hand.L",
+      "CC0 fitted hand.R",
+      "CC0 fitted head"
+    ]
+  },
+  "candidate_sha256": "657e81af4393d6bf12c8e8d72bced89e119794cb1ce99d0cbbb757e014186c48",
+  "game_registration": false,
+  "next_character_ready": false,
+  "owner_direction": "Do not move to next character until shield soldier is sufficiently natural; exact final face/neck/hands/boots, grip/clearance, floor contact, automatic transitions and visual review required.",
+  "previous151_auto_controller": {
+    "attack_speed_residual": true,
+    "headless_dummy_mesh_shutdown_error_observed": true,
+    "mesh_replay_samples": 898,
+    "native_failures": 0,
+    "native_floor_min_m": -0.001783776097,
+    "not_revalidated_with_new152_clip": true,
+    "offline_capture_glb_sha256": "d9c2076412edd086f4371def505bffe8209472e4f473f0c68b8e1bfbde041012",
+    "plate_triangle_pairs_max": 0,
+    "samples": 748,
+    "state_sequence_two_runs": [
+      [
+        0,
+        "ready",
+        31
+      ],
+      [
+        0,
+        "prepare",
+        21
+      ],
+      [
+        0,
+        "approach",
+        177
+      ],
+      [
+        0,
+        "attack",
+        90
+      ],
+      [
+        0,
+        "recover",
+        24
+      ],
+      [
+        0,
+        "ready_return",
+        31
+      ],
+      [
+        1,
+        "ready",
+        31
+      ],
+      [
+        1,
+        "prepare",
+        21
+      ],
+      [
+        1,
+        "approach",
+        177
+      ],
+      [
+        1,
+        "attack",
+        90
+      ],
+      [
+        1,
+        "recover",
+        24
+      ],
+      [
+        1,
+        "ready_return",
+        31
+      ]
+    ],
+    "states": {
+      "approach": {
+        "max_bone_step_deg": 16.015270471495,
+        "max_plate_step_m": 0.0374852456152439,
+        "max_root_step_m": 0.0232969503849745,
+        "min_floor_m": 0.0010986328125,
+        "samples": 354
+      },
+      "attack": {
+        "max_bone_step_deg": 21.1760538328772,
+        "max_plate_step_m": 0.162884220480919,
+        "max_root_step_m": 0.0497995167970657,
+        "min_floor_m": -0.001783776097,
+        "samples": 180
+      },
+      "prepare": {
+        "max_bone_step_deg": 2.71050571716279,
+        "max_plate_step_m": 0.0123982736840844,
+        "max_root_step_m": 0.00400861073285341,
+        "min_floor_m": -5.960464e-08,
+        "samples": 42
+      },
+      "ready": {
+        "max_bone_step_deg": 1.7539044267303,
+        "max_plate_step_m": 0.00236070016399026,
+        "max_root_step_m": 0.000493320636451244,
+        "min_floor_m": -5.7742e-08,
+        "samples": 62
+      },
+      "ready_return": {
+        "max_bone_step_deg": 0.881155981355881,
+        "max_plate_step_m": 0.00196754559874535,
+        "max_root_step_m": 0.000330909562762827,
+        "min_floor_m": -5.401671e-08,
+        "samples": 62
+      },
+      "recover": {
+        "max_bone_step_deg": 9.29250566297455,
+        "max_plate_step_m": 0.0345699302852154,
+        "max_root_step_m": 0.014679616317153,
+        "min_floor_m": -4.470348e-08,
+        "samples": 48
+      }
+    }
+  },
+  "previous151_structure": {
+    "active_mesh_nodes": 34,
+    "clips": 151,
+    "local_segment_ratio_to_hips_translation": {
+      "foot_l": 0.39735087952828063,
+      "foot_r": 0.39735087952828063,
+      "head": 0.19032259902708526,
+      "neck": 0.3064516924205373,
+      "wrist_l": 0.2252758263971433,
+      "wrist_r": 0.2252758263971433
+    },
+    "mesh_records": 37,
+    "nodes": 89,
+    "scene_nodes": 86,
+    "skins": 2,
+    "unique_skin_joints": 51,
+    "unreferenced_mesh_records": [
+      "CC0 fitted hand.L",
+      "CC0 fitted hand.R",
+      "CC0 fitted head"
+    ]
+  },
+  "previous_sha256": "049c1e4d30e6ea9ef4be036bef72196e21b3411fc1bf76c2b39769ee78991127",
+  "prior_151_animations_accessors_views_and_BIN_prefix_exact": true,
+  "production_activation": false,
+  "retained_media_hashes": {
+    "previous151_video": "451dff87a8ce1784adc8c0bb07485912e627c4fb0a9d77df4241761acc8f2615",
+    "stance152_image": "2fc25a900201cf16c60be76fc85916c8096af0fbd7048288b3afa4b38557f655"
+  },
+  "stance_candidate152_retained_reconstructed_receipt": {
+    "actual_120Hz_plate_samples": 537,
+    "actual_60Hz_boot_samples": 269,
+    "actual_60Hz_right_grip_pair_range": [
+      127,
+      127
+    ],
+    "actual_boot_pair_max": 0,
+    "actual_measured_before_after": {
+      "ankle_crossed": [
+        0,
+        0
+      ],
+      "ankle_width_min_mm": [
+        183.85593042322034,
+        201.73762298208527
+      ],
+      "boot_lateral_interval_overlap_samples": [
+        26,
+        0
+      ],
+      "lateral_support_drift_m_s": {
+        "L_run": [
+          0.14953376696183682,
+          0.1295302027479941
+        ],
+        "L_walk": [
+          0.03311492177700825,
+          0.030711172697913257
+        ],
+        "R_run": [
+          0.20153013889352203,
+          0.17762927091932526
+        ],
+        "R_walk": [
+          0.08998922404032629,
+          0.06797123949174676
+        ]
+      },
+      "max_ankle_YZ_diff_L_mm": 0.0662808587978958,
+      "max_ankle_YZ_diff_R_mm": 0.04728365399880863,
+      "max_applied_L_mm": 11.12125365321095,
+      "max_applied_R_mm": 11.476389923490837,
+      "max_sole_height_diff_L_mm": 0.06657187511968643,
+      "max_sole_height_diff_R_mm": 0.047821133070030664,
+      "min_boot_interval_gap_mm": [
+        -12.259306311183854,
+        5.181109713811444
+      ],
+      "samples_walk_run": 321
+    },
+    "actual_plate_pair_max": 0,
+    "caveats": "Baseline ankle ordering and actual boot mesh overlap already zero; apparent crossing partly perspective. In-place fore/aft stride is not world-space foot slip without actor translation. Actual source proof completed before workspace reset, this receipt reconstructs measured results from verified tool outputs; original detailed scratch files lost. No commercial or gameplay approval.",
+    "method": "Phase-specific lateral stabilization at existing support intervals and small projected interval opening; exact source two-bone knee plane retained, orientation-preserving foot compensation; only six leg rotation tracks added in one review copy. Rest/geometry/root/upper curves and prior151 exact. No attack changes after2.967s.",
+    "native_151_pose_samples": 23103,
+    "native_34_mesh_arrays_exact": true,
+    "native_51_joints_exact": true,
+    "native_pose_delta": 0,
+    "native_prior_151_clips_exact": true,
+    "native_rest_delta": 0,
+    "result_clip": "mare_walk_run_shield2_phase_guard_thumb_boot_grounded_stance_review",
+    "result_sha256": "657e81af4393d6bf12c8e8d72bced89e119794cb1ce99d0cbbb757e014186c48",
+    "source_clip": "mare_walk_run_shield2_phase_guard_thumb_boot_grounded_review",
+    "source_sha256": "049c1e4d30e6ea9ef4be036bef72196e21b3411fc1bf76c2b39769ee78991127",
+    "status": "REVIEW_ONLY_LATERAL_STANCE"
+  },
+  "status": "REVIEW_ONLY_HOLD",
+  "universal_maker_verified": false,
+  "unresolved": [
+    "Latest 152 stance retained receipt reconstructed from prior observed proof after scratch reset; current validator verifies actual model binary lineage and receipt only, not a fresh native/import/raster run.",
+    "151 controller/video/actual runtime samples are not exact new152 stance controller evidence. Re-run actual ready/prepare/approach/attack/recover/return using new stance clip later.",
+    "151 actual attack speed residual (maximum plate adjacent step 0.162884m), native dummy-render shutdown error separate from failures=0.",
+    "152 stance visual comparison image hash verified; not owner/commercial approval. Right grip overlap pairs127 at selected 60Hz samples is not independently approved contact/clearance. Need visual grip, arm/shield clearance, floor and smooth automatic action.",
+    "Exact final model face/neck/wrist/boot seams and material proportions, all action families and device/raster still HOLD.",
+    "No universal maker or other character readiness claim."
+  ],
+  "updated_tracks": [
+    [
+      "thigh.L",
+      "rotation"
+    ],
+    [
+      "shin.L",
+      "rotation"
+    ],
+    [
+      "foot.L",
+      "rotation"
+    ],
+    [
+      "thigh.R",
+      "rotation"
+    ],
+    [
+      "shin.R",
+      "rotation"
+    ],
+    [
+      "foot.R",
+      "rotation"
+    ]
+  ],
+  "visual_approval": false
+}

@@ -1,0 +1,34 @@
+{
+  "source": "vibe-refine",
+  "ownerDirective": "2026-12-22-vibe-refine-all",
+  "refineVersion": 1,
+  "license": "CC0-1.0",
+  "author": "Kenney; Tim Steer / The Base Mesh (원본); 재운게임즈 (가공)",
+  "attribution": "Kenney; Tim Steer / The Base Mesh (원본); 재운게임즈 (가공)",
+  "original": {
+    "source": "https://kenney.nl/assets/fantasy-town-kit",
+    "license": "CC0-1.0",
+    "author": "Kenney; Tim Steer / The Base Mesh (원본); 재운게임즈 (가공)"
+  },
+  "revisionOf": "Town/amsterdam_house_3",
+  "refinedFrom": "amsterdam_house_3.glb",
+  "originalSha256": "d891bf20be9de85308ac6b02d953ccc65e40d9902a40dabb57a7b97450eac4f2",
+  "operations": [
+    "color",
+    "normal:1"
+  ],
+  "projectOriginal": false,
+  "derived": true,
+  "commercialUseAllowed": true,
+  "bytes": 127268,
+  "sourceSha256": "4138d8aa48f69d4042c9a62b59e6dc03df790e9b271d05dee672b6638d265bbe",
+  "sha256": "4138d8aa48f69d4042c9a62b59e6dc03df790e9b271d05dee672b6638d265bbe",
+  "sourceGitBlobSha1": "0d995dec265a201ea11643a5747139c09dc739eb",
+  "sourceScript": "tools/vibe_refine.py",
+  "workflowRun": "52236951372",
+  "automatedQa": {
+    "result": "PASS",
+    "rigAndMeshUnchanged": true,
+    "bytes": 127268
+  }
+}

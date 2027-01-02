@@ -1,0 +1,1197 @@
+{
+  "schema": "sea-ledger-seabird-fixture-observation-v1",
+  "source_commit": "20f15174205743eb47dde634ccfc8a59e49254d7",
+  "required_source_dependency": {
+    "pr": 22993,
+    "head": "d5acc8ee0dcafe89a56baeecd3fa3b5fcc1e5ec5",
+    "path": "tools/birds/raptor_family_source.py",
+    "blob": "05572ae945b66171f48c2660e2cae7fae56b8a9c",
+    "sha256": "eaff6c8caf1e4c617a98a6e6b0db9fe361ff9bbba15a547a6c1ae6b06b92bbda"
+  },
+  "existing_core_blobs": {
+    "compact_galliform_source.py": "e835a84f34b4ee43154f4fa7529b8c15e5e29fcc",
+    "compact_galliform_motion_probe.gd": "7bc0f9eb4a0eb4d88f43d60556b6334afdfc1a73",
+    "galliform_turkey.py": "a14644a3a503358718b5537e14daa03a59991f52",
+    "turkey_native_mesh.py": "08d1bf52c8468934a14b653b0e4b1a1f6f07bfbb",
+    "fish_gltf.py": "5c9aec1bdd067caa26ba5f81bf699e0bcb29baf3"
+  },
+  "source_receipt_blobs": {
+    "gull": "a512f85540ab9114affb63e4e15a70a4599061c9",
+    "gannet": "3fd0b1bf98edcfb9608849970334a71ae7d3baa4",
+    "frigatebird": "523ecbf7b134cf6b48e64745ef40b0bf073ccc94"
+  },
+  "source_code_sha256": {
+    "source": "77218f8948793ab1c9992d1542605db33d818d85673bee24a46b025762b6420e",
+    "profiles": "d5cc2208f5bd565267cdf75519d96e3237fd211f496555582bb78fe5e6e6ad7e",
+    "stage": "c3bdb1126be37b3960522afb44fb172c19bc0e1490401d9b2d4a214e1f8cad5e"
+  },
+  "actual_rows": [
+    {
+      "candidate": {
+        "schema": "sea-ledger-seabird-family-candidate-v1",
+        "species": "frigatebird",
+        "source_sha256": "08192fe0e3fbdc586d87e1ccc3be41b581c57aa97a5d6e5b96256f70e7a0a974",
+        "profile_sha256": "d5cc2208f5bd565267cdf75519d96e3237fd211f496555582bb78fe5e6e6ad7e",
+        "source_panels": [
+          [
+            23,
+            124,
+            1005,
+            612
+          ],
+          [
+            1118,
+            56,
+            1343,
+            489
+          ],
+          [
+            654,
+            576,
+            1520,
+            968
+          ]
+        ],
+        "foreground_threshold": 15,
+        "lod": "mobile",
+        "file": "frigatebird_mobile.glb",
+        "sha256": "659441ce6bbdd4aa568081dbb3266e6558ed803ffa5e1727bd7de0f6b1ded730",
+        "bytes": 734860,
+        "triangles": 4928,
+        "joints": 39,
+        "clips": [
+          "Idle",
+          "Walk",
+          "Run",
+          "Peck",
+          "Alert",
+          "Fly_Takeoff",
+          "Fly_Flap",
+          "Fly_Glide",
+          "Fly_Land",
+          "Flee_Start"
+        ],
+        "parts": 30,
+        "loft_sections": 34,
+        "gait_attempts": {
+          "Walk": [
+            {
+              "factor": 0.4,
+              "reachable": true
+            }
+          ],
+          "Run": [
+            {
+              "factor": 0.55,
+              "reachable": true
+            }
+          ]
+        },
+        "wing_root_fold_measurements": [
+          {
+            "wing": "L",
+            "original_shoulder_x_m": 0.11666666666666668,
+            "measured_surface_x_m": 0.11800770323744368,
+            "inward_anchor_x_m": 0.11550770323744368,
+            "span_fold_ratio": 0.4987523904926692,
+            "chord_fold_ratio": 0.55
+          },
+          {
+            "wing": "R",
+            "original_shoulder_x_m": -0.11666666666666668,
+            "measured_surface_x_m": 0.11800770323744368,
+            "inward_anchor_x_m": -0.11550770323744368,
+            "span_fold_ratio": 0.4974929147591018,
+            "chord_fold_ratio": 0.55
+          }
+        ],
+        "webbed_digits": 3,
+        "web_extent": 0.38,
+        "forked_tail_branches": 2,
+        "source_anatomy": "Exact source masks, visible bill/tail/feet; species-specific web membrane topology, inferred concealed lateral dimensions, toe layout, underside and wing fold require review. No anatomy scan approval.",
+        "visual_approval": false,
+        "native_render_verified": false,
+        "production_activation": false,
+        "status": "REVIEW_HOLD"
+      },
+      "actual_static": {
+        "measured_issues": [],
+        "topology": {
+          "method": "rest mesh triangle incidence, positions quantized to 1um; no self-intersection or volume/solid proof",
+          "triangles": 4928,
+          "welded_boundary_edges": 0,
+          "welded_nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "invalid_or_missing_normals": 0,
+          "body_closed_verified": false,
+          "physical_printability_verified": false
+        },
+        "joints": 39,
+        "triangles": 4928
+      },
+      "exact_replay_candidate_sha256": "659441ce6bbdd4aa568081dbb3266e6558ed803ffa5e1727bd7de0f6b1ded730",
+      "actual_native48": {
+        "bones": 39,
+        "deployed_wing_span_m": 2.48869514465332,
+        "engine": "4.8-stable (official)",
+        "failures": 0,
+        "rows": [
+          {
+            "clip": "Idle",
+            "driven_bones": 1,
+            "max_step_m": 0,
+            "minimum_motion": 0.000523455366492271,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Walk",
+            "driven_bones": 2,
+            "max_step_m": 0.00142866722308099,
+            "minimum_motion": 0.0346430465579033,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Run",
+            "driven_bones": 2,
+            "max_step_m": 0.00219358270987868,
+            "minimum_motion": 0.0553584359586239,
+            "pass": true,
+            "seam_m": 3.72529029846191e-9
+          },
+          {
+            "clip": "Peck",
+            "driven_bones": 1,
+            "max_step_m": 0.000441339449025691,
+            "minimum_motion": 0.016866771504283,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Alert",
+            "driven_bones": 1,
+            "max_step_m": 0,
+            "minimum_motion": 0.00204051971435547,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Fly_Takeoff",
+            "driven_bones": 2,
+            "max_step_m": 0.0271710753440857,
+            "minimum_motion": 1.20432305335999,
+            "pass": true,
+            "seam_m": 1.20688128471375
+          },
+          {
+            "clip": "Fly_Flap",
+            "driven_bones": 2,
+            "max_step_m": 0.0322536826133728,
+            "minimum_motion": 0.633060216903687,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Fly_Glide",
+            "driven_bones": 2,
+            "max_step_m": 0,
+            "minimum_motion": 0,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Fly_Land",
+            "driven_bones": 2,
+            "max_step_m": 0.0297509022057056,
+            "minimum_motion": 1.20432305335999,
+            "pass": true,
+            "seam_m": 1.20688128471375
+          },
+          {
+            "clip": "Flee_Start",
+            "driven_bones": 2,
+            "max_step_m": 0.0316178388893604,
+            "minimum_motion": 1.20432305335999,
+            "pass": true,
+            "seam_m": 1.20688128471375
+          }
+        ]
+      },
+      "native48_log_sha256": "001b546ea788cd8b6340bbb661c378217ea39f020d848b45d31f16009227343f"
+    },
+    {
+      "candidate": {
+        "schema": "sea-ledger-seabird-family-candidate-v1",
+        "species": "frigatebird",
+        "source_sha256": "08192fe0e3fbdc586d87e1ccc3be41b581c57aa97a5d6e5b96256f70e7a0a974",
+        "profile_sha256": "d5cc2208f5bd565267cdf75519d96e3237fd211f496555582bb78fe5e6e6ad7e",
+        "source_panels": [
+          [
+            23,
+            124,
+            1005,
+            612
+          ],
+          [
+            1118,
+            56,
+            1343,
+            489
+          ],
+          [
+            654,
+            576,
+            1520,
+            968
+          ]
+        ],
+        "foreground_threshold": 15,
+        "lod": "pc",
+        "file": "frigatebird.glb",
+        "sha256": "3631ab9ca8a7e7e6d3c9bb55ab7aea26fc36c48392a379205a0735a97c1f8af0",
+        "bytes": 1613128,
+        "triangles": 15456,
+        "joints": 39,
+        "clips": [
+          "Idle",
+          "Walk",
+          "Run",
+          "Peck",
+          "Alert",
+          "Fly_Takeoff",
+          "Fly_Flap",
+          "Fly_Glide",
+          "Fly_Land",
+          "Flee_Start"
+        ],
+        "parts": 30,
+        "loft_sections": 68,
+        "gait_attempts": {
+          "Walk": [
+            {
+              "factor": 0.4,
+              "reachable": true
+            }
+          ],
+          "Run": [
+            {
+              "factor": 0.55,
+              "reachable": true
+            }
+          ]
+        },
+        "wing_root_fold_measurements": [
+          {
+            "wing": "L",
+            "original_shoulder_x_m": 0.11666666666666668,
+            "measured_surface_x_m": 0.11792480885479441,
+            "inward_anchor_x_m": 0.1154248088547944,
+            "span_fold_ratio": 0.4987523904926692,
+            "chord_fold_ratio": 0.55
+          },
+          {
+            "wing": "R",
+            "original_shoulder_x_m": -0.11666666666666668,
+            "measured_surface_x_m": 0.11792480885479441,
+            "inward_anchor_x_m": -0.1154248088547944,
+            "span_fold_ratio": 0.4974929147591018,
+            "chord_fold_ratio": 0.55
+          }
+        ],
+        "webbed_digits": 3,
+        "web_extent": 0.38,
+        "forked_tail_branches": 2,
+        "source_anatomy": "Exact source masks, visible bill/tail/feet; species-specific web membrane topology, inferred concealed lateral dimensions, toe layout, underside and wing fold require review. No anatomy scan approval.",
+        "visual_approval": false,
+        "native_render_verified": false,
+        "production_activation": false,
+        "status": "REVIEW_HOLD"
+      },
+      "actual_static": {
+        "measured_issues": [],
+        "topology": {
+          "method": "rest mesh triangle incidence, positions quantized to 1um; no self-intersection or volume/solid proof",
+          "triangles": 15456,
+          "welded_boundary_edges": 0,
+          "welded_nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "invalid_or_missing_normals": 0,
+          "body_closed_verified": false,
+          "physical_printability_verified": false
+        },
+        "joints": 39,
+        "triangles": 15456
+      },
+      "exact_replay_candidate_sha256": "3631ab9ca8a7e7e6d3c9bb55ab7aea26fc36c48392a379205a0735a97c1f8af0",
+      "actual_native48": {
+        "bones": 39,
+        "deployed_wing_span_m": 2.48852932453156,
+        "engine": "4.8-stable (official)",
+        "failures": 0,
+        "rows": [
+          {
+            "clip": "Idle",
+            "driven_bones": 1,
+            "max_step_m": 0,
+            "minimum_motion": 0.000523455366492271,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Walk",
+            "driven_bones": 2,
+            "max_step_m": 0.00142866722308099,
+            "minimum_motion": 0.0346430465579033,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Run",
+            "driven_bones": 2,
+            "max_step_m": 0.00219358270987868,
+            "minimum_motion": 0.0553584359586239,
+            "pass": true,
+            "seam_m": 3.72529029846191e-9
+          },
+          {
+            "clip": "Peck",
+            "driven_bones": 1,
+            "max_step_m": 0.000441339449025691,
+            "minimum_motion": 0.016866771504283,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Alert",
+            "driven_bones": 1,
+            "max_step_m": 0,
+            "minimum_motion": 0.00204051971435547,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Fly_Takeoff",
+            "driven_bones": 2,
+            "max_step_m": 0.0271710753440857,
+            "minimum_motion": 1.20432305335999,
+            "pass": true,
+            "seam_m": 1.20688116550446
+          },
+          {
+            "clip": "Fly_Flap",
+            "driven_bones": 2,
+            "max_step_m": 0.0322536826133728,
+            "minimum_motion": 0.633060157299042,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Fly_Glide",
+            "driven_bones": 2,
+            "max_step_m": 0,
+            "minimum_motion": 0,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Fly_Land",
+            "driven_bones": 2,
+            "max_step_m": 0.0297509022057056,
+            "minimum_motion": 1.20432305335999,
+            "pass": true,
+            "seam_m": 1.20688116550446
+          },
+          {
+            "clip": "Flee_Start",
+            "driven_bones": 2,
+            "max_step_m": 0.0316178388893604,
+            "minimum_motion": 1.20432305335999,
+            "pass": true,
+            "seam_m": 1.20688116550446
+          }
+        ]
+      },
+      "native48_log_sha256": "b026d276ef32f50123c9483073e71190456ae1fddbeb8cc1229059d316b5e41f"
+    },
+    {
+      "candidate": {
+        "schema": "sea-ledger-seabird-family-candidate-v1",
+        "species": "gannet",
+        "source_sha256": "eadce6f8e3e0bfca1b9f074e389828f5dff7a87caf30d1132218a6d4b54f56ff",
+        "profile_sha256": "d5cc2208f5bd565267cdf75519d96e3237fd211f496555582bb78fe5e6e6ad7e",
+        "source_panels": [
+          [
+            32,
+            130,
+            808,
+            806
+          ],
+          [
+            1063,
+            31,
+            1256,
+            468
+          ],
+          [
+            797,
+            521,
+            1513,
+            979
+          ]
+        ],
+        "foreground_threshold": 12,
+        "lod": "mobile",
+        "file": "gannet_mobile.glb",
+        "sha256": "61f76db637476b96861447691b81f26e5ac473b5537a9104c3b6bfeac856f9f9",
+        "bytes": 664392,
+        "triangles": 4408,
+        "joints": 39,
+        "clips": [
+          "Idle",
+          "Walk",
+          "Run",
+          "Peck",
+          "Alert",
+          "Fly_Takeoff",
+          "Fly_Flap",
+          "Fly_Glide",
+          "Fly_Land",
+          "Flee_Start"
+        ],
+        "parts": 29,
+        "loft_sections": 34,
+        "gait_attempts": {
+          "Walk": [
+            {
+              "factor": 0.4,
+              "reachable": true
+            }
+          ],
+          "Run": [
+            {
+              "factor": 0.55,
+              "reachable": true
+            }
+          ]
+        },
+        "wing_root_fold_measurements": [
+          {
+            "wing": "L",
+            "original_shoulder_x_m": 0.12660550458715594,
+            "measured_surface_x_m": 0.12625711347587837,
+            "inward_anchor_x_m": 0.12375711347587837,
+            "span_fold_ratio": 0.886893596377749,
+            "chord_fold_ratio": 1
+          },
+          {
+            "wing": "R",
+            "original_shoulder_x_m": -0.12660550458715594,
+            "measured_surface_x_m": 0.12625711347587837,
+            "inward_anchor_x_m": -0.12375711347587837,
+            "span_fold_ratio": 0.8924715435247789,
+            "chord_fold_ratio": 1
+          }
+        ],
+        "webbed_digits": 4,
+        "web_extent": 0.88,
+        "forked_tail_branches": 0,
+        "source_anatomy": "Exact source masks, visible bill/tail/feet; species-specific web membrane topology, inferred concealed lateral dimensions, toe layout, underside and wing fold require review. No anatomy scan approval.",
+        "visual_approval": false,
+        "native_render_verified": false,
+        "production_activation": false,
+        "status": "REVIEW_HOLD"
+      },
+      "actual_static": {
+        "measured_issues": [],
+        "topology": {
+          "method": "rest mesh triangle incidence, positions quantized to 1um; no self-intersection or volume/solid proof",
+          "triangles": 4408,
+          "welded_boundary_edges": 0,
+          "welded_nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "invalid_or_missing_normals": 0,
+          "body_closed_verified": false,
+          "physical_printability_verified": false
+        },
+        "joints": 39,
+        "triangles": 4408
+      },
+      "exact_replay_candidate_sha256": "61f76db637476b96861447691b81f26e5ac473b5537a9104c3b6bfeac856f9f9",
+      "actual_native48": {
+        "bones": 39,
+        "deployed_wing_span_m": 1.34824216365814,
+        "engine": "4.8-stable (official)",
+        "failures": 0,
+        "rows": [
+          {
+            "clip": "Idle",
+            "driven_bones": 1,
+            "max_step_m": 0,
+            "minimum_motion": 0.000523455366492271,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Walk",
+            "driven_bones": 2,
+            "max_step_m": 0.0015666134422645,
+            "minimum_motion": 0.0379395745694637,
+            "pass": true,
+            "seam_m": 3.72529029846191e-9
+          },
+          {
+            "clip": "Run",
+            "driven_bones": 2,
+            "max_step_m": 0.00239794794470072,
+            "minimum_motion": 0.060626182705164,
+            "pass": true,
+            "seam_m": 5.26835597369768e-9
+          },
+          {
+            "clip": "Peck",
+            "driven_bones": 1,
+            "max_step_m": 0.000495279382448643,
+            "minimum_motion": 0.0189287625253201,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Alert",
+            "driven_bones": 1,
+            "max_step_m": 0,
+            "minimum_motion": 0.00204051971435547,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Fly_Takeoff",
+            "driven_bones": 2,
+            "max_step_m": 0.0143452621996403,
+            "minimum_motion": 0.694504499435425,
+            "pass": true,
+            "seam_m": 0.696111619472504
+          },
+          {
+            "clip": "Fly_Flap",
+            "driven_bones": 2,
+            "max_step_m": 0.0201585069298744,
+            "minimum_motion": 0.308099001646042,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Fly_Glide",
+            "driven_bones": 2,
+            "max_step_m": 0,
+            "minimum_motion": 0,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Fly_Land",
+            "driven_bones": 2,
+            "max_step_m": 0.0144438501447439,
+            "minimum_motion": 0.693602383136749,
+            "pass": true,
+            "seam_m": 0.696111619472504
+          },
+          {
+            "clip": "Flee_Start",
+            "driven_bones": 2,
+            "max_step_m": 0.0165753606706858,
+            "minimum_motion": 0.694355487823486,
+            "pass": true,
+            "seam_m": 0.696111619472504
+          }
+        ]
+      },
+      "native48_log_sha256": "7bc038196c24b169111bb943b4c9a157ecc73c3096e0ab66f42f36a4cf27069d"
+    },
+    {
+      "candidate": {
+        "schema": "sea-ledger-seabird-family-candidate-v1",
+        "species": "gannet",
+        "source_sha256": "eadce6f8e3e0bfca1b9f074e389828f5dff7a87caf30d1132218a6d4b54f56ff",
+        "profile_sha256": "d5cc2208f5bd565267cdf75519d96e3237fd211f496555582bb78fe5e6e6ad7e",
+        "source_panels": [
+          [
+            32,
+            130,
+            808,
+            806
+          ],
+          [
+            1063,
+            31,
+            1256,
+            468
+          ],
+          [
+            797,
+            521,
+            1513,
+            979
+          ]
+        ],
+        "foreground_threshold": 12,
+        "lod": "pc",
+        "file": "gannet.glb",
+        "sha256": "a5ef2e125665cb48a29329fd704c7a305ca5ec17eb2fe308997b314776ace6ce",
+        "bytes": 1416368,
+        "triangles": 13520,
+        "joints": 39,
+        "clips": [
+          "Idle",
+          "Walk",
+          "Run",
+          "Peck",
+          "Alert",
+          "Fly_Takeoff",
+          "Fly_Flap",
+          "Fly_Glide",
+          "Fly_Land",
+          "Flee_Start"
+        ],
+        "parts": 29,
+        "loft_sections": 68,
+        "gait_attempts": {
+          "Walk": [
+            {
+              "factor": 0.4,
+              "reachable": true
+            }
+          ],
+          "Run": [
+            {
+              "factor": 0.55,
+              "reachable": true
+            }
+          ]
+        },
+        "wing_root_fold_measurements": [
+          {
+            "wing": "L",
+            "original_shoulder_x_m": 0.12660550458715594,
+            "measured_surface_x_m": 0.12704791938921056,
+            "inward_anchor_x_m": 0.12454791938921056,
+            "span_fold_ratio": 0.886893596377749,
+            "chord_fold_ratio": 1
+          },
+          {
+            "wing": "R",
+            "original_shoulder_x_m": -0.12660550458715594,
+            "measured_surface_x_m": 0.12704791938921056,
+            "inward_anchor_x_m": -0.12454791938921056,
+            "span_fold_ratio": 0.8924715435247789,
+            "chord_fold_ratio": 1
+          }
+        ],
+        "webbed_digits": 4,
+        "web_extent": 0.88,
+        "forked_tail_branches": 0,
+        "source_anatomy": "Exact source masks, visible bill/tail/feet; species-specific web membrane topology, inferred concealed lateral dimensions, toe layout, underside and wing fold require review. No anatomy scan approval.",
+        "visual_approval": false,
+        "native_render_verified": false,
+        "production_activation": false,
+        "status": "REVIEW_HOLD"
+      },
+      "actual_static": {
+        "measured_issues": [],
+        "topology": {
+          "method": "rest mesh triangle incidence, positions quantized to 1um; no self-intersection or volume/solid proof",
+          "triangles": 13520,
+          "welded_boundary_edges": 0,
+          "welded_nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "invalid_or_missing_normals": 0,
+          "body_closed_verified": false,
+          "physical_printability_verified": false
+        },
+        "joints": 39,
+        "triangles": 13520
+      },
+      "exact_replay_candidate_sha256": "a5ef2e125665cb48a29329fd704c7a305ca5ec17eb2fe308997b314776ace6ce",
+      "actual_native48": {
+        "bones": 39,
+        "deployed_wing_span_m": 1.34982377290726,
+        "engine": "4.8-stable (official)",
+        "failures": 0,
+        "rows": [
+          {
+            "clip": "Idle",
+            "driven_bones": 1,
+            "max_step_m": 0,
+            "minimum_motion": 0.000523455366492271,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Walk",
+            "driven_bones": 2,
+            "max_step_m": 0.0015666134422645,
+            "minimum_motion": 0.0379395745694637,
+            "pass": true,
+            "seam_m": 3.72529029846191e-9
+          },
+          {
+            "clip": "Run",
+            "driven_bones": 2,
+            "max_step_m": 0.00239794794470072,
+            "minimum_motion": 0.060626182705164,
+            "pass": true,
+            "seam_m": 5.26835597369768e-9
+          },
+          {
+            "clip": "Peck",
+            "driven_bones": 1,
+            "max_step_m": 0.000495279382448643,
+            "minimum_motion": 0.0189287625253201,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Alert",
+            "driven_bones": 1,
+            "max_step_m": 0,
+            "minimum_motion": 0.00204051971435547,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Fly_Takeoff",
+            "driven_bones": 2,
+            "max_step_m": 0.0143452417105436,
+            "minimum_motion": 0.69450455904007,
+            "pass": true,
+            "seam_m": 0.696111679077148
+          },
+          {
+            "clip": "Fly_Flap",
+            "driven_bones": 2,
+            "max_step_m": 0.0201585199683905,
+            "minimum_motion": 0.308099001646042,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Fly_Glide",
+            "driven_bones": 2,
+            "max_step_m": 0,
+            "minimum_motion": 0,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Fly_Land",
+            "driven_bones": 2,
+            "max_step_m": 0.0144438501447439,
+            "minimum_motion": 0.693602383136749,
+            "pass": true,
+            "seam_m": 0.696111679077148
+          },
+          {
+            "clip": "Flee_Start",
+            "driven_bones": 2,
+            "max_step_m": 0.0165753606706858,
+            "minimum_motion": 0.694355487823486,
+            "pass": true,
+            "seam_m": 0.696111679077148
+          }
+        ]
+      },
+      "native48_log_sha256": "226d3c5f5fab6bbe8a75e294aea0fb943d8e69b790c0c75d8e4ade04633bcce3"
+    },
+    {
+      "candidate": {
+        "schema": "sea-ledger-seabird-family-candidate-v1",
+        "species": "gull",
+        "source_sha256": "e3f3645e840da14ed61976ee841c0add996e38e19ee512b14275779021bbc5aa",
+        "profile_sha256": "d5cc2208f5bd565267cdf75519d96e3237fd211f496555582bb78fe5e6e6ad7e",
+        "source_panels": [
+          [
+            50,
+            145,
+            885,
+            869
+          ],
+          [
+            1075,
+            55,
+            1301,
+            498
+          ],
+          [
+            825,
+            577,
+            1516,
+            937
+          ]
+        ],
+        "foreground_threshold": 12,
+        "lod": "mobile",
+        "file": "gull_mobile.glb",
+        "sha256": "9504d44bfad3d464634548f9bc200db758909d9fb63a1869eed0691091322606",
+        "bytes": 673820,
+        "triangles": 4400,
+        "joints": 39,
+        "clips": [
+          "Idle",
+          "Walk",
+          "Run",
+          "Peck",
+          "Alert",
+          "Fly_Takeoff",
+          "Fly_Flap",
+          "Fly_Glide",
+          "Fly_Land",
+          "Flee_Start"
+        ],
+        "parts": 29,
+        "loft_sections": 34,
+        "gait_attempts": {
+          "Walk": [
+            {
+              "factor": 0.4,
+              "reachable": true
+            }
+          ],
+          "Run": [
+            {
+              "factor": 0.55,
+              "reachable": true
+            }
+          ]
+        },
+        "wing_root_fold_measurements": [
+          {
+            "wing": "L",
+            "original_shoulder_x_m": 0.10705882352941178,
+            "measured_surface_x_m": 0.09118516130284939,
+            "inward_anchor_x_m": 0.08868516130284938,
+            "span_fold_ratio": 0.8638502454991817,
+            "chord_fold_ratio": 0.6038798498122653
+          },
+          {
+            "wing": "R",
+            "original_shoulder_x_m": -0.10705882352941178,
+            "measured_surface_x_m": 0.09118516130284939,
+            "inward_anchor_x_m": -0.08868516130284938,
+            "span_fold_ratio": 0.8779194677385821,
+            "chord_fold_ratio": 0.6038798498122653
+          }
+        ],
+        "webbed_digits": 3,
+        "web_extent": 0.88,
+        "forked_tail_branches": 0,
+        "source_anatomy": "Exact source masks, visible bill/tail/feet; species-specific web membrane topology, inferred concealed lateral dimensions, toe layout, underside and wing fold require review. No anatomy scan approval.",
+        "visual_approval": false,
+        "native_render_verified": false,
+        "production_activation": false,
+        "status": "REVIEW_HOLD"
+      },
+      "actual_static": {
+        "measured_issues": [],
+        "topology": {
+          "method": "rest mesh triangle incidence, positions quantized to 1um; no self-intersection or volume/solid proof",
+          "triangles": 4400,
+          "welded_boundary_edges": 0,
+          "welded_nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "invalid_or_missing_normals": 0,
+          "body_closed_verified": false,
+          "physical_printability_verified": false
+        },
+        "joints": 39,
+        "triangles": 4400
+      },
+      "exact_replay_candidate_sha256": "9504d44bfad3d464634548f9bc200db758909d9fb63a1869eed0691091322606",
+      "actual_native48": {
+        "bones": 39,
+        "deployed_wing_span_m": 1.10734480619431,
+        "engine": "4.8-stable (official)",
+        "failures": 0,
+        "rows": [
+          {
+            "clip": "Idle",
+            "driven_bones": 1,
+            "max_step_m": 0,
+            "minimum_motion": 0.000523455366492271,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Walk",
+            "driven_bones": 2,
+            "max_step_m": 0.00158760463818908,
+            "minimum_motion": 0.0382645204663277,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Run",
+            "driven_bones": 2,
+            "max_step_m": 0.0024036024697125,
+            "minimum_motion": 0.0611454360187054,
+            "pass": true,
+            "seam_m": 7.45058059692383e-9
+          },
+          {
+            "clip": "Peck",
+            "driven_bones": 1,
+            "max_step_m": 0.0003149347321596,
+            "minimum_motion": 0.0120360990986228,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Alert",
+            "driven_bones": 1,
+            "max_step_m": 0,
+            "minimum_motion": 0.00204051971435547,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Fly_Takeoff",
+            "driven_bones": 2,
+            "max_step_m": 0.0124659575521946,
+            "minimum_motion": 0.58258181810379,
+            "pass": true,
+            "seam_m": 0.58258181810379
+          },
+          {
+            "clip": "Fly_Flap",
+            "driven_bones": 2,
+            "max_step_m": 0.0208599790930748,
+            "minimum_motion": 0.263382196426392,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Fly_Glide",
+            "driven_bones": 2,
+            "max_step_m": 0,
+            "minimum_motion": 0,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Fly_Land",
+            "driven_bones": 2,
+            "max_step_m": 0.0125409038737416,
+            "minimum_motion": 0.577100872993469,
+            "pass": true,
+            "seam_m": 0.58258181810379
+          },
+          {
+            "clip": "Flee_Start",
+            "driven_bones": 2,
+            "max_step_m": 0.0144105926156044,
+            "minimum_motion": 0.58258181810379,
+            "pass": true,
+            "seam_m": 0.58258181810379
+          }
+        ]
+      },
+      "native48_log_sha256": "d67942c662b0610dded5348d8e99c0d3ea579b3fbac31574ff34d17384fe8d44"
+    },
+    {
+      "candidate": {
+        "schema": "sea-ledger-seabird-family-candidate-v1",
+        "species": "gull",
+        "source_sha256": "e3f3645e840da14ed61976ee841c0add996e38e19ee512b14275779021bbc5aa",
+        "profile_sha256": "d5cc2208f5bd565267cdf75519d96e3237fd211f496555582bb78fe5e6e6ad7e",
+        "source_panels": [
+          [
+            50,
+            145,
+            885,
+            869
+          ],
+          [
+            1075,
+            55,
+            1301,
+            498
+          ],
+          [
+            825,
+            577,
+            1516,
+            937
+          ]
+        ],
+        "foreground_threshold": 12,
+        "lod": "pc",
+        "file": "gull.glb",
+        "sha256": "cbfa284a9f47e1d9fffb684e37b8bd09113070fbf0ce09409980e1beeb9ebd59",
+        "bytes": 1452824,
+        "triangles": 13512,
+        "joints": 39,
+        "clips": [
+          "Idle",
+          "Walk",
+          "Run",
+          "Peck",
+          "Alert",
+          "Fly_Takeoff",
+          "Fly_Flap",
+          "Fly_Glide",
+          "Fly_Land",
+          "Flee_Start"
+        ],
+        "parts": 29,
+        "loft_sections": 68,
+        "gait_attempts": {
+          "Walk": [
+            {
+              "factor": 0.4,
+              "reachable": true
+            }
+          ],
+          "Run": [
+            {
+              "factor": 0.55,
+              "reachable": true
+            }
+          ]
+        },
+        "wing_root_fold_measurements": [
+          {
+            "wing": "L",
+            "original_shoulder_x_m": 0.10705882352941178,
+            "measured_surface_x_m": 0.09151587547605032,
+            "inward_anchor_x_m": 0.08901587547605032,
+            "span_fold_ratio": 0.8638502454991817,
+            "chord_fold_ratio": 0.6038798498122653
+          },
+          {
+            "wing": "R",
+            "original_shoulder_x_m": -0.10705882352941178,
+            "measured_surface_x_m": 0.09151587547605032,
+            "inward_anchor_x_m": -0.08901587547605032,
+            "span_fold_ratio": 0.8779194677385821,
+            "chord_fold_ratio": 0.6038798498122653
+          }
+        ],
+        "webbed_digits": 3,
+        "web_extent": 0.88,
+        "forked_tail_branches": 0,
+        "source_anatomy": "Exact source masks, visible bill/tail/feet; species-specific web membrane topology, inferred concealed lateral dimensions, toe layout, underside and wing fold require review. No anatomy scan approval.",
+        "visual_approval": false,
+        "native_render_verified": false,
+        "production_activation": false,
+        "status": "REVIEW_HOLD"
+      },
+      "actual_static": {
+        "measured_issues": [],
+        "topology": {
+          "method": "rest mesh triangle incidence, positions quantized to 1um; no self-intersection or volume/solid proof",
+          "triangles": 13512,
+          "welded_boundary_edges": 0,
+          "welded_nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "invalid_or_missing_normals": 0,
+          "body_closed_verified": false,
+          "physical_printability_verified": false
+        },
+        "joints": 39,
+        "triangles": 13512
+      },
+      "exact_replay_candidate_sha256": "cbfa284a9f47e1d9fffb684e37b8bd09113070fbf0ce09409980e1beeb9ebd59",
+      "actual_native48": {
+        "bones": 39,
+        "deployed_wing_span_m": 1.10800623893738,
+        "engine": "4.8-stable (official)",
+        "failures": 0,
+        "rows": [
+          {
+            "clip": "Idle",
+            "driven_bones": 1,
+            "max_step_m": 0,
+            "minimum_motion": 0.000523455366492271,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Walk",
+            "driven_bones": 2,
+            "max_step_m": 0.00158760463818908,
+            "minimum_motion": 0.0382645204663277,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Run",
+            "driven_bones": 2,
+            "max_step_m": 0.0024036024697125,
+            "minimum_motion": 0.0611454360187054,
+            "pass": true,
+            "seam_m": 7.45058059692383e-9
+          },
+          {
+            "clip": "Peck",
+            "driven_bones": 1,
+            "max_step_m": 0.0003149347321596,
+            "minimum_motion": 0.0120360990986228,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Alert",
+            "driven_bones": 1,
+            "max_step_m": 0,
+            "minimum_motion": 0.00204051971435547,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Fly_Takeoff",
+            "driven_bones": 2,
+            "max_step_m": 0.0124659575521946,
+            "minimum_motion": 0.58258181810379,
+            "pass": true,
+            "seam_m": 0.58258181810379
+          },
+          {
+            "clip": "Fly_Flap",
+            "driven_bones": 2,
+            "max_step_m": 0.0208599790930748,
+            "minimum_motion": 0.263382196426392,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Fly_Glide",
+            "driven_bones": 2,
+            "max_step_m": 0,
+            "minimum_motion": 0,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Fly_Land",
+            "driven_bones": 2,
+            "max_step_m": 0.0125409038737416,
+            "minimum_motion": 0.577100932598114,
+            "pass": true,
+            "seam_m": 0.58258181810379
+          },
+          {
+            "clip": "Flee_Start",
+            "driven_bones": 2,
+            "max_step_m": 0.0144106028601527,
+            "minimum_motion": 0.58258181810379,
+            "pass": true,
+            "seam_m": 0.58258181810379
+          }
+        ]
+      },
+      "native48_log_sha256": "10551c8a747e2ebfb8153b04e48e24f619eb0be7fff25bb05f7c8164b5f90608"
+    }
+  ],
+  "observation": "Actual 6 PC/mobile GLBs on exact local current avian core and exact pending #22993 source helper; six deterministic byte-identical replays. Local official Godot 4.8 headless motion 60/60. Three distinct source-shaped bills, gull 3-digit web, gannet 4-digit inferred visible web fan, frigatebird reduced web and two distinct source-derived fork-tail branches. All technical geometry metrics zero issue; source semantics/actual visual anatomy, hidden depth, underside, physical printability and real gameplay not certified. Target 4.3, stage dispatcher integration, and all production activation pending.",
+  "visual_approval": false,
+  "production_activation": false
+}

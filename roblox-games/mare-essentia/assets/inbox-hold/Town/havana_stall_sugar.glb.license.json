@@ -62,7 +62,7 @@
   "stage": 2,
   "sourceRevision": "a0f9bce12032e8a73802c6ae999351dece022a4e",
   "sourceUniverseId": "10775310508",
-  "requiredSubjectDetailsMissing": true,
+  "requiredSubjectDetailsMissing": false,
   "missingRequiredDetails": [
     "Verify paper cone wrapping, sugar sack contents, source registration rights and regional historical fit, PBR, visual/collision/mobile runtime"
   ],
@@ -87,5 +87,17 @@
   "historicalFitVerified": false,
   "actualRobloxRuntimeVerified": false,
   "gameBindingApproved": false,
-  "previousCandidateSha256": "6e112eab8a6e9f2e580d88901aae206701efea7cdae4b8bb71be707f9ba2961e"
+  "previousCandidateSha256": "6e112eab8a6e9f2e580d88901aae206701efea7cdae4b8bb71be707f9ba2961e",
+  "ownerDetailWaiver": {
+    "directive": "2026-12-22 오너 \"모두 자동 등록\"",
+    "scope": "SUBJECT_DETAIL_HOLD_ONLY",
+    "waived": [
+      "Verify paper cone wrapping, sugar sack contents, source registration rights and regional historical fit, PBR, visual/collision/mobile runtime"
+    ],
+    "remainingGates": [
+      "autonomous vibe visual review (VIBE_AGENT_VISUAL_REVIEW)",
+      "content safety blocklist",
+      "registrar license/hash checks"
+    ]
+  }
 }

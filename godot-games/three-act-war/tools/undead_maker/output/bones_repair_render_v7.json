@@ -1,0 +1,172 @@
+{
+  "bones": [
+    "Root",
+    "pelvis",
+    "spine_01",
+    "spine_02",
+    "spine_03",
+    "clavicle_l",
+    "upperarm_l",
+    "lowerarm_l",
+    "hand_l",
+    "index_01_l",
+    "index_02_l",
+    "index_03_l",
+    "middle_01_l",
+    "middle_02_l",
+    "middle_03_l",
+    "pinky_01_l",
+    "pinky_02_l",
+    "pinky_03_l",
+    "ring_01_l",
+    "ring_02_l",
+    "ring_03_l",
+    "thumb_01_l",
+    "thumb_02_l",
+    "thumb_03_l",
+    "wrist_h_l",
+    "forearm_tw_l",
+    "elbow_h_l",
+    "shoulder_h_l",
+    "upperarm_tw_l",
+    "clavicle_r",
+    "upperarm_r",
+    "lowerarm_r",
+    "hand_r",
+    "index_01_r",
+    "index_02_r",
+    "index_03_r",
+    "middle_01_r",
+    "middle_02_r",
+    "middle_03_r",
+    "pinky_01_r",
+    "pinky_02_r",
+    "pinky_03_r",
+    "ring_01_r",
+    "ring_02_r",
+    "ring_03_r",
+    "thumb_01_r",
+    "thumb_02_r",
+    "thumb_03_r",
+    "wrist_h_r",
+    "forearm_tw_r",
+    "elbow_h_r",
+    "shoulder_h_r",
+    "upperarm_tw_r",
+    "neck_01",
+    "head",
+    "thigh_l",
+    "calf_l",
+    "foot_l",
+    "ball_l",
+    "ankle_h_l",
+    "knee_h_l",
+    "thigh_r",
+    "calf_r",
+    "foot_r",
+    "ball_r",
+    "ankle_h_r",
+    "knee_h_r",
+    "hip_h_l",
+    "hip_h_r"
+  ],
+  "mesh_triangles": 13256,
+  "actions": [
+    "attack_human",
+    "idle_human",
+    "run_human",
+    "walk_human"
+  ],
+  "frames": {
+    "neck_walk": {
+      "frame": 9.099963283538818,
+      "animation": "walk",
+      "camera_target": [
+        -0.020198587328195572,
+        -0.11208656430244446,
+        1.660083293914795
+      ],
+      "view_direction": [
+        0.7070000171661377,
+        -0.7070000171661377,
+        0.03999999910593033
+      ],
+      "ortho_scale": 0.56
+    },
+    "neck_attack": {
+      "frame": 8.443602905273437,
+      "animation": "attack",
+      "camera_target": [
+        0.0705304741859436,
+        -0.1158614382147789,
+        1.671099066734314
+      ],
+      "view_direction": [
+        1.0,
+        -0.11999999731779099,
+        -0.029999999329447746
+      ],
+      "ortho_scale": 0.56
+    },
+    "forearm_walk": {
+      "frame": 9.099963283538818,
+      "animation": "walk",
+      "camera_target": [
+        -0.24391812086105347,
+        0.013676251284778118,
+        1.2031084299087524
+      ],
+      "view_direction": [
+        -0.6000000238418579,
+        -0.800000011920929,
+        0.03999999910593033
+      ],
+      "ortho_scale": 0.66
+    },
+    "thigh_walk": {
+      "frame": 9.099963283538818,
+      "animation": "walk",
+      "camera_target": [
+        0.00473029725253582,
+        0.008598323911428452,
+        0.731147050857544
+      ],
+      "view_direction": [
+        0.7070000171661377,
+        -0.7070000171661377,
+        0.03999999910593033
+      ],
+      "ortho_scale": 0.8
+    },
+    "shoulder_attack": {
+      "frame": 8.443602905273437,
+      "animation": "attack",
+      "camera_target": [
+        0.20545852184295654,
+        0.0470627099275589,
+        1.5105535984039307
+      ],
+      "view_direction": [
+        0.75,
+        0.6000000238418579,
+        -0.23999999463558197
+      ],
+      "ortho_scale": 0.62
+    },
+    "shoulder_walk": {
+      "frame": 9.099963283538818,
+      "animation": "walk",
+      "camera_target": [
+        -0.19688227772712708,
+        -0.021263549104332924,
+        1.4980863332748413
+      ],
+      "view_direction": [
+        -0.75,
+        -0.6000000238418579,
+        -0.2199999988079071
+      ],
+      "ortho_scale": 0.62
+    }
+  }
+}

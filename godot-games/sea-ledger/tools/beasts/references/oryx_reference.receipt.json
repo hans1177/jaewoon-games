@@ -1,0 +1,56 @@
+{
+  "schema": "sea-ledger-beast-reference-intake-v1",
+  "platform": "godot",
+  "species": "oryx",
+  "canonical_knowledge_card": "zoo_oryx",
+  "animal_family": "mammal",
+  "reference": "oryx_reference.png",
+  "reference_sha256": "8eeb3e900e3c5eaa04783f4ecaaa3e7d216cb34677a3c20c483865565259c7f8",
+  "reference_git_blob": "3f03bb0c0ccd073c4263eab56ccd2be8388f6e09",
+  "bytes": 1137259,
+  "image": {
+    "format": "PNG",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen; independently generated original; no legacy Roblox or knowledge-card artwork",
+    "taxon": "Arabian-oryx-type adult representative",
+    "existing_game_species": "canonical Zoology card zoo_oryx; no hunting placement asserted",
+    "canonical_knowledge_card": "zoo_oryx",
+    "anatomy_text_references": []
+  },
+  "layout": {
+    "kind": "quadruped_side_front_dorsal",
+    "status": "VISUAL_INSPECTION_ONLY_PARSER_NOT_EXECUTED",
+    "coordinates": "source-native bbox xyxy right/bottom exclusive; not measured",
+    "foreground_method": "not executed; reusable terrestrial maker parser required",
+    "panels": [
+      {
+        "view": "side",
+        "region": "upper left"
+      },
+      {
+        "view": "front",
+        "region": "upper right"
+      },
+      {
+        "view": "dorsal",
+        "region": "bottom"
+      }
+    ],
+    "limit": "Horns slightly different tilt in dorsal relative to front and side; near/far limbs occluded; alignment and horn attachment require measured profile."
+  },
+  "visual_observation": "Two straight ringed horns with complete tips, pale body, dark face and distal legs, cloven hooves, tail tuft.",
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}

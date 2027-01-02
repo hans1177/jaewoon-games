@@ -1,0 +1,41 @@
+{
+  "material_class_estimates": {
+    "0": {
+      "class": "steel",
+      "roughness_estimate": 0.49,
+      "metalness_estimate": 0.82,
+      "pigment_relief_estimate_strength": 0.22,
+      "occupied_texels": 465712,
+      "source_supported_occupied_texels": 365316
+    },
+    "1": {
+      "class": "worn_steel_edge",
+      "roughness_estimate": 0.38,
+      "metalness_estimate": 0.91,
+      "pigment_relief_estimate_strength": 0.12,
+      "occupied_texels": 23970,
+      "source_supported_occupied_texels": 13449
+    },
+    "2": {
+      "class": "inner_steel",
+      "roughness_estimate": 0.78,
+      "metalness_estimate": 0.35,
+      "pigment_relief_estimate_strength": 0.06,
+      "occupied_texels": 332765,
+      "source_supported_occupied_texels": 0
+    }
+  },
+  "normal_source": "estimated tangent-space low-amplitude relief from source-supported pigment high-pass only; not measured",
+  "roughness_metalness_source": "declared material class estimates; not physically measured from source image",
+  "same_chart_gradients_only": true,
+  "unsupported_normal_flat": true,
+  "normal_sha256": "81c859c515e77b2492dbd3a0f43096558f3a5b5e851ec88c980dc9a5084c0f70",
+  "metallic_roughness_sha256": "bb0e77d5f5079430024232d627f93af6a306268c2cb7178df77002bd56daa63b",
+  "baseColor_unchanged_sha256": "72922c9c5a18205b2e31001d4974860c0f1f7a4b531ab5e04de3aa1ae6c1bbfb",
+  "occupied_texels": 822447,
+  "source_supported_texels": 378765,
+  "normal_nonflat_visible_texels": 306216,
+  "input_glb_sha256": "07610dea4f54edda5e0106c0e791f4915b1905d3d24beb3434849f98ffcf0731",
+  "output_glb_sha256": "544a0fe1a4d3a8026649d39f3694d682b7a22297b8fdcaa94c80a7f344a23495",
+  "original_binary_prefix_byte_identical": true
+}

@@ -1,0 +1,62 @@
+{
+  "bones_v7_unchanged": true,
+  "skeleton_rest_and_inverse_bind_exact": true,
+  "rotation_tracks": {
+    "idle": {
+      "rotation_keys_exact": 5966,
+      "samples": 32,
+      "bow_other_body_nearest_vertex_min_mm": 16.17552162382482,
+      "samples_bow_other_body_under_3mm": 0,
+      "bow_left_hand_nearest_vertex_min_max_mm": [
+        0.9889994100746841,
+        0.9889994100749173
+      ],
+      "string_segment_endpoint_gap_max_mm": 0.0006610174602327285,
+      "full_draw_nock_error_max_mm": 0,
+      "note": "nearest-vertex screening is not triangle intersection proof; visual HOLD where needed"
+    },
+    "walk": {
+      "rotation_keys_exact": 1254,
+      "samples": 32,
+      "bow_other_body_nearest_vertex_min_mm": 2.9024703788552073,
+      "samples_bow_other_body_under_3mm": 1,
+      "bow_left_hand_nearest_vertex_min_max_mm": [
+        0.988999410074599,
+        0.9889994100748829
+      ],
+      "string_segment_endpoint_gap_max_mm": 0.1255638912719363,
+      "full_draw_nock_error_max_mm": 0,
+      "note": "nearest-vertex screening is not triangle intersection proof; visual HOLD where needed"
+    },
+    "run": {
+      "rotation_keys_exact": 874,
+      "samples": 32,
+      "bow_other_body_nearest_vertex_min_mm": 4.023350212340319,
+      "samples_bow_other_body_under_3mm": 0,
+      "bow_left_hand_nearest_vertex_min_max_mm": [
+        0.9889994100746391,
+        0.9889994100748991
+      ],
+      "string_segment_endpoint_gap_max_mm": 0.12707036371215608,
+      "full_draw_nock_error_max_mm": 0,
+      "note": "nearest-vertex screening is not triangle intersection proof; visual HOLD where needed"
+    },
+    "fire": {
+      "rotation_keys_exact": 2470,
+      "samples": 35,
+      "bow_other_body_nearest_vertex_min_mm": 1.2572770720187894,
+      "samples_bow_other_body_under_3mm": 2,
+      "bow_left_hand_nearest_vertex_min_max_mm": [
+        0.9889994100745542,
+        0.9889994100748661
+      ],
+      "string_segment_endpoint_gap_max_mm": 2.9735681685173563,
+      "full_draw_nock_error_max_mm": 0.5578647927955003,
+      "note": "nearest-vertex screening is not triangle intersection proof; visual HOLD where needed"
+    }
+  },
+  "material": 1,
+  "images": 1,
+  "triangle_count": 14060,
+  "glb_sha256": "8b07770d4b4b4dac69206aa57c365970dd8c466b8e15d9b179565bcd82189870"
+}

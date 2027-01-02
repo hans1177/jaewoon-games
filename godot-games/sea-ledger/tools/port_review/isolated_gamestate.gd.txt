@@ -1,0 +1,11 @@
+extends Node
+class FixtureAcademy:
+	func built(_pid:String,_k:String)->bool: return false
+var Academy=FixtureAcademy.new()
+var saga:Dictionary={}
+var catalog:Dictionary={}
+func _ready():
+	catalog=JSON.parse_string(FileAccess.get_file_as_string("res://data/ports.json"))
+func port(pid:String)->Dictionary:return catalog.get("Ports",{}).get(pid,{})
+func harbor_level(_pid:String)->int:return 3
+func year()->int:return 1517

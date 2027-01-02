@@ -1,0 +1,33 @@
+{
+  "source": "vibe-refine",
+  "ownerDirective": "2026-12-22-vibe-refine-all",
+  "refineVersion": 1,
+  "license": "CC0-1.0",
+  "author": "Kenney",
+  "attribution": "Kenney",
+  "original": {
+    "source": "https://kenney.nl/assets/graveyard-kit",
+    "license": "CC0-1.0",
+    "author": "Kenney"
+  },
+  "revisionOf": "Town/britain_street_lamp",
+  "refinedFrom": "britain_street_lamp.glb",
+  "originalSha256": "6623646aea54d5b9b9a385de5948a119aae1e095513c0d370d3b3219de58a37e",
+  "operations": [
+    "color"
+  ],
+  "projectOriginal": false,
+  "derived": true,
+  "commercialUseAllowed": true,
+  "bytes": 300844,
+  "sourceSha256": "dd119dc02f926348968bd611b998e954a811141965f96b5ad415d28bf10ce736",
+  "sha256": "dd119dc02f926348968bd611b998e954a811141965f96b5ad415d28bf10ce736",
+  "sourceGitBlobSha1": "deea8536db0921de9a31e3bc21e369418d65bbb8",
+  "sourceScript": "tools/vibe_refine.py",
+  "workflowRun": "52236951372",
+  "automatedQa": {
+    "result": "PASS",
+    "rigAndMeshUnchanged": true,
+    "bytes": 300844
+  }
+}

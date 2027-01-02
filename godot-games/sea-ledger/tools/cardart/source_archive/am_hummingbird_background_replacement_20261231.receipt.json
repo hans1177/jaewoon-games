@@ -1,0 +1,37 @@
+{
+  "schema": "sea-ledger-card-background-replacement-v1",
+  "card_id": "am_hummingbird",
+  "reason": "owner requested habitat/background on knowledge cards; prior exact card visual cutout",
+  "prior_git_blob": "6a417356a7a95f94c678c24ec9347461ffbcf299",
+  "prior_commit": "f0660e1f4054c0153974de9d28c51df30e7e4eef",
+  "source": {
+    "kind": "built-in ImageGen original",
+    "provider_authenticated": false,
+    "owner_signed": false,
+    "independent_rights_verification": false,
+    "archive_commit": "10435c502b9dceeb3a91ef6d0e78cf2549260216",
+    "archive_path": "godot-games/sea-ledger/tools/cardart/source_archive/am_hummingbird_background_replacement_20261231.png",
+    "git_blob": "9ce523f514da3f142cea7423f33b8193bb43b3ec",
+    "sha256": "0c59d89ce1d16a852619b7492c0c5d9dae844a7a2439b1c6745be00d45ed3c15",
+    "dimensions": [
+      1048,
+      1501
+    ],
+    "mode": "RGB"
+  },
+  "derivative": {
+    "path": "godot-games/sea-ledger/assets/cards/am_hummingbird.webp",
+    "git_blob": "de4fc1da6db0e2e92fffeb81aa126ee971e43890",
+    "sha256": "a8aabb95260d4f2f0af60eac5c171a7edfea26a2c34a49ca0770f2d046a722c9",
+    "bytes": 65188,
+    "dimensions": [
+      358,
+      512
+    ],
+    "mode": "RGB",
+    "conversion": "Pillow ImageOps.fit Lanczos, WEBP quality88 method6"
+  },
+  "visual_review": "full-bleed tropical habitat, recognizable hovering hummingbird and red flowers, no text/border/transparent background",
+  "three_d_asset_unchanged": true,
+  "production_scope": "2D card art only"
+}

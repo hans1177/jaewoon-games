@@ -1,0 +1,51 @@
+{
+  "schema": "sea-ledger-original-source-art-v1",
+  "platform": "godot",
+  "target_asset_key": "camel",
+  "species": "camel",
+  "source_origin": "generated_original",
+  "project_original": true,
+  "source_kind": "quadruped_side_front_rear_reference",
+  "source_path": "tools/beasts/references/camel_reference.png",
+  "source_sha256": "f3cf2d8905f49687cb131907b771d1c53953d34e3d28cab54921ed12d7d5aab5",
+  "source_git_blob": "7353faa6ee605ac3daa987bcb0281ee944df6517",
+  "source_bytes": 1888500,
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "source_review": "HOLD_SOURCE_NATIVE_VALIDATION_PENDING",
+  "source_semantics_verified": false,
+  "production_activation": false,
+  "visual_approval": false,
+  "geometry_produced": false,
+  "existing_runtime_slot": "scripts/port_country.gd existing procedural beast fallback; scripts/port_traffic.gd transport slot",
+  "runtime_glb_present": false,
+  "existing_raw_preserved": true,
+  "notes": "Three generated views: full side at left, front upper right, rear lower right. One-hump tan camel creative representative; generic slot does not establish a specific historical distribution. Thin white graphic panel separators; source crop/segmentation should exclude them. All views visibly contained; no dorsal or underside observation.",
+  "measured_foreground": {
+    "method": "median RGB 4px border; max channel delta >35; binary close 3; connected components >1% canvas; x1,y1,x2,y2,px; approximate color silhouette not geometry proof",
+    "boxes": [
+      [
+        37,
+        98,
+        1044,
+        940,
+        314152
+      ],
+      [
+        1235,
+        509,
+        1400,
+        1004,
+        45278
+      ],
+      [
+        1238,
+        20,
+        1392,
+        472,
+        38985
+      ]
+    ]
+  }
+}

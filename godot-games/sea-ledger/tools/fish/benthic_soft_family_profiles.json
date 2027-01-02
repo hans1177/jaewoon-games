@@ -1,0 +1,227 @@
+{
+  "sea_cucumber": {
+    "key": "zoo_sea_cucumber",
+    "label": "해삼",
+    "source_path": "tools/fish/references/sea_cucumber_reference.png",
+    "source_sha256": "197c58bb5ff6f24f0de4c3658c1fd3a5a2b2c14e46a4006b321d9e24f985843c",
+    "source_blob": "c2e77af171b6f4697e05fb53d8e1de9749c6a22d",
+    "receipt_blob": "6b0dde7a37f5052207c392e8ca7b0898b7a1fa4f",
+    "source_review": "HOLD_LAYOUT_ANATOMY_PENDING; no visual approval",
+    "source_shape": [
+      1254,
+      1254,
+      3
+    ],
+    "side_crop": [
+      0,
+      0,
+      1254,
+      400
+    ],
+    "dorsal_crop": [
+      0,
+      400,
+      1254,
+      760
+    ],
+    "anterior_crop": [
+      410,
+      760,
+      825,
+      1230
+    ],
+    "body_x": [
+      78,
+      1227
+    ],
+    "body_ventral_anchors": [
+      [
+        78,
+        290
+      ],
+      [
+        100,
+        300
+      ],
+      [
+        150,
+        307
+      ],
+      [
+        250,
+        300
+      ],
+      [
+        320,
+        295
+      ],
+      [
+        420,
+        288
+      ],
+      [
+        520,
+        294
+      ],
+      [
+        620,
+        303
+      ],
+      [
+        720,
+        295
+      ],
+      [
+        820,
+        300
+      ],
+      [
+        920,
+        301
+      ],
+      [
+        1020,
+        299
+      ],
+      [
+        1120,
+        305
+      ],
+      [
+        1190,
+        313
+      ],
+      [
+        1215,
+        300
+      ],
+      [
+        1227,
+        279
+      ]
+    ],
+    "foot_peak_threshold": 3,
+    "foot_peak_prominence": 5,
+    "foot_peak_distance": 12,
+    "foot_peak_search": [
+      120,
+      1201
+    ],
+    "oral_front_center": [
+      620,
+      1118
+    ],
+    "oral_tentacles": [
+      [
+        [
+          586,
+          1092
+        ],
+        [
+          576,
+          1061
+        ]
+      ],
+      [
+        [
+          635,
+          1091
+        ],
+        [
+          633,
+          1055
+        ]
+      ],
+      [
+        [
+          565,
+          1107
+        ],
+        [
+          535,
+          1092
+        ]
+      ],
+      [
+        [
+          565,
+          1122
+        ],
+        [
+          514,
+          1136
+        ]
+      ],
+      [
+        [
+          589,
+          1138
+        ],
+        [
+          564,
+          1181
+        ]
+      ],
+      [
+        [
+          615,
+          1141
+        ],
+        [
+          594,
+          1210
+        ]
+      ],
+      [
+        [
+          640,
+          1139
+        ],
+        [
+          650,
+          1204
+        ]
+      ],
+      [
+        [
+          659,
+          1132
+        ],
+        [
+          689,
+          1177
+        ]
+      ],
+      [
+        [
+          668,
+          1108
+        ],
+        [
+          683,
+          1090
+        ]
+      ]
+    ],
+    "length_m": 0.3,
+    "length_basis": "illustrative game scale, actual physical specimen size unobserved",
+    "segments": 11,
+    "pc": [
+      81,
+      32,
+      10,
+      5,
+      1024,
+      512
+    ],
+    "mobile": [
+      51,
+      20,
+      8,
+      4,
+      768,
+      384
+    ],
+    "limits": "Visible lateral feet peaks and oral tentacle landmarks; mirrored/inferred hidden ventral arrangement and tentacle depths not physical evidence. No feeding action or substrate travel modeled."
+  }
+}

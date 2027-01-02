@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/busan_stall_ginseng",
+  "bytes": 140668,
+  "triangles": 457,
+  "sourceSha256": "5528b173b443a59946547334a8752b0ffe7ad1926218e428fad366f1bd1de932",
+  "sha256": "5528b173b443a59946547334a8752b0ffe7ad1926218e428fad366f1bd1de932",
+  "sourceGitBlobSha1": "350da6b1f6409cc66393a6d123ae4d2beff6e031",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "3befff09cb65f0bee566a29346be134d8be8c6f1",
+  "workflowRun": "local",
+  "params": {
+    "port": "busan",
+    "style": "korea",
+    "good": "ginseng"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 457,
+    "bytes": 140668
+  }
+}

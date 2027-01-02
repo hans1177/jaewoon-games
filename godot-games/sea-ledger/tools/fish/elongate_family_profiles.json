@@ -1,0 +1,40 @@
+{
+  "sea_snake": {
+    "key": "zoo_sea_snake",
+    "source_path": "tools/fish/references/sea_snake_neutral_straight_side_dorsal.png",
+    "source_sha256": "fe86309087d3eabdfd5b29b58d8b6eaf2d5f49fbefa693dce34361a919924ef5",
+    "source_blob": "061f560551d37f64699faffbcc33790eafb6060f",
+    "parent_sha256": "4cb87a98a507332a8e899043b5fe44a581be5453456eb36c922444ab7d13ff9a",
+    "parent_blob": "307eda3d68e69481a5ac276f8785cb275f5dfc69",
+    "source_shape": [
+      724,
+      2172,
+      3
+    ],
+    "split_y": 362,
+    "threshold": 35,
+    "minimum_contour_length": 2000,
+    "length_m": 1,
+    "length_basis": "normalized illustrative game scale; physical specimen not measured",
+    "joints": 33,
+    "pc": [
+      147,
+      32,
+      1536,
+      512
+    ],
+    "mobile": [
+      89,
+      20,
+      1024,
+      320
+    ],
+    "waves": 1.55,
+    "anatomy": "Continuous limbless body, source-derived flattened paddle tail, mirrored lateral and inferred ventral; no independent physical scan",
+    "source_review": "HOLD_COMPLEMENTARY_CANDIDATE; independent geometry and anatomy verification pending",
+    "source_receipt_blob": "d469602c47d5b3eb525ae21aa540d784a579d68e",
+    "parent_receipt_blob": "dc4d1008b38a021995999b4b70b91a1a4c9aa651",
+    "parent_path": "tools/fish/references/sea_snake_reference.png",
+    "source_label": "바다뱀"
+  }
+}

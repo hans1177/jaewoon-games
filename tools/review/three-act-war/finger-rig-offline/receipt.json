@@ -1,0 +1,179 @@
+{
+  "status": "OFFLINE_TECHNICAL_SCAFFOLD_HOLD",
+  "source_glb_sha256": "cbc9b5b14059bd1d34ab3bbb154f101e1ed5bb2714e9774cbf4587279d1390a8",
+  "source_neutral_sha256": "8e761e6624b8f54536409135d1636da63b32486a90d4897f84e121d144f6fb4c",
+  "blender_version": "4.3.2",
+  "blender_binary_sha256": "0dfe9af0f3e67643ecf15327fa5e14e7315f61d1a81afdcafe76a71b1918e2b4",
+  "original_body_bones": 17,
+  "added_per_hand": 16,
+  "total_bones": 49,
+  "original_clips": [
+    "attack_ShieldRig",
+    "death_ShieldRig",
+    "hit_ShieldRig",
+    "idle_ShieldRig",
+    "walk_ShieldRig"
+  ],
+  "original_body_action_fcurves_identical": true,
+  "original_body_mesh_vertex_face_weight_identical": true,
+  "original_rest_max_abs_delta": 0.0,
+  "original_pose_matrix_max_abs_delta": 0.0,
+  "original_pose_matrix_samples": 425,
+  "new_curl_action": {
+    "name": "finger_curl_review",
+    "frame_range": [
+      1.0,
+      24.0
+    ],
+    "tracks": 120,
+    "body_track_count": 0
+  },
+  "independent_index_curl_displacement_m": {
+    "L": 0.03884739179927602,
+    "R": 0.0
+  },
+  "actual_hand_deformation": {
+    "L": {
+      "source_vertices": 1655,
+      "source_faces": 1643,
+      "new_bones": 16,
+      "actual_DQS_enabled": true,
+      "virtual_wrist_cap_volume_neutral_m3": 0.00011735087249366142,
+      "virtual_cap_volume_DQS_ratio": 1.0128184584868976,
+      "virtual_cap_volume_LBS_ratio": 1.0051271075059791,
+      "DQS_max_curl_motion_m": 0.04245461582438288,
+      "hinge_region_spread_proxy": {
+        "index.1.L": {
+          "sample_vertices": 51,
+          "dual_radial_spread_ratio": 0.9997814513796417,
+          "linear_radial_spread_ratio": 0.986929934720169
+        },
+        "index.2.L": {
+          "sample_vertices": 61,
+          "dual_radial_spread_ratio": 0.9992629016165158,
+          "linear_radial_spread_ratio": 0.9929792902360348
+        },
+        "middle.1.L": {
+          "sample_vertices": 53,
+          "dual_radial_spread_ratio": 0.9998098406680422,
+          "linear_radial_spread_ratio": 0.986503123992672
+        },
+        "middle.2.L": {
+          "sample_vertices": 63,
+          "dual_radial_spread_ratio": 1.0003061590984745,
+          "linear_radial_spread_ratio": 0.9938421001914917
+        },
+        "ring.1.L": {
+          "sample_vertices": 55,
+          "dual_radial_spread_ratio": 1.0000194401457179,
+          "linear_radial_spread_ratio": 0.9845362967455498
+        },
+        "ring.2.L": {
+          "sample_vertices": 55,
+          "dual_radial_spread_ratio": 0.9999480996026381,
+          "linear_radial_spread_ratio": 0.9910151822496668
+        },
+        "little.2.L": {
+          "sample_vertices": 43,
+          "dual_radial_spread_ratio": 1.0003622523746716,
+          "linear_radial_spread_ratio": 0.9864286835485594
+        },
+        "little.1.L": {
+          "sample_vertices": 41,
+          "dual_radial_spread_ratio": 1.0000430346791285,
+          "linear_radial_spread_ratio": 0.9735915083334885
+        },
+        "thumb.2.L": {
+          "sample_vertices": 47,
+          "dual_radial_spread_ratio": 1.000273822585215,
+          "linear_radial_spread_ratio": 0.9975208604473416
+        },
+        "thumb.1.L": {
+          "sample_vertices": 12,
+          "dual_radial_spread_ratio": 0.999604478046589,
+          "linear_radial_spread_ratio": 0.9883759085212093
+        }
+      }
+    },
+    "R": {
+      "source_vertices": 1655,
+      "source_faces": 1643,
+      "new_bones": 16,
+      "actual_DQS_enabled": true,
+      "virtual_wrist_cap_volume_neutral_m3": 0.00011735093386910418,
+      "virtual_cap_volume_DQS_ratio": 1.012817619509506,
+      "virtual_cap_volume_LBS_ratio": 1.0051263742659857,
+      "DQS_max_curl_motion_m": 0.04245454333726386,
+      "hinge_region_spread_proxy": {
+        "index.1.R": {
+          "sample_vertices": 51,
+          "dual_radial_spread_ratio": 0.9997801035079956,
+          "linear_radial_spread_ratio": 0.9869306470738963
+        },
+        "index.2.R": {
+          "sample_vertices": 61,
+          "dual_radial_spread_ratio": 0.9992631658012067,
+          "linear_radial_spread_ratio": 0.9929792146822027
+        },
+        "middle.1.R": {
+          "sample_vertices": 53,
+          "dual_radial_spread_ratio": 0.9998100317557249,
+          "linear_radial_spread_ratio": 0.9865035924932704
+        },
+        "middle.2.R": {
+          "sample_vertices": 63,
+          "dual_radial_spread_ratio": 1.0003056583114414,
+          "linear_radial_spread_ratio": 0.993841423790527
+        },
+        "ring.1.R": {
+          "sample_vertices": 55,
+          "dual_radial_spread_ratio": 1.000020878053043,
+          "linear_radial_spread_ratio": 0.9845368128870888
+        },
+        "ring.2.R": {
+          "sample_vertices": 55,
+          "dual_radial_spread_ratio": 0.9999486893698165,
+          "linear_radial_spread_ratio": 0.9910130366815078
+        },
+        "little.2.R": {
+          "sample_vertices": 43,
+          "dual_radial_spread_ratio": 1.0003613601835704,
+          "linear_radial_spread_ratio": 0.9864301360230593
+        },
+        "little.1.R": {
+          "sample_vertices": 41,
+          "dual_radial_spread_ratio": 1.0000425985179846,
+          "linear_radial_spread_ratio": 0.9735901652212323
+        },
+        "thumb.2.R": {
+          "sample_vertices": 47,
+          "dual_radial_spread_ratio": 1.0002728428477576,
+          "linear_radial_spread_ratio": 0.9975222255339928
+        },
+        "thumb.1.R": {
+          "sample_vertices": 12,
+          "dual_radial_spread_ratio": 0.9996035419035939,
+          "linear_radial_spread_ratio": 0.9883757260328436
+        }
+      }
+    }
+  },
+  "volume_limit": "virtual wrist cap numerical proxy; neutral hand scaffold, not final grip or device proof. DQS Blender modifier only; glTF/Godot not assumed DQS.",
+  "visual_approval": false,
+  "game_registration": false,
+  "script_hashes": {
+    "prepare_anatomy.py": "6a5d562e003169ca31db5f7101d605e7c2ccc8f8903f9143b75da46cf1189677",
+    "author_blender.py": "b5e53dbaf58184b582e0cdee67afcf211b0c9a14777bff6825112f8cdb0b8e5f"
+  },
+  "neutral_profile_sha256": "13f8515799a33b281284119edb674d279d8b0ce0828c5b8ec63e585ee9764924",
+  "actual_blend_sha256": "328ea95053c967bbda355a24e5a3aabe0dff2eb650d09e087604d8db8eaa87f0",
+  "actual_blend_bytes": 5352820,
+  "license_provenance": {
+    "blender": "https://www.blender.org/about/license/",
+    "blender_armature_manual": "https://docs.blender.org/manual/en/4.3/modeling/modifiers/deform/armature.html",
+    "tool_invocation_only": true,
+    "external_source_copied": false,
+    "author_blender.py": "GPL-2.0-or-later (standalone offline script only, not game runtime)",
+    "neutral_source": "MakeHuman CC0 exact existing V10 archive"
+  }
+}

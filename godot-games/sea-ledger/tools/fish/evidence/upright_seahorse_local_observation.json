@@ -1,0 +1,402 @@
+{
+  "schema": "sea-ledger-upright-marine-local-observation-v1",
+  "source_commit": "33668d85a962fe55d7809c083300ace1f83059f4",
+  "source_sha256": "1afc0599a7974d146094f08f01085e5d53cfdc1ab9206ef81ff40debf3ab9e05",
+  "local_engine": "4.8.stable.official.6b1d9928d (not target4.3)",
+  "source_dependencies": {
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "Pillow": "13.0.0",
+    "scikit_image": "0.26.0",
+    "fast_simplification": "0.2.0",
+    "lazy_loader": "0.4"
+  },
+  "stage_exit": 0,
+  "repeat_candidate_bytes_identical": true,
+  "correction": "4px decimation introduced nonmanifold edge; 6px source decimation introduced two welded degenerates; 8px volume with conservative reduction preserved closed body, zero actual native validator faults. Actual initial curl sign increased tip-to-distal-mid distance; corrected sign and amplitude, final measured decrease then increase on release.",
+  "rows": {
+    "pc": {
+      "candidate": {
+        "file": "zoo_seahorse_original.glb",
+        "sha256": "6282451a949399719784516f8619736941098685139db6b9538441aa6e84c02c",
+        "bytes": 1294584,
+        "triangles": 16072,
+        "joints": 24,
+        "clips": [
+          "Hover",
+          "Swim_Up",
+          "Swim_Down",
+          "Turn_L",
+          "Turn_R",
+          "Tail_Curl",
+          "Tail_Release",
+          "Rest"
+        ],
+        "topology": {
+          "method": "rest mesh triangle incidence, positions quantized to 1um; no self-intersection or volume/solid proof",
+          "triangles": 16072,
+          "welded_boundary_edges": 0,
+          "welded_nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "invalid_or_missing_normals": 0,
+          "body_closed_verified": false,
+          "physical_printability_verified": false,
+          "primitives": [
+            {
+              "mesh": "seahorse",
+              "primitive": 0,
+              "triangles": 16000,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "seahorse",
+              "primitive": 1,
+              "triangles": 72,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            }
+          ]
+        }
+      },
+      "producer_receipt": {
+        "schema": "sea-ledger-upright-marine-candidate-v1",
+        "species": "seahorse",
+        "lod": "pc",
+        "source_sha256": "1afc0599a7974d146094f08f01085e5d53cfdc1ab9206ef81ff40debf3ab9e05",
+        "glb": "zoo_seahorse_original.glb",
+        "glb_sha256": "6282451a949399719784516f8619736941098685139db6b9538441aa6e84c02c",
+        "triangles": 16072,
+        "joints": 24,
+        "clips": [
+          "Hover",
+          "Swim_Up",
+          "Swim_Down",
+          "Turn_L",
+          "Turn_R",
+          "Tail_Curl",
+          "Tail_Release",
+          "Rest"
+        ],
+        "body_topology": {
+          "bodyWeldedVertices": 8002,
+          "bodyTriangles": 16000,
+          "bodyEdgeIncidenceFaults": 0,
+          "bodyWindingFaults": 0,
+          "bodyWeldedDegenerateFaces": 0,
+          "bodyConnectedComponents": 1,
+          "bodySignedVolume": 0.00006889922224218026,
+          "closedOrientedBody": true,
+          "fullModelPrintability": "NOT_EVALUATED"
+        },
+        "source_removed_tiny_component_triangles": 0,
+        "source_tail_landmarks": 21,
+        "fin_outline_landmarks": 19,
+        "physical_scale_basis": "illustrative normalized game size, physical specimen not measured",
+        "status": "REVIEW_HOLD",
+        "limits": "Creative side/front/rear approximate orthographic, front/rear coil matched by visible landmarks, hidden lateral/depth inferred. Tiny dorsal fin source visible; pectoral fins not resolved and not fabricated. No scientific taxon/physical scan or actual substrate grip.",
+        "native_render_verified": false,
+        "visual_approval": false,
+        "production_activation": false
+      },
+      "fit_check": {
+        "sampled_pose_frames": 104,
+        "edge_stretch_min": 0.9682531692943613,
+        "edge_stretch_max": 1.0630705557100262,
+        "edge_stretch_p01_min": 0.9882922799102835,
+        "edge_stretch_p99_max": 1.0608048740976757,
+        "tail_curl_release_channel_join_max_delta": 6.123234262925839e-17,
+        "source_silhouette_IoU_side_front_rear": [
+          0.9513610548691743,
+          0.8652372694308686,
+          0.8547644101484859
+        ],
+        "fin_root_vertices_inside": 10,
+        "fin_root_vertices_total": 12,
+        "fin_distal_vertices_outside": 26,
+        "fin_distal_vertices_total": 26,
+        "chart_duplicate_skin_mismatch": 0,
+        "weights_max_sum_error": 1.1920928955078125e-7,
+        "note": "actual GLB rest projection and root containment; approximate creative view registration and no continuous posed collision/visual approval"
+      },
+      "local_godot48_actual_motion": {
+        "bones": 24,
+        "failures": 0,
+        "rows": [
+          {
+            "clip": "Hover",
+            "fin_yaw_span_rad": 0.165792338550091,
+            "pass": true,
+            "root_pitch_span_rad": 0,
+            "tail_endpoint_delta_m": 0,
+            "tail_max_displacement_m": 0.000423962308559567,
+            "tail_tip_to_distal_mid_change_m": 0
+          },
+          {
+            "clip": "Swim_Up",
+            "fin_yaw_span_rad": 0.251910001039505,
+            "pass": true,
+            "root_pitch_span_rad": 0.0697870776057243,
+            "tail_endpoint_delta_m": 0,
+            "tail_max_displacement_m": 0.0026998610701412,
+            "tail_tip_to_distal_mid_change_m": 0
+          },
+          {
+            "clip": "Swim_Down",
+            "fin_yaw_span_rad": 0.201527990400791,
+            "pass": true,
+            "root_pitch_span_rad": 0.0697870776057243,
+            "tail_endpoint_delta_m": 0,
+            "tail_max_displacement_m": 0.00210382044315338,
+            "tail_tip_to_distal_mid_change_m": 0
+          },
+          {
+            "clip": "Turn_L",
+            "fin_yaw_span_rad": 0.184179998934269,
+            "pass": true,
+            "root_pitch_span_rad": 0,
+            "tail_endpoint_delta_m": 0,
+            "tail_max_displacement_m": 0.00170375208836049,
+            "tail_tip_to_distal_mid_change_m": 0
+          },
+          {
+            "clip": "Turn_R",
+            "fin_yaw_span_rad": 0.184179998934269,
+            "pass": true,
+            "root_pitch_span_rad": 0,
+            "tail_endpoint_delta_m": 0,
+            "tail_max_displacement_m": 0.00171394390054047,
+            "tail_tip_to_distal_mid_change_m": 0
+          },
+          {
+            "clip": "Tail_Curl",
+            "fin_yaw_span_rad": 0.0953207053244114,
+            "pass": true,
+            "root_pitch_span_rad": 0,
+            "tail_endpoint_delta_m": 0.00249078404158354,
+            "tail_max_displacement_m": 0.00249078404158354,
+            "tail_tip_to_distal_mid_change_m": -0.000564189627766609
+          },
+          {
+            "clip": "Tail_Release",
+            "fin_yaw_span_rad": 0.0953207053244114,
+            "pass": true,
+            "root_pitch_span_rad": 0,
+            "tail_endpoint_delta_m": 0.00249078404158354,
+            "tail_max_displacement_m": 0.00249078404158354,
+            "tail_tip_to_distal_mid_change_m": 0.000564189627766609
+          },
+          {
+            "clip": "Rest",
+            "fin_yaw_span_rad": 0.0666710212826729,
+            "pass": true,
+            "root_pitch_span_rad": 0,
+            "tail_endpoint_delta_m": 0,
+            "tail_max_displacement_m": 0.000423536141170189,
+            "tail_tip_to_distal_mid_change_m": 0
+          }
+        ],
+        "surfaces": 2,
+        "triangles": 16072
+      }
+    },
+    "mobile": {
+      "candidate": {
+        "file": "zoo_seahorse_original.glb",
+        "sha256": "5d945382daee266bc368f382a40379ba0a42c4697c733c27fd744187c90b4abc",
+        "bytes": 965360,
+        "triangles": 6572,
+        "joints": 24,
+        "clips": [
+          "Hover",
+          "Swim_Up",
+          "Swim_Down",
+          "Turn_L",
+          "Turn_R",
+          "Tail_Curl",
+          "Tail_Release",
+          "Rest"
+        ],
+        "topology": {
+          "method": "rest mesh triangle incidence, positions quantized to 1um; no self-intersection or volume/solid proof",
+          "triangles": 6572,
+          "welded_boundary_edges": 0,
+          "welded_nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "invalid_or_missing_normals": 0,
+          "body_closed_verified": false,
+          "physical_printability_verified": false,
+          "primitives": [
+            {
+              "mesh": "seahorse",
+              "primitive": 0,
+              "triangles": 6500,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "seahorse",
+              "primitive": 1,
+              "triangles": 72,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            }
+          ]
+        }
+      },
+      "producer_receipt": {
+        "schema": "sea-ledger-upright-marine-candidate-v1",
+        "species": "seahorse",
+        "lod": "mobile",
+        "source_sha256": "1afc0599a7974d146094f08f01085e5d53cfdc1ab9206ef81ff40debf3ab9e05",
+        "glb": "zoo_seahorse_original.glb",
+        "glb_sha256": "5d945382daee266bc368f382a40379ba0a42c4697c733c27fd744187c90b4abc",
+        "triangles": 6572,
+        "joints": 24,
+        "clips": [
+          "Hover",
+          "Swim_Up",
+          "Swim_Down",
+          "Turn_L",
+          "Turn_R",
+          "Tail_Curl",
+          "Tail_Release",
+          "Rest"
+        ],
+        "body_topology": {
+          "bodyWeldedVertices": 3252,
+          "bodyTriangles": 6500,
+          "bodyEdgeIncidenceFaults": 0,
+          "bodyWindingFaults": 0,
+          "bodyWeldedDegenerateFaces": 0,
+          "bodyConnectedComponents": 1,
+          "bodySignedVolume": 0.00006879404099890962,
+          "closedOrientedBody": true,
+          "fullModelPrintability": "NOT_EVALUATED"
+        },
+        "source_removed_tiny_component_triangles": 0,
+        "source_tail_landmarks": 21,
+        "fin_outline_landmarks": 19,
+        "physical_scale_basis": "illustrative normalized game size, physical specimen not measured",
+        "status": "REVIEW_HOLD",
+        "limits": "Creative side/front/rear approximate orthographic, front/rear coil matched by visible landmarks, hidden lateral/depth inferred. Tiny dorsal fin source visible; pectoral fins not resolved and not fabricated. No scientific taxon/physical scan or actual substrate grip.",
+        "native_render_verified": false,
+        "visual_approval": false,
+        "production_activation": false
+      },
+      "fit_check": {
+        "sampled_pose_frames": 104,
+        "edge_stretch_min": 0.9728400951263346,
+        "edge_stretch_max": 1.0630705557100262,
+        "edge_stretch_p01_min": 0.9871917878836383,
+        "edge_stretch_p99_max": 1.0608048740976757,
+        "tail_curl_release_channel_join_max_delta": 6.123234262925839e-17,
+        "source_silhouette_IoU_side_front_rear": [
+          0.9509651765051611,
+          0.8668600800983886,
+          0.8552886976450504
+        ],
+        "fin_root_vertices_inside": 10,
+        "fin_root_vertices_total": 12,
+        "fin_distal_vertices_outside": 26,
+        "fin_distal_vertices_total": 26,
+        "chart_duplicate_skin_mismatch": 0,
+        "weights_max_sum_error": 5.960464477539063e-8,
+        "note": "actual GLB rest projection and root containment; approximate creative view registration and no continuous posed collision/visual approval"
+      },
+      "local_godot48_actual_motion": {
+        "bones": 24,
+        "failures": 0,
+        "rows": [
+          {
+            "clip": "Hover",
+            "fin_yaw_span_rad": 0.165792338550091,
+            "pass": true,
+            "root_pitch_span_rad": 0,
+            "tail_endpoint_delta_m": 0,
+            "tail_max_displacement_m": 0.000423962308559567,
+            "tail_tip_to_distal_mid_change_m": 0
+          },
+          {
+            "clip": "Swim_Up",
+            "fin_yaw_span_rad": 0.251910001039505,
+            "pass": true,
+            "root_pitch_span_rad": 0.0697870776057243,
+            "tail_endpoint_delta_m": 0,
+            "tail_max_displacement_m": 0.0026998610701412,
+            "tail_tip_to_distal_mid_change_m": 0
+          },
+          {
+            "clip": "Swim_Down",
+            "fin_yaw_span_rad": 0.201527990400791,
+            "pass": true,
+            "root_pitch_span_rad": 0.0697870776057243,
+            "tail_endpoint_delta_m": 0,
+            "tail_max_displacement_m": 0.00210382044315338,
+            "tail_tip_to_distal_mid_change_m": 0
+          },
+          {
+            "clip": "Turn_L",
+            "fin_yaw_span_rad": 0.184179998934269,
+            "pass": true,
+            "root_pitch_span_rad": 0,
+            "tail_endpoint_delta_m": 0,
+            "tail_max_displacement_m": 0.00170375208836049,
+            "tail_tip_to_distal_mid_change_m": 0
+          },
+          {
+            "clip": "Turn_R",
+            "fin_yaw_span_rad": 0.184179998934269,
+            "pass": true,
+            "root_pitch_span_rad": 0,
+            "tail_endpoint_delta_m": 0,
+            "tail_max_displacement_m": 0.00171394390054047,
+            "tail_tip_to_distal_mid_change_m": 0
+          },
+          {
+            "clip": "Tail_Curl",
+            "fin_yaw_span_rad": 0.0953207053244114,
+            "pass": true,
+            "root_pitch_span_rad": 0,
+            "tail_endpoint_delta_m": 0.00249078404158354,
+            "tail_max_displacement_m": 0.00249078404158354,
+            "tail_tip_to_distal_mid_change_m": -0.000564189627766609
+          },
+          {
+            "clip": "Tail_Release",
+            "fin_yaw_span_rad": 0.0953207053244114,
+            "pass": true,
+            "root_pitch_span_rad": 0,
+            "tail_endpoint_delta_m": 0.00249078404158354,
+            "tail_max_displacement_m": 0.00249078404158354,
+            "tail_tip_to_distal_mid_change_m": 0.000564189627766609
+          },
+          {
+            "clip": "Rest",
+            "fin_yaw_span_rad": 0.0666710212826729,
+            "pass": true,
+            "root_pitch_span_rad": 0,
+            "tail_endpoint_delta_m": 0,
+            "tail_max_displacement_m": 0.000423536141170189,
+            "tail_tip_to_distal_mid_change_m": 0
+          }
+        ],
+        "surfaces": 2,
+        "triangles": 6572
+      }
+    }
+  },
+  "status": "REVIEW_HOLD",
+  "limitations": "No target4.3 or actual raster, no full continuous posed collision or physical scan/substrate grip. Approximate creative side/front/rear registration; unresolved pectoral fins; mirrored hidden side/depth inferred. No game registration or activation.",
+  "production_activation": false,
+  "visual_approval": false,
+  "native_render_verified": false
+}

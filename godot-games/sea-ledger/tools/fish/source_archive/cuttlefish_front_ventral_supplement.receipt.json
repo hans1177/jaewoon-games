@@ -1,0 +1,97 @@
+{
+  "schema": "sea-ledger-cuttlefish-source-supplement-v1",
+  "target_asset_key": "zoo_cuttlefish",
+  "species_label": "갑오징어",
+  "platform": "godot",
+  "source_origin": "built_in_imagegen_parent_conditioned_generated_supplement",
+  "authoring": "Built-in ImageGen reference-conditioned on the exact original local PNG; tool output observed, no authenticated model/version/seed/provider receipt supplied.",
+  "authenticated_provider_receipt": false,
+  "parent": {
+    "source_path": "godot-games/sea-ledger/tools/fish/references/cuttlefish_reference.png",
+    "source_git_blob": "358730141f336def640679b3461cd335cfe6d21d",
+    "source_sha256": "840897552cf8a1f5af7a8998924aa2c26e41015c7cfce6124fc16512e6325591",
+    "source_bytes": 2399135,
+    "width": 1254,
+    "height": 1254,
+    "mode": "RGB",
+    "receipt_path": "godot-games/sea-ledger/tools/fish/references/cuttlefish_reference_receipt.json",
+    "receipt_git_blob": "199a7eacefbd0ac9349f64c6535c66c9b86a89d5",
+    "preserved": true,
+    "source_commit": "9dd47d180ec64817d5f7533f33176bd3cd5c7bf2"
+  },
+  "supplement": {
+    "archive_path": "godot-games/sea-ledger/tools/fish/source_archive/cuttlefish_front_ventral_supplement.png",
+    "archive_commit": "e5e903c98c8f0718751cebccdb2f4e14dc714be1",
+    "source_git_blob": "916f3e461c9518e618c9742da6be37f83215a461",
+    "source_sha256": "e542c76767646f43b31cf29b6113f7965a08ee36b0bf88dd76337d1324a78254",
+    "source_bytes": 2048346,
+    "width": 1254,
+    "height": 1254,
+    "mode": "RGB",
+    "format": "PNG",
+    "layout": "single front/ventral-facing creative reference, neutral solid grey, complete appendage fan"
+  },
+  "visible_anatomy_observation": {
+    "method": "manual visual inspection of exact generated original, approximate pixel coordinates only",
+    "ordinary_short_arm_tips_left": [
+      [
+        236,
+        945
+      ],
+      [
+        305,
+        1015
+      ],
+      [
+        406,
+        1058
+      ],
+      [
+        540,
+        1071
+      ]
+    ],
+    "ordinary_short_arm_tips_right": [
+      [
+        702,
+        1071
+      ],
+      [
+        839,
+        1062
+      ],
+      [
+        936,
+        1018
+      ],
+      [
+        1008,
+        950
+      ]
+    ],
+    "long_feeding_club_tips": [
+      [
+        73,
+        1232
+      ],
+      [
+        1174,
+        1235
+      ]
+    ],
+    "visible_short_arm_count": 8,
+    "visible_long_feeding_club_count": 2,
+    "visible_total_distal_tip_count": 10,
+    "no_visible_extra_central_arm": true,
+    "root_note": "Four distinct arm shafts fan from each side of lower head; proximal tissue converges and exact independent hidden root boundaries, depth and scientific orthographic geometry are not established.",
+    "preserved_identity": "Brown/cream mottled W-like mantle stripes, continuous thin lateral fins and W-shaped pupils retained in a single creative view."
+  },
+  "project_original": true,
+  "source_review": "SUPPLEMENT_VISIBLE_TIP_COUNT_8_PLUS_2_OBSERVED; HOLD_SPECIALIST_REVIEW",
+  "visual_approval": false,
+  "production_activation": false,
+  "three_d_bake_performed": false,
+  "original_replaced": false,
+  "dispatch_authorized": false,
+  "notes": "Use only as new bounded parent-linked anatomy supplement after specialist confirms suitability; no inference of hidden anatomy, no automatic source intake, no scientific scan or live approval."
+}

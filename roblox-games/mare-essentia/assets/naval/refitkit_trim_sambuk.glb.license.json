@@ -1,0 +1,37 @@
+{
+  "source": "vibe-ship-kit-generator",
+  "author": "Mare Essentia project original (vibe ship refit kit)",
+  "ownerDirective": "2026-12-21-vibe-ship-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": true,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Naval/refitkit_trim_sambuk",
+  "bytes": 71928,
+  "triangles": 2004,
+  "sourceSha256": "ff1a54be0c6bf64a46c4e3066597b262e3a46f7db34478871b02f2389d9aedf3",
+  "sha256": "ff1a54be0c6bf64a46c4e3066597b262e3a46f7db34478871b02f2389d9aedf3",
+  "sourceGitBlobSha1": "f4235e3126b9922003407cfcd747241d75fb986c",
+  "sourceScript": "tools/vibe_ship_refit_kit.py",
+  "params": {
+    "kind": "plate",
+    "ship": "sambuk",
+    "parent": "roblox-games/mare-essentia/assets/naval/sambuk-v5.glb",
+    "parentSha256": "1c15eb50845013439255d572f5e371e8f36bf55dcfe777161900d0b33614dddf",
+    "band": "trim"
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 2004,
+    "bytes": 71928
+  },
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/sambuk-v5.glb",
+      "sha256": "1c15eb50845013439255d572f5e371e8f36bf55dcfe777161900d0b33614dddf",
+      "license": "PROJECT_ORIGINAL_ART"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "schema": "sea-ledger-beast-reference-intake-v1",
+  "platform": "godot",
+  "species": "giant_tortoise",
+  "canonical_knowledge_card": "pac_giant_tortoise",
+  "animal_family": "reptile",
+  "reference": "giant_tortoise_reference.png",
+  "reference_sha256": "642bd9fd458e2706c61a8cb4ebcf9657412a4e3264f7c8bad91b26b601f478df",
+  "reference_git_blob": "9c36528bbd7326a82c6e93d425a439c76ff37f01",
+  "bytes": 2242000,
+  "image": {
+    "format": "PNG",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen; independently generated original; no legacy Roblox or knowledge-card artwork",
+    "taxon": "Galapagos giant land tortoise representative",
+    "existing_game_species": "canonical Zoology card pac_giant_tortoise; no hunting placement asserted",
+    "canonical_knowledge_card": "pac_giant_tortoise",
+    "anatomy_text_references": []
+  },
+  "layout": {
+    "kind": "quadruped_side_front_dorsal",
+    "status": "VISUAL_INSPECTION_ONLY_PARSER_NOT_EXECUTED",
+    "coordinates": "source-native bbox xyxy right/bottom exclusive; not measured",
+    "foreground_method": "not executed; reusable terrestrial maker parser required",
+    "panels": [
+      {
+        "view": "side",
+        "region": "upper left"
+      },
+      {
+        "view": "front",
+        "region": "upper right"
+      },
+      {
+        "view": "dorsal",
+        "region": "bottom"
+      }
+    ],
+    "limit": "Ventral plastron not visible; limb/toe and shell underside reconstruction independently unverified. Dorsal silhouette approximate alignment."
+  },
+  "visual_observation": "Domed worn shell with scute seams, extended neck and four stout scaled legs with claws, no marine flippers.",
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}

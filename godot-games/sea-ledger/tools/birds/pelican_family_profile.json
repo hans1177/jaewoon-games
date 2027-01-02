@@ -1,0 +1,478 @@
+{
+  "schema": "sea-ledger-pelican-family-profile-v1",
+  "profile": {
+    "runtime_species": "pelican",
+    "label": "사다새",
+    "card": "zoo_pelican",
+    "card_label": "펠리컨",
+    "source_sha256": "8c2a542c2655c22726850655f7fff04343240575966748287d0b2f31adf5dc4f",
+    "source_git_blob": "bea3227c57e29ca4b5d77062a05af808996696a5",
+    "receipt_git_blob": "ef19ac200f4ae66d471ac5af85c886cb7bd67b6c",
+    "threshold": 12,
+    "image_size": [
+      1536,
+      1024
+    ],
+    "component_bounds": [
+      [
+        49,
+        18,
+        858,
+        639
+      ],
+      [
+        999,
+        12,
+        1309,
+        635
+      ],
+      [
+        171,
+        651,
+        1253,
+        1010
+      ]
+    ],
+    "spread_supplement": {
+      "path": "tools/birds/evidence/source_archive/pelican_replacement_dorsal.png",
+      "receipt_path": "tools/birds/evidence/source_archive/pelican_replacement_dorsal.receipt.json",
+      "sha256": "69ca65e8b0141817e7658ceb4929eee1c0dc3bf58246234b0cd689b8a7ecbe8e",
+      "git_blob": "59c4abc9ce87396d5ba5010f4c23eb08664347c2",
+      "receipt_git_blob": "94156b8c2332fbd8db603b7daa77cacbdec53111",
+      "threshold": 12,
+      "image_size": [
+        1536,
+        1024
+      ],
+      "bbox": [
+        17,
+        23,
+        1520,
+        988
+      ],
+      "background_rgb": [
+        198,
+        197,
+        197
+      ],
+      "threshold8_bbox": [
+        16,
+        22,
+        1521,
+        988
+      ],
+      "threshold18_bbox": [
+        17,
+        23,
+        1520,
+        988
+      ]
+    },
+    "authoring_height_m": 1.2,
+    "side_origin_x": 521,
+    "front_center_x": 1154,
+    "side_core_bottom_y": 501,
+    "side_pelvis": [
+      565,
+      432
+    ],
+    "side_chest": [
+      388,
+      300
+    ],
+    "side_neck": [
+      328,
+      198
+    ],
+    "side_head": [
+      405,
+      84
+    ],
+    "side_beak_base": [
+      361,
+      77
+    ],
+    "side_beak_tip": [
+      51,
+      247
+    ],
+    "side_tail_base": [
+      712,
+      473
+    ],
+    "side_tail_tip": [
+      819,
+      575
+    ],
+    "side_wing_root": [
+      389,
+      255
+    ],
+    "side_wing_tip": [
+      797,
+      516
+    ],
+    "side_leg": [
+      [
+        532,
+        470
+      ],
+      [
+        530,
+        508
+      ],
+      [
+        541,
+        584
+      ],
+      [
+        510,
+        620
+      ]
+    ],
+    "side_leg_by_side": {
+      "L": [
+        [
+          532,
+          470
+        ],
+        [
+          530,
+          508
+        ],
+        [
+          541,
+          584
+        ],
+        [
+          510,
+          620
+        ]
+      ],
+      "R": [
+        [
+          493,
+          469
+        ],
+        [
+          500,
+          501
+        ],
+        [
+          511,
+          578
+        ],
+        [
+          477,
+          608
+        ]
+      ]
+    },
+    "front_foot_centers": {
+      "L": 1233,
+      "R": 1087
+    },
+    "front_toe_span_px": 128,
+    "side_forward_toe": [
+      387,
+      627
+    ],
+    "side_forward_toe_by_side": {
+      "L": [
+        387,
+        627
+      ],
+      "R": [
+        379,
+        609
+      ]
+    },
+    "side_rear_toe": [
+      564,
+      619
+    ],
+    "leg_radii_px": [
+      15,
+      14,
+      10,
+      10
+    ],
+    "digit_radius_px": 5,
+    "webbed_digits": 4,
+    "web_extent": 0.88,
+    "flight_pitch_degrees": 29,
+    "side_beak_cut_y": [
+      0,
+      0
+    ],
+    "tail_thickness_m": 0.012,
+    "front_wing_root_lateral_px": 101,
+    "dorsal_wings": {
+      "L": {
+        "anchor": [
+          866,
+          518
+        ],
+        "box": [
+          849,
+          426,
+          1519,
+          760
+        ],
+        "center": [
+          1170,
+          598
+        ]
+      },
+      "R": {
+        "anchor": [
+          668,
+          518
+        ],
+        "box": [
+          17,
+          426,
+          686,
+          760
+        ],
+        "center": [
+          365,
+          598
+        ]
+      }
+    },
+    "dorsal_tail": {
+      "anchor": [
+        768,
+        848
+      ],
+      "box": [
+        668,
+        829,
+        865,
+        987
+      ],
+      "center": [
+        768,
+        914
+      ]
+    },
+    "forked_tail": [],
+    "bill_pouch_outline": [
+      [
+        49,
+        244
+      ],
+      [
+        54,
+        234
+      ],
+      [
+        78,
+        220
+      ],
+      [
+        142,
+        178
+      ],
+      [
+        205,
+        135
+      ],
+      [
+        269,
+        93
+      ],
+      [
+        315,
+        63
+      ],
+      [
+        329,
+        52
+      ],
+      [
+        345,
+        53
+      ],
+      [
+        366,
+        66
+      ],
+      [
+        377,
+        81
+      ],
+      [
+        374,
+        94
+      ],
+      [
+        402,
+        100
+      ],
+      [
+        405,
+        113
+      ],
+      [
+        388,
+        129
+      ],
+      [
+        351,
+        148
+      ],
+      [
+        318,
+        162
+      ],
+      [
+        280,
+        181
+      ],
+      [
+        243,
+        201
+      ],
+      [
+        206,
+        216
+      ],
+      [
+        165,
+        226
+      ],
+      [
+        126,
+        232
+      ],
+      [
+        87,
+        239
+      ],
+      [
+        56,
+        253
+      ],
+      [
+        49,
+        253
+      ]
+    ],
+    "upper_bill_sections": [
+      [
+        52,
+        240,
+        250,
+        2
+      ],
+      [
+        75,
+        223,
+        239,
+        5
+      ],
+      [
+        125,
+        189,
+        211,
+        9
+      ],
+      [
+        180,
+        153,
+        180,
+        13
+      ],
+      [
+        240,
+        113,
+        142,
+        18
+      ],
+      [
+        300,
+        75,
+        107,
+        24
+      ],
+      [
+        330,
+        52,
+        89,
+        29
+      ],
+      [
+        355,
+        61,
+        88,
+        25
+      ],
+      [
+        373,
+        74,
+        90,
+        9
+      ]
+    ],
+    "pouch_sections": [
+      [
+        55,
+        245,
+        250,
+        2
+      ],
+      [
+        83,
+        231,
+        241,
+        6
+      ],
+      [
+        125,
+        206,
+        232,
+        13
+      ],
+      [
+        180,
+        176,
+        224,
+        23
+      ],
+      [
+        240,
+        140,
+        204,
+        32
+      ],
+      [
+        300,
+        103,
+        170,
+        38
+      ],
+      [
+        340,
+        84,
+        151,
+        40
+      ],
+      [
+        375,
+        91,
+        134,
+        34
+      ],
+      [
+        399,
+        102,
+        118,
+        13
+      ]
+    ],
+    "visual_approval": false,
+    "production_activation": false
+  }
+}

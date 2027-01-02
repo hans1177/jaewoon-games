@@ -1,0 +1,117 @@
+{
+  "schema": "sea-ledger-quadruped-source-observation-v1",
+  "species": "tiger",
+  "source_sha256": "30b14c089ba6ad16be4bdd270f562446d4a1ebf03d9b00528124150a99388a59",
+  "source_git_blob": "3cb90c5f2d82c435c3bce7f2b2306000be9f662a",
+  "source_receipt_git_blob": "ae364353f8231a18edb7c3ef18d551e914112ddf",
+  "producer_route": "common fresh_quadruped; original source only",
+  "source_leg_tracks": [
+    160,
+    160,
+    178,
+    178
+  ],
+  "floor_normalized": [
+    415.4704944,
+    424.2424242,
+    413.8755981,
+    418.6602871
+  ],
+  "front_rear_widths": [
+    0.37656903765690375,
+    0.3598326359832636
+  ],
+  "body_side_iou_observed": 0.972,
+  "head_side_iou_observed": 0.854,
+  "legacy_raw_glb_sha256": "ecda21c259dfd402f5bb126e913fb5cf3e75a4540abdcc2d2baedc523b507af0",
+  "candidate_bytes": 2110172,
+  "joints": 39,
+  "observation": "tools/beasts/evidence/tiger_independent_source_observation.json",
+  "candidate_sha256": "0973fdd63bbac10b27af23ce98e0619d24c67bbfc53e22bcd528049ce8161cea",
+  "source_skin_sha256": "6123b487505032cf2e3d95700c70b0f932a6ad61a9015d7a1501370418ed479c",
+  "triangles": 12040,
+  "clips": 22,
+  "parts": [
+    {
+      "mesh": "body",
+      "triangles": 9000,
+      "boundary": 0
+    },
+    {
+      "mesh": "eyes",
+      "triangles": 1184,
+      "boundary": 0
+    },
+    {
+      "mesh": "horn",
+      "triangles": 1120,
+      "boundary": 224
+    },
+    {
+      "mesh": "ears",
+      "triangles": 256,
+      "boundary": 48
+    },
+    {
+      "mesh": "mouth",
+      "triangles": 480,
+      "boundary": 64
+    }
+  ],
+  "body_repair_status": "NO_BODY_REPAIR_NEEDED",
+  "body_repair_before": {
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0
+  },
+  "body_repair_after": {
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0
+  },
+  "semantic_limit": "Original closed body and existing legacy open accessory classes; not whole-model closed topology, not anatomy or visual approval.",
+  "candidate_topology_limit": "No welded nonmanifold, degenerate, invalid/missing normals; 336 intentional pre-existing open accessory edges; body closed; physical printability and self-intersection not verified.",
+  "native_target43_status": "UNVERIFIED_HOST_REQUIRED",
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false,
+  "local_native_motion": {
+    "engine": "Godot 4.8-stable official 6b1d9928d",
+    "target43": false,
+    "bones": 39,
+    "failures": 0,
+    "rows": [
+      {
+        "clip": "idle",
+        "driven_bones": 2,
+        "moving_bones": 2,
+        "max_step_m": 0.00295674637891352,
+        "seam_distance_m": 6.6103218827334e-17,
+        "pass": true
+      },
+      {
+        "clip": "walk",
+        "driven_bones": 4,
+        "moving_bones": 4,
+        "max_step_m": 0.0329865142703056,
+        "seam_distance_m": 6.14390600617298e-8,
+        "pass": true
+      },
+      {
+        "clip": "run",
+        "driven_bones": 4,
+        "moving_bones": 4,
+        "max_step_m": 0.125982910394669,
+        "seam_distance_m": 4.4703483581543e-8,
+        "pass": true
+      },
+      {
+        "clip": "die",
+        "driven_bones": 2,
+        "moving_bones": 2,
+        "max_step_m": 0.0181352626532316,
+        "seam_distance_m": 1.03604853153229,
+        "pass": true
+      }
+    ],
+    "scope": "Existing native motion probe; headless not visual."
+  }
+}

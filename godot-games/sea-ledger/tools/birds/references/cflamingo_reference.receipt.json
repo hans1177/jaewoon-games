@@ -1,0 +1,73 @@
+{
+  "schema": "sea-ledger-bird-reference-intake-v1",
+  "platform": "godot",
+  "species": "cflamingo",
+  "reference": "cflamingo_reference.png",
+  "reference_sha256": "4ab0a2a3c74ce704090c1197195c216db2f556d9b1829c3aa4f93f568aa2ebfb",
+  "reference_git_blob": "92ca96f88241769ae3526726a2a5ec6c4e95d275",
+  "bytes": 1058231,
+  "image": {
+    "format": "PNG",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen; independently generated original, no legacy Roblox/knowledge-card source",
+    "taxon": "Phoenicopterus ruber adult",
+    "existing_game_species": "cflamingo, Animals/am_flamingo_carib conceptual identity, 카리브 홍학 rare Veracruz only",
+    "anatomy_text_references": [
+      "https://nationalzoo.si.edu/animals/american-flamingo"
+    ]
+  },
+  "layout": {
+    "kind": "avian_side_front_dorsal",
+    "status": "SPECIALIZED_WADING_BIRD_SOURCE_LAYOUT_HOLD",
+    "coordinates": "source-native bbox xyxy right/bottom exclusive",
+    "foreground_method": "Diagnostic median border difference >35, close3, components >0.8%; compact galliform parser refuses exact three components because thin-neck/limb front projection occupies under 1.5% and pale tail may blend.",
+    "panels": [
+      {
+        "bbox": [
+          1053,
+          20,
+          1180,
+          493
+        ],
+        "pixels": 19195,
+        "view": "front"
+      },
+      {
+        "bbox": [
+          152,
+          22,
+          721,
+          991
+        ],
+        "pixels": 120524,
+        "view": "side"
+      },
+      {
+        "bbox": [
+          759,
+          517,
+          1466,
+          1001
+        ],
+        "pixels": 70463,
+        "view": "dorsal"
+      }
+    ],
+    "limit": "Thin front/legs stand and extended-flight dorsal posture require a separate wading bird adapter and review; raw image untouched. Do not lower global parser threshold or substitute compact galliform."
+  },
+  "visual_observation": "Strong coral-red body, bent filter bill, long curved neck, long pink legs and small webbed feet, dorsal black flight feathers. Complete three view, specialized thin-leg profile missing.",
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}

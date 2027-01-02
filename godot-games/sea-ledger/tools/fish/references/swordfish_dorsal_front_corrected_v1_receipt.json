@@ -1,0 +1,53 @@
+{
+  "schema": "sea-ledger-original-source-art-v1",
+  "target_asset_key": "zoo_swordfish",
+  "species_label": "황새치",
+  "platform": "godot",
+  "source_origin": "generated_original",
+  "source_kind": "supplemental_dorsal_front_correction_v1",
+  "authoring": "Built-in OpenAI ImageGen (ChatGPT), owner-directed localized correction conditioned on two exact source images; exact provider/tool observed, model/version/seed not asserted.",
+  "source_sha256": "6a718a88f719b1c3e05da3df9ca51d42744a941a998989af82bf3cacd0305665",
+  "source_git_blob": "d25a75b07420377f13d5bc7140254d871fdc83c3",
+  "source_bytes": 982032,
+  "width": 1254,
+  "height": 1254,
+  "mode": "RGB",
+  "layout": {
+    "dorsal": "upper true overhead head-left view",
+    "front": "lower head-on view",
+    "side": "not duplicated; exact existing side source pinned below"
+  },
+  "conditioned_on": {
+    "source_pr": 22354,
+    "source_commit": "26ea91cdc26f76e186949462ebced0c545090675",
+    "source_path": "godot-games/sea-ledger/tools/fish/ref/swordfish.png",
+    "source_git_blob": "95c8fbfe1fb5a412e4e88b99923001bd87ee0860",
+    "source_sha256": "c18476f64d4fa4f9897699b99a61b7973fb875d85b0cfb0299cefbe9aae6c924",
+    "source_bytes": 600254,
+    "width": 2000,
+    "height": 1000,
+    "mode": "RGB",
+    "status": "existing source-only draft, not copied or replaced"
+  },
+  "corrects_supplement": {
+    "source_commit": "cb0698db0388c378203e3428675a14433fd037fa",
+    "source_path": "godot-games/sea-ledger/tools/fish/references/swordfish_dorsal_front.png",
+    "source_git_blob": "d65c21671fa7ccab908fc70e9afb00c4603bbb6a",
+    "source_sha256": "a617e7bfa50843bdf36037bf2aba96569a72df9910f480598628699895078c65",
+    "source_receipt_path": "godot-games/sea-ledger/tools/fish/references/swordfish_dorsal_front_receipt.json",
+    "source_receipt_git_blob": "ef1f22376c248dfa73d31a3f968c701c59d1c62b"
+  },
+  "observed_correction": {
+    "description": "Dorsal transverse crossbar removed; sagittal tail viewed edge-on as one narrow taper. Existing side source retains lunate caudal profile; frontal/side registration remains unverified.",
+    "measurement": "RGB max channel difference >25 from median top-left 32×32 neutral background; bounds y<600 and x in [1100,1220); foreground vertical span (pixels), old and new raw",
+    "prior_rear_crop_span_px": 387,
+    "candidate_rear_crop_span_px": 14,
+    "limitation": "Local projection measurement only; not full anatomy, registration, orthographic or native-model proof."
+  },
+  "notes": "Creative view-only correction, not standalone complete canonical reference or physical scan. Raw exact original retained; prior references unchanged. Independent source semantics, model fit and native rendering remain pending.",
+  "project_original": true,
+  "source_semantics_verified": false,
+  "visual_approval": false,
+  "production_activation": false,
+  "source_review": "HOLD_CORRECTED_SOURCE_INDEPENDENT_VALIDATION_PENDING"
+}

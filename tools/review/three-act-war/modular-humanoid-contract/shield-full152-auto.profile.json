@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "scope": "EXACT_LATEST152_AUTO_CONTROLLER_RETAINED_NATIVE_REVIEW_ONLY",
+  "previous152_profile_sha256": "9e10ba5b4503ed64d3b706add2b1a405eb61570350cfc49d9b8009a893fe515f",
+  "previous_sha256": "049c1e4d30e6ea9ef4be036bef72196e21b3411fc1bf76c2b39769ee78991127",
+  "candidate_sha256": "657e81af4393d6bf12c8e8d72bced89e119794cb1ce99d0cbbb757e014186c48",
+  "retained_files": {
+    "archive": {
+      "filename": "auto-stance-review-evidence.zip",
+      "sha256": "b78867ab2bc41751159bc46b3fe42e17fa31ee53bb90255a0fd4c2a3ea09c615",
+      "library_file_id": "libfile_f85270e04e688191964de0836e089500"
+    },
+    "summary": {
+      "filename": "auto-stance-summary.json",
+      "sha256": "6b31074cd54cbfec0bbfb7fe09433b3a9e01cc7c37ccd493fbfb0472f60277f2",
+      "library_file_id": "libfile_7586e7bde8048191995ed2c294023c31"
+    }
+  },
+  "archive_members": {
+    "auto_cycle_final152.gd": "938c960512d519482eb05055f72bc488579319e396de1e15765392caffbc5e53",
+    "final152_geometry.py": "91967b76a5e236dff1a97f934a5348be85d4d3c6b55c38d91906d11160bd7cd5",
+    "verify_native152.py": "db8af1bea2e06dbaad9fd4d3b18ad157a5be985bf2042f8ac0e2dc8e10ac8f16",
+    "compare_auto_stance.py": "8ebaf6076dd1a346518ee645c3f7f8ebbd1ba833e8df3f1eb3dc428dab0be517",
+    "project.godot": "798284b8d7354e21232f6b0425d46bc90a0d4a98a2b880e38bb55a4bd19122e3",
+    "previous151-summary.json": "3dbde2eb066653a6029f095056365d32afa4d44b9bc513bd795b9930e074f90a",
+    "native-auto-cycle-final152.json": "d6cb34c9dd703be90b0d102e7754f82a831408ebefdfb2f60cc5031a7bad205b",
+    "native-auto-cycle-final152.log": "0237612cf696836e55d5e1b731812e26462ba024acff062cc0b2c422281b2d4b",
+    "native-final152-poses.json": "2a3c92c7fc833f60568161cb1fafb95f0d80c88bce22a3b82c353be788be87b6",
+    "native-final152-exact-mesh-proof.json": "4a61f47468277fed5abf3109d4d61eeaf3af8ee7ab73a706208e8c76a2d86745",
+    "verify-native152.log": "20f0bd8bf6e3ed5fd4b3d7dae63547f41cb9f078a0e2768b9ec64d0b441fd243",
+    "auto-stance-comparison.json": "1e7da4b8c5002922eadfc12b295a8d5ee457c4a60bf4bbec2e3ebc7b9bfb1c61",
+    "auto-stance-comparison.log": "6becda4ac0b6574814602040722be54cb7b5dcbc76169a4ecc3693cf927f1baa",
+    "auto-stance-summary.json": "6b31074cd54cbfec0bbfb7fe09433b3a9e01cc7c37ccd493fbfb0472f60277f2"
+  },
+  "unresolved": [
+    "Exact 152 headless native retained evidence fills previous controller proof gap; this validator rechecks existing outputs and actual local pose differences, not a new Godot run.",
+    "No latest152 raster/video; previous151 runtime video and 152 stance comparison image are separate.",
+    "Headless dummy mesh shutdown error logged. Native failures0 and sampled triangle plate/body pairs0 do not imply visual/grip approval for all clips or device.",
+    "Attack source remains fast; actual grip/collision, face/neck/hands/boots/material seams and comprehensive natural motion require visual evaluation.",
+    "No other character until current shield visually and mechanically satisfactory."
+  ],
+  "owner_direction": "Current shield only; next character after actual sufficiently natural appearance and representative action/attachment quality."
+}

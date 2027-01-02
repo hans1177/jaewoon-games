@@ -1,0 +1,242 @@
+{
+  "schema": "sea-ledger-knowledge-card-originals-v1",
+  "platform": "godot",
+  "canonical_route": "scripts/explore.gd::art (assets/cards/<id>.webp)",
+  "canonical_catalog": "data/explore.json",
+  "source_origin": "generated_original",
+  "generator": "Built-in OpenAI ImageGen; original naturalistic game illustration, no external image or Roblox source.",
+  "source_archive_commit": "c0eae23c575df871d861a9bf53c63d5decd5665b",
+  "source_archive_runtime_import": false,
+  "source_format": "PNG RGB exact original; dimensions per record",
+  "runtime_format": "358x512 RGB opaque WebP, center crop without aspect distortion, quality 85",
+  "runtime_placements_unchanged": true,
+  "card_data_unchanged": true,
+  "quest_conditions_unchanged": true,
+  "chronology_availability_changed": false,
+  "geometry_produced": false,
+  "native_render_verified": false,
+  "production_activation": false,
+  "visual_approval": false,
+  "records": [
+    {
+      "id": "good_cocoa",
+      "source_git_blob": "1b0562c24b6285b4d4688469761a0b1532258430",
+      "source_path": "tools/cardart/references/good_cocoa_reference.png",
+      "source_sha256": "4c8cbc88bedb785ae4e4221ce44aa9f1797bc1b30ece422522dbf8b2d5afa6bc",
+      "source_bytes": 2870837,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "a414bd2939a641fbeaa199ab3b0aadf45116c68584bdb83ecd8dab4a7c1cefcc",
+      "output_bytes": 47332,
+      "output_path": "assets/cards/good_cocoa.webp",
+      "output_git_blob": "6b159af4fc879bea621f9142de56aa33bca3a5a5",
+      "field": "Goods",
+      "canonical_sites": [
+        "auto_goods_seville_mid"
+      ],
+      "subject": "Creative historical commodity still life, existing trade models untouched.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "wx_monsoon",
+      "source_git_blob": "d39068ceedd1dc1e8291fe2eda72abb9a9b89a85",
+      "source_path": "tools/cardart/references/wx_monsoon_reference.png",
+      "source_sha256": "44dc2df5321bd0431b2ebc6eed9f7e1eae642ecd6a1ce040a7ff516484b3f2da",
+      "source_bytes": 3127197,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "258491d219d3c9a51dbc17967318f0c3f5244742dce90095133171909e4ea6bf",
+      "output_bytes": 49092,
+      "output_path": "assets/cards/wx_monsoon.webp",
+      "output_git_blob": "c84a92aa9b0a4612416ae2b8b8c6121faa8c49bc",
+      "field": "Weather",
+      "canonical_sites": [
+        "auto_weather_lisbon_low"
+      ],
+      "subject": "Representative seasonal maritime rains, no exact event or weather measurements.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "med_plague_quarantine",
+      "source_git_blob": "fb0e4de95ef4a9e3cf94d75dcad08853b60b326d",
+      "source_path": "tools/cardart/references/med_plague_quarantine_reference.png",
+      "source_sha256": "63b3a428d15a64db5b0bb7df46797b72afb19d31495693d3ffa67bc914951b27",
+      "source_bytes": 2818312,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "bd3ab95b53207d07c5d7df98a2cf149cdb7912f8446356d505041340fb83cbed",
+      "output_bytes": 37646,
+      "output_path": "assets/cards/med_plague_quarantine.webp",
+      "output_git_blob": "6cda71accebd0b2bdc8edf0fb8e6917c08ab2c9c",
+      "field": "Medicine",
+      "canonical_sites": [
+        "auto_medicine_venice_low"
+      ],
+      "subject": "Creative historical ship isolation anchorage, not medical procedure or advice.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "bot_almond",
+      "source_git_blob": "68b81c92f570affc3738a62e492ce101a64395ef",
+      "source_path": "tools/cardart/references/bot_almond_reference.png",
+      "source_sha256": "6f72e25707017b728f7028bb5f2c4c7e099998b08425544927ae3bf907b85bbd",
+      "source_bytes": 3295342,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "bd62a3d4b19b152920e8dc32b7d752645ccebcdbcf433a6a71560872143e4d6d",
+      "output_bytes": 58696,
+      "output_path": "assets/cards/bot_almond.webp",
+      "output_git_blob": "ed8c706d2e532de12133eb4b6697027c55ddfb42",
+      "field": "Botany",
+      "canonical_sites": [
+        "survey_22"
+      ],
+      "subject": "Representative plant in characteristic habitat, no exact taxon or site claim.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "bot_aloe",
+      "source_git_blob": "f369c71aeb42608f211c2c7813f1351321683f65",
+      "source_path": "tools/cardart/references/bot_aloe_reference.png",
+      "source_sha256": "23ed72420a1ca4f88b12a97c7d59f56bb7b87a3a6823c5075e1e2d91defc374c",
+      "source_bytes": 3190721,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "c378e70b481516466031d9f02aeffc52aee5425d4fe5254a1cebb072630e1fa9",
+      "output_bytes": 52078,
+      "output_path": "assets/cards/bot_aloe.webp",
+      "output_git_blob": "318636b94c0e604ee9470ccd0884543f62f83a8f",
+      "field": "Botany",
+      "canonical_sites": [
+        "survey_11"
+      ],
+      "subject": "Representative plant in characteristic habitat, no exact taxon or site claim.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "bot_cotton_plant",
+      "source_git_blob": "ddb973fff7ef1e4e0e2fdc2ea9f389bc0e8a91ad",
+      "source_path": "tools/cardart/references/bot_cotton_plant_reference.png",
+      "source_sha256": "92cdd8b15b3cca1915b804b5c95bdf05d4d369d9037267b3ecf3ab3e8fd26365",
+      "source_bytes": 3213169,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "d4930c21fec359ef94cb774a89a571b447c98e31df3b727b3d05d5dc0af41b0d",
+      "output_bytes": 53622,
+      "output_path": "assets/cards/bot_cotton_plant.webp",
+      "output_git_blob": "ebd0a0c44008e2af0328c330ddaeb8b014c77888",
+      "field": "Botany",
+      "canonical_sites": [
+        "survey_12"
+      ],
+      "subject": "Representative plant in characteristic habitat, no exact taxon or site claim.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "bot_fig",
+      "source_git_blob": "bcbd6f5f222bdf5350d6665ea762e7e9594cef11",
+      "source_path": "tools/cardart/references/bot_fig_reference.png",
+      "source_sha256": "154ca9d34d8b9fcc88ae2de10fea0bdb0b8cbbeb27ed3054060e6efad9d5e2c5",
+      "source_bytes": 3201844,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "33de2d3b671a8f09c8422ef82bad7eb982ff897bf9ee05dc45c48f5aa5ba3229",
+      "output_bytes": 60964,
+      "output_path": "assets/cards/bot_fig.webp",
+      "output_git_blob": "9856302e3a0778f43f258833c297c33a032f10ae",
+      "field": "Botany",
+      "canonical_sites": [
+        "survey_09"
+      ],
+      "subject": "Representative plant in characteristic habitat, no exact taxon or site claim.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "bot_rosemary",
+      "source_git_blob": "21dd8eea2d0c27179dc47138a552754045b98e5e",
+      "source_path": "tools/cardart/references/bot_rosemary_reference.png",
+      "source_sha256": "0730eea7f5133801d2f09a2caaf16ad5a7143c256e1b12ade2cb21a2f8dc68c4",
+      "source_bytes": 3669488,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "d2a7019d8bce4c75aaa427550329eb4e196c884c5b47fddbebbbabc4fbc22b75",
+      "output_bytes": 78448,
+      "output_path": "assets/cards/bot_rosemary.webp",
+      "output_git_blob": "be5e36bd6e31f2c1e1fc97c36cea2768fa0d89ce",
+      "field": "Botany",
+      "canonical_sites": [
+        "survey_23"
+      ],
+      "subject": "Representative plant in characteristic habitat, no exact taxon or site claim.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "bot_thyme",
+      "source_git_blob": "2bb75fd4074c425e6a83c0b216d4bbdad758c2b0",
+      "source_path": "tools/cardart/references/bot_thyme_reference.png",
+      "source_sha256": "7c2579f912007564a1e0179e82f470cc897d7513d377bd12486e431a4b820f63",
+      "source_bytes": 3470901,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "82380062ce4147599c86793c20a2ec3af538599cf1922ccbfc9b7f142c6fbd3c",
+      "output_bytes": 73710,
+      "output_path": "assets/cards/bot_thyme.webp",
+      "output_git_blob": "24df0ec4b6e732c208a647cd6f6831cb9f6f0d35",
+      "field": "Botany",
+      "canonical_sites": [
+        "survey_06"
+      ],
+      "subject": "Representative plant in characteristic habitat, no exact taxon or site claim.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "bot_vanilla",
+      "source_git_blob": "effcecb9ef3a7843916cb2b78c58ba24fdde945f",
+      "source_path": "tools/cardart/references/bot_vanilla_reference.png",
+      "source_sha256": "d199fd65b0d41e945537380da8fdbed634427646ba8f2bdc75f314408571855b",
+      "source_bytes": 2916446,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "022223242011753c7708a69b3599abf974b56ee4dfa156115e2f0f79c30e8ce8",
+      "output_bytes": 56482,
+      "output_path": "assets/cards/bot_vanilla.webp",
+      "output_git_blob": "eace7655cb2b3a470d5220ebfd8dbb3c118a2b34",
+      "field": "Botany",
+      "canonical_sites": [
+        "survey_10"
+      ],
+      "subject": "Representative plant in characteristic habitat, no exact taxon or site claim.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    }
+  ]
+}

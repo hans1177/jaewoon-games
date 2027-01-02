@@ -1,0 +1,137 @@
+{
+  "candidate_sha256": "312f3a70da64593e78acb55a65b4c693c11e0a2bc38c16fb53a53ef88de26a95",
+  "evidence": {
+    "ancestor_boot_floor_min_m": -0.004000000000000056,
+    "ancestor_transition_comparison": [
+      {
+        "actual_max_boot_y": 0.04599682884504053,
+        "actual_min_boot_y": 8.992107526353821e-05,
+        "continuous_max_adjacent_key_jump": {
+          "body_joint_rot_max_deg": 15.89972067936724,
+          "foot_joint_max_delta_m": 0.05376009137399638,
+          "plate_rot_deg": 5.3431930203513645
+        },
+        "duration_s": 0.25,
+        "hard_cut_pose_jump": {
+          "body_joint_rot_max_deg": 52.025725373603215,
+          "foot_joint_max_delta_m": 0.2356132112862603,
+          "plate_rot_deg": 34.02927166100706
+        },
+        "transition": "walk_run"
+      },
+      {
+        "actual_max_boot_y": 0.01751206728641802,
+        "actual_min_boot_y": -0.004000000000000056,
+        "continuous_max_adjacent_key_jump": {
+          "body_joint_rot_max_deg": 17.9601107637349,
+          "foot_joint_max_delta_m": 0.061737753946664635,
+          "plate_rot_deg": 6.6820079647276405
+        },
+        "duration_s": 0.2999999999999998,
+        "hard_cut_pose_jump": {
+          "body_joint_rot_max_deg": 172.96828285313876,
+          "foot_joint_max_delta_m": 0.23445542239409872,
+          "plate_rot_deg": 27.484053149378845
+        },
+        "transition": "run_action"
+      }
+    ],
+    "candidate_raster_scope": "retained Blender review video, not Godot device proof",
+    "continuous_channels": 49,
+    "continuous_seconds": 4.46666240692139,
+    "native_pose_delta": 0,
+    "native_pose_samples": 22338,
+    "native_raster": false,
+    "native_receipt_binding": "exact retained receipt SHA and reported counts; native receipt itself has no candidate SHA"
+  },
+  "game_registration": false,
+  "next_character_ready": false,
+  "owner_direction": {
+    "acceptance_checks": [
+      "Natural face/neck/hands/boots proportions from approved direction; visible neutral and representative action angles.",
+      "Individual modules use semantic joint role mapping, calibrated wrist/neck boundary, no old active replacements.",
+      "UV/material/skin seam and neck/wrist/boot clearance visual check, including body and armor silhouette.",
+      "Equipment-specific representative motions: grip contact visible, no shield/arm clipping; per-clip evidence for supported equipment families.",
+      "Floor contact and smooth walk/run/action transition on exact assembled model, not just predecessor.",
+      "Exact asset native import/motion proof plus representative raster/video; subjective visual approval remains explicit, separate from technical proof.",
+      "No second character until current shield character is sufficiently natural."
+    ],
+    "observed_command": "\ub2c8\uac00 \ubcf4\uae30\uc5d0 \ub2e4\ub40f\uc744\ub54c...\ub2e4\ub978\ucf00\ub9ad\uc73c\ub85c \ub118\uc5b4\uac00\uc790",
+    "scope": "Review only; do not move to another character until shield soldier is visually and mechanically sufficiently natural"
+  },
+  "production_activation": false,
+  "retained_receipts": {
+    "assembly": {
+      "file": "assembly.json",
+      "sha256": "b287876f67f632f84deb567b30c58c5a4cfee6fed1a6bb04fbd0a373fb3e3c41"
+    },
+    "hand_shoes": {
+      "file": "hand-shoes.json",
+      "sha256": "90731ed0564aea1a2850ae35d29910b0edef7a3231fdf31797e2364de604319a"
+    },
+    "native": {
+      "file": "native.json",
+      "sha256": "9a3f6bf30c33a1d3ec23858ec7e3148bd5f15c8c56bd7a104cb4d3362af1fe2f"
+    },
+    "shoulder": {
+      "file": "shoulder.json",
+      "sha256": "c621b4d04c81690f7a490a178f9414fc5756a8af2fb048aced8342e45f4049ca"
+    },
+    "transition": {
+      "file": "transition.json",
+      "sha256": "314221cc4450a85e938ba98fbe22709dd62e2d11982d3c30b61964113f40b45a"
+    },
+    "video": {
+      "file": "video.json",
+      "sha256": "0415fab32e7bf230ed00b8a9708d4f9935588f67405392af1ffaaded930c9001"
+    }
+  },
+  "source_references": {
+    "body_original": {
+      "purpose": "original shield body reference",
+      "sha256": "a664ea43d382de96130c06fcef975fcd5dd842d87d8a211c19726c1d486f45f6"
+    },
+    "face_concept": {
+      "purpose": "owner-approved reference; not proof of final face resemblance",
+      "sha256": "92b1b9d8d768269bf1f5ca1abe4abd64afcc21c41dfdff54ed468737e22eb4cd"
+    },
+    "hand_concept": {
+      "purpose": "owner requested processing; final candidate uses Mare original hand module instead",
+      "sha256": "73d20b5a4e5526074e775e3e5ff4e2c5ac423a791ef1367a10ddc1aa4557b527"
+    }
+  },
+  "status": "REVIEW_ONLY_HOLD",
+  "structure": {
+    "active_mesh_nodes": 34,
+    "clips": 147,
+    "local_segment_ratio_to_hips_translation": {
+      "foot_l": 0.39735087952828063,
+      "foot_r": 0.39735087952828063,
+      "head": 0.19032259902708526,
+      "neck": 0.3064516924205373,
+      "wrist_l": 0.2252758263971433,
+      "wrist_r": 0.2252758263971433
+    },
+    "mesh_records": 37,
+    "nodes": 89,
+    "scene_nodes": 86,
+    "skins": 2,
+    "unique_skin_joints": 51,
+    "unreferenced_mesh_records": [
+      "CC0 fitted hand.L",
+      "CC0 fitted hand.R",
+      "CC0 fitted head"
+    ]
+  },
+  "universal_maker_verified": false,
+  "unresolved": [
+    "Exact final face/neck and wrist seam geometry, UV chart/material/color seam visual approval absent; source references do not prove likeness.",
+    "Per-clip all equipped hand/prop contact and shield/body collision unresolved; actual assembly grip and armored shoulder overlap HOLD.",
+    "Boot ground support checked only in prior transition proof; exact final candidate floor contact across 147 clips not available.",
+    "Native evidence is headless pose sampling; Blender clip video is separate, not Godot device raster.",
+    "Three unreferenced legacy mesh records retained; no active duplicates, binary cleanup not done.",
+    "Mare source original 69-joint hand and motion lineage, CC0 face/hair authored profile pinned independently; complete source-license mapping of exact assembled model not proven here.",
+    "Second distinct character has not passed this review contract; no universal production claim."
+  ],
+  "visual_approval": false
+}

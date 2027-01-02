@@ -1,0 +1,516 @@
+{
+ "tool": "tools/vibe_refine.py",
+ "files": [
+  {
+   "file": "amsterdam_house_2_r2.glb",
+   "sha256": "af0c7de91dbca2be6a5ecb5aeda1d34d91492e1400999002aa7216bf8383009e",
+   "gitBlobSha1": "aed6a2c436f088029cb34b04098e1ac9abbf6e3a",
+   "bytes": 123956,
+   "qa": "PASS",
+   "revisionOf": "Town/amsterdam_house_2",
+   "operations": [
+    "color",
+    "normal:1"
+   ],
+   "workflowRun": "52236951372"
+  },
+  {
+   "file": "amsterdam_house_3_r2.glb",
+   "sha256": "4138d8aa48f69d4042c9a62b59e6dc03df790e9b271d05dee672b6638d265bbe",
+   "gitBlobSha1": "0d995dec265a201ea11643a5747139c09dc739eb",
+   "bytes": 127268,
+   "qa": "PASS",
+   "revisionOf": "Town/amsterdam_house_3",
+   "operations": [
+    "color",
+    "normal:1"
+   ],
+   "workflowRun": "52236951372"
+  },
+  {
+   "file": "amsterdam_yard_3_r2.glb",
+   "sha256": "6104695c600ea278d31a911bb975df9522a923b1ae976561cc072d9d6224ad80",
+   "gitBlobSha1": "7fd623c65716eb2693f05a91ded4481a69a6fe45",
+   "bytes": 250092,
+   "qa": "PASS",
+   "revisionOf": "Town/amsterdam_yard_3",
+   "operations": [
+    "color",
+    "normal:7"
+   ],
+   "workflowRun": "52236951372"
+  },
+  {
+   "file": "balcony-wall_r2.glb",
+   "sha256": "f8533535a0dddb8df21fa67209542af0beade69d9ef3cdfae5bc30f2dc176d2b",
+   "gitBlobSha1": "4567aad5570077393bdf5403a9135c3169f35115",
+   "bytes": 27308,
+   "qa": "PASS",
+   "revisionOf": "Town/balcony-wall",
+   "operations": [
+    "normal:1"
+   ],
+   "workflowRun": "52236951372"
+  },
+  {
+   "file": "balcony-wall-fence_r2.glb",
+   "sha256": "6ce3afe275c18e054b9bc816deb24a8ad09fe845278f6657596e9ee9676bfab1",
+   "gitBlobSha1": "af6971258c732ce3a218bd0626d0bb2559444414",
+   "bytes": 31128,
+   "qa": "PASS",
+   "revisionOf": "Town/balcony-wall-fence",
+   "operations": [
+    "normal:1"
+   ],
+   "workflowRun": "52236951372"
+  },
+  {
+   "file": "bell-tower_r2.glb",
+   "sha256": "64041c8f9b3592814e154d0384902c34aa3b9dbe5c613409660b3efa8f91e848",
+   "gitBlobSha1": "7793da67eb99f7b6c1892fdf61fe1c414ee44d6a",
+   "bytes": 727216,
+   "qa": "PASS",
+   "revisionOf": "Town/bell-tower",
+   "operations": [
+    "color"
+   ],
+   "workflowRun": "52236951372"
+  },
+  {
+   "file": "bread-oven-source_r2.glb",
+   "sha256": "067492f88847d1e6364f518ae1a5d997cf7a749f9a61cb513f48b25a32ce289c",
+   "gitBlobSha1": "93abcbc119474a2d474c47203e6ac8ab430da1f9",
+   "bytes": 57008,
+   "qa": "PASS",
+   "revisionOf": "Town/bread-oven-source",
+   "operations": [
+    "color"
+   ],
+   "workflowRun": "52236951372"
+  },
+  {
+   "file": "britain_bld_market_stalls_r2.glb",
+   "sha256": "77436f8e57d4b932a9d18e92d63e0098a21782b45b5caeb1254a455cfc9c1fc8",
+   "gitBlobSha1": "1b8eff8479435810c95b138f987d48500848c23b",
+   "bytes": 664188,
+   "qa": "PASS",
+   "revisionOf": "Town/britain_bld_market_stalls",
+   "operations": [
+    "color"
+   ],
+   "workflowRun": "52236951372"
+  },
+  {
+   "file": "britain_bld_mill_r2.glb",
+   "sha256": "aeebb9452544bad643a7518013c34f04eb09c6481f279d67b71608fac7042de7",
+   "gitBlobSha1": "1ca2becc0190e692f0a2cecb63120ebb1efaf4ca",
+   "bytes": 990000,
+   "qa": "PASS",
+   "revisionOf": "Town/britain_bld_mill",
+   "operations": [
+    "color"
+   ],
+   "workflowRun": "52236951372"
+  },
+  {
+   "file": "britain_bld_well_r2.glb",
+   "sha256": "dac45ab6b93a2e1ca3afb2cd8b87397bacb85977ff31bac53c50e511abc0f6c9",
+   "gitBlobSha1": "416e89176a520eb1bcbbd2494979a677b4dea7da",
+   "bytes": 1150056,
+   "qa": "PASS",
+   "revisionOf": "Town/britain_bld_well",
+   "operations": [
+    "color"
+   ],
+   "workflowRun": "52236951372"
+  },
+  {
+   "file": "britain_plaza_center_r2.glb",
+   "sha256": "baa717a46bdaa896c2c22af28d0ef49a122ad1017c535649542ec993d71703ae",
+   "gitBlobSha1": "9cc4fc43af2ea42e44176a11d9c7cf53fb87b558",
+   "bytes": 503596,
+   "qa": "PASS",
+   "revisionOf": "Town/britain_plaza_center",
+   "operations": [
+    "color"
+   ],
+   "workflowRun": "52236951372"
+  },
+  {
+   "file": "britain_street_lamp_r2.glb",
+   "sha256": "dd119dc02f926348968bd611b998e954a811141965f96b5ad415d28bf10ce736",
+   "gitBlobSha1": "deea8536db0921de9a31e3bc21e369418d65bbb8",
+   "bytes": 300844,
+   "qa": "PASS",
+   "revisionOf": "Town/britain_street_lamp",
+   "operations": [
+    "color"
+   ],
+   "workflowRun": "52236951372"
+  },
+  {
+   "file": "busan_landmark_base_r2.glb",
+   "sha256": "980a43070be84bd9a1a235be055824e75f37b9cede730777b57a3bd45bff916f",
+   "gitBlobSha1": "d18c1b8dd7d09f987973b167a2eac8eeacc88eec",
+   "bytes": 93428,
+   "qa": "PASS",
+   "revisionOf": "Town/busan_landmark_base",
+   "operations": [
+    "color"
+   ],
+   "workflowRun": "52236951372"
+  },
+  {
+   "file": "busan_landmark_full_r2.glb",
+   "sha256": "b4874abdc954449384f111595f4a55f930b67e9ec5f31e09fa513adbf4fef1a1",
+   "gitBlobSha1": "8fbb557a267bb39409ae7f20842f4738388223ef",
+   "bytes": 243184,
+   "qa": "PASS",
+   "revisionOf": "Town/busan_landmark_full",
+   "operations": [
+    "color"
+   ],
+   "workflowRun": "52236951372"
+  },
+  {
+   "file": "busan_palace_r2.glb",
+   "sha256": "ebb11fa4963ee808a75dd9a9420ec57546349214ae583d8994a4fb0af6906786",
+   "gitBlobSha1": "5d626cdc9564ba9d87ad4d23e0aee151c7d96337",
+   "bytes": 982212,
+   "qa": "PASS",
+   "revisionOf": "Town/busan_palace",
+   "operations": [
+    "color"
+   ],
+   "workflowRun": "52236951372"
+  },
+  {
+   "file": "canton_landmark_full_r2.glb",
+   "sha256": "9bd0f90a288306ace0a510548b9996af51df0902bdf4f0f426ecb1a42f19bb58",
+   "gitBlobSha1": "824622971236624e14efb0238f5eab6d0e437a37",
+   "bytes": 1455236,
+   "qa": "PASS",
+   "revisionOf": "Town/canton_landmark_full",
+   "operations": [
+    "color"
+   ],
+   "workflowRun": "52236951372"
+  },
+  {
+   "file": "cart_r2.glb",
+   "sha256": "eb29f30406bb00970a604d244c16ac980e68fb5575c3d59b71e471f0b5dad959",
+   "gitBlobSha1": "6445c562638a292a5fafaf5f3b3ce1ce3fd851a3",
+   "bytes": 72852,
+   "qa": "PASS",
+   "revisionOf": "Town/cart",
+   "operations": [
+    "normal:1"
+   ],
+   "workflowRun": "52236951372"
+  },
+  {
+   "file": "cart-high_r2.glb",
+   "sha256": "97d0a47afb6137e82caaacd0036306674d7e4023ad672fd0ce812e60fc80ed99",
+   "gitBlobSha1": "13f8ee7001101afc8daed11cad16edf2ff4d65ad",
+   "bytes": 108476,
+   "qa": "PASS",
+   "revisionOf": "Town/cart-high",
+   "operations": [
+    "normal:1"
+   ],
+   "workflowRun": "52236951372"
+  },
+  {
+   "file": "chimney_r2.glb",
+   "sha256": "fb22f753691e1d1f96e92898ebe7bb8e9bb0448d013b45ebbfd5e19e3109102c",
+   "gitBlobSha1": "1e7a05633cdd20989f640e612ac13e7c3642f35d",
+   "bytes": 24600,
+   "qa": "PASS",
+   "revisionOf": "Town/chimney",
+   "operations": [
+    "normal:1"
+   ],
+   "workflowRun": "52236951372"
+  },
+  {
+   "file": "chimney-base_r2.glb",
+   "sha256": "9d7e25620e4c86f194a96072b911b2988b7b403c460e0ee5e8177002e1b9796d",
+   "gitBlobSha1": "5e9c951bc449b8cd382c70e40c0bd52a2a9b1c49",
+   "bytes": 28300,
+   "qa": "PASS",
+   "revisionOf": "Town/chimney-base",
+   "operations": [
+    "normal:1"
+   ],
+   "workflowRun": "52236951372"
+  },
+  {
+   "file": "chimney-top_r2.glb",
+   "sha256": "e99c58870658abc290296b54e695852b506578367723d1ce94d27a29fecb6e5c",
+   "gitBlobSha1": "6693eef5804930b395edbcb82e9c8fcaa4ec7407",
+   "bytes": 27784,
+   "qa": "PASS",
+   "revisionOf": "Town/chimney-top",
+   "operations": [
+    "normal:1"
+   ],
+   "workflowRun": "52236951372"
+  },
+  {
+   "file": "church_r2.glb",
+   "sha256": "556af5d3c7f1c58d2ed40a1d6b51b249bf5e7d3d7032b427412699d09ae2045f",
+   "gitBlobSha1": "dcd28624d559f4eea3253060b3139214bf51aca9",
+   "bytes": 226020,
+   "qa": "PASS",
+   "revisionOf": "Town/church",
+   "operations": [
+    "normal:1"
+   ],
+   "workflowRun": "52236951372"
+  },
+  {
+   "file": "clock-tower-source_r2.glb",
+   "sha256": "ab395db25ebb8341a6b6630e7dcfffcf964656e46206ea3989166969ae0bc1aa",
+   "gitBlobSha1": "98e3cd8b04a815f399ac0e34aed594f7dee446e8",
+   "bytes": 120764,
+   "qa": "PASS",
+   "revisionOf": "Town/clock-tower-source",
+   "operations": [
+    "color"
+   ],
+   "workflowRun": "52236951372"
+  },
+  {
+   "file": "cobblestones_r2.glb",
+   "sha256": "e183bb5daa4ba9e3a10bbd4df4a7ab28126ebb4c04c9673d0005204b2a8ecf4a",
+   "gitBlobSha1": "826125baf6386bb2b60c52623592a0540cf142ee",
+   "bytes": 23560,
+   "qa": "PASS",
+   "revisionOf": "Town/cobblestones",
+   "operations": [
+    "color"
+   ],
+   "workflowRun": "52236951372"
+  },
+  {
+   "file": "copenhagen_landmark_full_r2.glb",
+   "sha256": "b704c2a041eeee0640affe2d89d9271793968d6f1ee35ba6a89e62faa33b95ac",
+   "gitBlobSha1": "6dca0dea9144da91dc480e00b8e38d9c471b6583",
+   "bytes": 1124132,
+   "qa": "PASS",
+   "revisionOf": "Town/copenhagen_landmark_full",
+   "operations": [
+    "color"
+   ],
+   "workflowRun": "52236951372"
+  },
+  {
+   "file": "creole_bld_market_stalls_r2.glb",
+   "sha256": "c87a36e3d3ed66475903cf197ee9e10f4d802224e4b478b03db2e8839ce38bcc",
+   "gitBlobSha1": "551fdf28d2c538db8c5836041b3e0aa00fa2cdd0",
+   "bytes": 505748,
+   "qa": "PASS",
+   "revisionOf": "Town/creole_bld_market_stalls",
+   "operations": [
+    "color",
+    "normal:3"
+   ],
+   "workflowRun": "52236951372"
+  },
+  {
+   "file": "creole_street_lamp_r2.glb",
+   "sha256": "715651ba37803d6967fd97ad69454cca1f64537e3aac3f9f3beff04353cac0f2",
+   "gitBlobSha1": "3f17b5fd674bcd52a917d6618c5e8e6639566b79",
+   "bytes": 127292,
+   "qa": "PASS",
+   "revisionOf": "Town/creole_street_lamp",
+   "operations": [
+    "color",
+    "normal:2"
+   ],
+   "workflowRun": "52236951372"
+  },
+  {
+   "file": "eastasia-base_r2.glb",
+   "sha256": "19af498ce3a5e4792a4a8e63d44224468921ea916ed02b3d48e57b8071a2e737",
+   "gitBlobSha1": "226c59853290d42207af01a4c3fddc08a5d40a98",
+   "bytes": 1041844,
+   "qa": "PASS",
+   "revisionOf": "Town/eastasia-base",
+   "operations": [
+    "normal:2"
+   ],
+   "workflowRun": "52236951372"
+  },
+  {
+   "file": "eastasia-bell_r2.glb",
+   "sha256": "9553513d3b8d6eb44885dceeede94fb402149b15e5f394d9a6c99f752349cf6c",
+   "gitBlobSha1": "5c4986ee481c82001768321465a32f8fd71a2cc3",
+   "bytes": 1275608,
+   "qa": "PASS",
+   "revisionOf": "Town/eastasia-bell",
+   "operations": [
+    "normal:2"
+   ],
+   "workflowRun": "52236951372"
+  },
+  {
+   "file": "eastasia-column-base_r2.glb",
+   "sha256": "53e90064943dc9fbd9d3e8458ce097760732389e778cee9735d7b6915ed2b392",
+   "gitBlobSha1": "bcb459fb2c500203ae2d1810707c18f1810f0d8f",
+   "bytes": 507720,
+   "qa": "PASS",
+   "revisionOf": "Town/eastasia-column-base",
+   "operations": [
+    "normal:1"
+   ],
+   "workflowRun": "52236951372"
+  },
+  {
+   "file": "eastasia-roof_r2.glb",
+   "sha256": "31d2f81237f12e4696006948461b75c3be1958476ee2334c6696b4fa92b006c6",
+   "gitBlobSha1": "b3da0bedca64472b26b9c8cc274f7b564caae073",
+   "bytes": 1148320,
+   "qa": "PASS",
+   "revisionOf": "Town/eastasia-roof",
+   "operations": [
+    "normal:2"
+   ],
+   "workflowRun": "52236951372"
+  },
+  {
+   "file": "eastasia-stairs_r2.glb",
+   "sha256": "95e9a6f32c1cfea3e9d4e2ffc566ee18d63b4ead03d5cc59aadbe45ea39b1db2",
+   "gitBlobSha1": "026aa56e8fcdb4a7fbdcda30f881186e61a6d41f",
+   "bytes": 1033908,
+   "qa": "PASS",
+   "revisionOf": "Town/eastasia-stairs",
+   "operations": [
+    "normal:2"
+   ],
+   "workflowRun": "52236951372"
+  },
+  {
+   "file": "fence_r2.glb",
+   "sha256": "6316e1462a3eac1f0cbbf390cfab8d8c2f4728f2487dfbc51e58b365ec1a0752",
+   "gitBlobSha1": "ed697993779c134998e47bb910c7af0620fcde30",
+   "bytes": 27608,
+   "qa": "PASS",
+   "revisionOf": "Town/fence",
+   "operations": [
+    "normal:1"
+   ],
+   "workflowRun": "52236951372"
+  },
+  {
+   "file": "fence_open_long_r2.glb",
+   "sha256": "c956d39922c5c4e3dbb2e0592a5e07d2b39a0a2707c33616474a9d107a6566d4",
+   "gitBlobSha1": "485174182ec3425fdc4e197c50afd6db6a5d8220",
+   "bytes": 9088,
+   "qa": "PASS",
+   "revisionOf": "Town/fence_open_long",
+   "operations": [
+    "color"
+   ],
+   "workflowRun": "52236951372"
+  },
+  {
+   "file": "fence_post_r2.glb",
+   "sha256": "57c03f6dda79799e715aed5dc2842f53b2cc70fb88df3b88eff249f77fe560a2",
+   "gitBlobSha1": "bddb9d2cf53fdec0c4336aec2a70eed41ea577fb",
+   "bytes": 4416,
+   "qa": "PASS",
+   "revisionOf": "Town/fence_post",
+   "operations": [
+    "color"
+   ],
+   "workflowRun": "52236951372"
+  },
+  {
+   "file": "fence_rails_r2.glb",
+   "sha256": "016509567a6f6c89119dbdfc7c6e23a130bead70adb3eb1c4f28ea6aa2f1dd32",
+   "gitBlobSha1": "aea661645f59c1d0a5238f4186e2f2bf8a6c78d8",
+   "bytes": 3516,
+   "qa": "PASS",
+   "revisionOf": "Town/fence_rails",
+   "operations": [
+    "color"
+   ],
+   "workflowRun": "52236951372"
+  },
+  {
+   "file": "fence_rails_long_r2.glb",
+   "sha256": "ed860fc3ddc4cafe0cf732288df774244ce581c8f17537d0b4972700b63b554a",
+   "gitBlobSha1": "fae3341ad20df74c952e8cf44c8de56a3beb9621",
+   "bytes": 3524,
+   "qa": "PASS",
+   "revisionOf": "Town/fence_rails_long",
+   "operations": [
+    "color"
+   ],
+   "workflowRun": "52236951372"
+  },
+  {
+   "file": "fence_straight_long_r2.glb",
+   "sha256": "880657b46d12512d4efeb6d2ff5136218f92dfff4dd1e657e70b54a56cfc5456",
+   "gitBlobSha1": "213cb52665a52d63e9a6d8e4a0682fd87f3e64b3",
+   "bytes": 11928,
+   "qa": "PASS",
+   "revisionOf": "Town/fence_straight_long",
+   "operations": [
+    "color"
+   ],
+   "workflowRun": "52236951372"
+  },
+  {
+   "file": "foliage_A_r2.glb",
+   "sha256": "9ee3296e6c7a8aa6d7611b101140b387f3a3518409eb7a6653e035baf8bf60fa",
+   "gitBlobSha1": "383122930eda8f95b0ad71dbe30a520481156f52",
+   "bytes": 13112,
+   "qa": "PASS",
+   "revisionOf": "Town/foliage_A",
+   "operations": [
+    "color"
+   ],
+   "workflowRun": "52236951372"
+  },
+  {
+   "file": "foliage_B_r2.glb",
+   "sha256": "31186d28126ee5845500de5dfb3a168552fed1db6fd85fc690ab054481f4abf5",
+   "gitBlobSha1": "47b5407b2aa5685f24db69d5ba517547bcf341a7",
+   "bytes": 18832,
+   "qa": "PASS",
+   "revisionOf": "Town/foliage_B",
+   "operations": [
+    "color"
+   ],
+   "workflowRun": "52236951372"
+  },
+  {
+   "file": "fountain-round_r2.glb",
+   "sha256": "bf5adb642dceda53f1041f22b299cdc061d0158d36433744b3ebc9768fc09657",
+   "gitBlobSha1": "07d12d288362274ee822184f4781f77687cc7240",
+   "bytes": 104996,
+   "qa": "PASS",
+   "revisionOf": "Town/fountain-round",
+   "operations": [
+    "color",
+    "normal:1"
+   ],
+   "workflowRun": "52236951372"
+  },
+  {
+   "file": "fountain-square_r2.glb",
+   "sha256": "c8ce34ccecdc48aabe54647d3e9842bfe69f0faed32cd9f91bbb5dd981640ef4",
+   "gitBlobSha1": "a8e1152b4debb7123c7de5708d9c4aadd75d436d",
+   "bytes": 47160,
+   "qa": "PASS",
+   "revisionOf": "Town/fountain-square",
+   "operations": [
+    "color",
+    "normal:1"
+   ],
+   "workflowRun": "52236951372"
+  }
+ ]
+}

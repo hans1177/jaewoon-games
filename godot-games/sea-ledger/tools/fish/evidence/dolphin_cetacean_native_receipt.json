@@ -1,0 +1,593 @@
+{
+  "schema": "sea-ledger-cetacean-native-evidence-v1",
+  "source_sha256": "2f79c866fd89e07583a57d1e1514125ea7fcb82cecad48473663a0c76e262bf6",
+  "engine": "4.3.stable.official.77dcf97d8",
+  "engine_sha256": "6e100966e49c69a2d4c163673f606eec1bafe54b4c6170eec5a6a2ee50756ddd",
+  "implementation_sha256": "aa3da29b7bb2598a29eab80d7bd83d83b4cb4225e920be57b231bae47191dab5",
+  "probe_sha256": "f5851634298c5feca1c7dbc1389a3eeec12da3484ab2dfff70be6aed9ff78d3e",
+  "rows": [
+    {
+      "lod": "pc",
+      "producer_receipt": {
+        "schema": "sea-ledger-cetacean-producer-v1",
+        "species": "dolphin",
+        "asset_key": "zoo_dolphin",
+        "source_sha256": "2f79c866fd89e07583a57d1e1514125ea7fcb82cecad48473663a0c76e262bf6",
+        "lod": "pc",
+        "panel_bounds": [
+          [
+            17,
+            7,
+            1240,
+            393
+          ],
+          [
+            34,
+            441,
+            1233,
+            821
+          ],
+          [
+            402,
+            855,
+            850,
+            1244
+          ]
+        ],
+        "measured_anchors": {
+          "visible_anchor_samples": 66,
+          "visible_anchor_max_px": 0,
+          "fin_occluded_body_edges": "author interpolation, not measured full silhouette"
+        },
+        "geometry": {
+          "body": {
+            "triangles": 7056,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "signed_volume": 0.011235187761485577,
+            "uv_seam_skin_mismatch": 0
+          },
+          "dorsal": {
+            "triangles": 672,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "signed_volume": 0.00006263223622227088,
+            "root_intersection_vertices": 40
+          },
+          "pectoral_l": {
+            "triangles": 672,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "signed_volume": 0.00007350309169851243,
+            "root_intersection_vertices": 23
+          },
+          "pectoral_r": {
+            "triangles": 672,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "signed_volume": 0.00007350309169851243,
+            "root_intersection_vertices": 23
+          },
+          "fluke_l": {
+            "triangles": 672,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "signed_volume": 0.00011551744682947174,
+            "root_intersection_vertices": 13
+          },
+          "fluke_r": {
+            "triangles": 672,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "signed_volume": 0.00011128928599646315,
+            "root_intersection_vertices": 8
+          }
+        },
+        "triangles": 10416,
+        "bone_count": 13,
+        "clips": [
+          "Idle",
+          "Idle_Look",
+          "Swim_Slow",
+          "Swim_Fast",
+          "Swim_Start",
+          "Swim_Stop",
+          "Turn_L",
+          "Turn_R",
+          "Feed",
+          "Alert",
+          "Flee_Start",
+          "Surface",
+          "Dive"
+        ],
+        "glb": "zoo_dolphin_original.glb",
+        "glb_sha256": "7bcd3117f6a10fb2e4157c7b483ec2b82885625284228b0f01cf5557767f28fb",
+        "textures": {
+          "body": "98a49a08284c27ecebc4f976c049a81cb55d5235539667c5dfbcb64574e394eb",
+          "fins": "3bb3fdd2db89bec56c71e330b98b0e4839e8f16fe79370620ac47a1200373e49"
+        },
+        "measured_repair": "initial pectoral footprint did not intersect body; bounded inner root inset 0.020 body lengths. Actual front render revealed edge-on fins; added side-observed chord pitch, dorsal outer plan retained.",
+        "anatomical_limit": "Side flukes angled; true horizontal fluke plan from dorsal. Full underside, hidden eye side, oral cavity and exact species not measured. Closed separate body/fin skins overlap roots; no single-solid print or interpenetration guarantee.",
+        "status": "REVIEW_HOLD",
+        "visual_approval": false,
+        "native_render_verified": false,
+        "production_activation": false
+      },
+      "native_motion": {
+        "bone_count": 13,
+        "clips": [
+          {
+            "clip": "Idle",
+            "loop_endpoint": 0,
+            "loop_rotation": 0.000690533954184502,
+            "max_position_step_120hz": 0.000225985641009174,
+            "max_rotation_step_rad": 0.00229024258442223,
+            "minimum_fin_rotation": 0.0654213055968285,
+            "pass": true,
+            "tail_horizontal_span": 0,
+            "tail_vertical_span": 0.0258913077414036
+          },
+          {
+            "clip": "Idle_Look",
+            "loop_endpoint": 2.08250061639603e-9,
+            "loop_rotation": 0.000690533954184502,
+            "max_position_step_120hz": 0.000352942530298606,
+            "max_rotation_step_rad": 0.00338291330263019,
+            "minimum_fin_rotation": 0.0690463930368423,
+            "pass": true,
+            "tail_horizontal_span": 0.00000470830127596855,
+            "tail_vertical_span": 0.0377484411001205
+          },
+          {
+            "clip": "Swim_Slow",
+            "loop_endpoint": 7.45058059692383e-9,
+            "loop_rotation": 0.000690533954184502,
+            "max_position_step_120hz": 0.00245546456426382,
+            "max_rotation_step_rad": 0.0232951752841473,
+            "minimum_fin_rotation": 0.103548057377338,
+            "pass": true,
+            "tail_horizontal_span": 0,
+            "tail_vertical_span": 0.14883466809988
+          },
+          {
+            "clip": "Swim_Fast",
+            "loop_endpoint": 0,
+            "loop_rotation": 0.000690533954184502,
+            "max_position_step_120hz": 0.0139068560674787,
+            "max_rotation_step_rad": 0.132091000676155,
+            "minimum_fin_rotation": 0.12594048678875,
+            "pass": true,
+            "tail_horizontal_span": 0,
+            "tail_vertical_span": 0.218919672071934
+          },
+          {
+            "clip": "Swim_Start",
+            "loop_endpoint": 0.0552006214857101,
+            "loop_rotation": 0.681908309459686,
+            "max_position_step_120hz": 0.00224625365808606,
+            "max_rotation_step_rad": 0.0229653008282185,
+            "minimum_fin_rotation": 0.0465038456022739,
+            "pass": true,
+            "tail_horizontal_span": 0,
+            "tail_vertical_span": 0.100933399051428
+          },
+          {
+            "clip": "Swim_Stop",
+            "loop_endpoint": 0.0552006140351295,
+            "loop_rotation": 0.681908309459686,
+            "max_position_step_120hz": 0.002550347475335,
+            "max_rotation_step_rad": 0.0232951752841473,
+            "minimum_fin_rotation": 0.0634007304906845,
+            "pass": true,
+            "tail_horizontal_span": 0,
+            "tail_vertical_span": 0.107945919036865
+          },
+          {
+            "clip": "Turn_L",
+            "loop_endpoint": 0,
+            "loop_rotation": 0,
+            "max_position_step_120hz": 0.00191814731806517,
+            "max_rotation_step_rad": 0.0173874199390411,
+            "minimum_fin_rotation": 0.0523364208638668,
+            "pass": true,
+            "tail_horizontal_span": 0.0249066650867462,
+            "tail_vertical_span": 0.0800941567867994
+          },
+          {
+            "clip": "Turn_R",
+            "loop_endpoint": 0,
+            "loop_rotation": 0,
+            "max_position_step_120hz": 0.00191814731806517,
+            "max_rotation_step_rad": 0.0173874199390411,
+            "minimum_fin_rotation": 0.0523364208638668,
+            "pass": true,
+            "tail_horizontal_span": 0.0249066650867462,
+            "tail_vertical_span": 0.0800941567867994
+          },
+          {
+            "clip": "Feed",
+            "loop_endpoint": 1.86264514923096e-9,
+            "loop_rotation": 0.000690533954184502,
+            "max_position_step_120hz": 0.00128382130060345,
+            "max_rotation_step_rad": 0.00854145921766758,
+            "minimum_fin_rotation": 0.0893825516104698,
+            "pass": true,
+            "tail_horizontal_span": 0,
+            "tail_vertical_span": 0.0979010686278343
+          },
+          {
+            "clip": "Alert",
+            "loop_endpoint": 0,
+            "loop_rotation": 0,
+            "max_position_step_120hz": 0.00473443046212196,
+            "max_rotation_step_rad": 0.0296538732945919,
+            "minimum_fin_rotation": 0.0680684074759483,
+            "pass": true,
+            "tail_horizontal_span": 0,
+            "tail_vertical_span": 0.0955766253173351
+          },
+          {
+            "clip": "Flee_Start",
+            "loop_endpoint": 0,
+            "loop_rotation": 0,
+            "max_position_step_120hz": 0.00910757575184107,
+            "max_rotation_step_rad": 0.0816898494958878,
+            "minimum_fin_rotation": 0.0720780417323112,
+            "pass": true,
+            "tail_horizontal_span": 0.00861865747720003,
+            "tail_vertical_span": 0.156743817031384
+          },
+          {
+            "clip": "Surface",
+            "loop_endpoint": 0,
+            "loop_rotation": 0,
+            "max_position_step_120hz": 0.001610396662727,
+            "max_rotation_step_rad": 0.0169429294764996,
+            "minimum_fin_rotation": 0.120964519679546,
+            "pass": true,
+            "tail_horizontal_span": 0,
+            "tail_vertical_span": 0.0714565487578511
+          },
+          {
+            "clip": "Dive",
+            "loop_endpoint": 0,
+            "loop_rotation": 0,
+            "max_position_step_120hz": 0.00388890877366066,
+            "max_rotation_step_rad": 0.0210475195199251,
+            "minimum_fin_rotation": 0.130422353744507,
+            "pass": true,
+            "tail_horizontal_span": 0,
+            "tail_vertical_span": 0.17286305129528
+          }
+        ],
+        "engine": "Godot4.3 native isolated playback",
+        "failures": 0,
+        "native_render_verified": false,
+        "production_activation": false,
+        "transitions": [
+          {
+            "pass": true,
+            "position_delta": 7.45058059692383e-9,
+            "rotation_delta": 0.000690533954184502,
+            "transition": [
+              "Swim_Start",
+              "Swim_Slow"
+            ]
+          },
+          {
+            "pass": true,
+            "position_delta": 7.45058059692383e-9,
+            "rotation_delta": 0.000690533954184502,
+            "transition": [
+              "Swim_Slow",
+              "Swim_Stop"
+            ]
+          }
+        ],
+        "triangles": 10416
+      },
+      "native_log_sha256": "90406853ae1052f63b8bf65bfc4455173855d588255bd4075eac77639157f46e",
+      "actual_glb_bytes": 1890456
+    },
+    {
+      "lod": "mobile",
+      "producer_receipt": {
+        "schema": "sea-ledger-cetacean-producer-v1",
+        "species": "dolphin",
+        "asset_key": "zoo_dolphin",
+        "source_sha256": "2f79c866fd89e07583a57d1e1514125ea7fcb82cecad48473663a0c76e262bf6",
+        "lod": "mobile",
+        "panel_bounds": [
+          [
+            17,
+            7,
+            1240,
+            393
+          ],
+          [
+            34,
+            441,
+            1233,
+            821
+          ],
+          [
+            402,
+            855,
+            850,
+            1244
+          ]
+        ],
+        "measured_anchors": {
+          "visible_anchor_samples": 66,
+          "visible_anchor_max_px": 0,
+          "fin_occluded_body_edges": "author interpolation, not measured full silhouette"
+        },
+        "geometry": {
+          "body": {
+            "triangles": 2736,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "signed_volume": 0.011098782531917095,
+            "uv_seam_skin_mismatch": 0
+          },
+          "dorsal": {
+            "triangles": 280,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "signed_volume": 0.000059476366004673764,
+            "root_intersection_vertices": 19
+          },
+          "pectoral_l": {
+            "triangles": 280,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "signed_volume": 0.00006961634062463418,
+            "root_intersection_vertices": 9
+          },
+          "pectoral_r": {
+            "triangles": 280,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "signed_volume": 0.00006961634062463418,
+            "root_intersection_vertices": 9
+          },
+          "fluke_l": {
+            "triangles": 280,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "signed_volume": 0.00010944165842374787,
+            "root_intersection_vertices": 3
+          },
+          "fluke_r": {
+            "triangles": 280,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "signed_volume": 0.00010540524817770347,
+            "root_intersection_vertices": 4
+          }
+        },
+        "triangles": 4136,
+        "bone_count": 13,
+        "clips": [
+          "Idle",
+          "Idle_Look",
+          "Swim_Slow",
+          "Swim_Fast",
+          "Swim_Start",
+          "Swim_Stop",
+          "Turn_L",
+          "Turn_R",
+          "Feed",
+          "Alert",
+          "Flee_Start",
+          "Surface",
+          "Dive"
+        ],
+        "glb": "zoo_dolphin_original.glb",
+        "glb_sha256": "aab4b1233ee51c7d086fe415e55643b879594daec5469725f8933e8cab716ef0",
+        "textures": {
+          "body": "98a49a08284c27ecebc4f976c049a81cb55d5235539667c5dfbcb64574e394eb",
+          "fins": "3bb3fdd2db89bec56c71e330b98b0e4839e8f16fe79370620ac47a1200373e49"
+        },
+        "measured_repair": "initial pectoral footprint did not intersect body; bounded inner root inset 0.020 body lengths. Actual front render revealed edge-on fins; added side-observed chord pitch, dorsal outer plan retained.",
+        "anatomical_limit": "Side flukes angled; true horizontal fluke plan from dorsal. Full underside, hidden eye side, oral cavity and exact species not measured. Closed separate body/fin skins overlap roots; no single-solid print or interpenetration guarantee.",
+        "status": "REVIEW_HOLD",
+        "visual_approval": false,
+        "native_render_verified": false,
+        "production_activation": false
+      },
+      "native_motion": {
+        "bone_count": 13,
+        "clips": [
+          {
+            "clip": "Idle",
+            "loop_endpoint": 0,
+            "loop_rotation": 0.000690533954184502,
+            "max_position_step_120hz": 0.000225985641009174,
+            "max_rotation_step_rad": 0.00229024258442223,
+            "minimum_fin_rotation": 0.0654213055968285,
+            "pass": true,
+            "tail_horizontal_span": 0,
+            "tail_vertical_span": 0.0258913077414036
+          },
+          {
+            "clip": "Idle_Look",
+            "loop_endpoint": 2.08250061639603e-9,
+            "loop_rotation": 0.000690533954184502,
+            "max_position_step_120hz": 0.000352942530298606,
+            "max_rotation_step_rad": 0.00338291330263019,
+            "minimum_fin_rotation": 0.0690463930368423,
+            "pass": true,
+            "tail_horizontal_span": 0.00000470830127596855,
+            "tail_vertical_span": 0.0377484411001205
+          },
+          {
+            "clip": "Swim_Slow",
+            "loop_endpoint": 7.45058059692383e-9,
+            "loop_rotation": 0.000690533954184502,
+            "max_position_step_120hz": 0.00245546456426382,
+            "max_rotation_step_rad": 0.0232951752841473,
+            "minimum_fin_rotation": 0.103548057377338,
+            "pass": true,
+            "tail_horizontal_span": 0,
+            "tail_vertical_span": 0.14883466809988
+          },
+          {
+            "clip": "Swim_Fast",
+            "loop_endpoint": 0,
+            "loop_rotation": 0.000690533954184502,
+            "max_position_step_120hz": 0.0139068560674787,
+            "max_rotation_step_rad": 0.132091000676155,
+            "minimum_fin_rotation": 0.12594048678875,
+            "pass": true,
+            "tail_horizontal_span": 0,
+            "tail_vertical_span": 0.218919672071934
+          },
+          {
+            "clip": "Swim_Start",
+            "loop_endpoint": 0.0552006214857101,
+            "loop_rotation": 0.681908309459686,
+            "max_position_step_120hz": 0.00224625365808606,
+            "max_rotation_step_rad": 0.0229653008282185,
+            "minimum_fin_rotation": 0.0465038456022739,
+            "pass": true,
+            "tail_horizontal_span": 0,
+            "tail_vertical_span": 0.100933399051428
+          },
+          {
+            "clip": "Swim_Stop",
+            "loop_endpoint": 0.0552006140351295,
+            "loop_rotation": 0.681908309459686,
+            "max_position_step_120hz": 0.002550347475335,
+            "max_rotation_step_rad": 0.0232951752841473,
+            "minimum_fin_rotation": 0.0634007304906845,
+            "pass": true,
+            "tail_horizontal_span": 0,
+            "tail_vertical_span": 0.107945919036865
+          },
+          {
+            "clip": "Turn_L",
+            "loop_endpoint": 0,
+            "loop_rotation": 0,
+            "max_position_step_120hz": 0.00191814731806517,
+            "max_rotation_step_rad": 0.0173874199390411,
+            "minimum_fin_rotation": 0.0523364208638668,
+            "pass": true,
+            "tail_horizontal_span": 0.0249066650867462,
+            "tail_vertical_span": 0.0800941567867994
+          },
+          {
+            "clip": "Turn_R",
+            "loop_endpoint": 0,
+            "loop_rotation": 0,
+            "max_position_step_120hz": 0.00191814731806517,
+            "max_rotation_step_rad": 0.0173874199390411,
+            "minimum_fin_rotation": 0.0523364208638668,
+            "pass": true,
+            "tail_horizontal_span": 0.0249066650867462,
+            "tail_vertical_span": 0.0800941567867994
+          },
+          {
+            "clip": "Feed",
+            "loop_endpoint": 1.86264514923096e-9,
+            "loop_rotation": 0.000690533954184502,
+            "max_position_step_120hz": 0.00128382130060345,
+            "max_rotation_step_rad": 0.00854145921766758,
+            "minimum_fin_rotation": 0.0893825516104698,
+            "pass": true,
+            "tail_horizontal_span": 0,
+            "tail_vertical_span": 0.0979010686278343
+          },
+          {
+            "clip": "Alert",
+            "loop_endpoint": 0,
+            "loop_rotation": 0,
+            "max_position_step_120hz": 0.00473443046212196,
+            "max_rotation_step_rad": 0.0296538732945919,
+            "minimum_fin_rotation": 0.0680684074759483,
+            "pass": true,
+            "tail_horizontal_span": 0,
+            "tail_vertical_span": 0.0955766253173351
+          },
+          {
+            "clip": "Flee_Start",
+            "loop_endpoint": 0,
+            "loop_rotation": 0,
+            "max_position_step_120hz": 0.00910757575184107,
+            "max_rotation_step_rad": 0.0816898494958878,
+            "minimum_fin_rotation": 0.0720780417323112,
+            "pass": true,
+            "tail_horizontal_span": 0.00861865747720003,
+            "tail_vertical_span": 0.156743817031384
+          },
+          {
+            "clip": "Surface",
+            "loop_endpoint": 0,
+            "loop_rotation": 0,
+            "max_position_step_120hz": 0.001610396662727,
+            "max_rotation_step_rad": 0.0169429294764996,
+            "minimum_fin_rotation": 0.120964519679546,
+            "pass": true,
+            "tail_horizontal_span": 0,
+            "tail_vertical_span": 0.0714565487578511
+          },
+          {
+            "clip": "Dive",
+            "loop_endpoint": 0,
+            "loop_rotation": 0,
+            "max_position_step_120hz": 0.00388890877366066,
+            "max_rotation_step_rad": 0.0210475195199251,
+            "minimum_fin_rotation": 0.130422353744507,
+            "pass": true,
+            "tail_horizontal_span": 0,
+            "tail_vertical_span": 0.17286305129528
+          }
+        ],
+        "engine": "Godot4.3 native isolated playback",
+        "failures": 0,
+        "native_render_verified": false,
+        "production_activation": false,
+        "transitions": [
+          {
+            "pass": true,
+            "position_delta": 7.45058059692383e-9,
+            "rotation_delta": 0.000690533954184502,
+            "transition": [
+              "Swim_Start",
+              "Swim_Slow"
+            ]
+          },
+          {
+            "pass": true,
+            "position_delta": 7.45058059692383e-9,
+            "rotation_delta": 0.000690533954184502,
+            "transition": [
+              "Swim_Slow",
+              "Swim_Stop"
+            ]
+          }
+        ],
+        "triangles": 4136
+      },
+      "native_log_sha256": "3873a486c4bf5a1e906f0c908d43623e601db1bc4523888920775de0f10894ea",
+      "actual_glb_bytes": 1686884
+    }
+  ],
+  "actual_blender_review_sha256": "f0fbd0832864e5cf0e29e2d6a759dc40be94d487d34ed4afb3e3efc144ce5e06",
+  "actual_blender_review": "three rendered views: side/dorsal/front of final PC GLB; not game screenshot",
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}

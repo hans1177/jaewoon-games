@@ -1,0 +1,75 @@
+{
+  "schema": "sea-ledger-bird-supplement-source-v1",
+  "platform": "godot",
+  "species": "pelican",
+  "reference": "tools/birds/evidence/source_archive/pelican_replacement_dorsal.png",
+  "reference_sha256": "69ca65e8b0141817e7658ceb4929eee1c0dc3bf58246234b0cd689b8a7ecbe8e",
+  "reference_git_blob": "59c4abc9ce87396d5ba5010f4c23eb08664347c2",
+  "bytes": 1721768,
+  "image": {
+    "format": "PNG",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen one original replacement dorsal; direct result observed and retained unedited; no independent provider signature, version, seed or generation ID returned.",
+    "parent_original": {
+      "path": "tools/birds/references/pelican_reference.png",
+      "sha256": "8c2a542c2655c22726850655f7fff04343240575966748287d0b2f31adf5dc4f",
+      "git_blob": "bea3227c57e29ca4b5d77062a05af808996696a5"
+    },
+    "provider_receipt_authenticated": false,
+    "owner_signed_original_claim": false,
+    "rights_independently_verified": false
+  },
+  "layout": {
+    "kind": "avian_spread_dorsal_single",
+    "orientation": "head up, tail down, symmetric extended wings",
+    "neutral_background_rgb": [
+      198,
+      197,
+      197
+    ],
+    "foreground_threshold": 12,
+    "component_bounds": [
+      [
+        17,
+        23,
+        1520,
+        988
+      ]
+    ],
+    "margins_LTRB": [
+      17,
+      23,
+      16,
+      36
+    ],
+    "threshold8_bbox": [
+      16,
+      22,
+      1521,
+      988
+    ],
+    "threshold18_bbox": [
+      17,
+      23,
+      1520,
+      988
+    ],
+    "foreground_pixels_at_threshold12": 434234,
+    "raw_unchanged": true,
+    "note": "Requested ≥70px framing not achieved; native 15px minimum at threshold8,16px threshold12, stable full one-component extent at8–18; no visible edge clipping. Source-only observation; hidden anatomy and exact new geometry still unverified."
+  },
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}

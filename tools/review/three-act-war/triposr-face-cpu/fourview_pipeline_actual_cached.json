@@ -1,0 +1,32 @@
+{
+  "identity": {
+    "mode": "cached_fourview",
+    "opposite_sha": "37d3eff986a6b8f531e7193e6a55f484e0380ddaabc624c809c1e1291c43ea68",
+    "raw_sha": "43860d098fc5b9215eeae39b7c2b6149f269e1ede89023a4fa52efd04fed8f38",
+    "fourview_expected_sha": "e5a19c644b0c051aa622ce3db5f3ab43381eee66aabf64c82af57c6fbf3ff05e",
+    "renderer": false,
+    "pipeline_sha": "1045d5b254a2eacf5fddb935107969e13ead90e75ec59dc45f44efbbb7cb433c",
+    "stage_source_sha": {
+      "auto_fourview_ear.py": "34b5308de5b3adda1bd9a3315b2a6d7935af179f9196bc80612bcf482e92596e",
+      "multiview_bake.py": "befd2c4b39b0f293253d0d5600cefc556e4803211539d8a021ab74ea83c1f401",
+      "patch_ear_texture.py": "f97d95de93088c0edcbafdee2eb9f96c5731e6b9683f3f5d0958079e4aa60e07",
+      "raster.cpp": "7f8d2250f38d99e92abd265acb1343f93bc34903a339671dafa4265bae4b796e",
+      "render_compare.py": "5a43db71ecc6b8aeb0bd4fa87df9e4edef6d13445903131017353e2dbc5dc365",
+      "fourview-receipt.json": "3644a040b7678a2bcca1237b2a3105c5e5102e98d4d1d5b43c452e98bbde31fb"
+    }
+  },
+  "status": "REVIEW_CANDIDATE_READY",
+  "completed_stages": [
+    "exact_fourview_cache",
+    "fourview_atlas",
+    "local_ear_correction"
+  ],
+  "error": null,
+  "artifacts": {
+    "bake/candidate.glb": "9462a00e33353ef14f6e84bbcff0566fc0644fa5cda204f01399b075eb744342",
+    "bake/receipt.json": "62ec5175be7a37b54245823be76292b3c2cfa90bbb70979377561b3d54b20fd1",
+    "bake/atlas.png": "5a23d625c97485a153579766e7733ef58ddc6ed724f280afbd7c2e87839623c1"
+  },
+  "visual_approval": false,
+  "game_registration": false
+}

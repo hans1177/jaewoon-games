@@ -1,0 +1,606 @@
+{
+  "source": "human_m.glb",
+  "source_sha256": "072e0568d275b5a418134dad2644c7778e2803e86d2daa590b1bc1f1e6f33661",
+  "reference_source": "Exact current Godot fabric PBR base tiles, original human UV geometry (no Roblox)",
+  "pieces": [
+    {
+      "piece": "jerkin",
+      "material": "leather",
+      "variant": "",
+      "triangles": 1636,
+      "vertices": 1051,
+      "uv_min": [
+        0.13519999384880066,
+        -6.8856000900268555
+      ],
+      "uv_max": [
+        7.860799789428711,
+        0.7864000201225281
+      ],
+      "shader_transform": [
+        -0.057940006256103516,
+        -7.077400207519531,
+        0.1232759952545166,
+        0.1241372600197792
+      ],
+      "occupancy": 0.3492774963378906,
+      "overlap_conflict_pixels": 0,
+      "occupied_pixels": 91561,
+      "physical_boundary_edges": 142,
+      "files": [
+        {
+          "file": "bake_jerkin_m_dif.jpg",
+          "bytes": 108738,
+          "sha256": "eb41931ca34219bb6780d72fd31904b03088fc6810d76b382b8ea9a56eac8ceb"
+        },
+        {
+          "file": "bake_jerkin_m_nor.jpg",
+          "bytes": 159419,
+          "sha256": "49a62dfab0c0038dfd3ff5aebfed117e06c2c675a2440556aff954f1adbe10c8"
+        },
+        {
+          "file": "bake_jerkin_m_rou.jpg",
+          "bytes": 50400,
+          "sha256": "42dff90798a230bf2a8d13d0662d7cc386171c58f26fec6e37309a16efa501d1"
+        }
+      ]
+    },
+    {
+      "piece": "jerkin_skirt",
+      "material": "leather",
+      "variant": "",
+      "triangles": 2354,
+      "vertices": 1296,
+      "uv_min": [
+        0.0,
+        -0.8083886504173279
+      ],
+      "uv_max": [
+        6.636723041534424,
+        1.0
+      ],
+      "shader_transform": [
+        -0.16591808199882507,
+        -0.8535983562469482,
+        0.14350169897079468,
+        0.5266461968421936
+      ],
+      "occupancy": 0.9022102355957031,
+      "overlap_conflict_pixels": 0,
+      "occupied_pixels": 236509,
+      "physical_boundary_edges": 236,
+      "files": [
+        {
+          "file": "bake_jerkin_skirt_m_dif.jpg",
+          "bytes": 152190,
+          "sha256": "3f7bbb362f137ddd4aa6224758dd6cc10e85bb94228a3bce4e888fe5b901a3dc"
+        },
+        {
+          "file": "bake_jerkin_skirt_m_nor.jpg",
+          "bytes": 218383,
+          "sha256": "5892d2ae783c9c38892dc27900bac92df10605a78b2b898f038a42c2ddf46c43"
+        },
+        {
+          "file": "bake_jerkin_skirt_m_rou.jpg",
+          "bytes": 71039,
+          "sha256": "387361781377e25fef3d5014a67a41d1119fc3017bb58e47fc41ed300fdab951"
+        }
+      ]
+    },
+    {
+      "piece": "coat",
+      "material": "velvet",
+      "variant": "",
+      "triangles": 1304,
+      "vertices": 876,
+      "uv_min": [
+        0.1128000020980835,
+        -6.8856000900268555
+      ],
+      "uv_max": [
+        7.860799789428711,
+        0.7864000201225281
+      ],
+      "shader_transform": [
+        -0.08089999854564667,
+        -7.077400207519531,
+        0.12291960418224335,
+        0.1241372600197792
+      ],
+      "occupancy": 0.285797119140625,
+      "overlap_conflict_pixels": 0,
+      "occupied_pixels": 74920,
+      "physical_boundary_edges": 148,
+      "files": [
+        {
+          "file": "bake_coat_m_dif.jpg",
+          "bytes": 53824,
+          "sha256": "4a6b23f5c568754f0532d2c1c2f1f9819898f9fa1b0da3f6f7137a21df1aafdf"
+        },
+        {
+          "file": "bake_coat_m_nor.jpg",
+          "bytes": 52684,
+          "sha256": "247acc7b559f275d7f5b69e4eaee5a1b3da464fe112144f193e37e8fb2fb8ba1"
+        },
+        {
+          "file": "bake_coat_m_rou.jpg",
+          "bytes": 70567,
+          "sha256": "11a5173cb88bf0ea0a5233f049e5929a5bcc9270b5c1aaf77622751595d5759e"
+        }
+      ]
+    },
+    {
+      "piece": "coat_skirt",
+      "material": "velvet",
+      "variant": "",
+      "triangles": 3210,
+      "vertices": 1728,
+      "uv_min": [
+        0.0,
+        -1.980863094329834
+      ],
+      "uv_max": [
+        7.575363636016846,
+        1.0
+      ],
+      "shader_transform": [
+        -0.1893840879201889,
+        -2.055384635925293,
+        0.1257208287715912,
+        0.3194983899593353
+      ],
+      "occupancy": 0.8904075622558594,
+      "overlap_conflict_pixels": 0,
+      "occupied_pixels": 233415,
+      "physical_boundary_edges": 244,
+      "files": [
+        {
+          "file": "bake_coat_skirt_m_dif.jpg",
+          "bytes": 90419,
+          "sha256": "24c4b98b3960a07bff6e2413f6cc86c6242d45766cfae94b34b845dc8d22fc2a"
+        },
+        {
+          "file": "bake_coat_skirt_m_nor.jpg",
+          "bytes": 85236,
+          "sha256": "e88ce2a7e8c26bc93df275eb031ba29087e41714db24f57573e5591c532abcf8"
+        },
+        {
+          "file": "bake_coat_skirt_m_rou.jpg",
+          "bytes": 121505,
+          "sha256": "e2833ce825c887681fe1e1fc85e515ece7c4ebb1627fcf1c603ea4487fd161cc"
+        }
+      ]
+    },
+    {
+      "piece": "doublet",
+      "material": "satin",
+      "variant": "",
+      "triangles": 3012,
+      "vertices": 1894,
+      "uv_min": [
+        0.00419999985024333,
+        0.007400000002235174
+      ],
+      "uv_max": [
+        0.9825999736785889,
+        0.9927999973297119
+      ],
+      "shader_transform": [
+        -0.020260000601410866,
+        -0.01723499968647957,
+        0.9734066128730774,
+        0.9664917588233948
+      ],
+      "occupancy": 0.35097503662109375,
+      "overlap_conflict_pixels": 0,
+      "occupied_pixels": 92006,
+      "physical_boundary_edges": 196,
+      "files": [
+        {
+          "file": "bake_doublet_m_dif.jpg",
+          "bytes": 128995,
+          "sha256": "93fa65cd8231f2b9298f84eaa9c3110fc35075f4a59932b250974b159dadbc80"
+        },
+        {
+          "file": "bake_doublet_m_nor.jpg",
+          "bytes": 164867,
+          "sha256": "a0e60a81d68c3f2027fae215b7091e7db77bdba261573780818e52980e5a1a08"
+        },
+        {
+          "file": "bake_doublet_m_rou.jpg",
+          "bytes": 62692,
+          "sha256": "5f0c599d0efab4f1260db806547bbcf6017b2473007447b15e8fc1ac938cc830"
+        }
+      ]
+    },
+    {
+      "piece": "doublet_in",
+      "material": "satin",
+      "variant": "",
+      "triangles": 1152,
+      "vertices": 728,
+      "uv_min": [
+        0.04960000142455101,
+        0.5356000065803528
+      ],
+      "uv_max": [
+        0.9496999979019165,
+        0.9732999801635742
+      ],
+      "shader_transform": [
+        0.02709750086069107,
+        0.5246574878692627,
+        1.0580835342407227,
+        2.1758763790130615
+      ],
+      "occupancy": 0.6065826416015625,
+      "overlap_conflict_pixels": 0,
+      "occupied_pixels": 159012,
+      "physical_boundary_edges": 110,
+      "files": [
+        {
+          "file": "bake_doublet_in_m_dif.jpg",
+          "bytes": 145112,
+          "sha256": "46133973ab398181d35d570e04d82b4eaf49c529b0f16e0d8df8b6abfeccfa0a"
+        },
+        {
+          "file": "bake_doublet_in_m_nor.jpg",
+          "bytes": 192841,
+          "sha256": "c98f907f2f426e7dff4a19483c7c967641f1de064c60717b7dd938a9e2e189b3"
+        },
+        {
+          "file": "bake_doublet_in_m_rou.jpg",
+          "bytes": 60819,
+          "sha256": "26eb70d003bfe0b6cb1c3de599c0c00fabd7c8a377150644f14a85a7b42bb3cc"
+        }
+      ]
+    },
+    {
+      "piece": "caftan",
+      "material": "brocade",
+      "variant": "",
+      "triangles": 1608,
+      "vertices": 1039,
+      "uv_min": [
+        0.1128000020980835,
+        -6.8856000900268555
+      ],
+      "uv_max": [
+        7.860799789428711,
+        0.7864000201225281
+      ],
+      "shader_transform": [
+        -0.08089999854564667,
+        -7.077400207519531,
+        0.12291960418224335,
+        0.1241372600197792
+      ],
+      "occupancy": 0.35338592529296875,
+      "overlap_conflict_pixels": 0,
+      "occupied_pixels": 92638,
+      "physical_boundary_edges": 136,
+      "files": [
+        {
+          "file": "bake_caftan_m_dif.jpg",
+          "bytes": 116413,
+          "sha256": "685b4b2c13fe3098d2be1e3dff639fb37c137683d6247e2c4c67d79cad360a2e"
+        },
+        {
+          "file": "bake_caftan_m_nor.jpg",
+          "bytes": 117446,
+          "sha256": "3f54a58f32a9fee66156827fa03a2f6fa6df88e597941dfea752bdb64e9a483a"
+        },
+        {
+          "file": "bake_caftan_m_rou.jpg",
+          "bytes": 292144,
+          "sha256": "dec23c30ad1f944129da594d65edcb9139f1dc6bb56b9ef7a865f99dab4fd4e3"
+        }
+      ]
+    },
+    {
+      "piece": "caftan_skirt",
+      "material": "brocade",
+      "variant": "",
+      "triangles": 3638,
+      "vertices": 1944,
+      "uv_min": [
+        0.0,
+        -2.456982135772705
+      ],
+      "uv_max": [
+        7.686985492706299,
+        1.0
+      ],
+      "shader_transform": [
+        -0.19217464327812195,
+        -2.5434067249298096,
+        0.12389524281024933,
+        0.27549490332603455
+      ],
+      "occupancy": 0.8990478515625,
+      "overlap_conflict_pixels": 0,
+      "occupied_pixels": 235680,
+      "physical_boundary_edges": 248,
+      "files": [
+        {
+          "file": "bake_caftan_skirt_m_dif.jpg",
+          "bytes": 167703,
+          "sha256": "0213c0749997c2b13b75f98fb27bd19f0acb3a2a3d615900481fef453ffdfb12"
+        },
+        {
+          "file": "bake_caftan_skirt_m_nor.jpg",
+          "bytes": 175550,
+          "sha256": "7906fc2ad310c4dde75119cfb08f7f9f76916b8106b59bf4c6cf6195742df0b4"
+        },
+        {
+          "file": "bake_caftan_skirt_m_rou.jpg",
+          "bytes": 424436,
+          "sha256": "1b109f853ef81fd9cc405063cae0fb782851d8c9289055ee181e72c463e5bb0b"
+        }
+      ]
+    },
+    {
+      "piece": "doublet",
+      "material": "linen",
+      "variant": "",
+      "triangles": 3012,
+      "vertices": 1894,
+      "uv_min": [
+        0.00419999985024333,
+        0.007400000002235174
+      ],
+      "uv_max": [
+        0.9825999736785889,
+        0.9927999973297119
+      ],
+      "shader_transform": [
+        -0.020260000601410866,
+        -0.01723499968647957,
+        0.9734066128730774,
+        0.9664917588233948
+      ],
+      "occupancy": 0.35097503662109375,
+      "overlap_conflict_pixels": 0,
+      "occupied_pixels": 92006,
+      "physical_boundary_edges": 196,
+      "files": [
+        {
+          "file": "bake_doublet_m_linen_dif.jpg",
+          "bytes": 83511,
+          "sha256": "03f9920b723f3dedc1a8e708efeb1f75add35fe480b787a5f29d463382194dee"
+        },
+        {
+          "file": "bake_doublet_m_linen_nor.jpg",
+          "bytes": 48329,
+          "sha256": "f9e0b298f7e841f9508dcc8417e6ffd2707e153a14db6d2b84972e69787a3908"
+        },
+        {
+          "file": "bake_doublet_m_linen_rou.jpg",
+          "bytes": 37547,
+          "sha256": "37651910e9edc775dd949834c3745a0aebbd4e58c309d138bf420db3a5123e12"
+        }
+      ]
+    },
+    {
+      "piece": "doublet_in",
+      "material": "linen",
+      "variant": "",
+      "triangles": 1152,
+      "vertices": 728,
+      "uv_min": [
+        0.04960000142455101,
+        0.5356000065803528
+      ],
+      "uv_max": [
+        0.9496999979019165,
+        0.9732999801635742
+      ],
+      "shader_transform": [
+        0.02709750086069107,
+        0.5246574878692627,
+        1.0580835342407227,
+        2.1758763790130615
+      ],
+      "occupancy": 0.6065826416015625,
+      "overlap_conflict_pixels": 0,
+      "occupied_pixels": 159012,
+      "physical_boundary_edges": 110,
+      "files": [
+        {
+          "file": "bake_doublet_in_m_linen_dif.jpg",
+          "bytes": 94887,
+          "sha256": "365c12628884850f8a7dc183f0a6000e8bffab11fb310a99a986f45de152b40d"
+        },
+        {
+          "file": "bake_doublet_in_m_linen_nor.jpg",
+          "bytes": 47975,
+          "sha256": "5b7ba4e2b09fc784398efa4928291fae0e47f4e9d9e11ab1abe2c1696699aee8"
+        },
+        {
+          "file": "bake_doublet_in_m_linen_rou.jpg",
+          "bytes": 25937,
+          "sha256": "ddd4e046a68cd3c855e0855f151906dd828a0954c74c3b145b24374f9a4cdb34"
+        }
+      ]
+    },
+    {
+      "piece": "caftan",
+      "material": "brocade",
+      "variant": "plain",
+      "triangles": 1608,
+      "vertices": 1039,
+      "uv_min": [
+        0.1128000020980835,
+        -6.8856000900268555
+      ],
+      "uv_max": [
+        7.860799789428711,
+        0.7864000201225281
+      ],
+      "shader_transform": [
+        -0.08089999854564667,
+        -7.077400207519531,
+        0.12291960418224335,
+        0.1241372600197792
+      ],
+      "occupancy": 0.35338592529296875,
+      "overlap_conflict_pixels": 0,
+      "occupied_pixels": 92638,
+      "physical_boundary_edges": 136,
+      "files": [
+        {
+          "file": "bake_caftan_m_plain_dif.jpg",
+          "bytes": 40894,
+          "sha256": "d5f2f8986d55084bc7bef078694286e31bdf6cbe23950f2531b3946468b0bcd4"
+        },
+        {
+          "file": "bake_caftan_m_plain_nor.jpg",
+          "bytes": 75679,
+          "sha256": "0b696eaa1ced20e026585372e0f4474c9084bbcfacbbbbea1e720e4f8425f2fb"
+        },
+        {
+          "file": "bake_caftan_m_plain_rou.jpg",
+          "bytes": 91656,
+          "sha256": "2a61dc74648d9fe7feca4cfb195bf60cb865b0b51852ba2cca9f3061bed8d3fe"
+        }
+      ]
+    },
+    {
+      "piece": "caftan_skirt",
+      "material": "brocade",
+      "variant": "plain",
+      "triangles": 3638,
+      "vertices": 1944,
+      "uv_min": [
+        0.0,
+        -2.456982135772705
+      ],
+      "uv_max": [
+        7.686985492706299,
+        1.0
+      ],
+      "shader_transform": [
+        -0.19217464327812195,
+        -2.5434067249298096,
+        0.12389524281024933,
+        0.27549490332603455
+      ],
+      "occupancy": 0.8990478515625,
+      "overlap_conflict_pixels": 0,
+      "occupied_pixels": 235680,
+      "physical_boundary_edges": 248,
+      "files": [
+        {
+          "file": "bake_caftan_skirt_m_plain_dif.jpg",
+          "bytes": 55311,
+          "sha256": "b4d163073accea0c0956d57aa0483c57f371e0d9f45b89fb7b6333eddaff723a"
+        },
+        {
+          "file": "bake_caftan_skirt_m_plain_nor.jpg",
+          "bytes": 111481,
+          "sha256": "f2a57e85b6e2ac283f966a78b7c0d95ac40ccdba6a20dbfbd1cc40815f8b46dd"
+        },
+        {
+          "file": "bake_caftan_skirt_m_plain_rou.jpg",
+          "bytes": 130238,
+          "sha256": "fb9e30cdf0bee9e42b4bd7a9e3d27841a14cae2482329a08d540ba9358005633"
+        }
+      ]
+    }
+  ],
+  "source_commit": "c3cc4934 (ninth source, human asset unchanged from a7624d678ca486324a0a143e753f12b35f597ddb)",
+  "source_git_blob": "8c4c5315a13498b591b8ce2ca5f348bae2566304",
+  "source_art": {
+    "satin": {
+      "AI_generated_original_sha256": "6e1142b055efd1f8057331b429e3d3c7fddf836b3265ca178f0fa5d80eaa0826",
+      "derivative_sha256": "f7381c774abd378b64e04abc1aa1104917076522ad7fca0355c4b00721615f81"
+    },
+    "leather": {
+      "AI_generated_original_sha256": "13969251509c3660b07bd6cfe440a97c2c1dc750c4bb95558a1946ec980af96c",
+      "derivative_sha256": "3c82fef2e82a632576e3240607ab1697a455bf1be4e1d58d9157d13546789188"
+    },
+    "velvet": "Original Godot fab_velvet files from tools/people/tex.py.",
+    "brocade": {
+      "AI_generated_original_git_blob": "5deb3091a5f6ef2eedde32dedd1d3d42c29e926e",
+      "AI_generated_original_sha256": "07bb6224dc22db9eab97fa5198f05b5414003d403556124d49e09723d7da3745",
+      "derivative_sha256": "2f54a0c39d8da71e8c277f74901349970bc6d50791e2e4ede310330e6f7cdfad"
+    },
+    "linen": {
+      "AI_generated_original_git_blob": "033443a5f2feb73584de31b112c81711a50bcb74",
+      "AI_generated_original_sha256": "8106ffcc7d96f7d0996a2e945580f8858e06b1ce40ccf698eeb0059e465046f6",
+      "derivative_sha256": "b5a44de5b9a93c87128f29a1377649ceccdb59ba879d968f191e84d2d4d1058b"
+    }
+  },
+  "state": "DRAFT_REVIEW_ONLY_NO_MAIN_MERGE",
+  "runtime": "Exact existing male Godot geometry; same skin weights, rig, animations, UV coordinates, cut, dye and placement. 12 material variants over 8 distinct mesh parts, 36 maps. Ottoman only original motif and source-separated thread hue; neutral original Godot brocade UV bake for other nations; linen upper on actual existing garment. Dynamic sleeve-specific fold masks packed in roughness G/B and existing R, no additional sampler; actual elbow pose sampled near/visible only 8/5.6 Hz.",
+  "native_pose": {
+    "engine": "Godot4.3.stable.official.77dcf97d8",
+    "checks": 289,
+    "fail": 0,
+    "clips": [
+      "idle",
+      "walk",
+      "run",
+      "cook",
+      "hammer"
+    ],
+    "min": [
+      1e-06,
+      0
+    ],
+    "max": [
+      0.947028,
+      0.946869
+    ],
+    "max_left_right_difference": 0.72186875343323,
+    "far_and_hidden_no_update": true
+  },
+  "limitations": "Existing Ottoman/Swahili original caftan armhole geometry overlaps underlying sleeves in close-up and more on boss morph; material only preserves it; separate geometry fit HOLD. No Android device FPS/full-game combat verification. Other female and additional unbaked garment pieces, ogre body cloth PBR remain.",
+  "source_art_note": "Original generated references, historical inspiration only, not artifact reproductions. AI disclosure retained. Original source hue neutralized except exact original Ottoman thread mask; no Roblox content used.",
+  "native_worn": {
+    "Portugal_close_mobile_each": {
+      "checks": 26,
+      "failed": 0
+    },
+    "Spain_close_mobile_each": {
+      "checks": 34,
+      "failed": 0
+    },
+    "Ottoman_close_mobile_each": {
+      "checks": 38,
+      "failed": 0
+    },
+    "Swahili_close_mobile_each": {
+      "checks": 38,
+      "failed": 0
+    },
+    "source_matched_Ottoman_ordinary_boss_close": {
+      "checks": 38,
+      "failed": 0
+    },
+    "same_pose_satin_fold_on_off": {
+      "bent_sleeve_pixels_over_2RGB": 391,
+      "max_channel_diff": 13,
+      "face_control_pixels_changed": 0
+    },
+    "native_fixture_only": true
+  },
+  "repeatability": "36/36 byte-identical",
+  "visual_evidence": {
+    "portugal_ninth_close.png": "6489dca99b91552b566d4c67db884ba7ade8bd0f67971270afd06eec1c2cd885",
+    "spain_ninth_close.png": "8b00864a7f1baf71c8d186a3a51c287e3bb331bd7587b28cbbdf0a680c4e6d59",
+    "ottoman_ninth_close.png": "80b25ff3a223220d83f0b303cbcba587db6f399524bc0ade11d8e0eb9e4fb0a6",
+    "swahili_ninth_close.png": "2fd1a2531cb342051d63c38d013e4920e4674caa16b4987130854d171272316b",
+    "ottoman_ninth_close_boss.png": "1bc2b1267debe31c5f3decb47cbbfc211f683f544620d7e141be47e8254f8ef1",
+    "portugal_fold_close.png": "980989c11fb18f1d90af431ffaddff5f6664f37361f85dd46eb74323659a7a67",
+    "spain_fold_close.png": "75b424b61dadfcc92f91bc340ba50636e8aedae9e09a1ae3e8ce3fb7fbe6f558",
+    "ottoman_fold_close.png": "613e01fefdc51dc64d5544be1199d1a52e6310fa165e0dc6dd8a04357f0ee5c5",
+    "swahili_fold_close.png": "54016ab2191310a16e360d6c24d9209dbf7e886e1d17ca4fbba2f5e34a765e84",
+    "ottoman_fold_close_boss.png": "fbfdd327210830bd2880ae8af96e919230ca0ac33e5712ea62d17de2ff3a49a8",
+    "portugal_fold_mobile.png": "e41b3ee2da8fe639ed3ba516cc76d26dc0f2c6913660748dbb5d93ab48140b6d",
+    "spain_fold_mobile.png": "ba3dcf67e220e545ff975e6d9df069d06956bb072d4d7105207e9d978d8ea9fe",
+    "ottoman_fold_mobile.png": "48d046280c567e3dc0db356a1dedd7305ea29cf3a2462fb6cfb54ed4f11cdd24",
+    "swahili_fold_mobile.png": "8d003252b89e7e26aeb79edcc9472f04b2f38d0a7bd178647a7a36c02d6d78ce",
+    "spain_foldzero_close.png": "f98cf9aa14cf6a2c161d68f1648ec8ea4df54974e6418a0b04e714e6b09625bd"
+  }
+}

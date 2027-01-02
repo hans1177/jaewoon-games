@@ -1,0 +1,82 @@
+{
+  "schema": "sea-ledger-quadruped-family-review-observation-v1",
+  "species": "leopard",
+  "source_sha256": "7a2baa73f9a885820288c07440cfdbbaca18d1dfe34fe587d7f503b5b32ab819",
+  "source_git_blob": "366179f7135ef384d28ddbaaf2ec37e1bc26fa0f",
+  "source_pr": 22940,
+  "source_v1_rejected_sha256": "d134ecd6f5821a76bf3ea80b125c3b6b867ba8f218dae56b1ed2eb255fc5167d",
+  "source_v1_rejected_reason": "front paws joined, tail falsely counted; existing maker refused view",
+  "existing_producer_entry_exit": 0,
+  "existing_producer_side_iou": 0.953,
+  "existing_producer_head_iou": 0.895,
+  "legacy_glb_sha256": "f4eddedb842df93969d1ca035a2c7133fc41f335700a547fddc84f0693e42014",
+  "unrepaired_candidate_sha256": "464306450ac1be8013c00f1d243e65165fea1414f02a01f339761268e6a4db27",
+  "repaired_candidate_sha256": "2e8cdf0dc3eadd2e2283bfb1ac2f81886beaba318167e6a4b0f983d0a654c686",
+  "exact_source_derived_embedded_jpeg_sha256": "8f20de8b5913cee01f9ca693f0e28f11b27a2ee835d3870a4d255933541bf86b",
+  "lod": "mobile",
+  "single_all_device_lod": true,
+  "repair": {
+    "body_boundary_before": 15,
+    "body_boundary_after": 0,
+    "body_nonmanifold_before": 1,
+    "body_nonmanifold_after": 0,
+    "opposite_duplicate_faces_removed": 2,
+    "micro_triangles_filled": 5,
+    "max_filled_span_m": 0.00029473749513862145,
+    "minimum_normal_agreement": 0.978985960288436,
+    "positions_normals_uv_skin_rig_animation_nonbody_indices_byte_identical": true
+  },
+  "native_actual_glb": {
+    "triangles": 12038,
+    "joints": 39,
+    "body_boundary": 0,
+    "whole_model_boundary": 336,
+    "whole_model_nonmanifold": 0,
+    "degenerate": 0,
+    "bad_normals": 0,
+    "physical_printability_verified": false
+  },
+  "native43_status": "HOLD_TARGET43_UNAVAILABLE",
+  "visual_approval": false,
+  "production_activation": false,
+  "status": "REVIEW_HOLD",
+  "separate_native4_8_motion": {
+    "bones": 39,
+    "engine": "4.8-stable (official)",
+    "failures": 0,
+    "rows": [
+      {
+        "clip": "idle",
+        "driven_bones": 2,
+        "max_step_m": 0.00164759845938534,
+        "moving_bones": 2,
+        "pass": true,
+        "seam_distance_m": 4.6309660271667e-17
+      },
+      {
+        "clip": "walk",
+        "driven_bones": 4,
+        "max_step_m": 0.0211078636348248,
+        "moving_bones": 4,
+        "pass": true,
+        "seam_distance_m": 6.00685012841495e-8
+      },
+      {
+        "clip": "run",
+        "driven_bones": 4,
+        "max_step_m": 0.0748359486460686,
+        "moving_bones": 4,
+        "pass": true,
+        "seam_distance_m": 6.74678801715345e-8
+      },
+      {
+        "clip": "die",
+        "driven_bones": 2,
+        "max_step_m": 0.0107330633327365,
+        "moving_bones": 2,
+        "pass": true,
+        "seam_distance_m": 0.70056676864624
+      }
+    ]
+  }
+}

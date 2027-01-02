@@ -1,0 +1,95 @@
+{
+  "status": "PASS_REVIEW_ONLY",
+  "source_capture_sha": "95718833114f4ef1b4406fd2d13694b00929ae6737429a5d2b90431b0425a0a3",
+  "state_routes": {
+    "idle": "idle_shield",
+    "defense": "block_shield"
+  },
+  "source_other_channels_exact": true,
+  "audits": [
+    {
+      "clip": "idle_shield",
+      "source_raw_bad_keys": 193,
+      "source_raw_peak_pairs": 46,
+      "keys": 313,
+      "midpoints": 312,
+      "new_bad_keys": 0,
+      "new_bad_midpoints": 0,
+      "new_peak_pairs": 0,
+      "wrap_pairs": 0,
+      "mode": "blend",
+      "spine_gain": 0.8,
+      "arm_gain": 0.8,
+      "max_step_deg": 0.2683407902126115,
+      "screen": [
+        {
+          "mode": "raw",
+          "sp": 1.0,
+          "arm": 1.0,
+          "sample_peak": 46,
+          "sample_bad": 50
+        },
+        {
+          "mode": "blend",
+          "sp": 0.8,
+          "arm": 0.8,
+          "sample_peak": 0,
+          "sample_bad": 0
+        }
+      ]
+    },
+    {
+      "clip": "block_shield",
+      "source_raw_bad_keys": 20,
+      "source_raw_peak_pairs": 394,
+      "keys": 50,
+      "midpoints": 49,
+      "new_bad_keys": 0,
+      "new_bad_midpoints": 0,
+      "new_peak_pairs": 0,
+      "wrap_pairs": 0,
+      "mode": "blend",
+      "spine_gain": 0.2,
+      "arm_gain": 0.2,
+      "max_step_deg": 2.17896588180041,
+      "screen": [
+        {
+          "mode": "raw",
+          "sp": 1.0,
+          "arm": 1.0,
+          "sample_peak": 394,
+          "sample_bad": 6
+        },
+        {
+          "mode": "blend",
+          "sp": 0.8,
+          "arm": 0.8,
+          "sample_peak": 219,
+          "sample_bad": 6
+        },
+        {
+          "mode": "blend",
+          "sp": 0.6,
+          "arm": 0.6,
+          "sample_peak": 182,
+          "sample_bad": 6
+        },
+        {
+          "mode": "blend",
+          "sp": 0.4,
+          "arm": 0.4,
+          "sample_peak": 145,
+          "sample_bad": 5
+        },
+        {
+          "mode": "blend",
+          "sp": 0.2,
+          "arm": 0.2,
+          "sample_peak": 0,
+          "sample_bad": 0
+        }
+      ]
+    }
+  ],
+  "game_activation": false
+}

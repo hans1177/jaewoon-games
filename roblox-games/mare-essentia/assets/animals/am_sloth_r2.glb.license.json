@@ -1,0 +1,82 @@
+{
+  "targetAssetKey": "Animals/am_sloth",
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "Mare Essentia project (ChatGPT-assisted original production)",
+  "source": "am_sloth.glb",
+  "ownerDirective": "2026-12-14",
+  "date": "2026-12-15",
+  "tool": "Python anatomical loft, hand-authored joint positions and animation curves, procedural full-color PBR atlas, glTF export",
+  "derived": true,
+  "projectOriginal": true,
+  "externalInputs": [],
+  "originalFiles": [
+    {
+      "file": "pac_tasmanian_devil.glb",
+      "sha256": "359790703300083763c7eb0cbb041d7262d3c88ee529c264449d115ac563735b"
+    }
+  ],
+  "modification": "tools/animals/bake_vertex_colors.py: baked baseColorTexture/material color into COLOR_0 (Roblox import dropped textures → white/gray). Bones, skin, animations, UVs unchanged.",
+  "sourceSha256": "80b2eff9f145f51ff2f8ce6825d487deb0781e38ea462d0b911d936a73ef7a3d",
+  "sha256": "0fd4be01bfdca63f8cc27ffb35a08c56a5d0f6ea527f15125a331b4398bd26c1",
+  "sourceGitBlobSha1": "12c53420f7428dafa2ee66fbb5844e8b0c1dc278",
+  "bytes": 3251180,
+  "triangles": 2816,
+  "rigBones": 31,
+  "animations": [
+    "Idle",
+    "Idle_Look",
+    "Walk",
+    "Run",
+    "Climb",
+    "Hang",
+    "Graze",
+    "Eat",
+    "Alert",
+    "Flee_Start",
+    "Threat",
+    "Attack",
+    "Hit",
+    "Death"
+  ],
+  "textureDimensions": [
+    1024,
+    1024
+  ],
+  "registrationStatus": "APPROVED_SOURCE_VISUAL_FIT",
+  "registrationApproved": true,
+  "visualQualityApproved": true,
+  "nativeRuntimeVerified": false,
+  "archiveApproved": true,
+  "intakeMode": "OWNER_AUTHORIZED_PUBLIC_REVIEW",
+  "notes": "Draft; not visually reviewed. Joint surface joins, face shape, claw grip, hang/foot placement, marker events, death ground contact and Studio motion remain unverified. No gameplay approval.",
+  "priorIntakeMode": "PRIVATE_ARCHIVE_ONLY",
+  "publicReviewOwnerDirective": "2026-12-20",
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true,
+  "reviewedSha256": "80b2eff9f145f51ff2f8ce6825d487deb0781e38ea462d0b911d936a73ef7a3d",
+  "historicalFitVerified": true,
+  "sourceVisualContentReview": {
+    "reviewScope": "SOURCE_REGISTRATION_ONLY",
+    "method": "VIBE_AGENT_VISUAL_REVIEW",
+    "reviewer": "vibe",
+    "provider": "local:qwen3-vl:2b-instruct",
+    "targetAssetKey": "Animals/am_sloth",
+    "sourceSha256": "80b2eff9f145f51ff2f8ce6825d487deb0781e38ea462d0b911d936a73ef7a3d",
+    "sourceProofSha256": "3c2328e820272737412b7a6afd2b19709f7e8060feb18f286f46f11791c84128",
+    "sourceRevision": "819948c7c912751be74fcc3a2c248d0dbeff5f31",
+    "subjectMatch": true,
+    "contentSafe": true,
+    "silhouetteClear": true,
+    "visualQuality": true,
+    "historicalFit": true,
+    "uncertain": false,
+    "frameSha256": [
+      "6f1d71372848eb743b012eebf733ed6b0b6397506f847903d1e3156bebc775d8",
+      "b1baeaef1982049046e2700dd28b7996a796245690cacdf873edb1db321c6837",
+      "f80f7077fc4bf50121c5ad3b539518ee5aa3dfe29fb3f1a1ea1175a6153bda01"
+    ],
+    "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+    "registrationApproved": true,
+    "nativeRuntimeVerified": false
+  }
+}

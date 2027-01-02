@@ -1,0 +1,16 @@
+; 삼막전쟁 — 1차 전투 로직 프로젝트
+config_version=5
+[application]
+config/name="삼막전쟁"
+config/icon="res://assets/menu/icon.svg"
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.3", "Mobile")
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/handheld/orientation=0
+window/stretch/mode="canvas_items"
+[rendering]
+renderer/rendering_method="mobile"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true

@@ -1,0 +1,68 @@
+{
+  "schema": "sea-ledger-ship-reference-intake-v1",
+  "platform": "godot",
+  "canonical_ship_id": "xebec",
+  "reference": "xebec_reference.png",
+  "reference_sha256": "a7b48165ebaa338ddf813365742ba87ad6a893ed799fb2a415e77732caf4aff3",
+  "reference_git_blob": "031cfb7cb9d4499771984f6def5a4448b6c7ba88",
+  "bytes": 2689878,
+  "image": {
+    "format": "PNG",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen, independent decorative game art; no external image, Roblox asset or existing model used as image source.",
+    "historical_text_reference": "https://www.rmg.co.uk/collections/objects/rmgc-object-112508",
+    "period_inspiration": "later Mediterranean xebec-inspired civilian exterior, seventeenth–eighteenth-century creative representative",
+    "exact_archival_ship": false
+  },
+  "current_game_identity": {
+    "roster": "data/ports.json Ships",
+    "current_route_owner": "scripts/ship_feel.gd STAND_IN",
+    "existing_legacy_model": {
+      "path": "assets/ships/xebec.glb",
+      "git_blob": "0cd4b18e774652ee082ab4a352b8fbddb1771306",
+      "used_as_image_source": false
+    },
+    "current_surrogate_model": {
+      "path": "assets/ships/pattamar.glb",
+      "git_blob": "78519d0080a7591d00681f27d33306d6f591906e",
+      "used_as_image_source": false
+    },
+    "keep_existing": true
+  },
+  "layout": {
+    "kind": "decorative_broadside_quarter_elevated_views",
+    "panels": [
+      {
+        "view": "broadside",
+        "region": "upper left"
+      },
+      {
+        "view": "quarter",
+        "region": "upper right"
+      },
+      {
+        "view": "elevated_oblique",
+        "region": "bottom"
+      }
+    ],
+    "status": "VISUAL_INSPECTION_ONLY_NOT_TECHNICAL_PLAN",
+    "notes": "Upper mast tip has very narrow margin; independent shape and panel registration review pending."
+  },
+  "era_review": "LATER_THAN_1517_SOURCE_ONLY_HOLD",
+  "visual_observation": "Sweeping bow, triangular canvas and weathered timber, three views.",
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false,
+  "chronology_activation": false
+}

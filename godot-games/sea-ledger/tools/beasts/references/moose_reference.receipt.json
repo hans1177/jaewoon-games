@@ -1,0 +1,73 @@
+{
+  "schema": "sea-ledger-beast-reference-intake-v1",
+  "platform": "godot",
+  "species": "moose",
+  "reference": "moose_reference.png",
+  "reference_sha256": "df6369fe14d93a362552f1c71050a505195f96e06712164b85e044bfefa3e20c",
+  "reference_git_blob": "449570055c6c510db51ccdbbc8b02978d426d04b",
+  "bytes": 1946536,
+  "image": {
+    "format": "PNG",
+    "width": 2048,
+    "height": 2048,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original_composite",
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen + deterministic source layout",
+    "taxon": "Alces alces",
+    "existing_game_species": "hunting moose; am_moose and zoo_elk knowledge aliases (palmed moose antlers)",
+    "independent_of_legacy_roblox": true
+  },
+  "layout": {
+    "kind": "quadruped_side_front_rear",
+    "status": "VISUAL_SOURCE_ONLY_HOLD"
+  },
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false,
+  "target_asset_keys": [
+    "am_moose",
+    "zoo_elk"
+  ],
+  "parents": [
+    {
+      "path": "tools/beasts/ref/moose_side.png",
+      "git_blob": "11edf68b59a5fed323f01f6929ab474c2fdb33d9",
+      "sha256": "a2e2ef54c71efc4bf13cbea1a8fbe74655a2372cdc2fa626987d28d14696eab8",
+      "bytes": 641070,
+      "image": {
+        "format": "PNG",
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGB",
+        "alpha": false
+      },
+      "receipt_path": "tools/beasts/ref/moose_side.receipt.json",
+      "receipt_git_blob": "c62ce253fb2c591ac7f1c976a92277ff2d2f5cfe",
+      "transformation": "crop [40,90,984,930], mirror horizontally, PIL LANCZOS thumbnail fit 1968x944, center pad upper 2048x1024 using own corner RGB."
+    },
+    {
+      "path": "tools/beasts/ref/moose_front_rear.png",
+      "git_blob": "beaf24042e78c5a7e64824216964dd4e99607898",
+      "sha256": "ae5b17f91ccf1d77c03cf1c30f44c9e7999ef8f740467fbd9aea7037bb1987ab",
+      "bytes": 1772094,
+      "image": {
+        "format": "PNG",
+        "width": 1536,
+        "height": 1024,
+        "mode": "RGB",
+        "alpha": false
+      },
+      "receipt_path": "tools/beasts/ref/moose_front_rear.receipt.json",
+      "receipt_git_blob": "a75c1e11d9f259d4a59e316905396169302b4fca",
+      "transformation": "left front crop [140,10,740,990], right rear crop [805,10,1395,990]; each PIL LANCZOS thumbnail fit 944x944, center pad respective lower 1024x1024 using corner RGB. No contours or body parts fabricated."
+    }
+  ]
+}

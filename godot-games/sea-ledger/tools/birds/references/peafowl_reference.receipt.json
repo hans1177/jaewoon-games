@@ -1,0 +1,72 @@
+{
+  "schema": "sea-ledger-bird-reference-intake-v1",
+  "platform": "godot",
+  "species": "peafowl",
+  "reference": "peafowl_reference.png",
+  "reference_sha256": "2c04e56412c6b2f346979da5a39308011929bcea9c5b3f70ae45b1c87f33ea1a",
+  "reference_git_blob": "c079cfc37e107712457f12061e8458d295ff5424",
+  "bytes": 2111309,
+  "image": {
+    "format": "PNG",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "built-in OpenAI ImageGen",
+    "evidence": "Actual generated original observed and supplied for owner-requested missing bird reference, source image bytes unmodified. No claimed model version, remote seed or generation ID.",
+    "anatomy_text_reference": "https://nationalzoo.si.edu/animals/common-peafowl",
+    "taxon": "Pavo cristatus adult male",
+    "existing_game_species": "peafowl (Calicut common hunting slot), Animals/zoo_peacock conceptual identity; Godot only. Existing knowledge-card image is separate and was not reused."
+  },
+  "layout": {
+    "kind": "avian_side_front_dorsal",
+    "status": "SOURCE_NATIVE_LAYOUT_MEASURED_NOT_ACCEPTED_BY_BAKER",
+    "coordinates": "source-native pixels; bbox xyxy right/bottom exclusive, diagnostic foreground components, not approved crop windows",
+    "foreground_method": "Median opaque border RGB [254,254,254]; max channel difference >35; binary closing 3×3; connected components >1.5% of image pixels.",
+    "panels": [
+      {
+        "view": "side_left_facing",
+        "bbox": [
+          46,
+          23,
+          1172,
+          619
+        ],
+        "foreground_pixels": 179911
+      },
+      {
+        "view": "front",
+        "bbox": [
+          1252,
+          21,
+          1462,
+          630
+        ],
+        "foreground_pixels": 68514
+      },
+      {
+        "view": "dorsal_overhead_closed_train",
+        "bbox": [
+          32,
+          702,
+          1508,
+          953
+        ],
+        "foreground_pixels": 265120
+      }
+    ],
+    "limit": "Three components separate and fully visible. Side and dorsal pixel lengths differ; native baker must normalize scales and validate morphology. Peafowl-specific long closed train/crest/wing/leg adapter not present; do not use duck adapter or infer geometry or rig approval. Source-only HOLD."
+  },
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "visual_observation": "Complete left-facing lateral, direct front, overhead dorsal closed train. Realistic blue neck, distinct crest, patterned green-bronze eyespots, folded wings, gray-brown feet. No source semantic/native geometry approval inferred.",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}

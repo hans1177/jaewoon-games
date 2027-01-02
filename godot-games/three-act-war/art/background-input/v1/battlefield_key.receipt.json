@@ -1,0 +1,26 @@
+{
+  "schema": "triwar.background_source_receipt.v1",
+  "file": "battlefield_key.png",
+  "status": "SOURCE_KEY_ART_REVIEW_PENDING",
+  "dimensions": [
+    1536,
+    1024
+  ],
+  "mode": "RGB",
+  "bytes": 2937795,
+  "sha256": "c6be042002b2776ba5e4a0aae4741a023f375e6b304ec26ac887d7bbdff0d724",
+  "git_blob": "1e9715098333b72109ce310660b59957653333db",
+  "source": "OpenAI built-in image generation, original AI-generated concept; model/version authenticated receipt unavailable",
+  "reference": "approved art/design-reference/v2 auto-battle visual; mood/layout only",
+  "claude_spec": "https://github.com/hans1177/jaewoon-games/issues/20742#issuecomment-8299036916",
+  "prompt_summary": "Empty 34×20 combat arena concept, 43×27 perimeter, elevated ~37-degree perspective, human castle left and undead ruins right, muted stone floor, subtle heraldry, warm/cool depth and mist, no UI/characters, source-only.",
+  "validation": {
+    "image_size": true,
+    "center_clear": true,
+    "visual_concept_only": true,
+    "exact_world_scale_verified": false,
+    "actual_camera_projection_verified": false,
+    "game_activation": false
+  },
+  "notes": "Owner review before derivative floor/prop/lighting production. Existing assets/arena unchanged. Not actual 3D render or maker pass."
+}

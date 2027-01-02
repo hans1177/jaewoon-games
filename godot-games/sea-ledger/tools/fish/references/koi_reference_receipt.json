@@ -1,0 +1,91 @@
+{
+  "schema": "sea-ledger-original-source-art-v1",
+  "target_asset_key": "zoo_koi",
+  "species": "koi",
+  "platform": "godot",
+  "source_origin": "generated_original_composite",
+  "authoring": "Exact existing #22355 left-facing side retained, only two missing views generated via built-in ImageGen conditioned on exact prior side. Deterministic unscaled assembly from both originals.",
+  "source_sha256": "8932ca2bb3d77b60bad8b5d34797e4ffb6a3da16c740dbeffc7226a124cabfad",
+  "source_git_blob": "53793377547a946b1ff4ef1ac0c25d7869eba79f",
+  "source_bytes": 3078944,
+  "width": 2000,
+  "height": 2024,
+  "mode": "RGB",
+  "layout": "side, dorsal, front",
+  "taxon": "Cyprinus carpio wild-type bronze common carp; historical source without modern ornamental koi colors",
+  "parent_source": {
+    "path": "tools/fish/ref/koi.png",
+    "commit": "fb92978d2ff72852c049cfabdb93f48445f03dea",
+    "source_pr": 22355,
+    "sha256": "6ee5f826a656e351739a9b794aa5d2d603ac3f55b6ecb371b7f99b0bc57bb555",
+    "git_blob": "47671088a898605612ac319ac20baffe3aba560a",
+    "bytes": 1430931
+  },
+  "supplement_source": {
+    "path": "tools/fish/references/koi_front_dorsal_reference.png",
+    "sha256": "882830dc80cf7ef5351b8288e674dee14a90b7d2740ebcd187649c564e25fea7",
+    "git_blob": "c7fd4048d6c9f572fbd3e8c72449efcdf86cd176",
+    "bytes": 1896066
+  },
+  "assembly": {
+    "canvas": [
+      2000,
+      2024
+    ],
+    "background": [
+      200,
+      200,
+      200
+    ],
+    "side_paste": [
+      0,
+      0
+    ],
+    "supplement_paste": [
+      232,
+      1000
+    ],
+    "interpolation": "none; raw retained unchanged"
+  },
+  "anatomy_text_references": [
+    "https://www.fishbase.se/summary/1450"
+  ],
+  "diagnostic_foreground": [
+    {
+      "bbox": [
+        127,
+        123,
+        1873,
+        876
+      ],
+      "pixels": 673388
+    },
+    {
+      "bbox": [
+        305,
+        1024,
+        1711,
+        1540
+      ],
+      "pixels": 309487
+    },
+    {
+      "bbox": [
+        701,
+        1523,
+        1297,
+        1951
+      ],
+      "pixels": 107259
+    }
+  ],
+  "notes": "Full source view complement, original source side not duplicated. Different view scale; source-conditioned inferential views require semantic and native review. Exact barbel visibility and fin projection not certified.",
+  "project_original": true,
+  "source_review": "HOLD source supplement only; independent semantic/geometry/native review required",
+  "visual_approval": false,
+  "source_semantics_verified": false,
+  "production_activation": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false
+}

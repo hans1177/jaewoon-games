@@ -1,0 +1,48 @@
+{
+  "identity": {
+    "profile_sha": "3a7ccfa45397cdc6a0a15bdaba03a34d14241a625b0922f46262cc8ab12c3bc8",
+    "source_sha": "92b1b9d8d768269bf1f5ca1abe4abd64afcc21c41dfdff54ed468737e22eb4cd",
+    "geometry_entry_sha": "c61b30003c2494852bd642864e4e6b9f073d394d5d4479007064437118fad55a",
+    "front_entry_sha": "ec4d6bb4153b7794564f2e94a50df40fc95a2b71903bb19d7cac04bd2eb6e3e1",
+    "bake_entry_sha": "a0cbc5b88817c6b27d059ccef2953d9cb12ec4c74669b9b5f915d1adb70747dc",
+    "bake_sibling_sha": {
+      "auto_bake.py": "a0cbc5b88817c6b27d059ccef2953d9cb12ec4c74669b9b5f915d1adb70747dc",
+      "blender_exact_uv.py": "42d31acd81b57646a05fd8b5c4d8428fe4139c7bb444ea697c5b7010527e5238",
+      "multiview_bake.py": "8da5d3a9bf6c094b56d4696fe76e2244e43f005255525726a7120f37ad8850d1",
+      "prepare_uv.py": "20e971075f3076c30af430341b28ff1936efc91b39802e697fb6178c4f71941b",
+      "raster.cpp": "9946cb94d19d0cee64e4d4805a92a841b41dcfeaa03bc754ad180b3523f91d38",
+      "render_compare.py": "3218389959f33c2bfd458ac05bbc3822443962cdccd46e84f054609bacf39edf",
+      "repair_tiny_uv.py": "f3169fbde0c1d5473733483b46c4413c373161dd8e9c6abdf0c7b2061be49561",
+      "repair_uv_overlap.py": "af687d44c6d6d3bae67b76721ae6930034d44abeea0fdae22141632038656599"
+    },
+    "pipeline_entry_sha": "3bb35aa2194055f459455e0594475d8c0188570f781c28d65df26d0452ac68cf"
+  },
+  "status": "REVIEW_CANDIDATE_READY",
+  "completed_stages": [
+    "geometry",
+    "geometry_format",
+    "semantic_front_landmarks",
+    "multiview_bake"
+  ],
+  "artifacts": {
+    "geometry/candidate.glb": "43860d098fc5b9215eeae39b7c2b6149f269e1ede89023a4fa52efd04fed8f38",
+    "geometry/receipt.json": "bc0dfb71f29df3d429f124f74ea8c803eb6d0a5d8afe6beacfcbd3f857b66de1",
+    "geometry/face_triposr_256.ply": "5956e2bdc5abc3ee5e6a1f62b0140bf35501f9715b89e257ed0dd2b8c21a629c",
+    "front_final/receipt.json": "d156c6a3e62c024fc6f961fd185087e16de8c890bfc7ff4faac84aa1b24f10e2",
+    "front_final/front_preview.glb": "4317ea0f372a87587f00d65088899525eef05a1e4ab6c3c9b806ad0805fcead9",
+    "bake/candidate.glb": "1a2db1b604f3ab06e4c48c04a30236d004177ffdca9266561224c85668e98169",
+    "bake/receipt.json": "3b26a1281817def2c1fd7a5307fbb653283c2be0ed8944ec880a8f17c5e4f72c",
+    "bake/atlas.png": "95b4d8c3aa7cb72620f9ecf72b8e41a5975c620c3a893e06fa9a9176949c0f0d",
+    "bake/baseline_00.png": "c3580430ebbd64a4c59977caaa6492f986bf4a104d2d501696fee004d66cbb62",
+    "bake/baseline_01.png": "7ddafa969ee481efd1e9a5b05d2972635bd647361a97b4f6dc13e873ef860a47",
+    "bake/baseline_02.png": "7309d384d193482374783618231fc20a9a3f09d5479a22e3fba96111bd5e60f9",
+    "bake/baseline_03.png": "1612b338b4ae3824fd51b727a597da865a9c980f99f1b4d7137b7a6acfb7bb5a",
+    "bake/candidate_00.png": "a1a2a9269b97da98bdfb1d55edf35b60583ce4059ed807747e344ffcbc0d7f95",
+    "bake/candidate_01.png": "a13dbb80f819ce2a5576facfe48d81261573576738b97cf8ddfbd6799aeaaac5",
+    "bake/candidate_02.png": "1e1f4a45c17b023bc8debce0181e7701aaf0f24c41ef4732928f601385a6970b",
+    "bake/candidate_03.png": "f25a66c18923bb89af6f86ba76e4171983f26473a4834b69b208b4f05ded02ac"
+  },
+  "visual_approval": false,
+  "game_activation": false,
+  "error": null
+}

@@ -1,0 +1,73 @@
+{
+  "schema": "sea-ledger-tern-seabird-local-observation-v1",
+  "source_commit": "e8f61ab5f3287ab99c025c47dea3c2e91296fbc2",
+  "source_sha256": "11044bbd8e850536d67e7c8f33868d7d100e6f0d3c96cb986e40a89da07619ba",
+  "source_git_blob": "e2c5c4bb9850d03567e683f617596b2025f1d3eb",
+  "receipt_git_blob": "6b0fa236679f9287071e06aff0ba9622f96e9475",
+  "profile_sha256": "aed7085fdbd443c9e5a7c7285cc66e85d1cc79293b5588608e7b9f13ac9a40b8",
+  "stage_manifest_sha256": "746a4a186255822078631e6ed071ecb2c06a5a26626b4a824b601f9345c6c2b0",
+  "initial_model_side_iou": {
+    "pc": 0.6158477,
+    "mobile": 0.6129714
+  },
+  "final_stage_repeat_exact": true,
+  "pc": {
+    "sha256": "6afe907bd59eadc28015f950c1fbf21b2043e97719d01cbeb25ca7174cff9793",
+    "triangles": 15432,
+    "joints": 39,
+    "clips": 10,
+    "side_iou": 0.8188616671974347,
+    "front_iou": 0.9412927498033881,
+    "source_plate_uv_iou": [
+      0.9508827300522734,
+      0.9647829647829648,
+      0.880932022231723,
+      0.9025254762959681
+    ],
+    "rest_plate_vertices_inside_body": [
+      466,
+      408,
+      32,
+      36
+    ],
+    "native_log_sha256": "fd42675eae8abcaefb1554db796bf75f607c77cbba28fb67889c3ed6d3084a22",
+    "native_motion_pass": 10,
+    "native_max_step_m": 0.0301588382571936
+  },
+  "mobile": {
+    "sha256": "231512fdb1d2d29d62a67c9acad29552132891c1f4de412ddf2922f6df4f10df",
+    "triangles": 4912,
+    "joints": 39,
+    "clips": 10,
+    "side_iou": 0.8034565827568678,
+    "front_iou": 0.9294434010585624,
+    "source_plate_uv_iou": [
+      0.9252297203833614,
+      0.927021214194936,
+      0.8428251121076233,
+      0.849444958371878
+    ],
+    "rest_plate_vertices_inside_body": [
+      112,
+      99,
+      10,
+      12
+    ],
+    "native_log_sha256": "ab57ded297f7a8b685b049863d4adbf74cd862f7113416b074b997e3f40f8ddb",
+    "native_motion_pass": 10,
+    "native_max_step_m": 0.030158843845129
+  },
+  "both_welded_topology_faults": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "engine": "4.8.stable.official.6b1d9928d",
+  "target_43": "HOLD_TARGET43_UNAVAILABLE",
+  "status": "REVIEW_HOLD",
+  "visual_approval": false,
+  "native_render_verified": false,
+  "production_activation": false,
+  "limitations": "Source-complete side/front and dorsal, distinct three visible forward webbed toe rays and paired fork branches; hidden shoulder/depth/underside/toes inferred. First family fold side mismatch .616/.613, measured pitch and chord correction .819/.803 still imperfect. Exact plate UV projection IoU is not a flight raster; rest body ray containment shows attachment, not no intersections or physical fit. Native4.8 actual bone metrics not target4.3 or user visual approval. No actual placement."
+}

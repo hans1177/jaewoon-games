@@ -1,0 +1,45 @@
+{
+  "schema": "triwar.undead-specialist-source.v1",
+  "role": "morden",
+  "source_only": true,
+  "provenance": "Generated concept with project-owned card and body image as visual references; authenticated generator model receipt unavailable.",
+  "scope": "Original body, head, existing gear and runtime unchanged. Parser screen is not 3D/rig/game approval. Existing bone sword, soul lantern, knight horse/tack, undead cape retained. Bow string, quiver contents and magic are candidate visual art; geometry/VFX approval pending.",
+  "files": [
+    {
+      "path": "morden-v1/staff.png",
+      "name": "staff.png",
+      "bytes": 1090685,
+      "sha256": "4cd07e844ef46209ef3984aecb3dd65216617a8cf270a755836769cdfc02ae92",
+      "git_blob": "b3cd9dbdaa8f4636261ed17fd8240d1891b04aa9",
+      "role": "morden",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "source_body_git": "9e6fbeb41ccf19063312657646a471bcd8c58162",
+      "source_card_git": "77e8d25c0bbfb88bdbd5442da3a435ac7c7c1036",
+      "expected_views": 2,
+      "actual_views": 2,
+      "boxes": [
+        [
+          419,
+          22,
+          682,
+          1002
+        ],
+        [
+          911,
+          22,
+          1043,
+          1001
+        ]
+      ],
+      "areas": [
+        75796,
+        55782
+      ],
+      "parser": "dbc00e382fa8cb85322322aa8eaf76419f315436",
+      "status": "SOURCE_SPLIT_SCREEN_PASS"
+    }
+  ]
+}

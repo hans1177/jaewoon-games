@@ -1,0 +1,47 @@
+{
+  "schema": "sea-ledger-knowledge-background-replacement-v1",
+  "card_id": "zoo_mahi",
+  "field": "Zoology",
+  "canonical_name": "만새기",
+  "expected_previous_git_blob": "53da1493c6b8983050beaca520a8342311b807d8",
+  "expected_previous_commit": "b214be81a15c9ee88b91a2d54c599d40618c8fed",
+  "previous_path": "godot-games/sea-ledger/assets/cards/zoo_mahi.webp",
+  "replacement_reason": "VISUALLY_CONFIRMED_BACKGROUNDLESS_CUTOUT",
+  "previous_observation": "Existing isolated green-blue and gold dolphinfish; transparent/black cutout around fish and small water effects, no complete habitat.",
+  "source": {
+    "origin": "built_in_imagegen_generated_original",
+    "authenticated_provider_receipt": false,
+    "authenticated_model_version": null,
+    "archive_commit": "a3fa560ee09b4dc79c3f5bc150d78f2b36860c6f",
+    "archive_path": "godot-games/sea-ledger/tools/cardart/source_archive/zoo_mahi_background_original.png",
+    "git_blob": "a4208ee4b62b92d602eda1485f0a61c09e383c76",
+    "sha256": "e6ee5473eea7f769862f7fddb0747d49df1656fbe43532980e1309463c22ed83",
+    "bytes": 2726071,
+    "size": [
+      1064,
+      1478
+    ],
+    "mode": "RGB",
+    "format": "PNG",
+    "visual_observation": "Recognizable adult blue-green and gold mahi with high continuous dorsal fin, forked tail and blue spotting; complete underwater ocean scene with sunbeams, distant fish, reef and sargassum. Creative natural-history illustration, not technical 3D source or precise habitat proof."
+  },
+  "derived": {
+    "path": "godot-games/sea-ledger/assets/cards/zoo_mahi.webp",
+    "git_blob": "fcf79237a85c7685f4d42bd7616033cbc9c6df6b",
+    "sha256": "7ec45359901f21e6ec8d17b08233aa8ba239b90c38e60dc2df766d3665098b3c",
+    "bytes": 68272,
+    "size": [
+      358,
+      512
+    ],
+    "mode": "RGB",
+    "format": "WEBP",
+    "transform": "Pillow ImageOps.fit LANCZOS center, WebP quality90 method6",
+    "decode_verified": true,
+    "opaque": true
+  },
+  "three_d_source_changed": false,
+  "production_activation_verified": false,
+  "device_visual_verified": false,
+  "automatic_claim_changed": false
+}

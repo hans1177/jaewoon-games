@@ -1,0 +1,204 @@
+{
+  "schema": "sea-ledger-knowledge-card-originals-v1",
+  "platform": "godot",
+  "canonical_route": "scripts/explore.gd::art (assets/cards/<id>.webp)",
+  "canonical_catalog": "data/explore.json, data/knowledge.json; quests.json rewardCardId where appropriate",
+  "source_origin": "generated_original",
+  "generator": "Built-in OpenAI ImageGen; original naturalistic game illustration, no external image or Roblox source.",
+  "source_archive_commit": "b84e9429f15aeaf2117e6f0f263ca85094ce8b59",
+  "source_archive_runtime_import": false,
+  "source_format": "PNG RGB exact original; dimensions per record",
+  "runtime_format": "358x512 RGB opaque WebP, center crop without aspect distortion, quality 85",
+  "runtime_placements_unchanged": true,
+  "card_data_unchanged": true,
+  "quest_conditions_unchanged": true,
+  "chronology_availability_changed": false,
+  "geometry_produced": false,
+  "native_render_verified": false,
+  "production_activation": false,
+  "visual_approval": false,
+  "records": [
+    {
+      "id": "zoo_surinam_insects",
+      "field": "Zoology",
+      "canonical_sites": [],
+      "canonical_research": {
+        "disc": "zoology",
+        "id": "zoo_surinam_insects",
+        "needs": [
+          "zoo_metamorphosis"
+        ]
+      },
+      "canonical_quest": "cq_merian",
+      "subject": "Representative collective rainforest insect observation; not asserting developmental stages belong to one species.",
+      "source_path": "tools/cardart/references/zoo_surinam_insects_reference.png",
+      "source_sha256": "cb8e535391e5b438c78525a2709a1e27c23e871a06b581175e990c3c7ceb2bf7",
+      "source_git_blob": "bbf551d9d06ee98305f24421253dd605efd3689b",
+      "source_bytes": 2984853,
+      "source_size": [
+        1086,
+        1448
+      ],
+      "output_path": "assets/cards/zoo_surinam_insects.webp",
+      "output_sha256": "adda0fc6ab38ef3b76a35fae18e2ed05bee558c00ddecf3129f7c762c05b2e88",
+      "output_git_blob": "5ee1b0820d92939c594d83e9907a386f31ff27db",
+      "output_bytes": 57996,
+      "art_review": "VISUALLY_INSPECTED_SOURCE_AND_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "bot_grape",
+      "field": "Botany",
+      "canonical_sites": [
+        "valencia_orchard",
+        "funchal_grapes",
+        "thessaloniki_walls",
+        "malaga_alcazaba"
+      ],
+      "canonical_research": {
+        "disc": "botany",
+        "id": "bot_grape",
+        "needs": []
+      },
+      "canonical_quest": null,
+      "subject": "Representative natural subject, no exact taxon or site reconstruction assertion.",
+      "source_path": "tools/cardart/references/bot_grape_reference.png",
+      "source_sha256": "45aaba44785e24282987e9ee0345b3326d04042a29907a059c51fa8042f80dd7",
+      "source_git_blob": "7bd99a83de02d081a108503b1ac564a05cd4a218",
+      "source_bytes": 3257247,
+      "source_size": [
+        1086,
+        1448
+      ],
+      "output_path": "assets/cards/bot_grape.webp",
+      "output_sha256": "6f62699315c4768ff3f56ef687a3e5647bb3abdf97921f7565e0be30028c8c28",
+      "output_git_blob": "98cff898a69559e384d50c0256ea7bc5a9f163a5",
+      "output_bytes": 60800,
+      "art_review": "VISUALLY_INSPECTED_SOURCE_AND_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "bot_bamboo",
+      "field": "Botany",
+      "canonical_sites": [
+        "canton_tea",
+        "ningbo_temple",
+        "tainan_fort"
+      ],
+      "canonical_research": {
+        "disc": "botany",
+        "id": "bot_bamboo",
+        "needs": []
+      },
+      "canonical_quest": null,
+      "subject": "Representative natural subject, no exact taxon or site reconstruction assertion.",
+      "source_path": "tools/cardart/references/bot_bamboo_reference.png",
+      "source_sha256": "95f4ef695b57718c8811d1cbabc7f87a254f9c781574e1a39ab881c45ea2c9bc",
+      "source_git_blob": "38ec349a45a5dc92d3f9a891e12c041b662cd20d",
+      "source_bytes": 3561875,
+      "source_size": [
+        1062,
+        1482
+      ],
+      "output_path": "assets/cards/bot_bamboo.webp",
+      "output_sha256": "fabdeb7e793b3e53f7b6ea4ef527898f24785365458b09b49068f1835c3ad7a7",
+      "output_git_blob": "7a444dee986314f99bd189874e2952eafbcd1dcf",
+      "output_bytes": 74602,
+      "art_review": "VISUALLY_INSPECTED_SOURCE_AND_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "bot_kola",
+      "field": "Botany",
+      "canonical_sites": [
+        "freetown_peninsula",
+        "sao_tome_peak",
+        "sao_tome_cocoa"
+      ],
+      "canonical_research": {
+        "disc": "botany",
+        "id": "bot_kola",
+        "needs": []
+      },
+      "canonical_quest": null,
+      "subject": "Representative natural subject, no exact taxon or site reconstruction assertion.",
+      "source_path": "tools/cardart/references/bot_kola_reference.png",
+      "source_sha256": "0b5c579468dd199d28a3ea4f399277b57bda4e051af27c6b50a125f5dea0a57f",
+      "source_git_blob": "c550591c270af5446526d545e1ac81ff68940fb6",
+      "source_bytes": 2941314,
+      "source_size": [
+        1086,
+        1448
+      ],
+      "output_path": "assets/cards/bot_kola.webp",
+      "output_sha256": "c7afa1a57e46c15a7d11402cddff36cd09d5f12e68428ce85ff4ea2d8f396513",
+      "output_git_blob": "9d4393f696151e128839a826eec7bbfdb035e4f1",
+      "output_bytes": 58760,
+      "art_review": "VISUALLY_INSPECTED_SOURCE_AND_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "min_copper_ore",
+      "field": "Mineral",
+      "canonical_sites": [
+        "luanda_coast"
+      ],
+      "canonical_research": {
+        "disc": "mineralogy",
+        "id": "min_copper_ore",
+        "needs": []
+      },
+      "canonical_quest": null,
+      "subject": "Representative natural subject, no exact taxon or site reconstruction assertion.",
+      "source_path": "tools/cardart/references/min_copper_ore_reference.png",
+      "source_sha256": "8b835f4457267a518da6a5afe588bb24b9dd30840307824865b005b69871b9c1",
+      "source_git_blob": "d95fec22fcec9c3784986348cc699941348ce8bf",
+      "source_bytes": 3481120,
+      "source_size": [
+        1060,
+        1484
+      ],
+      "output_path": "assets/cards/min_copper_ore.webp",
+      "output_sha256": "ba6e4b0572ec622ec3a3149db98671ba4b3411e9abd708ceb3f995ee523f7309",
+      "output_git_blob": "b2484dacd228c0f3fc7e48231e01fd70410b398f",
+      "output_bytes": 66238,
+      "art_review": "VISUALLY_INSPECTED_SOURCE_AND_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "min_chalk",
+      "field": "Mineral",
+      "canonical_sites": [
+        "london_fields",
+        "rouen_coast",
+        "london_chalk",
+        "la_rochelle_towers",
+        "athens_acropolis",
+        "alexandria_pharos",
+        "visby_cliffs",
+        "trieste_karst"
+      ],
+      "canonical_research": {
+        "disc": "mineralogy",
+        "id": "min_chalk",
+        "needs": []
+      },
+      "canonical_quest": null,
+      "subject": "Natural chalk cliff illustration; earlier review-only unexecuted min_chalk plans are no longer needed after canonical merge.",
+      "source_path": "tools/cardart/references/min_chalk_reference.png",
+      "source_sha256": "c095dcb15c9bc5659e7594ad975661c9f3e35e60bbc82497a8ad4f9f0478583c",
+      "source_git_blob": "ebea93d96ea1f7e8956caf272a41dc4a629031cc",
+      "source_bytes": 3232793,
+      "source_size": [
+        1060,
+        1484
+      ],
+      "output_path": "assets/cards/min_chalk.webp",
+      "output_sha256": "7b78ba1fb6178c805eeddff2043e16a755e27d817fa32a1e3e75f629e0485512",
+      "output_git_blob": "a68ed29524476ed475d6c522ab28ad0b93df1f49",
+      "output_bytes": 57042,
+      "art_review": "VISUALLY_INSPECTED_SOURCE_AND_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    }
+  ]
+}

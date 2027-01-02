@@ -1,0 +1,79 @@
+{
+  "schema": "sea-ledger-female-merchant-source-profile-v1",
+  "state": "SOURCE_ARCHIVED_FIT_PENDING",
+  "scope": {
+    "outfit": "merchant",
+    "sex": "f",
+    "no_relabel_of": "voyager",
+    "existing_male_merchant_unchanged": true
+  },
+  "requested_revision": {
+    "owner_report": "상인 긴 외투 외형 허접, 몸에 맞게 자연스럽게",
+    "reference_intent": "Distinct original female captain merchant long coat in 1517-inspired clean semi-cartoon style. Front and rear views. Fitted burgundy waist and sleeves, dark navy collar and lining, cream linen undercollar, fine seams and small brass buttons, integrated split skirt draping to knees, fitted dark trousers. Preserve existing dye and body morph compatibility."
+  },
+  "source": {
+    "provider": "built-in ChatGPT ImageGen",
+    "authenticated_provider_receipt": false,
+    "exact_model_version": null,
+    "archive_commit": "63bbc3f195db1952097ff7955d00fbdfc0d90d2b",
+    "archive_branch": "dot/archive-female-merchant-longcoat-20261231",
+    "archive_path": "godot-games/sea-ledger/art/hero/female_merchant_longcoat_front_back.png",
+    "git_blob": "9fbe50cf58ba6227c2b51dea072a2139c2588211",
+    "sha256": "2b70afe043608ba066c5da51401c33c94a81e041f6507092f70aca4267706be2",
+    "bytes": 1781022,
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB"
+  },
+  "exact_body": {
+    "path": "godot-games/sea-ledger/assets/people/human_f.glb",
+    "git_blob": "2b7e3ff5c5d743969c423d7745b479117c9f2201",
+    "sha256": "ed31c3eed56d67137a81ccaf33b565daf9f7e933cb2cf0dffbe1e35cdccabcc3",
+    "joints": 69
+  },
+  "existing_sources": {
+    "legacy_parts": [
+      "doublet",
+      "coat",
+      "coat_skirt",
+      "coat_trim",
+      "belt",
+      "buckle",
+      "pouch",
+      "hose",
+      "hose_low"
+    ],
+    "same_body_parts_to_measure": [
+      [
+        "coat",
+        "doublet"
+      ],
+      [
+        "coat_skirt",
+        "hose"
+      ],
+      [
+        "belt",
+        "coat"
+      ],
+      [
+        "coat_trim",
+        "coat"
+      ]
+    ],
+    "maker": "tools/people/merchant_baker.py",
+    "exact_projection": "tools/people/merchant_baker_exact_surface.py",
+    "actual_approved_male_candidate": "assets/people/merchant_concept_m.glb",
+    "unrelated_female_candidate": "assets/people/voyager_concept_f.glb"
+  },
+  "required_proof": {
+    "baseline_exact_source_measurement": false,
+    "candidate_geometry_produced": false,
+    "weights_uvs_morphs_preserved": false,
+    "native_godot43_motion_samples": false,
+    "actual_visual_front_back": false,
+    "game_registration": false,
+    "production_activation": false
+  },
+  "note": "Exact female base could not be retrieved in current scratch: three bounded raw URL connection timeouts. Source art exact archived, visual concept observed. Never substitute male merchant or female voyager; do not activate before actual geometry, fit, pose and visual evidence. Original live assets unchanged."
+}

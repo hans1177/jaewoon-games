@@ -1,0 +1,137 @@
+{
+  "schema": "sea-ledger-goods-closed-container-candidate-proof-v1",
+  "source_commit_observed": "e2bb03a6a5f01d8d91e02fb4c16bc00285992a94",
+  "source_path": "tools/goods3d/references/whale_oil_side_rear_top_reference.png",
+  "source_git_blob": "20741834c173ea500803c4e83541519101a349cf",
+  "source_sha256": "48cf93ee3ac91e9f54da67ab097f805ce99fe88c31b5a15e7a86344fbabb330f",
+  "source_receipt_git_blob": "b989686b0506c04ebbcc1f532b54d18331033fd8",
+  "source_receipt_sha256": "422b48204e749328019736c30d7bc327f61957f78f314ee79173cea4c9ac002b",
+  "existing_runtime": "assets/goods3d_glb/whale_oil.glb",
+  "existing_runtime_git_blob": "ab549907a1ac1bfbeb428e09d946c83fd238274c",
+  "existing_runtime_sha256": "02e9bb479436b7c72919590e77ad38cbf8f96044b9fdafb3de02f63735f09c6f",
+  "existing_runtime_bytes": 200828,
+  "source_bounds": [
+    [
+      57,
+      203,
+      460,
+      769
+    ],
+    [
+      565,
+      203,
+      969,
+      769
+    ],
+    [
+      1071,
+      172,
+      1477,
+      800
+    ]
+  ],
+  "profile_rows": [
+    10,
+    535
+  ],
+  "elevation_radians": 0.10379234045704283,
+  "measurement": "Held-out rear-view foreground compared with normalized orthographic projections; original historical frontal IoU not comparable.",
+  "legacy_rear_iou": 0.8336962696459004,
+  "legacy_geometry": {
+    "triangles": 9999,
+    "vertices": 4989,
+    "welded_boundary_edges": 3,
+    "welded_nonmanifold_edges": 5,
+    "degenerate_faces": 0
+  },
+  "outputs": [
+    {
+      "variant": "pc",
+      "sha256": "487e85cf5916f204a0bd7a8605a30bcd2d99ab471115b1263428f8ea68c16325",
+      "bytes": 291064,
+      "rear_iou": 0.9784236453201971,
+      "triangles": 7680,
+      "vertices": 4018,
+      "welded_boundary_edges": 0,
+      "welded_nonmanifold_edges": 0,
+      "degenerate_faces": 0
+    },
+    {
+      "variant": "mobile",
+      "sha256": "c0a44b7a62e39475e02d924e6eaaf0ada7e94d4d3562dbadf5fdb1c6f0bfede0",
+      "bytes": 112892,
+      "rear_iou": 0.9785330507221374,
+      "triangles": 3072,
+      "vertices": 1650,
+      "welded_boundary_edges": 0,
+      "welded_nonmanifold_edges": 0,
+      "degenerate_faces": 0
+    }
+  ],
+  "actual_recipe_receipt_sha256": "888361d3f0de298547d9cb368391da1ef214351a86196eae12e2627f2f1e0d89",
+  "native_import": {
+    "engine": "4.3.stable.official.77dcf97d8",
+    "binary_sha256": "6e100966e49c69a2d4c163673f606eec1bafe54b4c6170eec5a6a2ee50756ddd",
+    "checker": "tools/glb_check.gd",
+    "checker_git_blob": "c5ce5ce967ba5df9ecb202e07a7894d344c78447",
+    "actual_result_sha256": "aa3784d5a732d5b2b97c63a2c3ef41a7864a6c1c627411a9ebc1ee212dbfcc57",
+    "pass": true,
+    "total": 3,
+    "legacy": {
+      "meshes": 1,
+      "triangles": 9999,
+      "normals": 0,
+      "uv": 0,
+      "materials": 0,
+      "textures": 0,
+      "size": [
+        0.86,
+        1.02,
+        0.83
+      ]
+    },
+    "pc": {
+      "meshes": 1,
+      "triangles": 7680,
+      "normals": 1,
+      "uv": 1,
+      "materials": 2,
+      "textures": 2,
+      "albedo": 2,
+      "tex_max": 512,
+      "size": [
+        0.78,
+        1.02,
+        0.78
+      ]
+    },
+    "mobile": {
+      "meshes": 1,
+      "triangles": 3072,
+      "normals": 1,
+      "uv": 1,
+      "materials": 2,
+      "textures": 2,
+      "albedo": 2,
+      "tex_max": 256,
+      "size": [
+        0.78,
+        1.02,
+        0.78
+      ]
+    }
+  },
+  "visual_preview": {
+    "engine": "Blender 4.3.2, Cycles CPU 16 samples, same orthographic camera/lighting, exact legacy vertex color wired for preview only",
+    "legacy_sha256": "6261cd4d9041dbc988666f4117826167c7468cf1948693ba92acbf5dd837ef29",
+    "pc_sha256": "f416f49bdf2f6f930651d583a08425deadc56b44047895eb61bb2f7f16dfb70d",
+    "mobile_sha256": "bf48e6171dc7e9aee56e854746b201aa41f7178bc28ce5fd491fd74c84370ea1",
+    "observed": "Closed visible lid and continuous wall; source-derived shape and wood texture; no commercial visual approval."
+  },
+  "hidden_surface_note": "Underside wood texture inferred from lid; contents and inner geometry not modeled.",
+  "candidate_status": "REVIEW_HOLD",
+  "visual_approval": false,
+  "native_render_verified": false,
+  "production_activation": false,
+  "game_device_verified": false
+}

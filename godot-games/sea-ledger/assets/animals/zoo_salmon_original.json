@@ -1,0 +1,63 @@
+{
+  "species": "Salmo salar (Atlantic salmon)",
+  "sourceReferenceSha256": "594b54daf22f3395279f10a1cc8917c5b45b26a616353ea628bf3b0d5bdd19e6",
+  "sourceReferenceLibrary": "libfile_c2a293cfb1a48191ad0151441c480b65",
+  "created": "Godot-only independently lofted body, own fin mesh, photographic reference bake and custom swimmer rig/motions",
+  "license": "PROJECT_ORIGINAL_ART",
+  "aiDisclosure": "Generated reference art; independently written modeling/baking/animation code; Steam AI disclosure required",
+  "noRobloxSource": true,
+  "triangles": 2694,
+  "meshes": 1,
+  "materialSurfaces": 3,
+  "sourceMeshParts": 11,
+  "bones": 15,
+  "clips": [
+    "Idle",
+    "Idle_Look",
+    "Swim_Slow",
+    "Swim_Fast",
+    "Swim_Start",
+    "Swim_Stop",
+    "Turn_L",
+    "Turn_R",
+    "Feed",
+    "Alert",
+    "Flee_Start",
+    "Surface",
+    "Dive"
+  ],
+  "bodyTexture": "1024x512 circumferential side/top and landmark-aligned frontal oral bake",
+  "finTexture": "1024x418 nearest-filled side projection",
+  "normalTexture": "512x256 band-limited source scale detail",
+  "status": "REVIEW_ONLY",
+  "multiViewFinRepair": {
+    "mode": "top_silhouette_bounded_fin_spread",
+    "sourceWidthPx": 342,
+    "sourceLengthPx": 1221,
+    "targetWidth": 0.2867249617480861,
+    "beforeWidth": 0.1965310111118561,
+    "afterWidth": 0.2763211827898988,
+    "maxFinScale": 1.8
+  },
+  "frontMaster": {
+    "mode": "closed nonplanar radial head dome with mouth relief and blended actual front atlas seam",
+    "headJoinPx": 95,
+    "interiorRings": 5,
+    "mouthDepthMeters": 0.053
+  },
+  "numericRepair": {
+    "degenerate_faces_removed": 0,
+    "nonunit_weight_rows_normalized": 0,
+    "zero_weight_joint_indices_cleaned": 0,
+    "invalid_normals_recomputed": 0
+  },
+  "motionRecipe": {
+    "fps": 30,
+    "axialStiffnessPower": 1.4,
+    "swimSlowSeconds": 1.1,
+    "swimFastSeconds": 0.75,
+    "source": "own parametric bone rotations; runtime displacement not implied"
+  },
+  "glbSha256": "db640b9121bc54eb430d429d18da595334171768e2696d483cb1e93f7e34b8d8",
+  "bytes": 685860
+}

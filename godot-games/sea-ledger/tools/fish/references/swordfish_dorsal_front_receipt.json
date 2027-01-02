@@ -1,0 +1,37 @@
+{
+  "schema": "sea-ledger-original-source-art-v1",
+  "target_asset_key": "zoo_swordfish",
+  "species_label": "황새치",
+  "platform": "godot",
+  "source_origin": "generated_original",
+  "source_kind": "supplemental_dorsal_front_only",
+  "authoring": "Built-in OpenAI ImageGen (ChatGPT), owner-directed missing-view supplement conditioned on exact existing side profile; exact tool/provider observed, model/version/seed unavailable and not asserted.",
+  "source_sha256": "a617e7bfa50843bdf36037bf2aba96569a72df9910f480598628699895078c65",
+  "source_git_blob": "d65c21671fa7ccab908fc70e9afb00c4603bbb6a",
+  "source_bytes": 1040075,
+  "width": 1254,
+  "height": 1254,
+  "mode": "RGB",
+  "layout": {
+    "dorsal": "supplemental dorsal/top",
+    "front": "supplemental front",
+    "side": "not in this PNG; exact existing side reference linked below"
+  },
+  "conditioned_on": {
+    "source_pr": 22354,
+    "source_commit": "26ea91cdc26f76e186949462ebced0c545090675",
+    "source_path": "godot-games/sea-ledger/tools/fish/ref/swordfish.png",
+    "source_git_blob": "95c8fbfe1fb5a412e4e88b99923001bd87ee0860",
+    "source_sha256": "c18476f64d4fa4f9897699b99a61b7973fb875d85b0cfb0299cefbe9aae6c924",
+    "source_bytes": 600254,
+    "width": 2000,
+    "height": 1000,
+    "mode": "RGB",
+    "status": "existing source-only draft, not copied or replaced"
+  },
+  "notes": "Dorsal tail appears horizontally forked; anatomical cross-view registration against exact side parent is unverified. Creative reference anatomy for canonical Korean common name; neither scientific exact species nor orthographic/hidden-surface evidence asserted. Raw PNG unchanged. Supplemental reference only, not complete canonical reference, not knowledge-card art, not standalone model or live approval.",
+  "project_original": true,
+  "visual_approval": false,
+  "production_activation": false,
+  "source_review": "HOLD_LAYOUT_ANATOMY_PENDING; no visual approval"
+}

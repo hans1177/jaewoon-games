@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "scope": "Existing Sea Ledger prologue herding fence material only; no new placement or GLB mesh adoption",
+  "sourceRevision": "ae712bf62edcc8da1ab9b89a6de8e06e68a5214f",
+  "activeRuntime": {
+    "entry": "scripts/village.gd:106 -> scripts/village_ui.gd:197,216 -> scripts/herd_view.gd:53-55,108-119",
+    "collision": "scripts/herd_view.gd:184-187 uses same seven walls",
+    "sourceBlob": "077d8f5f1fb9522bfaaf5850b751a84af1474d25",
+    "folksSourceBlob": "d048774470c56fade37c282000a00e50e0402cc4"
+  },
+  "originalMaterial": {
+    "color": "res://assets/env/one_wood.webp",
+    "colorGitBlob": "fcc2f9a854fc6a697a7a4b1d4a2b2c8936c0c184",
+    "normal": "res://assets/env/one_wood_n.webp",
+    "normalGitBlob": "cf45d19b593d48c832c2b1e639a2fab8b247ee61"
+  },
+  "materialSource": {
+    "license": "CC0-1.0",
+    "provider": "ambientCG",
+    "material": "Wood062",
+    "sourceUrl": "https://ambientcg.com/a/Wood062",
+    "licenseEvidenceUrl": "https://docs.ambientcg.com/license/",
+    "originalMapSha256": {
+      "Wood062_color.png": "c22f7ed9e81741d335c5c868d6a7e0927819d1bf14326d95359fe9faba77e5eb",
+      "Wood062_NormalGL.png": "cf1ac8e2915543dc9717d28048ec27ab64c1d715fdc1759b6434c3f6e14d7682",
+      "Wood062_Roughness.png": "3f61dc4f8799a8fc140a5467b04146f7cc75a1567d13a05c12e76182d252fde4"
+    },
+    "sourceManifest": "assets/roblox/common-materials-v1/manifest.json",
+    "sourceRevision": "22145de3227f74373340cfeed8b4c1b0cbebb597",
+    "reviewCandidateGLBSha256": "dcb739bfd70a661defdcfc8d973d43b9236c5cc8207696d57a1814e27a93e791",
+    "reviewCandidateBytes": 198612,
+    "originalModelSHA": "6ac0f881ba91376d2d86f9ec0aceaa56f7c686e8ca77fa647c5293c50de34522",
+    "originalModelGitBlob": "9c976c569c8b7ce113232575ebb6d8535ac386e5",
+    "originalRegistration": {
+      "assetId": "77431398234869",
+      "source": "roblox-games/mare-essentia/assets/town/fence_straight.glb",
+      "license": "CC0-1.0",
+      "assetType": "Model",
+      "usePermissionGranted": true,
+      "previousAccountAssetId": "72004525527680",
+      "accountMigration": "universe-10792746752"
+    },
+    "reviewCandidateLibraryId": "libfile_4bd7934542308191b152d5c1ccab5bd8"
+  },
+  "outputs": {
+    "herd_fence_wood_color.jpg": {
+      "sha256": "9eb2431ac108953b68d4f25f6768e266ae04cdc8d342ffefa1e3bc18693a8c61",
+      "gitBlob": "49894b6f631bea756d155da917c1e34091876ac8",
+      "bytes": 23684
+    },
+    "herd_fence_wood_normal.png": {
+      "sha256": "8c0f318aa297ed66245f737347a259d9968ad6228c1e11f30d7d327885f92929",
+      "gitBlob": "375728038c9cb6bbd535c80c24c438cfa6f4068a",
+      "bytes": 123613
+    },
+    "herd_fence_wood_mr.png": {
+      "sha256": "384594ea2b23262c2556bc6ba700fbc713f373a281cb90364bcdb1c49dc852d2",
+      "gitBlob": "058135177456ae3e211ebfcf93c4b6f80af9fd9d",
+      "bytes": 48006
+    },
+    "processing": {
+      "color": "Extracted candidate 256px JPEG RGB; deterministic linear RGB gain ×2.6, JPEG quality92 to compensate preserved procedural vertex tint; source candidate map SHA f5fdeca3e3b007536214f29a983a1a2238561e05638587c48b235ded35f068e3",
+      "normal": "Exact candidate embedded 256px normal PNG; scale0.3",
+      "roughMetal": "Exact candidate embedded 256px MR PNG, green roughness channel, explicit zero metallic"
+    }
+  },
+  "nativeFixture": {
+    "engine": "Godot 4.3.stable.official.77dcf97d8",
+    "method": "Actual isolated original/candidate _fence and Folk._tube/_stuff_mat functions; flat + sloped terrain; no user save or live gameplay",
+    "sameWalls": 7,
+    "sameFenceMeshes": 7,
+    "sameTriangles": 1408,
+    "geometryUVColorIndexAabbComparisons": 14,
+    "collisionSamplePointsCompared": 1782,
+    "rngUnchanged": true,
+    "normalTangentsValid": true,
+    "errors": "Headless dummy renderer emitted mesh cleanup warnings after freeing fixture; comparison failures=0. Native screen unavailable; rendered exact native-exported GLBs with Blender."
+  },
+  "status": "SOURCE_CANDIDATE_NOT_DEPLOYED_NO_ROBLOX_CHANGES"
+}

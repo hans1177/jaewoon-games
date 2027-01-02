@@ -1,0 +1,68 @@
+{
+  "schema": "sea-ledger-ship-reference-intake-v1",
+  "platform": "godot",
+  "canonical_ship_id": "brigantine",
+  "reference": "brigantine_reference.png",
+  "reference_sha256": "f681936132d52e6c200e0c706052ce6b0779513154c7c948d6939faef8521db0",
+  "reference_git_blob": "58f8756a4bd33840910bb4761446b9c0fbead135",
+  "bytes": 2073619,
+  "image": {
+    "format": "PNG",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen, independent decorative game art; no external image, Roblox asset or existing model used as image source.",
+    "historical_text_reference": "https://www.um.edu.mt/library/oar/handle/123456789/111465",
+    "period_inspiration": "early Mediterranean lateen merchant brigantine type (fifteenth–early sixteenth century)",
+    "exact_archival_ship": false
+  },
+  "current_game_identity": {
+    "roster": "data/ports.json Ships",
+    "current_route_owner": "scripts/ship_feel.gd STAND_IN",
+    "existing_legacy_model": {
+      "path": "assets/ships/brigantine.glb",
+      "git_blob": "14abbc699f25bcb77dd405ec0b8fd1005a8c810c",
+      "used_as_image_source": false
+    },
+    "current_surrogate_model": {
+      "path": "assets/ships/atlantic_brigantine.glb",
+      "git_blob": "f66fdf756e32fd9ef4594fcb98dfd52e53991b2c",
+      "used_as_image_source": false
+    },
+    "keep_existing": true
+  },
+  "layout": {
+    "kind": "decorative_broadside_quarter_elevated_views",
+    "panels": [
+      {
+        "view": "broadside",
+        "region": "upper left"
+      },
+      {
+        "view": "quarter",
+        "region": "upper right"
+      },
+      {
+        "view": "elevated_oblique",
+        "region": "bottom"
+      }
+    ],
+    "status": "VISUAL_INSPECTION_ONLY_NOT_TECHNICAL_PLAN",
+    "notes": "Current canonical game route Americas and surrogate Atlantic type; early Mediterranean reference cannot certify that regional design. No later colonial rig inferred. Independent regional/geometry review required."
+  },
+  "era_review": "EARLY_TYPE_CANDIDATE_REGIONAL_MISMATCH_HOLD",
+  "visual_observation": "Compact low wooden hull with two lateen sail silhouettes and modest shelter; visually distinct from long galley.",
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false,
+  "chronology_activation": false
+}

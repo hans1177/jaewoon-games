@@ -1,0 +1,13 @@
+# xatlas actual MIT UV atlas stage — independent review only
+
+Exact official open-source C++ implementation, pinned commit f700c7790aaa030e794b52ba7791a05c085faf0c, copied without modification for this optional CPU tool review. MIT copyright/license retained in vendor/xatlas/LICENSE. Source subset only, no compiled binary, proprietary source, additional CI, release gate, gameplay registration, asset deployment, or main change.
+
+Build locally: c++ -std=c++17 -O2 -pthread -Ivendor/xatlas xatlas_stage.cpp vendor/xatlas/xatlas.cpp -o xatlas_stage
+Optional smoke test: python smoke_test.py --tool ./xatlas_stage
+Use: ./xatlas_stage input.uvat output.xat
+
+Binary format little-endian: input magic UVAT, uint32 vertex_count, uint32 face_count, float32 positions[N,3], float32 normals[N,3], uint32 triangle indices[F,3], uint32 material_ids[F]. Output magic XAT1, uint32 width,height,chart_count,vertex_count,index_count,atlas_count, float32 utilization, vertex records <Iii ff (xref, atlasIndex, chartIndex, normalized U,V), uint32 index array, uint32 packed xatlas image. 1024 is approximate target; actual output width/height authoritative. Remap **all** vertex attributes via xref, including joints/weights for rigged models. No skin/animation mutation is performed by this stage.
+
+Actual isolated helmet input and source exact hashes in proof/proof.json. The actual static adapter bake_helmet_atlas.py (NumPy/SciPy/Pillow) supports identity-transform static triangle GLB only, refuses rigged/nonidentity geometry. Use source_masks.json for the specific existing bones concept reference, not unrelated assets. Run python bake_helmet_atlas.py --glb <actual-component.glb> --source <existing-bones.png> --masks source_masks.json --tool ./xatlas_stage --out proof-local. Raw proof outputs are not duplicated in this repository. Source color projection blends visible mask samples by normal facing; unsupported pixels use source-calibrated base values. It does not measure physically accurate metallic/roughness/normal maps or recover missing geometry. Render adapter is optional and requires exact original helmet .blend and baked GLB.
+
+Observed native proof: 14,248 original triangles preserved by exact xref and original vertex positions/normals; 344 charts, 1260x1296, 70.94% xatlas utilization, zero strict interior raster overlap and cross-chart conflicts, zero degenerate UV triangles. Source support 46.05%; remainder is fallback. Actual same-camera render shows source metal detail but still boxy underlying geometry. Visual commercial quality remains HOLD. No game registration or claim that commercial-quality asset is complete. This is independent tool source and evidence, not a new mandatory test or runtime pipeline.

@@ -1,0 +1,238 @@
+{
+  "schema": 1,
+  "scope": "SHIELD_FULL147_EXACT_REVIEW_FIXTURE_NOT_UNIVERSAL",
+  "candidate_sha256": "312f3a70da64593e78acb55a65b4c693c11e0a2bc38c16fb53a53ef88de26a95",
+  "joint_roles": {
+    "root": "root",
+    "hips": "hips",
+    "spine": "spine",
+    "neck": "neck",
+    "head": "head",
+    "forearm_l": "forearm.L",
+    "forearm_r": "forearm.R",
+    "wrist_l": "hand.L",
+    "wrist_r": "hand.R",
+    "palm_l": "finger_palm.L",
+    "palm_r": "finger_palm.R",
+    "shin_l": "shin.L",
+    "shin_r": "shin.R",
+    "foot_l": "foot.L",
+    "foot_r": "foot.R",
+    "shield_plate": "ReviewShieldPlateAttach",
+    "shield_grip": "ReviewShieldGripAttach"
+  },
+  "joint_parent_roles": {
+    "hips": "root",
+    "spine": "hips",
+    "neck": "spine",
+    "head": "neck",
+    "wrist_l": "forearm_l",
+    "wrist_r": "forearm_r",
+    "palm_l": "wrist_l",
+    "palm_r": "wrist_r",
+    "foot_l": "shin_l",
+    "foot_r": "shin_r",
+    "shield_plate": "wrist_l",
+    "shield_grip": "wrist_l"
+  },
+  "mesh_roles": {
+    "head": [
+      "Reviewed head · SuperHero_Male"
+    ],
+    "hair": [
+      "Reviewed head · Hair_SimpleParted"
+    ],
+    "eyes": [
+      "Reviewed head · Eyes"
+    ],
+    "brows": [
+      "Reviewed head · Eyebrows"
+    ],
+    "hand_l": [
+      "CC0 neutral finger review.L"
+    ],
+    "hand_r": [
+      "CC0 neutral finger review.R"
+    ],
+    "boot_l": [
+      "Boot L"
+    ],
+    "boot_r": [
+      "Boot R"
+    ],
+    "shield_plate": [
+      "Convex heraldic shield"
+    ],
+    "shield_grip": [
+      "Real rear leather shield grip"
+    ],
+    "body": [
+      "CC0 fitted spine"
+    ],
+    "shoulders": [
+      "Layered shoulder L",
+      "Layered shoulder R"
+    ]
+  },
+  "mesh_attachment_roles": {
+    "head": [
+      "neck",
+      "head"
+    ],
+    "hair": [
+      "head"
+    ],
+    "eyes": [
+      "head"
+    ],
+    "brows": [
+      "head"
+    ],
+    "hand_l": [
+      "wrist_l",
+      "palm_l"
+    ],
+    "hand_r": [
+      "wrist_r",
+      "palm_r"
+    ],
+    "boot_l": [
+      "foot_l"
+    ],
+    "boot_r": [
+      "foot_r"
+    ],
+    "shield_plate": [
+      "shield_plate"
+    ],
+    "shield_grip": [
+      "shield_grip"
+    ],
+    "body": [
+      "spine"
+    ],
+    "shoulders": [
+      "spine"
+    ]
+  },
+  "retired_mesh_node_names": [
+    "CC0 fitted hand.L",
+    "CC0 fitted hand.R",
+    "CC0 fitted head",
+    "Inactive retained · CC0 fitted hand.L",
+    "Inactive retained · CC0 fitted hand.R",
+    "Inactive retained · CC0 fitted head"
+  ],
+  "required_review_clips": [
+    "mare_walk_shield_both_grip_left_grounded_review",
+    "mare_run_shield_both_grip_left_grounded_review",
+    "mare_shield_2_both_grip_grounded_review",
+    "mare_walk_run_shield2_continuous_review"
+  ],
+  "expected_structure": {
+    "nodes": 89,
+    "scene_nodes": 86,
+    "active_mesh_nodes": 34,
+    "mesh_records": 37,
+    "unreferenced_mesh_records": [
+      "CC0 fitted hand.L",
+      "CC0 fitted hand.R",
+      "CC0 fitted head"
+    ],
+    "unique_skin_joints": 51,
+    "skins": 2,
+    "clips": 147
+  },
+  "source_references": {
+    "body_original": {
+      "file": "shield.png",
+      "sha256": "a664ea43d382de96130c06fcef975fcd5dd842d87d8a211c19726c1d486f45f6",
+      "purpose": "original shield body reference"
+    },
+    "face_concept": {
+      "file": "shield_face_neutral_reference.png",
+      "sha256": "92b1b9d8d768269bf1f5ca1abe4abd64afcc21c41dfdff54ed468737e22eb4cd",
+      "purpose": "owner-approved reference; not proof of final face resemblance"
+    },
+    "hand_concept": {
+      "file": "shield_hands_neutral_reference.png",
+      "sha256": "73d20b5a4e5526074e775e3e5ff4e2c5ac423a791ef1367a10ddc1aa4557b527",
+      "purpose": "owner requested processing; final candidate uses Mare original hand module instead"
+    }
+  },
+  "retained_receipts": {
+    "assembly": {
+      "file": "assembly.json",
+      "sha256": "b287876f67f632f84deb567b30c58c5a4cfee6fed1a6bb04fbd0a373fb3e3c41"
+    },
+    "native": {
+      "file": "native.json",
+      "sha256": "9a3f6bf30c33a1d3ec23858ec7e3148bd5f15c8c56bd7a104cb4d3362af1fe2f"
+    },
+    "video": {
+      "file": "video.json",
+      "sha256": "0415fab32e7bf230ed00b8a9708d4f9935588f67405392af1ffaaded930c9001"
+    },
+    "hand_shoes": {
+      "file": "hand-shoes.json",
+      "sha256": "90731ed0564aea1a2850ae35d29910b0edef7a3231fdf31797e2364de604319a"
+    },
+    "shoulder": {
+      "file": "shoulder.json",
+      "sha256": "c621b4d04c81690f7a490a178f9414fc5756a8af2fb048aced8342e45f4049ca"
+    },
+    "transition": {
+      "file": "transition.json",
+      "sha256": "314221cc4450a85e938ba98fbe22709dd62e2d11982d3c30b61964113f40b45a"
+    }
+  },
+  "unresolved": [
+    "Exact final face/neck and wrist seam geometry, UV chart/material/color seam visual approval absent; source references do not prove likeness.",
+    "Per-clip all equipped hand/prop contact and shield/body collision unresolved; actual assembly grip and armored shoulder overlap HOLD.",
+    "Boot ground support checked only in prior transition proof; exact final candidate floor contact across 147 clips not available.",
+    "Native evidence is headless pose sampling; Blender clip video is separate, not Godot device raster.",
+    "Three unreferenced legacy mesh records retained; no active duplicates, binary cleanup not done.",
+    "Mare source original 69-joint hand and motion lineage, CC0 face/hair authored profile pinned independently; complete source-license mapping of exact assembled model not proven here.",
+    "Second distinct character has not passed this review contract; no universal production claim."
+  ],
+  "owner_direction": {
+    "scope": "Review only; do not move to another character until shield soldier is visually and mechanically sufficiently natural",
+    "observed_command": "니가 보기에 다됏을때...다른케릭으로 넘어가자",
+    "acceptance_checks": [
+      "Natural face/neck/hands/boots proportions from approved direction; visible neutral and representative action angles.",
+      "Individual modules use semantic joint role mapping, calibrated wrist/neck boundary, no old active replacements.",
+      "UV/material/skin seam and neck/wrist/boot clearance visual check, including body and armor silhouette.",
+      "Equipment-specific representative motions: grip contact visible, no shield/arm clipping; per-clip evidence for supported equipment families.",
+      "Floor contact and smooth walk/run/action transition on exact assembled model, not just predecessor.",
+      "Exact asset native import/motion proof plus representative raster/video; subjective visual approval remains explicit, separate from technical proof.",
+      "No second character until current shield character is sufficiently natural."
+    ]
+  },
+  "source_tool_audit": {
+    "base_commit": "8aeff494f515e6cffabdbfb9f8dc0bcaa7de7bc4",
+    "face_profile_discovery": {
+      "commit_pr": 23523,
+      "source": "tools/review/three-act-war/triposr-face-cpu/discover_face_sources.py",
+      "git_blob": "7f56a28879717a24d71abe7472b7a62f9e982a4b",
+      "scope": "Fixed shield primary/opposite source hashes; discovery/cache pattern reusable, exact source routing not universal."
+    },
+    "face_cached_pipeline": {
+      "commit_pr": 23518,
+      "source": "tools/review/three-act-war/triposr-face-cpu/run_face_maker.py",
+      "git_blob": "91ec554bb27fb4c5f9abc25f23f677aa54353e59",
+      "scope": "Exact TripoSR four-view cache route; not a general automatically approved humanoid model."
+    },
+    "authored_face": {
+      "commit_pr": 23528,
+      "source": "tools/review/three-act-war/authored-concept-face/authored_concept_profile.json",
+      "git_blob": "2303a31684aef1ddada8253c35e9f71cd3fbc68d",
+      "scope": "Quaternius CC0 head/hair, shield-specific authored palette/fit; reusable stage recipe, not a universal head fit."
+    },
+    "mare_hand": {
+      "commit_pr": 23532,
+      "source": "tools/review/three-act-war/mare-hand-module/mare_hand_module.py",
+      "git_blob": "af664ed30ef193d41c8d1cfa2e58dc1b24329df3",
+      "scope": "Actual source 69 joints/target49, remap wrist_h→hand and forearm_tw→forearm, exact pinned source/target; general role map pattern, not arbitrary bone interchange."
+    }
+  }
+}

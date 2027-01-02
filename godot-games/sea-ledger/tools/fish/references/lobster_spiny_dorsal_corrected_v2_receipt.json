@@ -1,0 +1,61 @@
+{
+  "schema": "sea-ledger-original-source-art-v1",
+  "target_asset_key": "zoo_lobster_spiny",
+  "species_label": "닭새우",
+  "platform": "godot",
+  "source_origin": "generated_original",
+  "source_kind": "supplemental_dorsal_correction_v2",
+  "authoring": "Built-in OpenAI ImageGen (ChatGPT), owner-directed targeted reference correction conditioned on exact project original; exact provider observed, model/version/seed not asserted.",
+  "source_sha256": "a61c2ed948f6881fd407e4d6c4963ac262130ec91112705f79850fa04bb5b8e3",
+  "source_git_blob": "4d0be99b13ec22a409fbe34400075d971d86cb91",
+  "source_bytes": 2008546,
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "library_file_id": "libfile_36600d0953988191962023138c3d50be",
+  "conditioned_on": {
+    "source_commit": "aa5cde06c1d982d608a3bc7e8d41b1b5608c54e8",
+    "source_path": "godot-games/sea-ledger/tools/fish/references/lobster_spiny_reference.png",
+    "source_git_blob": "1871e31550647bfdb0cea1263d181d6c81fc25e3",
+    "source_sha256": "fa7c5a1fc084723908d4631efb2d33e08bc196f1563759d3cea98aa20bd6bc5e",
+    "source_receipt_path": "godot-games/sea-ledger/tools/fish/references/lobster_spiny_reference_receipt.json",
+    "source_receipt_git_blob": "5cf4af796c62bc403ffe1dfc7930385eebd47ed6"
+  },
+  "layout": "single dorsal overhead; head-left tail-right",
+  "observed_correction": {
+    "view": "single dorsal overhead; head-left tail-right",
+    "observed_count": {
+      "upper_walking_legs": 5,
+      "lower_walking_legs": 5,
+      "long_antennae": 2
+    },
+    "manual_review": "Ten distinct walking legs and two intact antenna tips clearly visible; margin only 43px at left/right (not requested 12%); anatomy/pose registration still unverified.",
+    "corrects_rejected_v1": {
+      "source_sha256": "6e9f992dc58e6d129d34933fbec0764b3811dee05079809586c721c2374f5a0b",
+      "source_git_blob": "b98d96033f60ccac140c03727b331a43a1ae1cd0",
+      "library_file_id": "libfile_0c0022b890e88191a5cc2de8f222946b",
+      "reason": "6+6 walking legs; rejected, not scan-eligible"
+    }
+  },
+  "foreground_measurement": {
+    "method": "RGB max channel difference >25 from median 32×32 top-left backdrop",
+    "bbox": [
+      43,
+      126,
+      1492,
+      880
+    ],
+    "margins_px_ltrb": [
+      43,
+      126,
+      43,
+      143
+    ]
+  },
+  "project_original": true,
+  "source_semantics_verified": false,
+  "visual_approval": false,
+  "production_activation": false,
+  "source_review": "HOLD_CORRECTED_SOURCE_INDEPENDENT_VALIDATION_PENDING",
+  "notes": "Supplemental creative reference only. Exact original sheet and its receipt remain unchanged. No native model, rig, render or gameplay proof."
+}

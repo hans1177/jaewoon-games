@@ -1,0 +1,313 @@
+{
+  "schema": 1,
+  "author": "Kenney; Jaewoon Games (registered modular architectural adaptation); Jaewoon Games (Iberian adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "sourcePage": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_house_1.glb",
+      "sha256": "7a3e09c324dbc5d4c2c7c374748b72c5e9a98199820523974e7d2e06c1b28d23",
+      "gitBlobSha1": "dba25c9005e04af0f493e59ff3862f7522930d18",
+      "assetId": "100884951343933",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney; Jaewoon Games (registered modular architectural adaptation)",
+      "license": "CC0-1.0"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/kenney_roof_point_red_01.glb",
+      "sha256": "4c6c541235cfbc6de6e9289b87392dabad8d6642b7d909c91ced0fc8e7f3dd87",
+      "gitBlobSha1": "1a39c72cf9de8b4171706f14b0a6dfc46e00f960",
+      "assetId": "125101959526203",
+      "originalUrl": "https://kenney.nl/assets/castle-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0"
+    }
+  ],
+  "originalComponentProvenance": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_bld_hut.glb",
+      "sha256": "da8e135241188a0d80cf011370e2828f830c05499884fddba8a863159a5b069f",
+      "gitBlobSha1": "b007237f7bc5da6a5eacb08e0c679a0cd26ee2f7",
+      "assetId": "72519476097706",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney; Jaewoon Games"
+    }
+  ],
+  "modification": "Shared Iberian one-storey house candidate. Retain registered house, porch, shutters, fenced garden, planters and source texture atlas. Replace four parapets with approved red hip roof, retain ceiling slab, extend existing chimney, adjust whitewash and ochre trim, resize and ground-center to common slot. No per-port duplicate file. Subsequent material repair: add nondegenerate face-projected UVs to seven previously unmapped shared meshes; embed approved CC0 plaster and weathered wood color, OpenGL normal and roughness maps in three material slots. Preserve original atlas, geometry, transforms and existing color factors. Subsequent yard earth refinement: add approved dry soil diffuse only to yard_earth, with dedicated face-proportional UV tiling; retain previous material maps and all geometry. Subsequent path paving refinement: registered CC0 color and roughness on five existing path stones only; dedicated size-proportional UVs; original meshes, normals, palette, binary and transforms preserved. Normal map still pending.",
+  "sha256": "e167bcc93c3dc14b8f922e73b5898de13072eeb64ac23594afaebb332e064e9e",
+  "sourceSha256": "e167bcc93c3dc14b8f922e73b5898de13072eeb64ac23594afaebb332e064e9e",
+  "bytes": 2576352,
+  "sourceSizeBytes": 2576352,
+  "triangles": 1656,
+  "sceneTriangles": 1656,
+  "staticBounds": {
+    "min": [
+      -5,
+      0,
+      -5.000000108620428
+    ],
+    "max": [
+      5,
+      9.716999999999999,
+      5.000000108620428
+    ]
+  },
+  "dimensions": [
+    10,
+    9.716999999999999,
+    10.000000217240856
+  ],
+  "cultureId": "iberia",
+  "modelRole": "house_1",
+  "stage": 1,
+  "sourceRevision": "0a40a19c885953260dd9249e75d32356238288de",
+  "sourceUniverseId": "10775310508",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "requiredSubjectDetailsMissing": true,
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "historicalReplicaClaim": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "nativeVisualQa": "UNVERIFIED",
+  "validation": "REGISTERED_SOURCE_PERMISSIONS_SHA256_GLB_ACCESSOR_INDEX_BUFFER_BOUNDS_FINITE_VERTICES_GROUND_CENTER_ROOF_COVERAGE_CHIMNEY_HEIGHT_COMMON_DIMENSIONS_CHECKED; APPROVED_SOURCE_MAP_SHA256_AND_NONDEGENERATE_ADDED_UV_AND_ORIGINAL_BINARY_PRESERVATION_CHECKED; APPROVED_YARD_SOIL_COLOR_SHA256_AND_PROPORTIONAL_UV_CHECKED; REGISTERED_PAVING_COLOR_ROUGHNESS_SOURCE_SHA256_NONDEGENERATE_PATH_UV_ORIGINAL_BINARY_CHECKED",
+  "missingRequiredDetails": [
+    "Full PBR for remaining stone, terracotta, earth (normal/roughness), iron, roof and applicable leaf materials; atlas color quality, texture tiling/orientation, historical fit, roof junctions, collision/access, visual/native mobile QA and registration remain unverified.",
+    "Path paving color and roughness embedded; normal map and visual suitability unverified. New roof/stone/iron sources remain pending approval."
+  ],
+  "sourceGitBlobSha1": "e2f1b278386fa1a214104279a9ab6effcc2d45d7",
+  "parentCandidate": {
+    "repositoryPath": "roblox-games/mare-essentia/assets/inbox-hold/Town/iberia_house_1.glb",
+    "revision": "5542bfcf7137c6580aef952cd1bce1dae5d1eac9",
+    "sha256": "dd3763282fdc2d6ca711eb0c2de9919d9a58242b3cbf206a935cc92be6e38b91",
+    "gitBlobSha1": "f7ddd55074b4ee2387c974c00182d9ff5f442c3b"
+  },
+  "materialSourceFiles": [
+    {
+      "assetKey": "Materials/mat_wall_plaster_beige_bc",
+      "assetId": "94571177676406",
+      "repositoryPath": "roblox-games/mare-essentia/assets/materials/mat_wall_plaster_beige_bc.jpg",
+      "sha256": "72104704d0b9bd3713c5f6238971252b63eccf6e61263059c674caa8f3d0fa6d",
+      "gitBlobSha1": "aab23688585ebf8afa7755741c3b13aabeadcbdf",
+      "license": "CC0-1.0",
+      "author": "Dimitrios Savva (photography); Rico Cilliers (processing)",
+      "originalUrl": "https://polyhaven.com/a/beige_wall_001",
+      "textureMap": "Color",
+      "resolution": "1024x1024"
+    },
+    {
+      "assetKey": "Materials/mat_wall_plaster_beige_n",
+      "assetId": "85947366554414",
+      "repositoryPath": "roblox-games/mare-essentia/assets/materials/mat_wall_plaster_beige_n.jpg",
+      "sha256": "cec747be50f91da0693986080b6f59ef868d53cb2ab7d577982165ece63ed75e",
+      "gitBlobSha1": "d73fc61302f85bbe5198b280239e19a0e583a95e",
+      "license": "CC0-1.0",
+      "author": "Dimitrios Savva (photography); Rico Cilliers (processing)",
+      "originalUrl": "https://polyhaven.com/a/beige_wall_001",
+      "textureMap": "NormalGL",
+      "resolution": "1024x1024"
+    },
+    {
+      "assetKey": "Materials/mat_wall_plaster_beige_r",
+      "assetId": "114572812282210",
+      "repositoryPath": "roblox-games/mare-essentia/assets/materials/mat_wall_plaster_beige_r.jpg",
+      "sha256": "fc8328f47f4d2d82d5311a75bcb5c8cd8979d171a0ee097ad9e44ca9c5a00d60",
+      "gitBlobSha1": "aec0cf52bfb8f538fcf332930b8299e00321bfd4",
+      "license": "CC0-1.0",
+      "author": "Dimitrios Savva (photography); Rico Cilliers (processing)",
+      "originalUrl": "https://polyhaven.com/a/beige_wall_001",
+      "textureMap": "Roughness",
+      "resolution": "1024x1024"
+    },
+    {
+      "assetKey": "Materials/mat_wood_planks_worn_bc",
+      "assetId": "127447931729796",
+      "repositoryPath": "roblox-games/mare-essentia/assets/materials/mat_wood_planks_worn_bc.jpg",
+      "sha256": "94833feda44e025a9139f7b5723ea84e4f0258d3b54939a79e1013c133085e29",
+      "gitBlobSha1": "7100e67bbb3b0a5290a3338b92386ced7d652457",
+      "license": "CC0-1.0",
+      "author": "Dimitrios Savva (photography); Rico Cilliers (processing)",
+      "originalUrl": "https://polyhaven.com/a/weathered_brown_planks",
+      "textureMap": "Color",
+      "resolution": "1024x1024"
+    },
+    {
+      "assetKey": "Materials/mat_wood_planks_worn_n",
+      "assetId": "71440097098133",
+      "repositoryPath": "roblox-games/mare-essentia/assets/materials/mat_wood_planks_worn_n.jpg",
+      "sha256": "8d38f02f121c0e58eaedc19cd668faea21381ae3ff4d5332cd90de75e6683393",
+      "gitBlobSha1": "02352fbd1ad1c6c205f11ba49e59e722656ab65d",
+      "license": "CC0-1.0",
+      "author": "Dimitrios Savva (photography); Rico Cilliers (processing)",
+      "originalUrl": "https://polyhaven.com/a/weathered_brown_planks",
+      "textureMap": "NormalGL",
+      "resolution": "1024x1024"
+    },
+    {
+      "assetKey": "Materials/mat_wood_planks_worn_r",
+      "assetId": "133118986308891",
+      "repositoryPath": "roblox-games/mare-essentia/assets/materials/mat_wood_planks_worn_r.jpg",
+      "sha256": "b80c45969d8299ca5f21de969f0269138a5e3e78e51fc911af809683d99c5bc9",
+      "gitBlobSha1": "6e070f53a7dd8c233a10846feceba0e44370a224",
+      "license": "CC0-1.0",
+      "author": "Dimitrios Savva (photography); Rico Cilliers (processing)",
+      "originalUrl": "https://polyhaven.com/a/weathered_brown_planks",
+      "textureMap": "Roughness",
+      "resolution": "1024x1024"
+    },
+    {
+      "assetKey": "Materials/london-dry-mud-field-001-source",
+      "assetId": "84700570481873",
+      "repositoryPath": "roblox-games/mare-essentia/assets/materials/london-dry-mud-field-001-source.jpg",
+      "sha256": "fa527aa4eb6151c7dab4f0a7b31722d0aa180f728af694594439d106e76f6c6d",
+      "gitBlobSha1": "b82222d0a2515d38d84a0a9955dff2c87cf0ffad",
+      "license": "CC0-1.0",
+      "author": "Rob Tuytel; Rico Cilliers",
+      "originalUrl": "https://polyhaven.com/a/dry_mud_field_001",
+      "textureMap": "Color",
+      "resolution": "1024x1024"
+    },
+    {
+      "assetKey": "Materials/mat_stone_paving_historic_bc",
+      "assetId": "135621559112020",
+      "repositoryPath": "roblox-games/mare-essentia/assets/materials/mat_stone_paving_historic_bc.jpg",
+      "sha256": "dc766b466d2ab08b8c7bcbf4c59bd3e2c76dca2076aebe63473d5aab52645e72",
+      "gitBlobSha1": "0069504f04924a24b9b4bd572c80ec255b5598ce",
+      "license": "CC0-1.0",
+      "author": "ambientCG",
+      "originalUrl": "https://ambientcg.com/view?id=PavingStones150",
+      "textureMap": "Color",
+      "resolution": "1024x1024"
+    },
+    {
+      "assetKey": "Materials/mat_stone_paving_historic_r",
+      "assetId": "111390493775992",
+      "repositoryPath": "roblox-games/mare-essentia/assets/materials/mat_stone_paving_historic_r.jpg",
+      "sha256": "5fdfd003185f766c579a8f62cb2bd1c522800bfe426f73e81d41677f1407d586",
+      "gitBlobSha1": "40daa5ba4edf0539c6b2e6f01d4ecceb73c2f333",
+      "license": "CC0-1.0",
+      "author": "ambientCG",
+      "originalUrl": "https://ambientcg.com/view?id=PavingStones150",
+      "textureMap": "Roughness",
+      "resolution": "1024x1024"
+    }
+  ],
+  "materialRefinement": {
+    "version": 1,
+    "materialSlots": [
+      5,
+      7,
+      10,
+      8,
+      14
+    ],
+    "uvRepair": [
+      {
+        "mesh": "coral_stone",
+        "material": 4,
+        "triangles": 12,
+        "vertices": 24,
+        "collapsedUvTrianglesAfter": 0
+      },
+      {
+        "mesh": "lime_plaster",
+        "material": 5,
+        "triangles": 12,
+        "vertices": 24,
+        "collapsedUvTrianglesAfter": 0
+      },
+      {
+        "mesh": "terracotta",
+        "material": 6,
+        "triangles": 12,
+        "vertices": 24,
+        "collapsedUvTrianglesAfter": 0
+      },
+      {
+        "mesh": "weathered_wood",
+        "material": 7,
+        "triangles": 12,
+        "vertices": 24,
+        "collapsedUvTrianglesAfter": 0
+      },
+      {
+        "mesh": "packed_earth",
+        "material": 8,
+        "triangles": 12,
+        "vertices": 24,
+        "collapsedUvTrianglesAfter": 0
+      },
+      {
+        "mesh": "iron_trim",
+        "material": 9,
+        "triangles": 12,
+        "vertices": 24,
+        "collapsedUvTrianglesAfter": 0
+      },
+      {
+        "mesh": "trim",
+        "material": 10,
+        "triangles": 12,
+        "vertices": 24,
+        "collapsedUvTrianglesAfter": 0
+      }
+    ],
+    "originalBufferPreserved": true,
+    "geometryAndNormalsPreserved": true,
+    "trianglesPreserved": true,
+    "sourceColorFactorsPreserved": true,
+    "review": "UNVERIFIED",
+    "yardEarthRefinement": {
+      "material": 8,
+      "mesh": "packed_earth",
+      "node": "yard_earth",
+      "sourceColorMap": "Materials/london-dry-mud-field-001-source",
+      "uvRepeatScale": [
+        3.4,
+        0.055,
+        4.8
+      ],
+      "vertices": 24,
+      "triangles": 12,
+      "collapsedUvTrianglesAfter": 0,
+      "normalAndRoughnessMaps": "MISSING",
+      "visualReview": "UNVERIFIED"
+    },
+    "pathPavingRefinement": {
+      "material": 14,
+      "mesh": "historic_path_paving",
+      "meshIndex": 13,
+      "nodes": 5,
+      "trianglesPerNode": 12,
+      "uvRepeatScale": [
+        1.823529411764706,
+        0.1025,
+        0.3692307692307692
+      ],
+      "minimumUvDoubleArea": 0.037846154314967295,
+      "collapsedUvTrianglesAfter": 0,
+      "originalGeometryShared": true,
+      "normalMap": "MISSING",
+      "review": "UNVERIFIED"
+    }
+  },
+  "previousMaterialCandidate": {
+    "repositoryPath": "roblox-games/mare-essentia/assets/inbox-hold/Town/iberia_house_1.glb",
+    "revision": "0a40a19c885953260dd9249e75d32356238288de",
+    "sha256": "fc3642be512813c0db0c3b68dc2753e635e9d29932c78ce6ae1ce9d990892abd",
+    "gitBlobSha1": "0a0b95fdbf2914c0034c24c26a7ee1cc925bc666"
+  },
+  "materialCandidateHistory": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/inbox-hold/Town/iberia_house_1.glb",
+      "revision": "cf806d96f138cd6d761faeaecd5beee6b119e993",
+      "sha256": "e71f41d919f965702eb8e5426c081b7021164b89354199a840d8b9fc028a5445",
+      "gitBlobSha1": "b712462d4da68a9fdc158903567f06eaa96c1bb5"
+    }
+  ]
+}

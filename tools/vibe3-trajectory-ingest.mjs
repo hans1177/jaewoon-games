@@ -5,11 +5,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { qaEvidencePasses, qaRequirementsForTask } from './vibe2-training-sample.mjs';
+import { qaEvidencePasses, qaRequirementsForTask, PLATFORM_TASK_TYPES } from './vibe2-training-sample.mjs';
 
 const SAFE_ID=/^[A-Za-z0-9._-]+$/;
 const SHA=/^[0-9a-f]{7,40}$/i;
-const TASK_TYPES=new Set(['coding','bugfix','unity','roblox','qa','planning','general']);
+const TASK_TYPES=new Set(['coding','bugfix','qa','planning','general',...PLATFORM_TASK_TYPES]);
 const clean=value=>String(value??'').trim();
 const upper=value=>clean(value).toUpperCase();
 const lower=value=>clean(value).toLowerCase();
@@ -46,7 +46,7 @@ export function validateVibe3Trajectory(record={}){
   const selected=clean(record.selectedCandidateId);
   const winner=(record.candidates||[]).find(item=>clean(item?.id)===selected);
   const independentQa=upper(finalEvidence.independentQa||'PASS');
-  const browserQa=upper(finalEvidence.browserQa||((taskType==='unity'||taskType==='roblox')?'NOT_APPLICABLE':'PASS'));
+  const browserQa=upper(finalEvidence.browserQa||(PLATFORM_TASK_TYPES.has(taskType)?'NOT_APPLICABLE':'PASS'));
   const runtime=upper(finalEvidence.runtime||'PASS');
   const runtimePassed=finalEvidence.runtimePassed===true||finalEvidence.runtimePass===true;
   if(Number(record.version)!==1)blocked.push('trajectory-version');

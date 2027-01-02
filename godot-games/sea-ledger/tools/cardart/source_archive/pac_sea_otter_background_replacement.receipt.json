@@ -1,0 +1,47 @@
+{
+  "schema": "sea-ledger-knowledge-background-replacement-v1",
+  "card_id": "pac_sea_otter",
+  "field": "Zoology",
+  "canonical_name": "해달",
+  "expected_previous_git_blob": "f4af980e81ab3ca202093efc23e46cda963b6784",
+  "expected_previous_commit": "3ea6cfac86d68c27c8a3a299179d7273ebeb57ce",
+  "previous_path": "godot-games/sea-ledger/assets/cards/pac_sea_otter.webp",
+  "replacement_reason": "VISUALLY_CONFIRMED_BACKGROUNDLESS_CUTOUT",
+  "previous_observation": "Existing sea otter floating on a small isolated water patch, alpha cutout beyond patch, no habitat.",
+  "source": {
+    "origin": "built_in_imagegen_generated_original",
+    "authenticated_provider_receipt": false,
+    "authenticated_model_version": null,
+    "archive_commit": "5a7894afba7c3eb0e3409189514435120d10decc",
+    "archive_path": "godot-games/sea-ledger/tools/cardart/source_archive/pac_sea_otter_background_original.png",
+    "sha256": "8c7576f9b25b0e347b5ae59d9722d5a20ff0bd62cab88a06d99b84d18078e0a3",
+    "git_blob": "a649a5f671679b1a064c47d9f8629758ea56b1e7",
+    "bytes": 2981094,
+    "size": [
+      1049,
+      1499
+    ],
+    "mode": "RGB",
+    "format": "PNG",
+    "visual_observation": "Recognizable adult sea otter floating on its back with a shell and stone, pale whiskered face, wet brown fur and broad hind feet, full-bleed kelp and Pacific rocky forested coast. Creative natural-history illustration, not a literal historical sighting or technical 3D source."
+  },
+  "derived": {
+    "path": "godot-games/sea-ledger/assets/cards/pac_sea_otter.webp",
+    "sha256": "1dfeba231cc50e3dba04cfcda2a5298711fe5aee0be76c0a5bca6d708c7d811e",
+    "git_blob": "aeeb4caa99719f8b590c1f9af7902d523e0a99c5",
+    "bytes": 69924,
+    "size": [
+      358,
+      512
+    ],
+    "mode": "RGB",
+    "format": "WEBP",
+    "transform": "Pillow ImageOps.fit LANCZOS center, WebP quality90 method6",
+    "decode_verified": true,
+    "opaque": true
+  },
+  "three_d_source_changed": false,
+  "production_activation_verified": false,
+  "device_visual_verified": false,
+  "automatic_claim_changed": false
+}

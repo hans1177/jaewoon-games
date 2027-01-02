@@ -1,0 +1,729 @@
+{
+  "schema": "sea-ledger-jewelry-relief-source-local-observation-v1",
+  "profile": "exact_jewelry_open_relief_source_v1",
+  "runtime_sha256": "d590512899bc212a736c3b046361c7b0ba49f681c95eaf3822677e7b81a0287a",
+  "source_sha256": "5187bd7e56865af8b95e44f6f495d27e7832b48d3ffd290bb113742fa147f12a",
+  "source_receipt_sha256": "85f4b819f47c9e403fad4e86842c673654abcfbaf061dd43ed96125ca44f0a65",
+  "manifest_sha256": "e9ae26fa8961fef553259cee3f9f4d39a77e1968dad487288e8424543c405b06",
+  "legacy_broad_iou": 0.5729954306714149,
+  "legacy_topology": {
+    "triangles": 9999,
+    "welded_boundary_edges": 7,
+    "welded_nonmanifold_edges": 17,
+    "degenerate_faces": 0,
+    "invalid_or_missing_normals": 40
+  },
+  "earlier_relief_grid": {
+    "pc_open_hole_centers": 7,
+    "mobile_open_hole_centers": 4,
+    "source_holes": 12
+  },
+  "correction": "Observed contour samples and source mask-constrained triangulation; remove unresolved vertex-only source boundary fan instead of closing apertures. Later small-loop LOD optimization retains all twelve observed source holes.",
+  "local_direct_route": {
+    "engine": "4.8-stable (official)",
+    "actual_direct_model_path": "res://assets/goods3d_glb/p_jewelry.glb",
+    "legacy_fallback_mapping": "gem-medium",
+    "direct_resource_exists": true,
+    "pass": true,
+    "good_icon_git_blob": "366311cea2e7c3b03fca7fc05a9b502cd40e9073",
+    "goods3d_git_blob": "c66695c5b6a5da7f082b52b0f64b9496028c0a37",
+    "runtime_git_blob": "d59ae2bcf70e26cae7fb8ada1eb1de33f090f0b3"
+  },
+  "canonical_limit": "Existing p_jewelry, 보석 세공품, min_ruby, actual direct model before gem-medium fallback. Existing icon/source uses blue cosmetic ornamental stone, no gem composition or historical fit claim. Local bytes are historical; host remeasures actual source fit, topology, apertures and native proof.",
+  "rows": [
+    {
+      "lod": "pc",
+      "candidate": "pc/pc.glb",
+      "sha256": "47168718e6ecc09f9967d473b7dc81221a2323562b2419df96521da6d49a98c3",
+      "bytes": 1933000,
+      "triangles": 11544,
+      "fit_iou": 0.8315049459778935,
+      "source_geometry": {
+        "pendant_relief": {
+          "surface_vertices": 1327,
+          "boundary_edges": 759
+        },
+        "source_hole_count_ge25px": 12,
+        "ring_relief": {
+          "surface_vertices": 346,
+          "boundary_edges": 116
+        },
+        "part_names": [
+          "pendant_open_filigree",
+          "pendant_bail_true_side_aperture",
+          "pendant_upper_connector",
+          "pendant_blue_setting_rim",
+          "pendant_left_link",
+          "pendant_right_link",
+          "pendant_center_link",
+          "flower_top",
+          "flower_left",
+          "flower_right",
+          "flower_bottom",
+          "left_drop",
+          "left_drop_cap",
+          "right_drop",
+          "right_drop_cap",
+          "middle_drop",
+          "middle_drop_cap",
+          "pendant_blue_ornamental_stone",
+          "ring_band_true_aperture",
+          "ring_head_source_relief",
+          "ring_blue_setting_rim",
+          "ring_blue_ornamental_stone",
+          "ring_observed_white_bead_1",
+          "ring_observed_white_bead_2",
+          "ring_observed_white_bead_3",
+          "ring_observed_white_bead_4"
+        ],
+        "scale_m_per_source_pixel": 0.0017619421265342018
+      },
+      "actual_bounds": [
+        [
+          -0.03271275758743286,
+          -0.44504493474960327,
+          -0.4210968613624573
+        ],
+        [
+          0.25590866804122925,
+          0.5040165185928345,
+          0.3929204046726227
+        ]
+      ],
+      "topology": {
+        "welded_boundary_edges": 0,
+        "welded_nonmanifold_edges": 0,
+        "degenerate_faces": 0,
+        "invalid_or_missing_normals": 0
+      },
+      "actual_source_geometry": {
+        "frame_iou": 0.9895833333333334,
+        "source_holes": [
+          {
+            "source_hole_pixels": 214,
+            "open_fraction": 0.9532710280373832,
+            "center_open": true
+          },
+          {
+            "source_hole_pixels": 201,
+            "open_fraction": 0.9751243781094527,
+            "center_open": true
+          },
+          {
+            "source_hole_pixels": 52,
+            "open_fraction": 0.9038461538461539,
+            "center_open": true
+          },
+          {
+            "source_hole_pixels": 289,
+            "open_fraction": 0.9480968858131488,
+            "center_open": true
+          },
+          {
+            "source_hole_pixels": 177,
+            "open_fraction": 0.9548022598870056,
+            "center_open": true
+          },
+          {
+            "source_hole_pixels": 104,
+            "open_fraction": 0.9230769230769231,
+            "center_open": true
+          },
+          {
+            "source_hole_pixels": 149,
+            "open_fraction": 0.9530201342281879,
+            "center_open": true
+          },
+          {
+            "source_hole_pixels": 154,
+            "open_fraction": 0.974025974025974,
+            "center_open": true
+          },
+          {
+            "source_hole_pixels": 155,
+            "open_fraction": 0.9483870967741935,
+            "center_open": true
+          },
+          {
+            "source_hole_pixels": 80,
+            "open_fraction": 0.9375,
+            "center_open": true
+          },
+          {
+            "source_hole_pixels": 320,
+            "open_fraction": 0.975,
+            "center_open": true
+          },
+          {
+            "source_hole_pixels": 28,
+            "open_fraction": 0.8571428571428571,
+            "center_open": true
+          }
+        ],
+        "source_holes_center_open": 12,
+        "source_holes_majority_open": 12,
+        "ring_aperture_open_rays": 25,
+        "bail_aperture_open_rays": 25,
+        "connection_nearest_vertex_gaps": [
+          {
+            "parts": [
+              "pendant_bail_true_side_aperture",
+              "pendant_upper_connector"
+            ],
+            "nearest_actual_vertex_gap_m": 0.00142847298260456
+          },
+          {
+            "parts": [
+              "pendant_upper_connector",
+              "pendant_open_filigree"
+            ],
+            "nearest_actual_vertex_gap_m": 0.0017268837678384252
+          },
+          {
+            "parts": [
+              "pendant_blue_setting_rim",
+              "pendant_open_filigree"
+            ],
+            "nearest_actual_vertex_gap_m": 0.0015419251966483434
+          },
+          {
+            "parts": [
+              "pendant_blue_ornamental_stone",
+              "pendant_blue_setting_rim"
+            ],
+            "nearest_actual_vertex_gap_m": 0.002429960781371248
+          },
+          {
+            "parts": [
+              "ring_band_true_aperture",
+              "ring_head_source_relief"
+            ],
+            "nearest_actual_vertex_gap_m": 0.0034346869280742947
+          },
+          {
+            "parts": [
+              "ring_blue_setting_rim",
+              "ring_head_source_relief"
+            ],
+            "nearest_actual_vertex_gap_m": 0.0002891767535835872
+          },
+          {
+            "parts": [
+              "ring_blue_ornamental_stone",
+              "ring_blue_setting_rim"
+            ],
+            "nearest_actual_vertex_gap_m": 0.000889636122264527
+          },
+          {
+            "parts": [
+              "pendant_left_link",
+              "pendant_open_filigree"
+            ],
+            "nearest_actual_vertex_gap_m": 0.0016087310268594057
+          },
+          {
+            "parts": [
+              "pendant_right_link",
+              "pendant_open_filigree"
+            ],
+            "nearest_actual_vertex_gap_m": 0.000654766924181462
+          },
+          {
+            "parts": [
+              "pendant_center_link",
+              "pendant_open_filigree"
+            ],
+            "nearest_actual_vertex_gap_m": 0.00032622912715213977
+          },
+          {
+            "parts": [
+              "left_drop_cap",
+              "pendant_left_link"
+            ],
+            "nearest_actual_vertex_gap_m": 0.00246512047004457
+          },
+          {
+            "parts": [
+              "left_drop",
+              "left_drop_cap"
+            ],
+            "nearest_actual_vertex_gap_m": 0.00624433797354778
+          },
+          {
+            "parts": [
+              "right_drop_cap",
+              "pendant_right_link"
+            ],
+            "nearest_actual_vertex_gap_m": 0.00246512047004457
+          },
+          {
+            "parts": [
+              "right_drop",
+              "right_drop_cap"
+            ],
+            "nearest_actual_vertex_gap_m": 0.00624433797354778
+          },
+          {
+            "parts": [
+              "middle_drop_cap",
+              "pendant_center_link"
+            ],
+            "nearest_actual_vertex_gap_m": 0.00212711314043128
+          },
+          {
+            "parts": [
+              "middle_drop",
+              "middle_drop_cap"
+            ],
+            "nearest_actual_vertex_gap_m": 0.006937335358761181
+          },
+          {
+            "parts": [
+              "flower_top",
+              "pendant_open_filigree"
+            ],
+            "nearest_actual_vertex_gap_m": 0.0022159617731913107
+          },
+          {
+            "parts": [
+              "flower_left",
+              "pendant_open_filigree"
+            ],
+            "nearest_actual_vertex_gap_m": 0.0007531717419624329
+          },
+          {
+            "parts": [
+              "flower_right",
+              "pendant_open_filigree"
+            ],
+            "nearest_actual_vertex_gap_m": 0.0033995236133997964
+          },
+          {
+            "parts": [
+              "flower_bottom",
+              "pendant_open_filigree"
+            ],
+            "nearest_actual_vertex_gap_m": 0.00025728344917297363
+          },
+          {
+            "parts": [
+              "ring_observed_white_bead_1",
+              "ring_head_source_relief"
+            ],
+            "nearest_actual_vertex_gap_m": 0.0008668996763512797
+          },
+          {
+            "parts": [
+              "ring_observed_white_bead_2",
+              "ring_head_source_relief"
+            ],
+            "nearest_actual_vertex_gap_m": 0.0016792415785146521
+          },
+          {
+            "parts": [
+              "ring_observed_white_bead_3",
+              "ring_head_source_relief"
+            ],
+            "nearest_actual_vertex_gap_m": 0.0025854699459552564
+          },
+          {
+            "parts": [
+              "ring_observed_white_bead_4",
+              "ring_head_source_relief"
+            ],
+            "nearest_actual_vertex_gap_m": 0.002115265285031117
+          }
+        ],
+        "pendant_ring_broad_overlap_samples": 0,
+        "pendant_ring_sampled_overlap_count": 0,
+        "note": "Actual source frame projection, actual aperture rays and nearest-vertex proximity only. Hidden relief and links are inferred; no physical jewelry fit, continuous collision, or visual approval."
+      },
+      "local_48_static_import": {
+        "albedo_surfaces": 6,
+        "engine": "4.8-stable (official)",
+        "materials": 26,
+        "mesh_instances": 26,
+        "normal_surfaces": 26,
+        "pass": true,
+        "texture_sizes": [
+          [
+            512,
+            512
+          ],
+          [
+            512,
+            512
+          ],
+          [
+            512,
+            512
+          ],
+          [
+            512,
+            512
+          ],
+          [
+            512,
+            512
+          ],
+          [
+            512,
+            512
+          ]
+        ],
+        "triangles": 11544,
+        "uv_surfaces": 6
+      },
+      "local_repeat_byte_identical": true
+    },
+    {
+      "lod": "mobile",
+      "candidate": "mobile/mobile.glb",
+      "sha256": "a33c2250f5202c0744513b9e84e792b81d012ec33ebd716e734d8a88ae857af5",
+      "bytes": 743012,
+      "triangles": 5902,
+      "fit_iou": 0.8083934398969008,
+      "source_geometry": {
+        "pendant_relief": {
+          "surface_vertices": 716,
+          "boundary_edges": 509
+        },
+        "source_hole_count_ge25px": 12,
+        "ring_relief": {
+          "surface_vertices": 197,
+          "boundary_edges": 103
+        },
+        "part_names": [
+          "pendant_open_filigree",
+          "pendant_bail_true_side_aperture",
+          "pendant_upper_connector",
+          "pendant_blue_setting_rim",
+          "pendant_left_link",
+          "pendant_right_link",
+          "pendant_center_link",
+          "flower_top",
+          "flower_left",
+          "flower_right",
+          "flower_bottom",
+          "left_drop",
+          "left_drop_cap",
+          "right_drop",
+          "right_drop_cap",
+          "middle_drop",
+          "middle_drop_cap",
+          "pendant_blue_ornamental_stone",
+          "ring_band_true_aperture",
+          "ring_head_source_relief",
+          "ring_blue_setting_rim",
+          "ring_blue_ornamental_stone",
+          "ring_observed_white_bead_1",
+          "ring_observed_white_bead_2",
+          "ring_observed_white_bead_3",
+          "ring_observed_white_bead_4"
+        ],
+        "scale_m_per_source_pixel": 0.0017619421265342018
+      },
+      "actual_bounds": [
+        [
+          -0.032213546335697174,
+          -0.44504493474960327,
+          -0.4175546169281006
+        ],
+        [
+          0.25590866804122925,
+          0.5040165185928345,
+          0.3929204046726227
+        ]
+      ],
+      "topology": {
+        "welded_boundary_edges": 0,
+        "welded_nonmanifold_edges": 0,
+        "degenerate_faces": 0,
+        "invalid_or_missing_normals": 0
+      },
+      "actual_source_geometry": {
+        "frame_iou": 0.9543303035499914,
+        "source_holes": [
+          {
+            "source_hole_pixels": 214,
+            "open_fraction": 0.9766355140186916,
+            "center_open": true
+          },
+          {
+            "source_hole_pixels": 201,
+            "open_fraction": 0.9552238805970149,
+            "center_open": true
+          },
+          {
+            "source_hole_pixels": 52,
+            "open_fraction": 0.8846153846153846,
+            "center_open": true
+          },
+          {
+            "source_hole_pixels": 289,
+            "open_fraction": 0.9653979238754326,
+            "center_open": true
+          },
+          {
+            "source_hole_pixels": 177,
+            "open_fraction": 0.9491525423728814,
+            "center_open": true
+          },
+          {
+            "source_hole_pixels": 104,
+            "open_fraction": 0.9519230769230769,
+            "center_open": true
+          },
+          {
+            "source_hole_pixels": 149,
+            "open_fraction": 0.9731543624161074,
+            "center_open": true
+          },
+          {
+            "source_hole_pixels": 154,
+            "open_fraction": 0.974025974025974,
+            "center_open": true
+          },
+          {
+            "source_hole_pixels": 155,
+            "open_fraction": 0.9483870967741935,
+            "center_open": true
+          },
+          {
+            "source_hole_pixels": 80,
+            "open_fraction": 0.95,
+            "center_open": true
+          },
+          {
+            "source_hole_pixels": 320,
+            "open_fraction": 0.996875,
+            "center_open": true
+          },
+          {
+            "source_hole_pixels": 28,
+            "open_fraction": 1.0,
+            "center_open": true
+          }
+        ],
+        "source_holes_center_open": 12,
+        "source_holes_majority_open": 12,
+        "ring_aperture_open_rays": 25,
+        "bail_aperture_open_rays": 25,
+        "connection_nearest_vertex_gaps": [
+          {
+            "parts": [
+              "pendant_bail_true_side_aperture",
+              "pendant_upper_connector"
+            ],
+            "nearest_actual_vertex_gap_m": 0.0020134739655350378
+          },
+          {
+            "parts": [
+              "pendant_upper_connector",
+              "pendant_open_filigree"
+            ],
+            "nearest_actual_vertex_gap_m": 0.0039689247246662875
+          },
+          {
+            "parts": [
+              "pendant_blue_setting_rim",
+              "pendant_open_filigree"
+            ],
+            "nearest_actual_vertex_gap_m": 0.004381808951182015
+          },
+          {
+            "parts": [
+              "pendant_blue_ornamental_stone",
+              "pendant_blue_setting_rim"
+            ],
+            "nearest_actual_vertex_gap_m": 0.002764981094517104
+          },
+          {
+            "parts": [
+              "ring_band_true_aperture",
+              "ring_head_source_relief"
+            ],
+            "nearest_actual_vertex_gap_m": 0.004445434704250794
+          },
+          {
+            "parts": [
+              "ring_blue_setting_rim",
+              "ring_head_source_relief"
+            ],
+            "nearest_actual_vertex_gap_m": 0.0008082295614940626
+          },
+          {
+            "parts": [
+              "ring_blue_ornamental_stone",
+              "ring_blue_setting_rim"
+            ],
+            "nearest_actual_vertex_gap_m": 0.0025307931994830407
+          },
+          {
+            "parts": [
+              "pendant_left_link",
+              "pendant_open_filigree"
+            ],
+            "nearest_actual_vertex_gap_m": 0.0020841074841709242
+          },
+          {
+            "parts": [
+              "pendant_right_link",
+              "pendant_open_filigree"
+            ],
+            "nearest_actual_vertex_gap_m": 0.0020255195837083034
+          },
+          {
+            "parts": [
+              "pendant_center_link",
+              "pendant_open_filigree"
+            ],
+            "nearest_actual_vertex_gap_m": 0.0022191943841059184
+          },
+          {
+            "parts": [
+              "left_drop_cap",
+              "pendant_left_link"
+            ],
+            "nearest_actual_vertex_gap_m": 0.0038304446379930916
+          },
+          {
+            "parts": [
+              "left_drop",
+              "left_drop_cap"
+            ],
+            "nearest_actual_vertex_gap_m": 0.006298747193854769
+          },
+          {
+            "parts": [
+              "right_drop_cap",
+              "pendant_right_link"
+            ],
+            "nearest_actual_vertex_gap_m": 0.0038304334968071573
+          },
+          {
+            "parts": [
+              "right_drop",
+              "right_drop_cap"
+            ],
+            "nearest_actual_vertex_gap_m": 0.006298751599599293
+          },
+          {
+            "parts": [
+              "middle_drop_cap",
+              "pendant_center_link"
+            ],
+            "nearest_actual_vertex_gap_m": 0.004428730869398102
+          },
+          {
+            "parts": [
+              "middle_drop",
+              "middle_drop_cap"
+            ],
+            "nearest_actual_vertex_gap_m": 0.0069649460509852625
+          },
+          {
+            "parts": [
+              "flower_top",
+              "pendant_open_filigree"
+            ],
+            "nearest_actual_vertex_gap_m": 0.0027792558576911395
+          },
+          {
+            "parts": [
+              "flower_left",
+              "pendant_open_filigree"
+            ],
+            "nearest_actual_vertex_gap_m": 0.001759297586399184
+          },
+          {
+            "parts": [
+              "flower_right",
+              "pendant_open_filigree"
+            ],
+            "nearest_actual_vertex_gap_m": 0.005581080504937221
+          },
+          {
+            "parts": [
+              "flower_bottom",
+              "pendant_open_filigree"
+            ],
+            "nearest_actual_vertex_gap_m": 0.0027792558576911395
+          },
+          {
+            "parts": [
+              "ring_observed_white_bead_1",
+              "ring_head_source_relief"
+            ],
+            "nearest_actual_vertex_gap_m": 0.006229441561015016
+          },
+          {
+            "parts": [
+              "ring_observed_white_bead_2",
+              "ring_head_source_relief"
+            ],
+            "nearest_actual_vertex_gap_m": 0.0026861115006172457
+          },
+          {
+            "parts": [
+              "ring_observed_white_bead_3",
+              "ring_head_source_relief"
+            ],
+            "nearest_actual_vertex_gap_m": 0.003272649953890783
+          },
+          {
+            "parts": [
+              "ring_observed_white_bead_4",
+              "ring_head_source_relief"
+            ],
+            "nearest_actual_vertex_gap_m": 0.005315605266868507
+          }
+        ],
+        "pendant_ring_broad_overlap_samples": 0,
+        "pendant_ring_sampled_overlap_count": 0,
+        "note": "Actual source frame projection, actual aperture rays and nearest-vertex proximity only. Hidden relief and links are inferred; no physical jewelry fit, continuous collision, or visual approval."
+      },
+      "local_48_static_import": {
+        "albedo_surfaces": 6,
+        "engine": "4.8-stable (official)",
+        "materials": 26,
+        "mesh_instances": 26,
+        "normal_surfaces": 26,
+        "pass": true,
+        "texture_sizes": [
+          [
+            256,
+            256
+          ],
+          [
+            256,
+            256
+          ],
+          [
+            256,
+            256
+          ],
+          [
+            256,
+            256
+          ],
+          [
+            256,
+            256
+          ],
+          [
+            256,
+            256
+          ]
+        ],
+        "triangles": 5902,
+        "uv_surfaces": 6
+      },
+      "local_repeat_byte_identical": true
+    }
+  ],
+  "target43": "HOLD_TARGET43_UNAVAILABLE",
+  "visual_approval": false,
+  "native_render_verified": false,
+  "production_activation": false
+}

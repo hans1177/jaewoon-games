@@ -1,0 +1,429 @@
+{
+  "schema": 1,
+  "asset_id": "shield",
+  "scope": "EXISTING_NEUTRAL_ATLAS_SUPPORT_AUDIT_ONLY",
+  "source_sha256": "a664ea43d382de96130c06fcef975fcd5dd842d87d8a211c19726c1d486f45f6",
+  "candidate_sha256": "504d159c4c844f20dfe44b17255bcde73536dc0dfb980cd1c3533d5cb7c3dd5c",
+  "atlas_sha256": "d6258cf6c243ca7c6612cda709cc6f31be00a4c1074608bb0d549a9b653a5783",
+  "xatlas_sha256": "6e86a84423dac1bc45787340c4e6602cca2e0f47edbcb59d947e91953b243f56",
+  "uvat_sha256": "02ca6dd85fea9244b301b63ae45bd2af661c0f46d08d26f3c95e1d22b21ce40d",
+  "geometry_loader_sha256": "40b6f7d8f40e8c85ddf393d2cc433d482b9185319179694a6343fdb7eb7fa0e6",
+  "parent_source_code": "https://github.com/hans1177/jaewoon-games/blob/cc1aa1d0bba7f33f7f148912c59177c5d13329f2/godot-games/three-act-war/art/review/shield-face-fit-20270101/face_fit_neutral.py",
+  "source_size": [
+    1536,
+    1024
+  ],
+  "atlas_size": [
+    792,
+    768
+  ],
+  "head_mesh": "CC0 fitted head",
+  "roles": {
+    "forehead": 1,
+    "cheek": 2,
+    "eye": 3,
+    "brow": 4,
+    "lip": 5
+  },
+  "views": {
+    "front": {
+      "matrix": [
+        [
+          333,
+          0,
+          0
+        ],
+        [
+          0,
+          -333,
+          0
+        ]
+      ],
+      "offset": [
+        325,
+        610
+      ],
+      "depth_direction": [
+        0,
+        0,
+        1
+      ],
+      "note": "Original projection and prior diagnostic front basis. Conservative manually inspected polygons; eye/brow/lip locked, exclude hair/nose/scar.",
+      "polygons": {
+        "forehead": [
+          [
+            [
+              304,
+              41
+            ],
+            [
+              310,
+              39
+            ],
+            [
+              315,
+              41
+            ],
+            [
+              317,
+              44
+            ],
+            [
+              315,
+              46
+            ],
+            [
+              310,
+              45
+            ],
+            [
+              305,
+              44
+            ]
+          ],
+          [
+            [
+              332,
+              40
+            ],
+            [
+              338,
+              37
+            ],
+            [
+              343,
+              39
+            ],
+            [
+              344,
+              44
+            ],
+            [
+              341,
+              45
+            ],
+            [
+              336,
+              44
+            ],
+            [
+              332,
+              45
+            ]
+          ]
+        ],
+        "cheek": [
+          [
+            [
+              301,
+              66
+            ],
+            [
+              306,
+              65
+            ],
+            [
+              311,
+              67
+            ],
+            [
+              311,
+              72
+            ],
+            [
+              308,
+              77
+            ],
+            [
+              303,
+              77
+            ],
+            [
+              301,
+              73
+            ]
+          ]
+        ],
+        "eye": [
+          [
+            [
+              304,
+              57
+            ],
+            [
+              309,
+              55
+            ],
+            [
+              317,
+              57
+            ],
+            [
+              320,
+              61
+            ],
+            [
+              317,
+              64
+            ],
+            [
+              309,
+              64
+            ],
+            [
+              305,
+              62
+            ]
+          ],
+          [
+            [
+              330,
+              57
+            ],
+            [
+              337,
+              55
+            ],
+            [
+              344,
+              57
+            ],
+            [
+              346,
+              61
+            ],
+            [
+              342,
+              64
+            ],
+            [
+              335,
+              64
+            ],
+            [
+              331,
+              62
+            ]
+          ]
+        ],
+        "brow": [
+          [
+            [
+              299,
+              50
+            ],
+            [
+              304,
+              46
+            ],
+            [
+              313,
+              49
+            ],
+            [
+              320,
+              52
+            ],
+            [
+              320,
+              55
+            ],
+            [
+              314,
+              56
+            ],
+            [
+              307,
+              54
+            ],
+            [
+              300,
+              54
+            ]
+          ],
+          [
+            [
+              329,
+              52
+            ],
+            [
+              339,
+              47
+            ],
+            [
+              344,
+              46
+            ],
+            [
+              348,
+              50
+            ],
+            [
+              348,
+              54
+            ],
+            [
+              342,
+              55
+            ],
+            [
+              335,
+              56
+            ],
+            [
+              329,
+              55
+            ]
+          ]
+        ],
+        "lip": [
+          [
+            [
+              313,
+              83
+            ],
+            [
+              319,
+              81
+            ],
+            [
+              326,
+              81
+            ],
+            [
+              335,
+              82
+            ],
+            [
+              339,
+              84
+            ],
+            [
+              334,
+              86
+            ],
+            [
+              321,
+              86
+            ],
+            [
+              314,
+              85
+            ]
+          ]
+        ]
+      }
+    },
+    "side_primary": {
+      "matrix": [
+        [
+          0,
+          0,
+          333
+        ],
+        [
+          0,
+          -333,
+          0
+        ]
+      ],
+      "offset": [
+        768,
+        610
+      ],
+      "depth_direction": [
+        -1,
+        0,
+        0
+      ],
+      "note": "Original neutral texture projection offset768 plus prior diagnostic -X visibility hypothesis; not camera calibration. Scar on front x>325 and profile scar make side identity ambiguous. Only conservative scar-free forehead/cheek measured.",
+      "polygons": {
+        "forehead": [
+          [
+            [
+              769,
+              43
+            ],
+            [
+              775,
+              43
+            ],
+            [
+              779,
+              45
+            ],
+            [
+              777,
+              48
+            ],
+            [
+              770,
+              49
+            ]
+          ]
+        ],
+        "cheek": [
+          [
+            [
+              767,
+              64
+            ],
+            [
+              773,
+              64
+            ],
+            [
+              776,
+              67
+            ],
+            [
+              775,
+              71
+            ],
+            [
+              771,
+              74
+            ],
+            [
+              767,
+              72
+            ]
+          ]
+        ]
+      }
+    },
+    "side_sensitivity": {
+      "matrix": [
+        [
+          0,
+          0,
+          333
+        ],
+        [
+          0,
+          -333,
+          0
+        ]
+      ],
+      "offset": [
+        750,
+        610
+      ],
+      "depth_direction": [
+        -1,
+        0,
+        0
+      ],
+      "note": "Existing diagnostic alternate offset750; compared to primary with same manually traced profile mask."
+    }
+  },
+  "limits": [
+    "Polygons manually inspected on exact source at magnified pixel-grid; conservative one-pixel erosion, not an independent authenticated semantic segmentation.",
+    "Side projection offset768 vs diagnostic750 and scar correspondence ambiguous; do not treat side as approved semantic view.",
+    "No source pixels outside manually traced visible polygons. No nearest padding, interpolation or hidden surface fill.",
+    "Raw nearest source pixels and full scene depth-buffer same-triangle/normal threshold are conservative technical support only; not physical calibrated source camera.",
+    "Existing base atlas is immutable; front source ownership mismatches are report-only. No actual seam blend unless independently reviewed semantic masks and correspondence available."
+  ],
+  "visual_approval": false,
+  "game_registration": false
+}

@@ -1,0 +1,84 @@
+{
+  "conservative_area_resampling": true,
+  "flat_unsupported_footprints": 109888,
+  "full_pbr_glb_bytes": 993532,
+  "full_pbr_glb_sha256": "e63d42eb1ee8cd2055a8ebf63fd8e0630c6ecd7be404a58eec5f12696f704adc",
+  "game_registration": false,
+  "half_pbr_glb_bytes": 561780,
+  "input_glb_sha256": "f4475bd7ff980dc4e7aa10587974dd4d4ade97135a874c90f738f55dad5db751",
+  "map_pixel_ratio": 0.25,
+  "metallic_roughness_sha256": "97058cc0ce6ca50ee8cb1d6a224998e99d0923e6cdeb9614652ef0f56a9bdc14",
+  "mobile_map_dimensions": [
+    532,
+    458
+  ],
+  "mobile_mr_bytes": 36916,
+  "mobile_normal_bytes": 129755,
+  "normal_sha256": "d7f88c2be6f8013fc06ae470dd1d856c02be2ef1a687006c6b92034a6f08b3a5",
+  "normalized_uv_unchanged": true,
+  "original_binary_prefix_byte_identical": true,
+  "output_glb_sha256": "6b4d81910e82af0f29574c7d0ee4a57355b9fed15123731bcb75d1dd7389edd9",
+  "scope": "mobile estimated maps only, exact albedo and geometry unchanged; no device FPS/visual approval",
+  "source_map_dimensions": [
+    1064,
+    916
+  ],
+  "source_mr_bytes": 120027,
+  "source_normal_bytes": 478391,
+  "source_supported_footprints": 133768,
+  "status": "COMPONENT_EVIDENCE_ONLY",
+  "valid_same_chart_role_footprints": 148676,
+  "visual_approval": false,
+  "native_godot4_3": "Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org\n\nMAPS <isolated-workspace>/proof/mobile.pbr.half.glb base=(1064, 916) normal=(532, 458) MR=(532, 458) same MR=true\nIMPORT <isolated-workspace>/proof/mobile.pbr.half.glb meshes=1 joints=1 tris=640 maps_ok=true\nMAPS <isolated-workspace>/proof/mobile.pbr.half.meshopt.glb base=(1064, 916) normal=(532, 458) MR=(532, 458) same MR=true\nIMPORT <isolated-workspace>/proof/mobile.pbr.half.meshopt.glb meshes=1 joints=1 tris=640 maps_ok=true\n",
+  "pbr_half_meshopt": {
+    "status": "REVIEW_ONLY_NO_REGISTRATION",
+    "library_version": "1.3",
+    "upstream_commit": "9e1f07b159d3cb777f1c67ed31fc11fd117986f4",
+    "adapter_sha256": "9dc6c24fd3a6860d2dc27bf96a7e9270ef624264e6b9e73af9b910ec9582ea63",
+    "library_sha256": "0e28d7e1ec7f644a754d9aa6fb34c07e53b051d1bbeb1aa2a023427ea8cbfc68",
+    "source_pin_manifest_sha256": "b44899af3f66b6947c8a437fd7368a20c201c7e393100a5b99431020fd806dd1",
+    "license": "MIT",
+    "input_sha256": "6b4d81910e82af0f29574c7d0ee4a57355b9fed15123731bcb75d1dd7389edd9",
+    "output_sha256": "22204b6d98d26944af92395f122e577ef915de5656ef783b5be793121514acdd",
+    "before": {
+      "bytes": 561780,
+      "mesh_primitives": 1,
+      "vertices": 433,
+      "triangles": 640,
+      "lru16_misses": 780,
+      "lru32_misses": 780
+    },
+    "after": {
+      "bytes": 557000,
+      "mesh_primitives": 1,
+      "vertices": 415,
+      "triangles": 640,
+      "lru16_misses": 451,
+      "lru32_misses": 444
+    },
+    "equivalence": {
+      "oriented_triangle_full_attribute_bytes": "EXACT",
+      "animation_and_skin_accessor_bytes": "EXACT",
+      "embedded_images": "EXACT",
+      "node_names_and_joint_order": "EXACT"
+    },
+    "note": "Software LRU proxy only; not measured mobile GPU/FPS or visual approval."
+  },
+  "PC_and_full_PBR_GLBS_byte_identical": true,
+  "actual_stage_cache_hits": 19,
+  "same_files_excluding_lock": 38,
+  "all_cached_files_identical": true,
+  "render_evidence": {
+    "renderer": "Blender 4.3.2 Cycles CPU, same camera/light, 560x560, 48 samples",
+    "full_sha256": "f1fc7928dca420bff1a1f4cfeeaeb21cf152b02a345e027426c8963e03743968",
+    "half_sha256": "ddf43b9b619c9103b9b5e00b9cd01e9ee5ca676547a614e91b2f33febd08d153",
+    "mean_absolute_rgb_difference_8bit": 0.12511692176870748,
+    "p95_absolute_rgb_difference_8bit": 1.0,
+    "comparison_sha256": "8a8f11e50fcc1d9234e4d4b5da62ed2bd87bff0e6730e9a57ded890b408b2a5f",
+    "visual_approval": false
+  },
+  "implementation_hashes": {
+    "godot-games/three-act-war/art/review/source-profile-maker/source_profile_maker.py": "bcbbfd86cee18dac7b69b94e98d57122d905ed33ba6386a0c05f264df93a7eae",
+    "tools/review/three-act-war/pbr-stage/material_atlas.py": "6a8dcb490966ac24463d442213146d947d4a1d1b4feefa8fc701d50f0f84f5dd"
+  }
+}

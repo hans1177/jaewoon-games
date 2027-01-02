@@ -1,0 +1,54 @@
+{
+  "schema": "sea-ledger-beast-reference-intake-v1",
+  "platform": "godot",
+  "species": "pac_platypus",
+  "target_asset_key": "pac_platypus",
+  "reference": "pac_platypus_reference.png",
+  "reference_sha256": "a66f1d0031b9b5cc9a9f5769d3ef05f625cc3cde41a5e81ffccea01a09296d43",
+  "reference_git_blob": "2cc6a98afb63717291317eb32052b747ca36f432",
+  "bytes": 2013546,
+  "image": {
+    "format": "PNG",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen, independent new source; no reused card/Roblox model or asset",
+    "taxon": "Ornithorhynchus anatinus adult",
+    "existing_game_species": "Existing Zoology card pac_platypus (오리너구리); knowledge-only original, no hunting/encounter placement asserted",
+    "anatomy_text_references": [
+      "https://australian.museum/learn/animals/mammals/platypus/"
+    ]
+  },
+  "layout": {
+    "kind": "quadruped_side_front_dorsal",
+    "status": "VISUAL_SOURCE_ONLY_HOLD",
+    "panels": [
+      {
+        "view": "side",
+        "region": "left"
+      },
+      {
+        "view": "front",
+        "region": "upper right"
+      },
+      {
+        "view": "dorsal",
+        "region": "lower right"
+      }
+    ],
+    "limit": "Visual source-level review only; coordinates/hidden geometry not measured. Separate species-family reconstruction, specialized limbs and segmentation proof required. Do not feed mismatched exact side-front-rear producer."
+  },
+  "visual_observation": "Flat broad bill, dense waterproof brown fur, low splayed limbs with broad webbed feet, furred flattened tail; monotreme not beaver. Hidden anatomy/toes not verified.",
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}

@@ -1,0 +1,64 @@
+{
+  "schema": "sea-ledger-ship-reference-intake-v1",
+  "platform": "godot",
+  "canonical_ship_id": "frigate",
+  "reference": "frigate_reference.png",
+  "reference_sha256": "50637ffc50a37f6f518ff67e02c28c8c3b143780c24da6f5e154efc82b9b0148",
+  "reference_git_blob": "ecdf00fd61b19356f3feb60ce31d6d4ef35ceb0b",
+  "bytes": 2745361,
+  "image": {
+    "format": "PNG",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen, independent decorative game art; no external image, Roblox asset or existing model used as image source.",
+    "historical_text_reference": "https://www.rmg.co.uk/collections/objects/rmgc-object-66808",
+    "period_inspiration": "later European frigate-inspired decorative civilian exterior; no exact date or archival vessel claimed",
+    "exact_archival_ship": false
+  },
+  "current_game_identity": {
+    "roster": "data/ports.json Ships",
+    "current_route_owner": "scripts/ship_feel.gd STAND_IN",
+    "existing_legacy_model": null,
+    "current_surrogate_model": {
+      "path": "assets/ships/carrack.glb",
+      "git_blob": "448ca87cf5fd2c1173fb9ceef4da08286be63479",
+      "used_as_image_source": false
+    },
+    "keep_existing": true
+  },
+  "layout": {
+    "kind": "decorative_broadside_quarter_elevated_views",
+    "panels": [
+      {
+        "view": "broadside",
+        "region": "upper left"
+      },
+      {
+        "view": "quarter",
+        "region": "upper right"
+      },
+      {
+        "view": "elevated_oblique",
+        "region": "bottom"
+      }
+    ],
+    "status": "VISUAL_INSPECTION_ONLY_NOT_TECHNICAL_PLAN",
+    "notes": "No independent current canonical GLB; existing carrack route preserved. Opposite-side quarter is illustrative, not measured registration."
+  },
+  "era_review": "LATER_THAN_1517_SOURCE_ONLY_HOLD",
+  "visual_observation": "Timber hull, full cream canvas, cabin with decorative frame; upper-right bow faces opposite side.",
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false,
+  "chronology_activation": false
+}

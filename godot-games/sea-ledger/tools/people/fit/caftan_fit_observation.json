@@ -1,0 +1,79 @@
+{
+  "status": "HOLD_REVIEW_ONLY",
+  "source_glb": {
+    "m": {
+      "git": "8c4c5315a13498b591b8ce2ca5f348bae2566304",
+      "sha256": "072e0568d275b5a418134dad2644c7778e2803e86d2daa590b1bc1f1e6f33661"
+    },
+    "f": {
+      "git": "2b7e3ff5c5d743969c423d7745b479117c9f2201",
+      "sha256": "ed31c3eed56d67137a81ccaf33b565daf9f7e933cb2cf0dffbe1e35cdccabcc3"
+    }
+  },
+  "material_candidate": "bc368dce6f5efededbf76f3581746c883560634c",
+  "observed_prior_native": {
+    "engine": "Godot 4.3 stable 77dcf97d8",
+    "poses": 120,
+    "clips": [
+      "idle",
+      "walk",
+      "run",
+      "cook",
+      "hammer"
+    ],
+    "phases": [
+      0.12,
+      0.35,
+      0.6,
+      0.85
+    ],
+    "builds": [
+      "normal",
+      "thin",
+      "heavy"
+    ],
+    "observed_exact_pose_record_repeat": true,
+    "observed_offset_array_repeat": true,
+    "normalized_shape_mode": 0,
+    "male": {
+      "samples": 15960,
+      "baseline_deeper_than_2mm": 11460,
+      "after_deeper_than_2mm": 1091,
+      "max_offset_m": 0.025,
+      "worst_before_m": -0.03380649617481085,
+      "worst_after_m": -0.013947519050938217
+    },
+    "female": {
+      "samples": 15960,
+      "baseline_deeper_than_2mm": 10253,
+      "after_deeper_than_2mm": 1286,
+      "max_offset_m": 0.025,
+      "worst_before_m": -0.025699771646911264,
+      "worst_after_m": -0.011548694618455396
+    }
+  },
+  "rejected_variants": {
+    "v2": "Larger offset plus direct outer seam solve exposed separate inner-layer cyan tear in native view.",
+    "v3": "Dual-underlayer solve retained inner-layer tear.",
+    "v4": "Underlayer shrink worsened original body-clearance samples by >2mm; rejected."
+  },
+  "limitations": [
+    "Previous results observed in isolated real native Human.build, not Android device or complete game.",
+    "Nearest signed triangle surface diagnostic; not exact collision count. Minor adjacent layer tear remained in both idle/flex review. No zero-exposure claim.",
+    "Cloud reset erased previous native screenshots and scratch. Source reconstructed from those commands, then independently recovered exact canonical files and reran native pose capture twice; exact capture and candidate bytes match within the recovered run and prior numerical metrics match exactly. No screenshots claimed preserved.",
+    "No runtime or asset activation; no mandatory checks."
+  ],
+  "recovered_native_reverification": {
+    "engine": "4.3.stable.official.77dcf97d8",
+    "current_human_gd_git": "598a22203ba62a7398a35046b8e3cb65031cee10",
+    "source_commit": "9c4318ab6157c1d9a9e2e99f4019b967f18e7de3",
+    "native_pose_count": 120,
+    "pose_capture_byte_equal": true,
+    "fit_candidate_byte_equal": true,
+    "pose_sha256": "71d61c568141842956afc76089d001786ee3a5f5b8d82b6e7a155ccdd3e77ced",
+    "female_candidate_sha256": "f68b4401b47147070fe2b074bcfa34e0d9a1e92278b0b5914bb7ef14bc53ff2b",
+    "male_candidate_sha256": "47868a84c548379fa3576d748fc804cbbad59807ec17ae87c3a33f2b13a64f40",
+    "all_prior_numeric_metrics_match_exactly": true,
+    "scope": "Exact current native Human.build in isolated minimal fixture, original GLBs/gait/palette/actual scripts, texture images omitted for numeric extraction. Godot dummy renderer resource-disposal messages; no GDScript parse error in restored final import. No new visual claim."
+  }
+}

@@ -1,0 +1,175 @@
+{
+  "schema": 1,
+  "scope": "OWNER_PIVOT_SOURCE_NATIVE_MARE_69_JOINTS_REVIEW_ONLY",
+  "owner_direction": "이상해 바다장부로해그냥 — use original Sea Ledger body/rig/motion, navy-gold wardrobe and decorative shield for current shield soldier; earlier hybrid152 historical HOLD; no next character until sufficient naturalness. This review is authorized source reuse, not a live copy/activation.",
+  "sources": {
+    "body": {
+      "path": "godot-games/sea-ledger/assets/people/human_m.glb",
+      "commit": "d9af454616c1ac863c36fd4b9af9c01cd6184065",
+      "git_blob": "8c4c5315a13498b591b8ce2ca5f348bae2566304",
+      "sha256": "072e0568d275b5a418134dad2644c7778e2803e86d2daa590b1bc1f1e6f33661",
+      "provenance": "Existing authorized Sea Ledger original CC0 body lineage; CMU approved/UAL CC0 motion rights retained separately, not blanket license reauthentication."
+    },
+    "shield": {
+      "path": "godot-games/sea-ledger/assets/people/arm_shield.glb",
+      "commit": "d9af454616c1ac863c36fd4b9af9c01cd6184065",
+      "git_blob": "0f7852740dffa059fbeb501cc4a050b4ddb58400",
+      "sha256": "4fda62a9cac44cf61d0ad79b5e48143fd432c9f819b525d6e9ba1976b69b7534",
+      "provenance": "Existing authorized source prop; original mesh and mount retained."
+    },
+    "mace": {
+      "path": "godot-games/sea-ledger/assets/people/arm_mace.glb",
+      "commit": "d9af454616c1ac863c36fd4b9af9c01cd6184065",
+      "git_blob": "7f5300500ad29dc894c95ae1ac2c429952b54209",
+      "sha256": "b455faff8cfe913c1c57c6204a71d92e1bff1a395a832b1a41ca433f11c0c539",
+      "provenance": "Existing authorized source prop; original mesh and mount retained."
+    }
+  },
+  "evidence": {
+    "native_archive": {
+      "filename": "mare_native_runtime_evidence.zip",
+      "sha256": "5673ddcccc5b46ad030c838f74832c990d35ce228a58c91acbcf5f2e818fa485",
+      "library_file_id": "libfile_fbdd668155648191b2e86c6d8b2e94f8"
+    },
+    "source_video": {
+      "filename": "바다의장부_원본69관절_실제모션_방패철퇴.mp4",
+      "sha256": "10f14ee191b90130568b9fa21463f520f510fbdc10551c87e131a7a7eb6cf8ac",
+      "library_file_id": "libfile_741ec8f275bc8191b6b05b7f585e9be8"
+    },
+    "wardrobe_archive": {
+      "filename": "wardrobe_native_review_evidence.tar.gz",
+      "sha256": "b80464d59fbe65619d847dd2748e89c81a724c22bcf4d5efe358f2fe400814e7",
+      "library_file_id": "libfile_84fc72c02b488191b24a8c9aa6f44dba"
+    },
+    "cosmetic_model": {
+      "filename": "arm_shield_navy_heraldic_native_uv_review.glb",
+      "sha256": "7be8f3b747f846aeab5bbce6424f6b58a9cc68fe66dfbf9785fc293f06abc2fc",
+      "library_file_id": "libfile_6fd287fb36d08191a2d8da2690ecfb91"
+    },
+    "shield_archive": {
+      "filename": "shield-cosmetic-review-evidence.zip",
+      "sha256": "911c0b61bf1ef1f647c198e55f586c6f37d145a9ab8521db59bd384b8752d19f",
+      "library_file_id": "libfile_138c34a611ec81919ccb515dbf2cd64b"
+    }
+  },
+  "archive_members": {
+    "native": {
+      "body_layer.gd": "03061541f67c9481e051a099a5c11f36ba390a2860311aa4b8e5e72b9ea95e5b",
+      "gait.json": "fd861718ec1a6a5d43e70bd53eaed6895383334d6ebb1e3526b15bc428dbc1c0",
+      "project.godot": "60524c4acb1093ce9cdbd63f3b21c77df4a3495ed110fd6f7f46de77c35f35d1",
+      "source_adapter.gd": "66915d61ac7e07e9b035f41d1be83b1cbd40d2eaeac73c34911fc311fa7e9ceb",
+      "capture_native.gd": "b4674d72a024d486e49f51e38ab38070242f0c7791b6d003cbeeec23d35d458b",
+      "capture.log": "6aec642f39af10ab8be6dc1f653238aa9bdf64731aefb415809e1cb45cf687b7",
+      "mare_native_pose_capture.json": "7893a6e0de4433832ff7c5d31beb68bbf19c9ad1e03e7b196c9a67b9001c809c",
+      "mare_native_receipt.json": "3cf2efe9f5219fcd97c0d33cb96e02152d29311903c0aef64f22a7f247e4cf6e"
+    },
+    "wardrobe": {
+      "native/wardrobe.gd": "63c94cde9a772bccaa01babf27a0ba2a603a2664d54f02c2cb2177f3a1a0008c",
+      "equipped/render_wardrobe.py": "156bc90ca26ad6810c8babd3be31b179b21c7f83b67e757c3792d51cf8ec5bc9",
+      "equipped/native_wardrobe.json": "fd705bd7466f1764534a58e9e169a835aca84aa01ef5ad18f9fbc1c1c97e100f",
+      "equipped/native_wardrobe.log": "cd95125facc39fbd9599165398f69410f14f85c29634c2839efddb949f7ff3a4",
+      "equipped/wardrobe_render_receipt.json": "0a322c18468cbce5b421a2e46dd6a9ccfb32f4ca2df8e4f3435412d5bf2b4dbb",
+      "equipped/wardrobe_review.json": "489181098d24f7fbbb47016d09c5dbd7413c5e43c94e325ea08cbab2d5184950",
+      "equipped/native_pose.json": "aa8749674ba4ec27e92744f2d5f93bbaf79ad10157079ec819a8d7c77c441ca7"
+    },
+    "shield": {
+      "build_cosmetic_shield.py": "f3ce6737174c97a9992a9f5b564c39697c0f2519f5c6ef6963d34ac7f496fb72",
+      "route_native_uv.py": "89a86dde10ab8599668c14ff0d5e5a6b730a5cd6bf36b6b2e982bb5554a63c63",
+      "inspect_cosmetic.gd": "f2a4f7289ea5d5ea60c96bc19a5bb3e7a803a6eb1c9d8a6dd7c8dca6a911058b",
+      "inspect_compatible.gd": "a6bbe4530ad4a928cce272316464cb8be24e36abb8291cbe40b951eab7d4e8d6",
+      "equipped_cosmetic.gd": "5364e173a3d66bfa26245c96101f3703d330b4fde8ed79dcfa3e40c7c874f071",
+      "render_cosmetic_wardrobe.py": "4e55eb65227207f0baa71bc973606185e806c74913b6ebdbf12837087d68c608",
+      "native-cosmetic.log": "b9325c07e45c8975a357ebf21401137bcce4f36a8ec3e4289f180f7cdaeb54c8",
+      "native-compatible.log": "15eeb2133f403585773d02be5d0be8207abbee18ba0384cbab28e5cdbca84a81",
+      "native-cosmetic-equipped.log": "1f0ddc426f725354e6df095884447ea84c68002cf2587e18064e34a99eda4dd1",
+      "native-shield-cosmetic.json": "462ea210747ca6c649a2617c07a2c1dbc19d295bd0ffd1bc50f428d74acdb06b",
+      "native-shield-compatible.json": "784c1a5bb98056ef65b1f394186c8fbb5a46206cd090bf49cf745b8b1651a19f",
+      "native-cosmetic-pose.json": "aa8749674ba4ec27e92744f2d5f93bbaf79ad10157079ec819a8d7c77c441ca7",
+      "shield_cosmetic_receipt.json": "11168663da228ecca28921065dbde34753157532a8a14102b33441d72126b8f7",
+      "shield-cosmetic-final-receipt.json": "4d693f0fe3f9cd7050398b10b7389a0a156a17a2e9088725050159b27c9ab5fe",
+      "cosmetic_wardrobe_render_receipt.json": "040074efe285004ff2291df8fd0d5a84253b988f20b0b116f91ec937aa4c110c",
+      "project.godot": "b68b668b2e5343f7841711a548f785b012ba5216579595bf981217ea07bafc58",
+      "shield_cosmetic_override_review.gd": "e7053ed53d35dc9f3ea4143dd1adecab0310c241c2cb1ed067c78406766e91f2",
+      "verify_runtime_override.gd": "6f0c8663d0c9b89a868dd7659174a3b37131951acff391c46a6da627d9f7ad66",
+      "native-runtime-material-override.log": "3b3c087bcc8b6a852d9c4067c7359e4d1b82a82a0291b3f5e044b5e46e6fcd7d",
+      "native-runtime-material-override.json": "3c4b183faa2010f2b09643c11fa55a6be2a14f24331e38355c5c82d59ad3947b",
+      "shaders/arm_worn.gdshader": "b4222258d5e59f5da0e6af4c39b52af91bf4a4b3426145aa9f782c43fc69f12c",
+      "assets/env/one_wood.webp": "be3cb0a4860e36a624151e2cc131e5ab61d457ad16a0f692c7d14ec63eb6cf6a"
+    }
+  },
+  "gait_git_blob": "d3df4ff3ddba03fb2e268967e7ef4ab1e24c5336",
+  "joint_parents": {
+    "pelvis": "Root",
+    "spine_01": "pelvis",
+    "spine_02": "spine_01",
+    "spine_03": "spine_02",
+    "neck_01": "spine_03",
+    "head": "neck_01",
+    "lowerarm_l": "upperarm_l",
+    "lowerarm_r": "upperarm_r",
+    "hand_l": "lowerarm_l",
+    "hand_r": "lowerarm_r",
+    "wrist_h_l": "lowerarm_l",
+    "wrist_h_r": "lowerarm_r",
+    "calf_l": "thigh_l",
+    "calf_r": "thigh_r",
+    "foot_l": "calf_l",
+    "foot_r": "calf_r"
+  },
+  "required_clips": [
+    "idle_shield",
+    "walk_shield",
+    "run_shield",
+    "shield_guard",
+    "shield_1",
+    "shield_2",
+    "shield_3",
+    "shield_chain",
+    "block_shield"
+  ],
+  "native_samples_by_clip": [
+    [
+      "walk_shield",
+      65
+    ],
+    [
+      "run_shield",
+      45
+    ],
+    [
+      "shield_guard",
+      121
+    ],
+    [
+      "shield_2",
+      90
+    ]
+  ],
+  "visible_modules": [
+    "doublet",
+    "hose",
+    "boots_tall",
+    "body",
+    "eyes",
+    "lashes",
+    "brow",
+    "hair_short02",
+    "boot_strap",
+    "boot_buckle",
+    "jerkin",
+    "jerkin_trim",
+    "jerkin_skirt",
+    "buttons",
+    "belt",
+    "buckle",
+    "pouch"
+  ],
+  "unresolved": [
+    "Exact source-native review fixture is not full game/runtime integration; prior hybrid152 historical HOLD preserved.",
+    "Original BodyLayer sampled four source motions only; 132 original clips exist but not all tested. Source walk/run/attack floor penetration and support slip persist; source planted frames zero.",
+    "Navy-gold uses source voyager geometry and tint, not new soldier armor; static guard Blender CPU approximates source shader, no native raster. Existing garment skirt intersection persists with original and decorative shield; guard/attack contact and final naturalness HOLD.",
+    "Decorative native UV and headless material override verified separately, not full game shader/raster approval.",
+    "Four motion capture video is retained known Library media; no new render. Source license metadata separately retained, not independently reauthenticated.",
+    "Current shield only; no next character/universal maker until adequate actual visual and representative motion quality."
+  ]
+}

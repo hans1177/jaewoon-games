@@ -1,0 +1,207 @@
+{
+  "schema": "sea-ledger-source-surface-sliver-repair-v1",
+  "species": "camel",
+  "baseline_sha256": "d25cd9457d2b7225694535ee897369928e2b124ff3d2c0b78c0d2c2fb8fae758",
+  "candidate_sha256": "64d0d0d688c53be677405deb31cb9f0f0f05228913b62de825377cc8d1e3127b",
+  "normalized_source_sha256": "b21c8a88d65179b2cbac9f2527d0583e2ec216569a9fdea8574b252cdae9cb88",
+  "source_metadata_sha256": "550ef806ea0d2fb9d565acead61be2a6668ea24b75fa7228bcac708a6afa27cd",
+  "faces_added": [
+    {
+      "indices": [
+        4786,
+        4887,
+        4891
+      ],
+      "kind": "source_surface_sliver",
+      "edges_m": [
+        0.00001945543905814471,
+        0.02335617933665043,
+        0.023375572854910764
+      ],
+      "double_area_m2": 3.624015003347297e-8,
+      "altitude_m": 0.0000015503427555940987,
+      "face_normal_agreement": 0.8782861543537361,
+      "adjacent_normal_agreement": [
+        0.768480178663842,
+        0.7914697272339877,
+        0.8850966125060233
+      ],
+      "neighbor_opposite_side_altitude_m": [
+        -0.01608238967958744,
+        -0.017200007605713635,
+        -0.011607062746315955
+      ],
+      "local_adjacent_max_edge_m": 0.04096265747547491,
+      "short_edge_uv_delta": 0.000003578264956427487,
+      "short_edge_max_weight_delta": 0.00003641843795776367,
+      "source_foreground_min_px": 11.180445622122082,
+      "existing_attributes_unchanged": true
+    },
+    {
+      "indices": [
+        4888,
+        4886,
+        4951
+      ],
+      "kind": "existing_micro_triangle",
+      "edges_m": [
+        0.00018587725436199987,
+        0.00013635218779085148,
+        0.00017161240309579838
+      ],
+      "double_area_m2": 2.2406162331669274e-8,
+      "altitude_m": 0.00012054278727419118,
+      "face_normal_agreement": 0.9966931279794582,
+      "adjacent_normal_agreement": [
+        0.956930156817867,
+        0.9810538741483151,
+        0.9999837536949105
+      ],
+      "neighbor_opposite_side_altitude_m": [
+        -0.02078481212324865,
+        -0.018874322956104816,
+        -0.022630980643160485
+      ],
+      "local_adjacent_max_edge_m": 0.02689551985283989,
+      "short_edge_uv_delta": 0.000037729740142822266,
+      "short_edge_max_weight_delta": 0.00033664703369140625,
+      "source_foreground_min_px": 13.950891903303416,
+      "existing_attributes_unchanged": true
+    }
+  ],
+  "old_index_accessor": 9,
+  "new_index_accessor": 278,
+  "body_boundary_before": 6,
+  "body_boundary_after": 0,
+  "body_nonmanifold_before": 0,
+  "body_nonmanifold_after": 0,
+  "old_buffer_prefix_byte_identical": true,
+  "all_original_vertex_attributes_preserved": true,
+  "source_side_pixels_changed": 0,
+  "source_side_iou_before": 0.8017640638366913,
+  "source_side_iou_after": 0.8017640638366913,
+  "orthogonal_projection_pixels_changed_2048": [
+    0,
+    0,
+    0
+  ],
+  "visual_approval": false,
+  "native_render_verified": false,
+  "production_activation": false,
+  "status": "DETACHED_REVIEW_HOLD",
+  "source_original_sha256": "f3cf2d8905f49687cb131907b771d1c53953d34e3d28cab54921ed12d7d5aab5",
+  "source_original_git_blob": "7353faa6ee605ac3daa987bcb0281ee944df6517",
+  "source_receipt_git_blob": "64902b1ea45652b77cb4651c9db0fad5694e1d3e",
+  "recovery": {
+    "frozen_source_pr": 23024,
+    "frozen_source_probe_blob": "392b3479d637662e685b8d36cfb25033c120dbd8",
+    "raw_model_sha256": "f21ec359c2ca021d64bcc8ec1ee5f0d8b1356c2f27e3edd25ca659d74a980de6",
+    "source_skin_sha256": "e425cd8b38a58d6a7e2587f8f65f203b5f96879a7f26618b37c7fa3de98e39be",
+    "candidate_bytes": 1248896,
+    "observed_dependencies": {
+      "numpy": "2.6.0",
+      "scipy": "1.18.1",
+      "pillow": "13.0.0",
+      "scikit-image": "0.26.0",
+      "fast-simplification": "0.2.0"
+    },
+    "baseline_recovered_byte_identical": true,
+    "one_recovery_attempt": true
+  },
+  "actual_repaired": {
+    "candidate_bytes": 1369036,
+    "triangles": 11696,
+    "joints": 39,
+    "clips": [
+      "idle",
+      "walk",
+      "trot",
+      "run",
+      "graze",
+      "die"
+    ],
+    "total_open_edges": 112,
+    "nonmanifold": 0,
+    "degenerate": 0,
+    "invalid_normals": 0,
+    "parts": [
+      {
+        "mesh": "body",
+        "triangles": 10000,
+        "boundary": 0
+      },
+      {
+        "mesh": "eyes",
+        "triangles": 960,
+        "boundary": 0
+      },
+      {
+        "mesh": "ears",
+        "triangles": 256,
+        "boundary": 48
+      },
+      {
+        "mesh": "mouth",
+        "triangles": 480,
+        "boundary": 64
+      }
+    ],
+    "all_other_glb_json_identical": true,
+    "actual_final_paired_pad_sections": 36,
+    "actual_final_paired_pad_total": 36,
+    "physical_printability_verified": false
+  },
+  "actual_native_motion": {
+    "engine": "Godot 4.8-stable official 6b1d9928d",
+    "target43": false,
+    "baseline_and_repaired_log_byte_identical": true,
+    "log_sha256": "24cbfebb6f23ed893b5157a92ee420315e5a68bfc20346927f43a0a480bd63d0",
+    "bones": 39,
+    "failures": 0,
+    "rows": [
+      {
+        "clip": "idle",
+        "driven_bones": 2,
+        "moving_bones": 2,
+        "max_step_m": 0.00459271483123302,
+        "seam_distance_m": 5.908183433684e-18,
+        "pass": true
+      },
+      {
+        "clip": "walk",
+        "driven_bones": 4,
+        "moving_bones": 4,
+        "max_step_m": 0.0567730702459812,
+        "seam_distance_m": 1.19209289550781e-7,
+        "pass": true
+      },
+      {
+        "clip": "run",
+        "driven_bones": 4,
+        "moving_bones": 4,
+        "max_step_m": 0.0906312093138695,
+        "seam_distance_m": 6.82857006495396e-8,
+        "pass": true
+      },
+      {
+        "clip": "die",
+        "driven_bones": 2,
+        "moving_bones": 2,
+        "max_step_m": 0.0298056714236736,
+        "seam_distance_m": 2.00567936897278,
+        "pass": true
+      }
+    ]
+  },
+  "standalone_adapter_predicate": {
+    "existing_recovered_candidate_pass": true,
+    "altered_proof_checks_refused": [
+      "source_side_pixels_changed",
+      "old_buffer_prefix_byte_identical",
+      "candidate_sha256",
+      "body_boundary_after"
+    ],
+    "actual_host_route_dispatched": false
+  },
+  "runtime_scope": "Existing procedural camel transport fallback unchanged. Source/repair proof only, target4.3 host review still required."
+}

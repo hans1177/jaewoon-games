@@ -1,0 +1,72 @@
+{
+  "schema": "sea-ledger-bird-reference-correction-v1",
+  "platform": "godot",
+  "species": "macaw",
+  "canonical_card_key": "am_macaw",
+  "canonical_label_ko": "금강앵무",
+  "reference": "macaw_pose_corrected_reference.png",
+  "reference_sha256": "762a8ac005aa4bb8edcb528248a8a2199fbaf223b6100b9cd9aa8ddf3348a3c0",
+  "reference_git_blob": "0134a441d9d1a11f5779e37203944204c94957bb",
+  "bytes": 1035923,
+  "image": {
+    "format": "PNG",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "original_parent": {
+    "path": "tools/birds/references/macaw_reference.png",
+    "sha256": "dabba0ec20e7d2ff91bf37e9713ac5337791fcb75b8b42c07582f91e2db254fb",
+    "git_blob": "67816b292002327c14de689bc99aeca11db3152d",
+    "receipt_path": "tools/birds/references/macaw_reference.receipt.json",
+    "receipt_git_blob": "e0e1433f42e1b4a4d25ed5f19f80a41a600e3f4d",
+    "preserved": true
+  },
+  "correction_kind": "pose_corrected_side_front_dorsal",
+  "source_generator": "Built-in OpenAI ImageGen, actual distinct exact raw source",
+  "layout": {
+    "background_rgb": [
+      158,
+      157,
+      157
+    ],
+    "threshold": 15,
+    "minimum_component_fraction": 0.015,
+    "panels": [
+      [
+        "side",
+        66,
+        253,
+        696,
+        645,
+        63058
+      ],
+      [
+        "front",
+        1031,
+        27,
+        1202,
+        424,
+        45727
+      ],
+      [
+        "dorsal",
+        787,
+        445,
+        1451,
+        1001,
+        95949
+      ]
+    ]
+  },
+  "observation": "Same creative scarlet macaw reference, standing side/front heights 392/397 px; long tail and full wings. Dark neutral background fails current light-background mask gate. No existing zygodactyl producer, actual source-only HOLD; no silent conversion.",
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "correction_status": "SOURCE_POSE_CORRECTED_BUT_LIGHT_BACKGROUND_GATE_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "visual_approval": false,
+  "production_activation": false
+}

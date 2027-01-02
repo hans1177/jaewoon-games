@@ -1,0 +1,81 @@
+{
+  "schema": "sea-ledger-bird-reference-intake-v1",
+  "platform": "godot",
+  "species": "emu",
+  "reference": "emu_reference.png",
+  "reference_sha256": "4aef061be704f99372da45236552bf979e7ebd18719a1d521d69e4953c8f356f",
+  "reference_git_blob": "caef23e52361cebe10c6e28c4aecda6f7df9efbd",
+  "bytes": 1825567,
+  "image": {
+    "format": "PNG",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen; actual distinct original",
+    "project_original": true,
+    "taxon": "Dromaius novaehollandiae adult",
+    "scope": "defined flightless taxon; head and feet visible, dorsal wings naturally reduced; overhead toe positions inferred",
+    "raw_original_untouched": true
+  },
+  "canonical_mapping": {
+    "card_id": "pac_emu",
+    "runtime_key": "emu",
+    "runtime_label_ko": "에뮤",
+    "source_subject": "Dromaius novaehollandiae adult",
+    "routing": "knowledge_source_only; not existing hunting slot"
+  },
+  "layout": {
+    "kind": "avian_side_front_dorsal",
+    "status": "EXISTING_READ_SOURCE_PARSER_ACCEPTED_LAYOUT_ONLY",
+    "coordinates": "original native pixels; xyxy right/bottom exclusive",
+    "panels": [
+      {
+        "view": "side",
+        "bbox": [
+          131,
+          41,
+          967,
+          967
+        ],
+        "pixels": 258628
+      },
+      {
+        "view": "front",
+        "bbox": [
+          1140,
+          8,
+          1316,
+          448
+        ],
+        "pixels": 33844
+      },
+      {
+        "view": "dorsal",
+        "bbox": [
+          1118,
+          493,
+          1340,
+          1013
+        ],
+        "pixels": 57731
+      }
+    ],
+    "unassigned_major_components": [],
+    "parser_reason": null,
+    "flightless": true,
+    "dorsal_pose": "natural folded reduced wings, no flight",
+    "limit": "Source-native component measurements only; not biological, anatomical or 3D approval. Relative scales inferred."
+  },
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}

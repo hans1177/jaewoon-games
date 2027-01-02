@@ -1,0 +1,455 @@
+{
+  "schema": "sea-ledger-alcid-family-profile-v1",
+  "profiles": {
+    "puffin": {
+      "runtime_species": "puffin",
+      "label": "퍼핀",
+      "card": "zoo_puffin",
+      "source_sha256": "0fda12e8587a32ce29fed6b4de4ff9f1138dad021ad0c748d8874d059f3aac73",
+      "source_git_blob": "0188da587a6185c29da83f31ffd0f4b4005c7348",
+      "receipt_git_blob": "608980f5c10edb2edb407afa9ace99e5c97edce7",
+      "threshold": 12,
+      "background_rgb": [
+        120,
+        120,
+        119
+      ],
+      "image_size": [
+        1536,
+        1024
+      ],
+      "component_bounds": [
+        [
+          83,
+          105,
+          871,
+          874
+        ],
+        [
+          1088,
+          27,
+          1320,
+          450
+        ],
+        [
+          1075,
+          479,
+          1337,
+          995
+        ]
+      ],
+      "authoring_height_m": 0.29,
+      "side_origin_x": 440,
+      "front_center_x": 1204,
+      "side_core_bottom_y": 746,
+      "side_pelvis": [
+        487,
+        637
+      ],
+      "side_chest": [
+        378,
+        481
+      ],
+      "side_neck": [
+        348,
+        332
+      ],
+      "side_head": [
+        303,
+        218
+      ],
+      "side_beak_base": [
+        191,
+        240
+      ],
+      "side_beak_tip": [
+        84,
+        304
+      ],
+      "side_beak_cut_y": [
+        150,
+        310
+      ],
+      "beak_curve": [
+        [
+          190,
+          240,
+          10
+        ],
+        [
+          130,
+          260,
+          8
+        ],
+        [
+          85,
+          304,
+          2
+        ]
+      ],
+      "bill_boundary": [
+        [
+          85,
+          304
+        ],
+        [
+          90,
+          277
+        ],
+        [
+          102,
+          235
+        ],
+        [
+          123,
+          208
+        ],
+        [
+          153,
+          182
+        ],
+        [
+          174,
+          160
+        ],
+        [
+          186,
+          155
+        ],
+        [
+          199,
+          165
+        ],
+        [
+          221,
+          195
+        ],
+        [
+          224,
+          242
+        ],
+        [
+          218,
+          284
+        ],
+        [
+          181,
+          298
+        ],
+        [
+          139,
+          304
+        ]
+      ],
+      "bill_center": [
+        146,
+        249
+      ],
+      "bill_half_width_px": 15,
+      "side_tail_base": [
+        715,
+        638
+      ],
+      "side_tail_tip": [
+        869,
+        710
+      ],
+      "side_wing_root": [
+        421,
+        390
+      ],
+      "side_wing_tip": [
+        822,
+        631
+      ],
+      "side_leg": [
+        [
+          481,
+          661
+        ],
+        [
+          457,
+          741
+        ],
+        [
+          463,
+          789
+        ],
+        [
+          454,
+          845
+        ]
+      ],
+      "front_foot_centers": {
+        "L": 1255,
+        "R": 1150
+      },
+      "front_toe_span_px": 88,
+      "side_forward_toe": [
+        308,
+        840
+      ],
+      "side_rear_toe": [
+        465,
+        846
+      ],
+      "leg_radii_px": [
+        21,
+        19,
+        17,
+        14
+      ],
+      "digit_radius_px": 7,
+      "webbed_digits": 3,
+      "web_extent": 0.86,
+      "front_wing_root_lateral_px": 76,
+      "side_body_clip": [
+        [
+          185,
+          153
+        ],
+        [
+          204,
+          105
+        ],
+        [
+          356,
+          101
+        ],
+        [
+          422,
+          145
+        ],
+        [
+          435,
+          327
+        ],
+        [
+          590,
+          413
+        ],
+        [
+          641,
+          529
+        ],
+        [
+          720,
+          608
+        ],
+        [
+          776,
+          682
+        ],
+        [
+          739,
+          708
+        ],
+        [
+          620,
+          727
+        ],
+        [
+          488,
+          743
+        ],
+        [
+          433,
+          736
+        ],
+        [
+          349,
+          688
+        ],
+        [
+          252,
+          627
+        ],
+        [
+          203,
+          535
+        ],
+        [
+          184,
+          464
+        ],
+        [
+          209,
+          357
+        ],
+        [
+          210,
+          315
+        ],
+        [
+          186,
+          270
+        ],
+        [
+          189,
+          220
+        ]
+      ],
+      "front_body_clip": [
+        [
+          1140,
+          26
+        ],
+        [
+          1258,
+          26
+        ],
+        [
+          1284,
+          163
+        ],
+        [
+          1294,
+          214
+        ],
+        [
+          1293,
+          325
+        ],
+        [
+          1263,
+          370
+        ],
+        [
+          1225,
+          380
+        ],
+        [
+          1171,
+          380
+        ],
+        [
+          1134,
+          359
+        ],
+        [
+          1105,
+          325
+        ],
+        [
+          1107,
+          210
+        ],
+        [
+          1138,
+          153
+        ]
+      ],
+      "front_landmark_rows": [
+        [
+          105,
+          27
+        ],
+        [
+          150,
+          48
+        ],
+        [
+          300,
+          150
+        ],
+        [
+          355,
+          179
+        ],
+        [
+          417,
+          211
+        ],
+        [
+          560,
+          287
+        ],
+        [
+          697,
+          361
+        ],
+        [
+          746,
+          377
+        ],
+        [
+          873,
+          449
+        ]
+      ],
+      "tail_thickness_m": 0.002,
+      "dorsal_wings": {
+        "L": {
+          "anchor": [
+            886,
+            418
+          ],
+          "box": [
+            876,
+            340,
+            1481,
+            624
+          ],
+          "center": [
+            1093,
+            481
+          ]
+        },
+        "R": {
+          "anchor": [
+            648,
+            418
+          ],
+          "box": [
+            54,
+            340,
+            658,
+            624
+          ],
+          "center": [
+            444,
+            481
+          ]
+        }
+      },
+      "dorsal_tail": {
+        "anchor": [
+          768,
+          810
+        ],
+        "box": [
+          695,
+          797,
+          840,
+          948
+        ],
+        "center": [
+          768,
+          873
+        ]
+      },
+      "visual_approval": false,
+      "production_activation": false,
+      "spread_sha256": "b8a9bca1cc42da74014f0d33bce50bfa80933b80031874da48066971ca0d6806",
+      "spread_git_blob": "2d56e52236a9e6a877c43a68edb17ffcaf74e73c",
+      "spread_image_size": [
+        1536,
+        1024
+      ],
+      "spread_background_rgb": [
+        125,
+        124,
+        124
+      ],
+      "spread_threshold": 12,
+      "spread_bounds": [
+        54,
+        52,
+        1481,
+        948
+      ],
+      "folded_chord_ratio": 0.82,
+      "spread_receipt_git_blob": "0a8de186e424161e6514ebee150a9b83a82ad4f5"
+    }
+  }
+}

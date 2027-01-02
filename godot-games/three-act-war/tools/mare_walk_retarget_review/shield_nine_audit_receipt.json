@@ -1,0 +1,418 @@
+{
+  "status": "NINE_SHIELD_CLIPS_AUDITED_ONE_INDIVIDUAL_REPAIR_REVIEW_HOLD",
+  "source_sha256": "072e0568d275b5a418134dad2644c7778e2803e86d2daa590b1bc1f1e6f33661",
+  "base_library_sha256": "8357d8e4cdaa296970eba041956155da9aa99eff8632c47659891f605d494184",
+  "result_sha256": "c159e93d351738fc617f745f5469398925328aa97acf5aca47bfb8240bdb35a0",
+  "preserved_prior_walk_shield_axis_review": true,
+  "audited_remaining_shield_clips": 9,
+  "corrected_clip": "run_shield",
+  "unchanged_other_136_clips": true,
+  "target_mesh_skin_assets_unchanged": true,
+  "target_original_bin_prefix_identical": true,
+  "contact_scope": "In-place source/target local foot motion only; world foot planting, armor/gear/hand contact HOLD. Large twist is measured source normal alignment, not visual approval.",
+  "audits": [
+    {
+      "source_clip": "idle_shield",
+      "role": "idle",
+      "source_frames": 157,
+      "duration": 5.191646099090576,
+      "source_time_sha256": "c2068c47db1d97077a49a972c869526f009e367c4df3a29db7d387240c806215",
+      "plate_error_deg_min_mean_max": [
+        118.89327184739655,
+        118.89327489696674,
+        118.89327888930912
+      ],
+      "source_axis_twist_deg_min_max": [
+        -118.89840964106337,
+        -118.89840260828039
+      ],
+      "forearm_direction_error_deg_max": 6.273929367455621e-06,
+      "source_foot_local_range_m": [
+        [
+          3.7361901294996613e-08,
+          6.003328967274513e-08,
+          2.5717660792623498e-08
+        ],
+        [
+          1.8984671668054176e-08,
+          6.239492084114673e-08,
+          5.4073424154976735e-08
+        ]
+      ],
+      "target_foot_local_range_m": [
+        [
+          0.0012587379044382008,
+          0.0013247711802467088,
+          0.00582529241977299
+        ],
+        [
+          0.0013386410845296903,
+          0.0012450851354754433,
+          0.004103240315191471
+        ]
+      ],
+      "status": "AUDITED_DEFECT_REVIEW_HOLD_NO_CORRECTION",
+      "activation": false
+    },
+    {
+      "source_clip": "run_shield",
+      "role": "locomotion",
+      "source_frames": 23,
+      "duration": 0.7499970197677612,
+      "source_time_sha256": "20ecf9c202a16e2e62da9ebd460d31dd676b15f807f7b86945e822daff90bf90",
+      "plate_error_deg_min_mean_max": [
+        118.89327223512464,
+        118.89327489004302,
+        118.89327735367694
+      ],
+      "source_axis_twist_deg_min_max": [
+        -118.89840810142272,
+        -118.89840300443937
+      ],
+      "forearm_direction_error_deg_max": 6.037091348628668e-06,
+      "source_foot_local_range_m": [
+        [
+          0.18778958143805569,
+          0.26868276985890766,
+          0.8000894531649343
+        ],
+        [
+          0.18778958143805569,
+          0.26868276985890766,
+          0.8000894531649343
+        ]
+      ],
+      "target_foot_local_range_m": [
+        [
+          0.16776820576768436,
+          0.23572010274135408,
+          0.7158411765221229
+        ],
+        [
+          0.16776820576768436,
+          0.23572010274135408,
+          0.7158411765221229
+        ]
+      ],
+      "status": "RUN_SOURCE_AXIS_REPAIRED_TECHNICAL_REVIEW_HOLD",
+      "activation": false,
+      "source_grounded_twist_deg": -118.89840555293105,
+      "plate_error_after_deg_min_mean_max": [
+        1.0320726482031695,
+        1.0320753916964822,
+        1.032078486581715
+      ],
+      "forearm_direction_after_max_deg": 6.037091348628668e-06,
+      "hand_position_delta_max_m": 3.82947636099111e-08,
+      "hand_rotation_delta_max_rad": 4.577566798522237e-16,
+      "foot_position_delta_max_m": 0.0,
+      "lower_body_source_generic_run_equal": true,
+      "modified_tracks": [
+        "forearm.L rotation",
+        "hand.L rotation"
+      ]
+    },
+    {
+      "source_clip": "shield_guard",
+      "role": "guard",
+      "source_frames": 122,
+      "duration": 2.0166666507720947,
+      "source_time_sha256": "8d37daa9acf79738b9e336c72118fb0590682eb3c2eea357194c0099990f6692",
+      "plate_error_deg_min_mean_max": [
+        118.8932724482634,
+        118.89327497890913,
+        118.89327755387723
+      ],
+      "source_axis_twist_deg_min_max": [
+        -118.89840829968357,
+        -118.89840321274043
+      ],
+      "forearm_direction_error_deg_max": 5.399738656763834e-06,
+      "source_foot_local_range_m": [
+        [
+          0.0002241008918661691,
+          0.0007456168045348877,
+          0.0011733745377688065
+        ],
+        [
+          0.0011775122734435373,
+          2.814106091053592e-05,
+          0.0004501533495219201
+        ]
+      ],
+      "target_foot_local_range_m": [
+        [
+          0.006069902289499884,
+          0.002319581263268533,
+          0.002951962317269824
+        ],
+        [
+          0.007250310761083123,
+          0.0036536326822917964,
+          0.001103158632272172
+        ]
+      ],
+      "status": "AUDITED_DEFECT_REVIEW_HOLD_NO_CORRECTION",
+      "activation": false
+    },
+    {
+      "source_clip": "shield_chain",
+      "role": "combo",
+      "source_frames": 380,
+      "duration": 6.316666603088379,
+      "source_time_sha256": "dc90142affd11312e6a349f4a74030128f7b2d81c301be914ea7d5ac9848d004",
+      "plate_error_deg_min_mean_max": [
+        118.8932693348859,
+        118.89327515063131,
+        118.89328141565657
+      ],
+      "source_axis_twist_deg_min_max": [
+        -118.89841218819369,
+        -118.89840009828096
+      ],
+      "forearm_direction_error_deg_max": 7.244509618354405e-06,
+      "source_foot_local_range_m": [
+        [
+          1.0501392068868234,
+          0.4630844577935897,
+          1.4539801287388223
+        ],
+        [
+          1.224574632098361,
+          0.4808059837050415,
+          1.2898596295707037
+        ]
+      ],
+      "target_foot_local_range_m": [
+        [
+          1.1012761561187083,
+          0.5236306641414927,
+          1.4148008820242515
+        ],
+        [
+          1.2803797451052232,
+          0.5525468215877024,
+          1.3021032160859323
+        ]
+      ],
+      "status": "AUDITED_DEFECT_REVIEW_HOLD_NO_CORRECTION",
+      "activation": false
+    },
+    {
+      "source_clip": "shield_1",
+      "role": "attack_1",
+      "source_frames": 79,
+      "duration": 1.2999999523162842,
+      "source_time_sha256": "d80385571eb1b0f748cb577073b5f5687c364930acfedd586d6a9fa78b0ad21d",
+      "plate_error_deg_min_mean_max": [
+        118.89327219444806,
+        118.89327483300157,
+        118.89327789558483
+      ],
+      "source_axis_twist_deg_min_max": [
+        -118.89840869040695,
+        -118.89840297673116
+      ],
+      "forearm_direction_error_deg_max": 6.830189170012755e-06,
+      "source_foot_local_range_m": [
+        [
+          0.21511711016377566,
+          0.07231319000091868,
+          0.6804920123276649
+        ],
+        [
+          0.23313170303599742,
+          0.07883865023851808,
+          0.576662221273819
+        ]
+      ],
+      "target_foot_local_range_m": [
+        [
+          0.30125982673766555,
+          0.06048654887482993,
+          0.7673834375724242
+        ],
+        [
+          0.29179560662611825,
+          0.11261467601971362,
+          0.622620327028857
+        ]
+      ],
+      "status": "AUDITED_DEFECT_REVIEW_HOLD_NO_CORRECTION",
+      "activation": false
+    },
+    {
+      "source_clip": "shield_2",
+      "role": "attack_2",
+      "source_frames": 91,
+      "duration": 1.5,
+      "source_time_sha256": "6ee9929463543baa28560a643f8ae9579fab265e280432ba8a7b2693ed1ac2ef",
+      "plate_error_deg_min_mean_max": [
+        118.89327165235643,
+        118.89327522615957,
+        118.89327968386372
+      ],
+      "source_axis_twist_deg_min_max": [
+        -118.898410452748,
+        -118.89840242626947
+      ],
+      "forearm_direction_error_deg_max": 6.097163388881822e-06,
+      "source_foot_local_range_m": [
+        [
+          0.20707779892542794,
+          0.07302351116450861,
+          0.6466842569773112
+        ],
+        [
+          0.1690328274254822,
+          0.07593459688649357,
+          0.6261698911430146
+        ]
+      ],
+      "target_foot_local_range_m": [
+        [
+          0.2001173948155392,
+          0.042851929817567996,
+          0.6826166083957714
+        ],
+        [
+          0.1504875102232485,
+          0.08064879287696186,
+          0.6797277242950146
+        ]
+      ],
+      "status": "AUDITED_DEFECT_REVIEW_HOLD_NO_CORRECTION",
+      "activation": false
+    },
+    {
+      "source_clip": "shield_3",
+      "role": "attack_3",
+      "source_frames": 110,
+      "duration": 1.8166667222976685,
+      "source_time_sha256": "a69a220272f48a7ee34cad50dab1f11d0a9519bb3e4e97fd975e4e3370194f7d",
+      "plate_error_deg_min_mean_max": [
+        118.89327119446432,
+        118.89327481046074,
+        118.89327851046444
+      ],
+      "source_axis_twist_deg_min_max": [
+        -118.8984092843959,
+        -118.89840197177537
+      ],
+      "forearm_direction_error_deg_max": 6.273929367455621e-06,
+      "source_foot_local_range_m": [
+        [
+          0.34711917164170725,
+          0.09573416336512958,
+          0.9725689884058796
+        ],
+        [
+          0.4163607410634038,
+          0.4677733820648093,
+          0.8645724852952906
+        ]
+      ],
+      "target_foot_local_range_m": [
+        [
+          0.34365944298152257,
+          0.1446662745338435,
+          1.0506339013257888
+        ],
+        [
+          0.37679799683583126,
+          0.5086477667457132,
+          0.8724111251453103
+        ]
+      ],
+      "status": "AUDITED_DEFECT_REVIEW_HOLD_NO_CORRECTION",
+      "activation": false
+    },
+    {
+      "source_clip": "ult_shield",
+      "role": "ultimate",
+      "source_frames": 268,
+      "duration": 4.449999809265137,
+      "source_time_sha256": "3c18cf0e3713b9dea4fb514f6bc57d48cf9922d833b21546231254531a2fc192",
+      "plate_error_deg_min_mean_max": [
+        118.89327078524393,
+        118.89327481664903,
+        118.89327856326875
+      ],
+      "source_axis_twist_deg_min_max": [
+        -118.89840931885514,
+        -118.89840156665309
+      ],
+      "forearm_direction_error_deg_max": 6.722620413208828e-06,
+      "source_foot_local_range_m": [
+        [
+          0.6519458699942208,
+          0.8999835020332525,
+          1.3369116290029874
+        ],
+        [
+          0.7691983529269334,
+          1.3036458240378688,
+          1.5544579340156786
+        ]
+      ],
+      "target_foot_local_range_m": [
+        [
+          0.6839192389335422,
+          0.878843411044548,
+          1.3371765646709306
+        ],
+        [
+          0.8729415487792525,
+          1.3484489739544756,
+          1.4462677682277498
+        ]
+      ],
+      "status": "AUDITED_DEFECT_REVIEW_HOLD_NO_CORRECTION",
+      "activation": false
+    },
+    {
+      "source_clip": "block_shield",
+      "role": "block",
+      "source_frames": 49,
+      "duration": 0.800000011920929,
+      "source_time_sha256": "a3cda44953ffbd59a3658cb6e8def775468d5634402a587599e65cd53e14e2f5",
+      "plate_error_deg_min_mean_max": [
+        118.8932717100098,
+        118.89327526543707,
+        118.8932775714504
+      ],
+      "source_axis_twist_deg_min_max": [
+        -118.89840834181663,
+        -118.89840249865337
+      ],
+      "forearm_direction_error_deg_max": 6.156649318399953e-06,
+      "source_foot_local_range_m": [
+        [
+          0.0035800399459718357,
+          0.01024041318502611,
+          0.0005591909334098227
+        ],
+        [
+          0.00026309493867934797,
+          0.010405606556607716,
+          0.0004903039318892577
+        ]
+      ],
+      "target_foot_local_range_m": [
+        [
+          0.018701890605400007,
+          0.00851051786369228,
+          0.052813445057526
+        ],
+        [
+          0.0062531040221811,
+          0.01072857990871301,
+          0.03094549308810257
+        ]
+      ],
+      "status": "AUDITED_DEFECT_REVIEW_HOLD_NO_CORRECTION",
+      "activation": false
+    }
+  ],
+  "activation": false
+}

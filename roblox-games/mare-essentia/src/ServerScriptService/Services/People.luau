@@ -58,7 +58,7 @@ return function(D, S)
 	for _, p in all do
 		local l = PD.Links[p.id]
 		if l then
-			links[p.id] = { disc = l.disc, goods = l.goods or {}, events = l.events or {} }
+			links[p.id] = { disc = l.disc, goods = l.goods or {}, events = l.events or {}, goodsReference = l.goodsReference }
 		else
 			local discs = K.ScholarDisciplines[p.id]
 			links[p.id] = { disc = discs and discs[1] or nil, goods = {}, events = {} }
@@ -98,8 +98,10 @@ return function(D, S)
 				if l.disc then
 					c.byDisc[l.disc] = (c.byDisc[l.disc] or 0) + 1
 				end
-				for _, g in l.goods do
-					c.byGood[g] = (c.byGood[g] or 0) + 1
+				if not l.goodsReference then
+					for _, g in l.goods do
+						c.byGood[g] = (c.byGood[g] or 0) + 1
+					end
 				end
 			end
 		end
@@ -190,7 +192,7 @@ return function(D, S)
 	local function adviceOf(p)
 		local l = links[p.id]
 		local parts = {}
-		if #l.goods > 0 then
+		if not l.goodsReference and #l.goods > 0 then
 			local gn = {}
 			for _, g in l.goods do
 				table.insert(gn, D.Ports.Goods[g] and D.Ports.Goods[g].name or g)
@@ -281,7 +283,9 @@ return function(D, S)
 				if l.disc and K.DisciplineById[l.disc] then
 					table.insert(relParts, "학문: " .. K.DisciplineById[l.disc].name)
 				end
-				if #l.goods > 0 then
+				if l.goodsReference then
+					if year(state) >= l.goodsReference.fromYear then table.insert(relParts, l.goodsReference.note) end
+				elseif #l.goods > 0 then
 					local gn = {}
 					for _, g in l.goods do
 						table.insert(gn, D.Ports.Goods[g] and D.Ports.Goods[g].name or g)

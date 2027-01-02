@@ -1,0 +1,41 @@
+{
+  "status": "REVIEW_ONLY_VISUAL_HOLD",
+  "base_main": "f5de5d7537aa205d0f72f82494c2eab6a4f1b160",
+  "source_art_sha256": "4c239446c0ac78c0559ec06b209ec760ad6cea5746263ec3b04e7ce3acdcd4fd",
+  "input_atlas_glb_sha256": "07610dea4f54edda5e0106c0e791f4915b1905d3d24beb3434849f98ffcf0731",
+  "output_pbr_glb_sha256": "544a0fe1a4d3a8026649d39f3694d682b7a22297b8fdcaa94c80a7f344a23495",
+  "actual_render": {
+    "renderer": "Blender 4.3.2 Cycles actual imported GLB; original camera/light same",
+    "baseline_threequarter_png_sha256": "b7c5d8d884a0563a61389aeb72feec212a6c1c6f9ea9aaaf5135603b01e7dc0b",
+    "pbr_threequarter_png_sha256": "c6e1e1ecfbf86c347ca8e103b23b34f94a14f29f813d71743e44574c0da0ca93",
+    "pbr_front_png_sha256": "df3259a8e2bec7b6dd37ce0f2e9963a5e0486f99db8f6dbc589d0bb7985041a1",
+    "pbr_side_png_sha256": "6b1527ba7e580f781e07a20fd52cf0326d8391c428489eebe6878484d5a7ca49",
+    "outcome": "actual material response stronger; underlying voxel contour striping and blocky geometry unresolved, commercial visual rejected"
+  },
+  "curvature_failure": {
+    "initial_fairing": "rejected: 1195 face normals inverted relative to original; side-crown adjacent face dihedral p95 35.61 degrees to 154.86 degrees",
+    "safe_orientation_guard": "zero inverted or degenerate; source rim 1463 vertices fixed; RMS displacement 0.306mm, max3.51mm, all 3 before/after silhouettes IoU greater than99.96%; p95 35.61→35.65 degrees, no meaningful improvement; no fairing code or failed asset staged",
+    "next_geometry_required": "clean source-profile parametric/quadrilateral crown and separately fitted cheeks/crest, not voxel smoothing"
+  },
+  "upstream_xatlas_commit": "f700c7790aaa030e794b52ba7791a05c085faf0c",
+  "source_material_estimates": "not measured normals/metalness/roughness; physical class estimates and source-supported pigment relief only",
+  "local_tested_layout_adapter_sha256": "3fabcf997e5393fd0a501f2b2f25eb9d670e101cd1147ad6eb23bc275e6e29a8",
+  "local_tested_material_stage_sha256": "61c86df0fc85da660c28205021ddda9e977c6911712ada6370a3d5c01695e30f",
+  "repo_optional_layout_adapter": "same exact tested layout export logic as optional --layout flag; additionally guarded exact byte-identical prior input for UV reuse; no new rerun of old assets",
+  "raw_model_atlas_render_duplicate_committed": false,
+  "central_policy": {
+    "roadmap_sha256": "44622dc25ee4ba502fd1afa05f057f53f631a2d38e7cc53ca5a18bf0e01c4264",
+    "version": 619,
+    "log_blob": "e16dc62d01410f411cdb7100135c93fa160bcd12",
+    "architecture_blob": "723d46c702a83edc8bc21cb55eff97d537fc14bd",
+    "security_blob": "72e8117cd649f2c8c5c6a06c33881f68454f5e08"
+  },
+  "not_done": [
+    "commercial visual approval",
+    "game asset registration",
+    "live runtime change",
+    "APK or main release",
+    "Godot game native PBR runtime validation",
+    "other material classes actually rendered"
+  ]
+}

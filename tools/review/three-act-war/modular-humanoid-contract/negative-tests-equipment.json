@@ -1,0 +1,29 @@
+{
+  "tamper-equipment.json": {
+    "exit": 2,
+    "result": {
+      "status": "REJECT_MISSING_OR_MISMATCHED_EVIDENCE",
+      "reason": "attack missing/hash mismatch",
+      "visual_approval": false
+    }
+  },
+  "missing-equipment.json": {
+    "exit": 2,
+    "result": {
+      "status": "REJECT_MISSING_OR_MISMATCHED_EVIDENCE",
+      "reason": "mace missing/hash mismatch",
+      "visual_approval": false
+    }
+  },
+  "cross-equipment.json": {
+    "exit": 2,
+    "result": {
+      "status": "REJECT_MISSING_OR_MISMATCHED_EVIDENCE",
+      "reason": "attack missing/hash mismatch",
+      "visual_approval": false
+    }
+  },
+  "protected_foot_channel": {
+    "result": "ValueError: unexpected equipment rotation channels"
+  }
+}

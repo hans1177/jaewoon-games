@@ -1,0 +1,59 @@
+{
+  "schema": "sea-ledger-decapod-source-anatomy-hold-v1",
+  "source_commit": "fa4f492bf761c0ac955c928b31f19218dc19e2ec",
+  "squid_giant": {
+    "parent_sha256": "373e40d3ed64112ca4df2f975137c03c292aac32f14757009d92d8a1a9b7f187",
+    "parent_blob": "6b7992f7a0c55c3dadfffbd70606f497296d153d",
+    "parent_receipt_blob": "1d36f8908f4577a9ff402e54c684fc1c76892514",
+    "observed": "Exact source upper-right axial crop x950..1220 y280..735: four outward short arms each side plus two thin central short tips, plus two long clubs. Side appears eight short arms but views conflict.",
+    "correction": {
+      "schema": "sea-ledger-source-correction-hold-v1",
+      "platform": "godot",
+      "species": "squid_giant",
+      "target_asset_key": "zoo_squid_giant",
+      "source_origin": "generated_original",
+      "authoring": "Built-in OpenAI ImageGen, one targeted correction attempt; actual raw retained unchanged.",
+      "source_sha256": "e09093842898ce172c61ed3e060bf4924118d1d95120c7881298a3907f13d1af",
+      "source_git_blob": "5b1bbc45111e17010e1b86ef741600130cd0db4f",
+      "bytes": 1443152,
+      "width": 1024,
+      "height": 1536,
+      "mode": "RGB",
+      "original_parent": {
+        "path": "tools/fish/references/squid_giant_reference.png",
+        "sha256": "373e40d3ed64112ca4df2f975137c03c292aac32f14757009d92d8a1a9b7f187",
+        "blob": "6b7992f7a0c55c3dadfffbd70606f497296d153d",
+        "receipt_blob": "1d36f8908f4577a9ff402e54c684fc1c76892514",
+        "preserved": true
+      },
+      "required": {
+        "short_arms": 8,
+        "club_tentacles": 2
+      },
+      "observed": {
+        "short_arms_left": 5,
+        "short_arms_right": 5,
+        "club_tentacles": 2
+      },
+      "reason": "CORRECTION_APPENDAGE_COUNT_MISMATCH_10_SHORT_PLUS_2_CLUBS",
+      "status": "SOURCE_ONLY_HOLD",
+      "retry_same_identity": false,
+      "source_semantics_verified": false,
+      "geometry_produced": false,
+      "visual_approval": false,
+      "production_activation": false
+    },
+    "correction_receipt_blob": "3580110d83d57942b8812f1654885c982cb80ad0",
+    "status": "HOLD_SOURCE_ANATOMY_CONFLICT"
+  },
+  "cuttlefish": {
+    "parent_sha256": "840897552cf8a1f5af7a8998924aa2c26e41015c7cfce6124fc16512e6325591",
+    "parent_blob": "358730141f336def640679b3461cd335cfe6d21d",
+    "parent_receipt_blob": "199a7eacefbd0ac9349f64c6535c66c9b86a89d5",
+    "observed": "Exact lower-front crop x805..1245 y690..1205: four outward short arms each side and a central ninth short tip, plus two long clubs. Dorsal short arms partially occluded; no truthfully demonstrated 8+2 mapping.",
+    "status": "HOLD_SOURCE_ANATOMY_CONFLICT"
+  },
+  "geometry_produced": false,
+  "visual_approval": false,
+  "production_activation": false
+}

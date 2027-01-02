@@ -1,0 +1,41 @@
+{
+  "schema": "sea-ledger-beast-reference-intake-v1",
+  "platform": "godot",
+  "species": "polar_bear",
+  "canonical_knowledge_card": "zoo_polar_bear",
+  "reference": "polar_bear_rear_reference.png",
+  "reference_sha256": "d27802527429c9186f01afa4da6962381a49c24295c34f27ee5e0727c05c15db",
+  "reference_git_blob": "89933205810ed8fcf5ca5fbe14d2e5807720c68e",
+  "bytes": 1692587,
+  "image": {
+    "format": "PNG",
+    "width": 1254,
+    "height": 1254,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "OpenAI ImageGen",
+    "taxon": "Polar bear adult representative",
+    "conditioned_on_sha256": "3e44b39c0d60b0f62d461a5d15c7d93aeb609949d2aa0facb5f43303cdff73cc"
+  },
+  "layout": {
+    "kind": "quadruped_rear",
+    "status": "RAW_SOURCE_ONLY_HOLD",
+    "panels": [
+      {
+        "view": "rear",
+        "region": "full"
+      }
+    ]
+  },
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}

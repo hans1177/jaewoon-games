@@ -1,0 +1,41 @@
+{
+  "schema": "sea-ledger-beast-reference-intake-v1",
+  "platform": "godot",
+  "species": "orangutan",
+  "canonical_knowledge_card": "zoo_orangutan",
+  "reference": "orangutan_rear_reference.png",
+  "reference_sha256": "7a309e5e9b180370d3bb0529e4d22b795076d85d71f2d26b776cbd1fc2ffe7d0",
+  "reference_git_blob": "b58b29e1e92d99383b8d318009145f66a858b90a",
+  "bytes": 2407609,
+  "image": {
+    "format": "PNG",
+    "width": 1254,
+    "height": 1254,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "OpenAI ImageGen",
+    "taxon": "Bornean-orangutan-type adult male representative",
+    "conditioned_on_sha256": "d05d4b6127c5a37e479c419468fde7e691d60ddcd84dc4f94cb219413dd64803"
+  },
+  "layout": {
+    "kind": "quadruped_rear",
+    "status": "RAW_SOURCE_ONLY_HOLD",
+    "panels": [
+      {
+        "view": "rear",
+        "region": "full"
+      }
+    ]
+  },
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}

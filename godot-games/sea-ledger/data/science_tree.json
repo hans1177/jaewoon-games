@@ -1,0 +1,5094 @@
+{
+ "note": "학문 → 융합 → 기술 → 건축물 → 교역품 한 줄기 자료(data/science_tree.json).\n학문·건물·가공품은 로블록스 원본(KnowledgeTree·EconomyBuildings·ProductionChains) 그대로이고, 여기서 새로 정하는 것은 '이어 주는 줄'뿐이다.\n숫자(값·비용·효과)는 만들지 않는다. 새 학문·건물·교역품을 더할 때는 이 파일에 한 줄을 더하면 이어지고, 빠진 고리가 있으면 실패한다.\n사용: python3 tools/science_tree.py <know.json: tools/export_science.luau 결과>",
+ "domains": [
+  {
+   "id": "formal",
+   "name": "형식학문",
+   "summary": "수·논리·정보처럼 세계를 기호와 증명으로 다루는 학문"
+  },
+  {
+   "id": "natural",
+   "name": "자연과학",
+   "summary": "물질·생명·우주의 법칙을 관찰과 실험으로 밝히는 학문"
+  },
+  {
+   "id": "applied",
+   "name": "응용·공학·의약",
+   "summary": "지식을 배·건물·약·기계 같은 쓸모로 바꾸는 학문"
+  },
+  {
+   "id": "humanities",
+   "name": "인문학",
+   "summary": "말과 글, 역사와 신화, 생각과 믿음을 다루는 학문"
+  },
+  {
+   "id": "social",
+   "name": "사회과학",
+   "summary": "사람 사이의 거래·법·제도·마음을 다루는 학문"
+  },
+  {
+   "id": "arts",
+   "name": "예술",
+   "summary": "그림·음악·글·공연으로 아름다움을 만드는 일"
+  },
+  {
+   "id": "practical",
+   "name": "실용·생활",
+   "summary": "먹고 입고 짓고 기르는 삶의 기술"
+  }
+ ],
+ "disciplines": [
+  {
+   "id": "philosophy",
+   "name": "철학",
+   "domain": "humanities",
+   "parent": null,
+   "with": null,
+   "kind": "basic",
+   "tier": 1,
+   "summary": "세계를 이성과 경험으로 따져 묻는 일. 모든 학문의 뿌리라 새 학문(식물학)이 여기서 갈라져 나온다.",
+   "facilities": [
+    [
+     "토론 모임터",
+     "토론가"
+    ],
+    [
+     "학당",
+     "철학 교사"
+    ],
+    [
+     "철학 학파 회관",
+     "철학자"
+    ],
+    [
+     "사상 아카데미",
+     "사상가"
+    ]
+   ],
+   "techs": [
+    "experiment",
+    "society"
+   ],
+   "goods_up": []
+  },
+  {
+   "id": "physics",
+   "name": "물리학",
+   "domain": "natural",
+   "parent": "philosophy",
+   "with": null,
+   "kind": "basic",
+   "tier": 2,
+   "summary": "빛과 힘과 증기의 법칙. 광학·기계·증기 기관으로 이어져 광물·유리 교역품 값이 오른다.",
+   "facilities": [
+    [
+     "실험 작업장",
+     "기술자"
+    ],
+    [
+     "역학 공방",
+     "역학 기술자"
+    ],
+    [
+     "물리 실험실",
+     "물리학자"
+    ],
+    [
+     "증기·동력 공방",
+     "동력 기술자"
+    ]
+   ],
+   "techs": [
+    "experiment",
+    "diving"
+   ],
+   "goods_up": [
+    "glass",
+    "iron",
+    "copper",
+    "tin",
+    "coal"
+   ]
+  },
+  {
+   "id": "astronomy",
+   "name": "천문학",
+   "domain": "natural",
+   "parent": "physics",
+   "with": null,
+   "kind": "basic",
+   "tier": 3,
+   "summary": "별을 읽으면 바다에서 길을 잃지 않는다. 항해 속도에 효과가 있다.",
+   "facilities": [
+    [
+     "관측대",
+     "관측자"
+    ],
+    [
+     "천문대",
+     "천문학자"
+    ],
+    [
+     "달력·역서 관청",
+     "역법가"
+    ],
+    [
+     "왕립 천문대",
+     "천문대장"
+    ]
+   ],
+   "techs": [
+    "calendar"
+   ],
+   "goods_up": []
+  },
+  {
+   "id": "chemistry",
+   "name": "화학",
+   "domain": "natural",
+   "parent": "physics",
+   "with": null,
+   "kind": "basic",
+   "tier": 3,
+   "summary": "물질을 다루는 기술. 염료·유리·화약·비료로 교역품이 개량된다.",
+   "facilities": [
+    [
+     "증류 작업장",
+     "증류공"
+    ],
+    [
+     "염색·약품 공방",
+     "화학 기술자"
+    ],
+    [
+     "화학 실험실",
+     "화학자"
+    ],
+    [
+     "화약·화학 공장",
+     "공업 화학자"
+    ]
+   ],
+   "techs": [
+    "manure",
+    "ferment",
+    "distill",
+    "salt",
+    "sugar",
+    "dye",
+    "tanning",
+    "refine",
+    "powder",
+    "glass",
+    "kiln",
+    "perfume",
+    "oil_lamp",
+    "pigment"
+   ],
+   "goods_up": [
+    "indigo",
+    "cochineal",
+    "logwood",
+    "glass",
+    "nitrate",
+    "guano",
+    "camphor",
+    "leather"
+   ]
+  },
+  {
+   "id": "geography",
+   "name": "지리·항해학",
+   "domain": "natural",
+   "parent": "astronomy",
+   "with": null,
+   "kind": "basic",
+   "tier": 4,
+   "summary": "바람과 해류, 해협을 읽고 해도를 고친다. 항해 속도와 향신료 교역품에 효과가 있다.",
+   "facilities": [
+    [
+     "해도 작업대",
+     "해도 필사가"
+    ],
+    [
+     "해도 제작소",
+     "지도 제작자"
+    ],
+    [
+     "지리 학회",
+     "지리학자"
+    ],
+    [
+     "수로 측량소",
+     "수로 측량사"
+    ]
+   ],
+   "techs": [
+    "caravan"
+   ],
+   "goods_up": [
+    "cloves",
+    "nutmeg",
+    "pepper",
+    "cinnamon"
+   ]
+  },
+  {
+   "id": "medicine",
+   "name": "의학",
+   "domain": "applied",
+   "parent": "chemistry",
+   "with": null,
+   "kind": "basic",
+   "tier": 4,
+   "summary": "해부와 약, 검역. 선원의 건강으로 항해가 빨라지고 약재 교역품 값이 오른다.",
+   "facilities": [
+    [
+     "약초방",
+     "약초상"
+    ],
+    [
+     "병원",
+     "의사"
+    ],
+    [
+     "검역소",
+     "검역관"
+    ],
+    [
+     "의학원",
+     "의학 교수"
+    ]
+   ],
+   "techs": [
+    "anatomy",
+    "midwifery",
+    "seahealth"
+   ],
+   "goods_up": [
+    "camphor",
+    "ginseng"
+   ]
+  },
+  {
+   "id": "botany",
+   "name": "식물학",
+   "domain": "natural",
+   "parent": "philosophy",
+   "with": null,
+   "kind": "basic",
+   "tier": 2,
+   "summary": "식물을 채집하고 이름 붙이는 학문. 차·향신료 같은 식물성 교역품이 개량된다.",
+   "facilities": [
+    [
+     "약초밭",
+     "채집가"
+    ],
+    [
+     "식물원",
+     "식물 재배사"
+    ],
+    [
+     "표본실",
+     "식물학자"
+    ],
+    [
+     "왕립 식물원",
+     "식물 수집 탐험가"
+    ]
+   ],
+   "techs": [
+    "spice",
+    "leafcure",
+    "grafting",
+    "papermaking",
+    "herbgarden"
+   ],
+   "goods_up": [
+    "tea",
+    "cloves",
+    "nutmeg",
+    "vanilla",
+    "ginseng",
+    "sandalwood"
+   ]
+  },
+  {
+   "id": "zoology",
+   "name": "동물학",
+   "domain": "natural",
+   "parent": "botany",
+   "with": null,
+   "kind": "basic",
+   "tier": 3,
+   "summary": "동물을 관찰하고 분류한다. 고래기름·상아·진주 같은 동물성 교역품이 개량된다.",
+   "facilities": [
+    [
+     "가축 시장",
+     "목동"
+    ],
+    [
+     "사육장",
+     "사육사"
+    ],
+    [
+     "동물 표본 보관실",
+     "동물학자"
+    ],
+    [
+     "왕립 동물원",
+     "동물원 관리인"
+    ]
+   ],
+   "techs": [
+    "curing",
+    "tanning",
+    "collection",
+    "husbandry",
+    "fishing",
+    "cavalry",
+    "hunting"
+   ],
+   "goods_up": [
+    "whale_oil",
+    "pearls",
+    "pearl_shell",
+    "ivory",
+    "feathers"
+   ]
+  },
+  {
+   "id": "architecture",
+   "name": "건축학",
+   "domain": "applied",
+   "parent": "physics",
+   "with": null,
+   "kind": "basic",
+   "tier": 3,
+   "summary": "하중과 구조를 다루는 학문. 크레인·돔·요새로 이어져 목재·대리석 교역품과 포대가 개량된다.",
+   "facilities": [
+    [
+     "목수 작업장",
+     "목수"
+    ],
+    [
+     "석공 조합",
+     "석공"
+    ],
+    [
+     "건축 설계소",
+     "건축가"
+    ],
+    [
+     "토목 관청",
+     "토목 기사"
+    ]
+   ],
+   "techs": [
+    "frame",
+    "dome"
+   ],
+   "goods_up": [
+    "timber",
+    "marble"
+   ]
+  },
+  {
+   "id": "shipbuilding",
+   "name": "조선학",
+   "domain": "applied",
+   "parent": "architecture",
+   "with": "navigation",
+   "kind": "special",
+   "tier": 6,
+   "summary": "선체 설계와 건조 기술. 새 설계와 구리 피복으로 항해 속도가 오른다.",
+   "facilities": [
+    [
+     "선착장",
+     "배 목수"
+    ],
+    [
+     "조선소",
+     "조선공"
+    ],
+    [
+     "건선거",
+     "선박 설계가"
+    ],
+    [
+     "해군 공창",
+     "공창 감독"
+    ]
+   ],
+   "techs": [
+    "carvel"
+   ],
+   "goods_up": [
+    "timber",
+    "copper",
+    "coal",
+    "iron"
+   ]
+  },
+  {
+   "id": "mineralogy",
+   "name": "광물학",
+   "domain": "natural",
+   "parent": "chemistry",
+   "with": null,
+   "kind": "basic",
+   "tier": 4,
+   "summary": "광석과 보석을 가려내고 캐낸다. 구리·주석·철 교역품과 화약이 개량된다.",
+   "facilities": [
+    [
+     "채석장",
+     "광부"
+    ],
+    [
+     "광석 선별장",
+     "선광공"
+    ],
+    [
+     "제련소",
+     "제련공"
+    ],
+    [
+     "광물 연구소",
+     "광물학자"
+    ]
+   ],
+   "techs": [
+    "masonry"
+   ],
+   "goods_up": [
+    "copper",
+    "tin",
+    "iron",
+    "cloth"
+   ]
+  },
+  {
+   "id": "meteorology",
+   "name": "기상학",
+   "domain": "natural",
+   "parent": "geography",
+   "with": null,
+   "kind": "basic",
+   "tier": 5,
+   "summary": "구름과 바람, 폭풍의 징조를 읽는다. 폭풍을 미리 알면 항해가 빨라진다.",
+   "facilities": [
+    [
+     "기상 관측대",
+     "관측원"
+    ],
+    [
+     "바람·조석 기록소",
+     "기상 기록관"
+    ],
+    [
+     "폭풍 경보탑",
+     "경보 관리인"
+    ],
+    [
+     "기상 관측소",
+     "기상학자"
+    ]
+   ],
+   "techs": [],
+   "goods_up": []
+  },
+  {
+   "id": "linguistics",
+   "name": "언어학",
+   "domain": "humanities",
+   "parent": "philosophy",
+   "with": null,
+   "kind": "basic",
+   "tier": 2,
+   "summary": "문자와 말, 인쇄. 공용어가 퍼지면 교역이 쉬워지고 먼 나라의 기록을 읽을 수 있다.",
+   "facilities": [
+    [
+     "서기 사무소",
+     "서기"
+    ],
+    [
+     "번역소",
+     "번역가"
+    ],
+    [
+     "인쇄소",
+     "인쇄공"
+    ],
+    [
+     "사전 편찬소",
+     "언어학자"
+    ]
+   ],
+   "techs": [
+    "printing",
+    "embassy",
+    "letters",
+    "translation"
+   ],
+   "goods_up": []
+  },
+  {
+   "id": "archaeology",
+   "name": "고고학",
+   "domain": "humanities",
+   "parent": "linguistics",
+   "with": null,
+   "kind": "basic",
+   "tier": 3,
+   "summary": "옛 유물과 기록을 모아 읽는다. 오래된 해도와 관측기에서 항해 지식을 되살린다.",
+   "facilities": [
+    [
+     "유물 수집소",
+     "수집가"
+    ],
+    [
+     "발굴 현장 사무소",
+     "발굴 조수"
+    ],
+    [
+     "유물 보관소",
+     "고고학자"
+    ],
+    [
+     "고고학 박물관",
+     "박물관 학예사"
+    ]
+   ],
+   "techs": [
+    "collection"
+   ],
+   "goods_up": []
+  },
+  {
+   "id": "mythology",
+   "name": "신화·민속학",
+   "domain": "humanities",
+   "parent": "archaeology",
+   "with": null,
+   "kind": "basic",
+   "tier": 4,
+   "summary": "바다 괴물과 전설을 모으고 견주어 본다. 이야기가 보물 수요와 항해 용기가 된다.",
+   "facilities": [
+    [
+     "전설 낭독 모임",
+     "이야기꾼"
+    ],
+    [
+     "민담 수집소",
+     "민속 채록가"
+    ],
+    [
+     "신화 연구실",
+     "신화학자"
+    ],
+    [
+     "민속 박물관",
+     "민속학자"
+    ]
+   ],
+   "techs": [],
+   "goods_up": [
+    "pearls",
+    "coral"
+   ]
+  },
+  {
+   "id": "mystery",
+   "name": "미스터리학",
+   "domain": "humanities",
+   "parent": "mythology",
+   "with": null,
+   "kind": "basic",
+   "tier": 5,
+   "summary": "사라진 배와 풀리지 않는 기록을 사실과 소문으로 나눠 따져 본다. 소문을 가려내면 먼 바다에서 흔들리지 않는다.",
+   "facilities": [
+    [
+     "소문 게시판",
+     "소문 수집가"
+    ],
+    [
+     "미해결 사건 기록실",
+     "기록 분석가"
+    ],
+    [
+     "탐문 사무소",
+     "조사관"
+    ],
+    [
+     "미스터리 연구회",
+     "미스터리 연구가"
+    ]
+   ],
+   "techs": [],
+   "goods_up": []
+  },
+  {
+   "id": "lostland",
+   "name": "잃어버린 대륙학",
+   "domain": "humanities",
+   "parent": "mystery",
+   "with": "oceanography",
+   "kind": "special",
+   "tier": 7,
+   "summary": "지도 끝의 전설을 모아 견준다. 이 학문의 끝에는 이 세계의 일곱 번째 대륙(가상)이 있다.",
+   "facilities": [
+    [
+     "옛 지도 상점",
+     "고지도 상인"
+    ],
+    [
+     "전설 지도 보관소",
+     "고지도 연구가"
+    ],
+    [
+     "탐험 후원회",
+     "탐험 후원자"
+    ],
+    [
+     "미지 탐사 본부",
+     "탐사대장"
+    ]
+   ],
+   "techs": [],
+   "goods_up": [
+    "pearls",
+    "coral"
+   ]
+  },
+  {
+   "id": "navigation",
+   "name": "항해술",
+   "domain": "applied",
+   "parent": "astronomy",
+   "with": "geography",
+   "kind": "special",
+   "tier": 5,
+   "summary": "나침반과 관측기, 해도와 시계. 위도·경도를 알면 먼 바다에서도 길을 잃지 않아 항해 속도가 오른다.",
+   "facilities": [
+    [
+     "항해 학교",
+     "견습 항해사"
+    ],
+    [
+     "관측기구 공방",
+     "기구 제작공"
+    ],
+    [
+     "항해사 조합",
+     "항해사"
+    ],
+    [
+     "경도 연구소",
+     "경도 측량사"
+    ]
+   ],
+   "techs": [
+    "beacon",
+    "star_nav"
+   ],
+   "goods_up": []
+  },
+  {
+   "id": "commerce",
+   "name": "상업·경제학",
+   "domain": "social",
+   "parent": "philosophy",
+   "with": null,
+   "kind": "basic",
+   "tier": 2,
+   "summary": "교역품의 산지와 값을 따지고 거래를 체계화한다. 후추·설탕·비단 같은 교역품이 개량된다.",
+   "facilities": [
+    [
+     "장부 사무소",
+     "회계원"
+    ],
+    [
+     "상인 조합소",
+     "상인"
+    ],
+    [
+     "거래소",
+     "중개인"
+    ],
+    [
+     "은행·보험소",
+     "은행가"
+    ]
+   ],
+   "techs": [
+    "ledger",
+    "port_law",
+    "exposition",
+    "caravan",
+    "supply"
+   ],
+   "goods_up": []
+  },
+  {
+   "id": "history",
+   "name": "역사·유적학",
+   "domain": "humanities",
+   "parent": "archaeology",
+   "with": null,
+   "kind": "basic",
+   "tier": 4,
+   "summary": "성곽과 신전, 거석 유적을 답사하고 기록한다. 옛 도시의 역사에서 교훈을 얻는다.",
+   "facilities": [
+    [
+     "연대기 필사실",
+     "필경사"
+    ],
+    [
+     "기록 보관소",
+     "기록관"
+    ],
+    [
+     "역사 편찬소",
+     "역사가"
+    ],
+    [
+     "국립 문서관",
+     "문서 보관관"
+    ]
+   ],
+   "techs": [
+    "exposition"
+   ],
+   "goods_up": []
+  },
+  {
+   "id": "art",
+   "name": "예술",
+   "domain": "arts",
+   "parent": null,
+   "with": null,
+   "kind": "basic",
+   "tier": 1,
+   "summary": "그림·음악·공예. 거장과 함께 발표하면 항구의 문화가 자라 사치 교역품(대리석·도자기·비단)이 풍부해진다.",
+   "facilities": [
+    [
+     "화실",
+     "화공"
+    ],
+    [
+     "공예 공방",
+     "공예가"
+    ],
+    [
+     "음악·연극 극장",
+     "연주가·배우"
+    ],
+    [
+     "미술 아카데미",
+     "화가·조각가"
+    ]
+   ],
+   "techs": [
+    "song",
+    "engraving",
+    "stagecraft",
+    "instrument"
+   ],
+   "goods_up": [
+    "marble",
+    "porcelain",
+    "silk",
+    "lacquer",
+    "ebony"
+   ]
+  },
+  {
+   "id": "mathematics",
+   "name": "수학",
+   "domain": "formal",
+   "parent": null,
+   "with": null,
+   "kind": "basic",
+   "tier": 1,
+   "summary": "수와 도형, 증명. 모든 계산 학문의 뿌리.",
+   "facilities": [
+    [
+     "산술 교실",
+     "산술 교사"
+    ],
+    [
+     "계산 장부실",
+     "계산사"
+    ],
+    [
+     "수학 강당",
+     "수학자"
+    ],
+    [
+     "수학 논집 편찬소",
+     "수학 강사"
+    ]
+   ],
+   "techs": [
+    "ledger",
+    "city_ledger",
+    "letters",
+    "calendar"
+   ],
+   "goods_up": []
+  },
+  {
+   "id": "geometry",
+   "name": "기하학",
+   "domain": "formal",
+   "parent": "mathematics",
+   "with": null,
+   "kind": "basic",
+   "tier": 2,
+   "summary": "도형과 공간. 측량과 건축의 바탕.",
+   "facilities": [
+    [
+     "제도 작업대",
+     "제도사"
+    ],
+    [
+     "기하 강독실",
+     "기하 교사"
+    ],
+    [
+     "측량 도면실",
+     "기하 측량사"
+    ],
+    [
+     "기하학 강당",
+     "기하학자"
+    ]
+   ],
+   "techs": [
+    "dome",
+    "carvel",
+    "jewel",
+    "perspective",
+    "drill",
+    "fortress"
+   ],
+   "goods_up": []
+  },
+  {
+   "id": "trigonometry",
+   "name": "삼각법",
+   "domain": "formal",
+   "parent": "geometry",
+   "with": "astronomy",
+   "kind": "special",
+   "tier": 4,
+   "summary": "각과 거리. 천문 항법의 바탕.",
+   "facilities": [
+    [
+     "각도 계산실",
+     "계산원"
+    ],
+    [
+     "삼각표 제작소",
+     "삼각표 작성자"
+    ],
+    [
+     "측량 계산 학당",
+     "측량 계산사"
+    ],
+    [
+     "천문·측량 계산소",
+     "삼각법 연구가"
+    ]
+   ],
+   "techs": [
+    "star_nav",
+    "projection"
+   ],
+   "goods_up": []
+  },
+  {
+   "id": "biology",
+   "name": "생물학",
+   "domain": "natural",
+   "parent": "zoology",
+   "with": "botany",
+   "kind": "special",
+   "tier": 4,
+   "summary": "생명 전반의 원리.",
+   "facilities": [
+    [
+     "생물 관찰실",
+     "박물 관찰자"
+    ],
+    [
+     "동식물 표본실",
+     "표본 정리사"
+    ],
+    [
+     "박물 관찰 학회",
+     "박물학자"
+    ],
+    [
+     "왕립 박물학 수장고",
+     "박물학 연구가"
+    ]
+   ],
+   "techs": [
+    "sericulture",
+    "anatomy"
+   ],
+   "goods_up": []
+  },
+  {
+   "id": "ecology",
+   "name": "생태학",
+   "domain": "natural",
+   "parent": "biology",
+   "with": "geography",
+   "kind": "special",
+   "tier": 5,
+   "summary": "생물과 환경의 관계.",
+   "facilities": [
+    [
+     "서식지 조사대",
+     "자연 조사원"
+    ],
+    [
+     "생물 분포 기록실",
+     "분포 기록관"
+    ],
+    [
+     "자연환경 표본관",
+     "박물 조사관"
+    ],
+    [
+     "생물·환경 비교 학회",
+     "자연 연구가"
+    ]
+   ],
+   "techs": [
+    "hunting"
+   ],
+   "goods_up": []
+  },
+  {
+   "id": "geology",
+   "name": "지질학",
+   "domain": "natural",
+   "parent": "mineralogy",
+   "with": "geography",
+   "kind": "special",
+   "tier": 5,
+   "summary": "땅의 역사와 지층.",
+   "facilities": [
+    [
+     "암석 채집소",
+     "암석 채집가"
+    ],
+    [
+     "지층 관찰실",
+     "지층 조사원"
+    ],
+    [
+     "지질 표본관",
+     "지층 연구가"
+    ],
+    [
+     "지구 구조 강독회",
+     "지질 연구자"
+    ]
+   ],
+   "techs": [
+    "mining"
+   ],
+   "goods_up": []
+  },
+  {
+   "id": "oceanography",
+   "name": "해양학",
+   "domain": "natural",
+   "parent": "geography",
+   "with": "meteorology",
+   "kind": "special",
+   "tier": 6,
+   "summary": "바다의 흐름·깊이·생물.",
+   "facilities": [
+    [
+     "조석 기록대",
+     "조석 관측원"
+    ],
+    [
+     "해류 항해일지실",
+     "해류 기록관"
+    ],
+    [
+     "해상 측량소",
+     "해양 측량사"
+    ],
+    [
+     "해양 관측 학회",
+     "해양 관측가"
+    ]
+   ],
+   "techs": [
+    "fishing",
+    "diving"
+   ],
+   "goods_up": []
+  },
+  {
+   "id": "optics",
+   "name": "광학",
+   "domain": "natural",
+   "parent": "physics",
+   "with": "geometry",
+   "kind": "special",
+   "tier": 3,
+   "summary": "빛과 렌즈.",
+   "facilities": [
+    [
+     "거울 연마대",
+     "연마공"
+    ],
+    [
+     "렌즈 공방",
+     "렌즈 제작공"
+    ],
+    [
+     "광학 실험실",
+     "광학 관찰가"
+    ],
+    [
+     "정밀 광학 기구실",
+     "광학 연구가"
+    ]
+   ],
+   "techs": [
+    "beacon",
+    "lens",
+    "signal"
+   ],
+   "goods_up": []
+  },
+  {
+   "id": "mechanics",
+   "name": "역학",
+   "domain": "natural",
+   "parent": "physics",
+   "with": "mathematics",
+   "kind": "special",
+   "tier": 3,
+   "summary": "힘과 운동.",
+   "facilities": [
+    [
+     "도르래 공방",
+     "기계공"
+    ],
+    [
+     "기구 모형 작업장",
+     "기구 제작사"
+    ],
+    [
+     "역학 실험실",
+     "역학 연구자"
+    ],
+    [
+     "동력 장치 연구소",
+     "기계 설계가"
+    ]
+   ],
+   "techs": [
+    "watermill",
+    "press",
+    "sawmill",
+    "crane",
+    "printing",
+    "stagecraft",
+    "clockwork"
+   ],
+   "goods_up": []
+  },
+  {
+   "id": "civil_engineering",
+   "name": "토목공학",
+   "domain": "applied",
+   "parent": "architecture",
+   "with": "mechanics",
+   "kind": "special",
+   "tier": 4,
+   "summary": "다리·운하·항구를 짓는 기술.",
+   "facilities": [
+    [
+     "토목 측량대",
+     "측량 조수"
+    ],
+    [
+     "교량 설계실",
+     "교량 설계가"
+    ],
+    [
+     "하천 수로 공사소",
+     "수로 기술자"
+    ],
+    [
+     "도시 토목 관청",
+     "토목 기사"
+    ]
+   ],
+   "techs": [
+    "masonry",
+    "waterwork",
+    "polder",
+    "crane"
+   ],
+   "goods_up": []
+  },
+  {
+   "id": "metallurgy",
+   "name": "야금학",
+   "domain": "applied",
+   "parent": "mineralogy",
+   "with": "chemistry",
+   "kind": "special",
+   "tier": 5,
+   "summary": "광석에서 금속을 뽑는 기술.",
+   "facilities": [
+    [
+     "금속 선별장",
+     "금속 선별공"
+    ],
+    [
+     "금속 제련 공방",
+     "제련공"
+    ],
+    [
+     "합금 주조소",
+     "주조 기술자"
+    ],
+    [
+     "야금 시험소",
+     "야금 연구가"
+    ]
+   ],
+   "techs": [
+    "forge",
+    "furnace",
+    "refine",
+    "clockwork",
+    "cannon"
+   ],
+   "goods_up": []
+  },
+  {
+   "id": "pharmacology",
+   "name": "약학",
+   "domain": "applied",
+   "parent": "medicine",
+   "with": "chemistry",
+   "kind": "special",
+   "tier": 5,
+   "summary": "약재와 처방.",
+   "facilities": [
+    [
+     "약초 조제대",
+     "약재 조제사"
+    ],
+    [
+     "약재 분류실",
+     "약재 감별가"
+    ],
+    [
+     "약리 기록실",
+     "약물 연구자"
+    ],
+    [
+     "약전 편찬소",
+     "약전 편찬가"
+    ]
+   ],
+   "techs": [
+    "apothecary"
+   ],
+   "goods_up": []
+  },
+  {
+   "id": "medicinal_botany",
+   "name": "약용식물학",
+   "domain": "applied",
+   "parent": "medicine",
+   "with": "botany",
+   "kind": "special",
+   "tier": 5,
+   "summary": "식물 표본의 형태 기록과 약초원의 용도 기록을 대조한다. 안트베르펀 서재에서 도도엔스의 약초서를 연구한다.",
+   "facilities": [
+    [
+     "약초서 대조실",
+     "약초 기록가"
+    ],
+    [
+     "약초 표본실",
+     "약초 표본 정리사"
+    ],
+    [
+     "약초 문헌 자료실",
+     "약초 문헌 연구가"
+    ],
+    [
+     "약초 도감 편찬소",
+     "약초서 편찬가"
+    ]
+   ],
+   "techs": [
+    "perfume",
+    "apothecary",
+    "herbgarden"
+   ],
+   "goods_up": []
+  },
+  {
+   "id": "public_health",
+   "name": "보건학",
+   "domain": "applied",
+   "parent": "medicine",
+   "with": "political_science",
+   "kind": "special",
+   "tier": 7,
+   "summary": "검역과 위생.",
+   "facilities": [
+    [
+     "공중 우물 관리소",
+     "수질 관리인"
+    ],
+    [
+     "항구 검역 초소",
+     "검역원"
+    ],
+    [
+     "격리 병동",
+     "공중보건 의사"
+    ],
+    [
+     "도시 위생 관청",
+     "위생 감독관"
+    ]
+   ],
+   "techs": [
+    "hygiene",
+    "midwifery"
+   ],
+   "goods_up": []
+  },
+  {
+   "id": "agronomy",
+   "name": "농학",
+   "domain": "applied",
+   "parent": "botany",
+   "with": "meteorology",
+   "kind": "special",
+   "tier": 6,
+   "summary": "작물과 농사법.",
+   "facilities": [
+    [
+     "농사 기록소",
+     "농사 기록가"
+    ],
+    [
+     "작물 시험밭",
+     "재배 기술자"
+    ],
+    [
+     "농경 개량소",
+     "농경 연구자"
+    ],
+    [
+     "농서 편찬소",
+     "농학 저술가"
+    ]
+   ],
+   "techs": [
+    "watermill",
+    "granary",
+    "manure",
+    "press",
+    "sugar",
+    "polder",
+    "husbandry",
+    "grafting"
+   ],
+   "goods_up": []
+  },
+  {
+   "id": "cartography",
+   "name": "지도학",
+   "domain": "applied",
+   "parent": "geography",
+   "with": "geometry",
+   "kind": "special",
+   "tier": 5,
+   "summary": "지도와 해도 제작.",
+   "facilities": [
+    [
+     "지도 필사대",
+     "지도 필사가"
+    ],
+    [
+     "항해도 제작소",
+     "해도 제작자"
+    ],
+    [
+     "측량 지도실",
+     "지도 측량사"
+    ],
+    [
+     "지도 편찬 학회",
+     "지도학자"
+    ]
+   ],
+   "techs": [
+    "projection"
+   ],
+   "goods_up": []
+  },
+  {
+   "id": "military_science",
+   "name": "군사학",
+   "domain": "applied",
+   "parent": "mechanics",
+   "with": "history",
+   "kind": "special",
+   "tier": 5,
+   "summary": "지역마다 다른 병종과 전술, 화포를 다루는 학문. 카드 배틀과 해전의 힘이 된다.",
+   "facilities": [
+    [
+     "병영",
+     "병사"
+    ],
+    [
+     "사격장·훈련장",
+     "교관"
+    ],
+    [
+     "병기 공창",
+     "병기공"
+    ],
+    [
+     "군사 학교",
+     "지휘관"
+    ]
+   ],
+   "techs": [
+    "drill",
+    "cavalry",
+    "supply",
+    "fortress"
+   ],
+   "goods_up": []
+  },
+  {
+   "id": "gunnery",
+   "name": "포술",
+   "domain": "applied",
+   "parent": "military_science",
+   "with": "metallurgy",
+   "kind": "special",
+   "tier": 6,
+   "summary": "화약과 대포를 다루는 기술.",
+   "facilities": [
+    [
+     "포탄 계량대",
+     "포탄 계량공"
+    ],
+    [
+     "화포 훈련장",
+     "포수 교관"
+    ],
+    [
+     "포병 제도실",
+     "화포 기술자"
+    ],
+    [
+     "포병 학교",
+     "포술 교관"
+    ]
+   ],
+   "techs": [
+    "powder",
+    "squadron",
+    "cannon"
+   ],
+   "goods_up": []
+  },
+  {
+   "id": "naval_warfare",
+   "name": "해전술",
+   "domain": "applied",
+   "parent": "military_science",
+   "with": "navigation",
+   "kind": "special",
+   "tier": 6,
+   "summary": "접현과 포격으로 바다에서 싸우는 전술.",
+   "facilities": [
+    [
+     "해전 기록실",
+     "해전 기록관"
+    ],
+    [
+     "함대 훈련소",
+     "함대 훈련관"
+    ],
+    [
+     "해군 전술 강당",
+     "해전 전술가"
+    ],
+    [
+     "해군 작전 회의실",
+     "함대 참모"
+    ]
+   ],
+   "techs": [
+    "squadron",
+    "marine",
+    "signal"
+   ],
+   "goods_up": []
+  },
+  {
+   "id": "historiography",
+   "name": "역사학",
+   "domain": "humanities",
+   "parent": "history",
+   "with": "philology",
+   "kind": "special",
+   "tier": 6,
+   "summary": "기록을 비판하고 해석하는 학문.",
+   "facilities": [
+    [
+     "연대기 필사대",
+     "연대기 필사자"
+    ],
+    [
+     "사료 대조실",
+     "사료 교감자"
+    ],
+    [
+     "역사 편찬소",
+     "역사 편찬관"
+    ],
+    [
+     "왕립 역사 기록실",
+     "역사학자"
+    ]
+   ],
+   "techs": [
+    "society"
+   ],
+   "goods_up": []
+  },
+  {
+   "id": "ethics",
+   "name": "윤리학",
+   "domain": "humanities",
+   "parent": "philosophy",
+   "with": null,
+   "kind": "basic",
+   "tier": 2,
+   "summary": "옳고 그름을 묻는 학문.",
+   "facilities": [
+    [
+     "도덕 토론 모임",
+     "토론자"
+    ],
+    [
+     "윤리 강독실",
+     "윤리 강사"
+    ],
+    [
+     "도덕 철학 학당",
+     "도덕 철학자"
+    ],
+    [
+     "윤리 논집 편찬소",
+     "윤리 사상가"
+    ]
+   ],
+   "techs": [
+    "village_pact",
+    "watch"
+   ],
+   "goods_up": []
+  },
+  {
+   "id": "religious_studies",
+   "name": "종교학",
+   "domain": "humanities",
+   "parent": "mythology",
+   "with": "ethics",
+   "kind": "special",
+   "tier": 5,
+   "summary": "여러 종교를 견주어 보는 학문.",
+   "facilities": [
+    [
+     "의례 기록실",
+     "의례 기록가"
+    ],
+    [
+     "경전 필사실",
+     "경전 필사자"
+    ],
+    [
+     "종교 문헌 연구실",
+     "전례 연구자"
+    ],
+    [
+     "비교 신앙 강독회",
+     "종교 사상가"
+    ]
+   ],
+   "techs": [
+    "rites"
+   ],
+   "goods_up": []
+  },
+  {
+   "id": "philology",
+   "name": "문헌학",
+   "domain": "humanities",
+   "parent": "linguistics",
+   "with": "history",
+   "kind": "special",
+   "tier": 5,
+   "summary": "옛 글을 읽고 바로잡는 학문.",
+   "facilities": [
+    [
+     "문헌 필사실",
+     "필경사"
+    ],
+    [
+     "고문서 대조실",
+     "문헌 교감원"
+    ],
+    [
+     "고전 편찬소",
+     "문헌 편찬가"
+    ],
+    [
+     "왕립 문서 보관소",
+     "문헌학자"
+    ]
+   ],
+   "techs": [
+    "academy",
+    "translation"
+   ],
+   "goods_up": []
+  },
+  {
+   "id": "economics",
+   "name": "경제학",
+   "domain": "social",
+   "parent": "commerce",
+   "with": "mathematics",
+   "kind": "special",
+   "tier": 3,
+   "summary": "돈과 시장의 법칙.",
+   "facilities": [
+    [
+     "물가 기록대",
+     "가격 기록원"
+    ],
+    [
+     "상업 장부실",
+     "상업 회계사"
+    ],
+    [
+     "무역 통계실",
+     "교역 통계사"
+    ],
+    [
+     "정치경제 강독회",
+     "경제 사상가"
+    ]
+   ],
+   "techs": [
+    "insurance"
+   ],
+   "goods_up": []
+  },
+  {
+   "id": "law",
+   "name": "법학",
+   "domain": "social",
+   "parent": "ethics",
+   "with": "history",
+   "kind": "special",
+   "tier": 5,
+   "summary": "법과 계약.",
+   "facilities": [
+    [
+     "계약 문서 사무소",
+     "공증 서기"
+    ],
+    [
+     "법전 필사실",
+     "법전 필사자"
+    ],
+    [
+     "해상 분쟁 재판소",
+     "재판관"
+    ],
+    [
+     "법률 학당",
+     "법학 교사"
+    ]
+   ],
+   "techs": [
+    "port_law",
+    "charter",
+    "insurance",
+    "watch",
+    "civil_exam"
+   ],
+   "goods_up": []
+  },
+  {
+   "id": "political_science",
+   "name": "정치학",
+   "domain": "social",
+   "parent": "law",
+   "with": "history",
+   "kind": "special",
+   "tier": 6,
+   "summary": "권력과 나라의 운영.",
+   "facilities": [
+    [
+     "시정 기록실",
+     "시정 서기"
+    ],
+    [
+     "의회 문서 보관소",
+     "의회 기록관"
+    ],
+    [
+     "행정 제도 연구실",
+     "행정 연구가"
+    ],
+    [
+     "국정 논집 편찬소",
+     "정치 사상가"
+    ]
+   ],
+   "techs": [
+    "council",
+    "city_ledger",
+    "embassy",
+    "charter",
+    "civil_exam"
+   ],
+   "goods_up": []
+  },
+  {
+   "id": "anthropology",
+   "name": "인류학",
+   "domain": "social",
+   "parent": "archaeology",
+   "with": "linguistics",
+   "kind": "special",
+   "tier": 4,
+   "summary": "여러 민족의 삶과 문화.",
+   "facilities": [
+    [
+     "생활 관습 기록소",
+     "관습 기록가"
+    ],
+    [
+     "민속 채록실",
+     "민속 채록가"
+    ],
+    [
+     "지역 문화 자료실",
+     "문화 비교 연구가"
+    ],
+    [
+     "인류 풍속 편찬소",
+     "풍속 연구자"
+    ]
+   ],
+   "techs": [
+    "feast",
+    "costume"
+   ],
+   "goods_up": []
+  },
+  {
+   "id": "painting",
+   "name": "회화",
+   "domain": "arts",
+   "parent": "art",
+   "with": "optics",
+   "kind": "special",
+   "tier": 4,
+   "summary": "그림.",
+   "facilities": [
+    [
+     "안료 조제대",
+     "안료 조제공"
+    ],
+    [
+     "회화 공방",
+     "화공"
+    ],
+    [
+     "화가 길드 회관",
+     "화가"
+    ],
+    [
+     "회화 아카데미",
+     "회화 교수"
+    ]
+   ],
+   "techs": [
+    "pigment",
+    "perspective"
+   ],
+   "goods_up": []
+  },
+  {
+   "id": "sculpture",
+   "name": "조각",
+   "domain": "arts",
+   "parent": "art",
+   "with": "geometry",
+   "kind": "special",
+   "tier": 3,
+   "summary": "돌과 청동으로 빚는 형상.",
+   "facilities": [
+    [
+     "조각 작업대",
+     "석재 조각공"
+    ],
+    [
+     "목·석 조각 공방",
+     "조각 장인"
+    ],
+    [
+     "조각가 조합소",
+     "조각가"
+    ],
+    [
+     "왕립 조각 작업실",
+     "궁정 조각가"
+    ]
+   ],
+   "techs": [
+    "carving"
+   ],
+   "goods_up": []
+  },
+  {
+   "id": "cooking",
+   "name": "요리",
+   "domain": "practical",
+   "parent": "agronomy",
+   "with": "zoology",
+   "kind": "special",
+   "tier": 7,
+   "summary": "먹거리를 다루는 기술.",
+   "facilities": [
+    [
+     "주점 조리대",
+     "주방 도제"
+    ],
+    [
+     "조리 연습실",
+     "조리사"
+    ],
+    [
+     "도시 시험 주방",
+     "조리 연구가"
+    ],
+    [
+     "조리법 기록소",
+     "조리법 편찬가"
+    ]
+   ],
+   "techs": [
+    "curing",
+    "ferment",
+    "leafcure",
+    "feast",
+    "seahealth"
+   ],
+   "goods_up": []
+  },
+  {
+   "id": "brewing",
+   "name": "양조",
+   "domain": "practical",
+   "parent": "chemistry",
+   "with": "agronomy",
+   "kind": "special",
+   "tier": 7,
+   "summary": "술과 식초를 빚는 기술.",
+   "facilities": [
+    [
+     "맥아 건조실",
+     "맥아 제조공"
+    ],
+    [
+     "양조장",
+     "양조공"
+    ],
+    [
+     "양조 조합소",
+     "양조 장인"
+    ],
+    [
+     "양조법 기록소",
+     "양조 연구가"
+    ]
+   ],
+   "techs": [
+    "brew",
+    "distill"
+   ],
+   "goods_up": []
+  },
+  {
+   "id": "textiles",
+   "name": "직물·복식",
+   "domain": "practical",
+   "parent": "botany",
+   "with": "crafts",
+   "kind": "special",
+   "tier": 4,
+   "summary": "실을 잣고 옷감을 짜는 기술.",
+   "facilities": [
+    [
+     "실 잣는 작업장",
+     "방적공"
+    ],
+    [
+     "직조 공방",
+     "직조공"
+    ],
+    [
+     "염색·직조 조합소",
+     "직물 기술자"
+    ],
+    [
+     "직물 검사소",
+     "직물 감정관"
+    ]
+   ],
+   "techs": [
+    "loom",
+    "sericulture",
+    "dye",
+    "rigging",
+    "costume"
+   ],
+   "goods_up": []
+  },
+  {
+   "id": "crafts",
+   "name": "공예",
+   "domain": "practical",
+   "parent": "art",
+   "with": "commerce",
+   "kind": "special",
+   "tier": 3,
+   "summary": "도자기·유리·금속 세공.",
+   "facilities": [
+    [
+     "수공 작업대",
+     "수공 견습생"
+    ],
+    [
+     "공예 공방",
+     "공예 장인"
+    ],
+    [
+     "장인 길드 회관",
+     "조합 장인"
+    ],
+    [
+     "궁정 공예 작업실",
+     "궁정 공예가"
+    ]
+   ],
+   "techs": [
+    "cabinet",
+    "jewel",
+    "glass",
+    "kiln",
+    "engraving",
+    "papermaking",
+    "instrument"
+   ],
+   "goods_up": []
+  },
+  {
+   "id": "sailing_craft",
+   "name": "선원 기술",
+   "domain": "practical",
+   "parent": "navigation",
+   "with": "meteorology",
+   "kind": "special",
+   "tier": 6,
+   "summary": "매듭·돛 조작·밧줄 다루기.",
+   "facilities": [
+    [
+     "선원 매듭 훈련소",
+     "견습 선원"
+    ],
+    [
+     "돛·삭구 공방",
+     "돛 제작공"
+    ],
+    [
+     "항해 실습선",
+     "숙련 항해사"
+    ],
+    [
+     "선원 기술 학당",
+     "항해 교관"
+    ]
+   ],
+   "techs": [
+    "oil_lamp",
+    "rigging"
+   ],
+   "goods_up": []
+  },
+  {
+   "id": "trade_craft",
+   "name": "장사 기술",
+   "domain": "practical",
+   "parent": "commerce",
+   "with": "linguistics",
+   "kind": "special",
+   "tier": 3,
+   "summary": "흥정과 장부.",
+   "facilities": [
+    [
+     "장터 회계대",
+     "상인 견습생"
+    ],
+    [
+     "상인 장부실",
+     "상점 회계원"
+    ],
+    [
+     "상인 조합 회관",
+     "교역 중개인"
+    ],
+    [
+     "원거리 무역 사무소",
+     "무역 상인"
+    ]
+   ],
+   "techs": [
+    "spice"
+   ],
+   "goods_up": []
+  },
+  {
+   "id": "forestry",
+   "name": "임학",
+   "domain": "applied",
+   "parent": "botany",
+   "with": "geography",
+   "kind": "special",
+   "tier": 5,
+   "summary": "나무의 자람·숲·수지·목재를 다루는 학문.",
+   "facilities": [
+    [
+     "벌목 기록소",
+     "벌목 기록관"
+    ],
+    [
+     "목재 선별장",
+     "목재 선별공"
+    ],
+    [
+     "조림 시험림",
+     "숲 관리인"
+    ],
+    [
+     "산림 관리 관청",
+     "산림 감독관"
+    ]
+   ],
+   "techs": [
+    "sawmill",
+    "cabinet",
+    "logging"
+   ],
+   "goods_up": []
+  },
+  {
+   "id": "mining",
+   "name": "광업학",
+   "domain": "applied",
+   "parent": "mineralogy",
+   "with": "mechanics",
+   "kind": "special",
+   "tier": 5,
+   "summary": "광맥·채굴·광석을 기록하는 학문.",
+   "facilities": [
+    [
+     "광산 측량대",
+     "광맥 탐사원"
+    ],
+    [
+     "채광 작업소",
+     "채광공"
+    ],
+    [
+     "광산 배수 공방",
+     "광산 기술자"
+    ],
+    [
+     "광산 감독 관청",
+     "광산 감독관"
+    ]
+   ],
+   "techs": [
+    "furnace",
+    "mining"
+   ],
+   "goods_up": []
+  },
+  {
+   "id": "paleontology",
+   "name": "고생물학",
+   "domain": "natural",
+   "parent": "geology",
+   "with": "zoology",
+   "kind": "special",
+   "tier": 6,
+   "summary": "화석으로 오래전 생물을 살피는 학문.",
+   "facilities": [
+    [
+     "화석 채집대",
+     "화석 채집가"
+    ],
+    [
+     "화석 표본실",
+     "화석 정리사"
+    ],
+    [
+     "지층·화석 비교실",
+     "화석 연구가"
+    ],
+    [
+     "자연사 표본관",
+     "자연사 학자"
+    ]
+   ],
+   "techs": [],
+   "goods_up": []
+  }
+ ],
+ "planned": [
+  {
+   "id": "logic",
+   "name": "논리학",
+   "parent": "philosophy",
+   "domain": "formal",
+   "summary": "옳은 추론의 규칙."
+  },
+  {
+   "id": "algebra",
+   "name": "대수학",
+   "parent": "mathematics",
+   "domain": "formal",
+   "summary": "미지수와 방정식."
+  },
+  {
+   "id": "probability",
+   "name": "확률론",
+   "parent": "mathematics",
+   "domain": "formal",
+   "summary": "우연을 셈하는 학문. 보험과 도박의 바탕."
+  },
+  {
+   "id": "statistics",
+   "name": "통계학",
+   "parent": "probability",
+   "domain": "formal",
+   "summary": "자료를 모아 읽는 학문."
+  },
+  {
+   "id": "calculus",
+   "name": "해석학",
+   "parent": "algebra",
+   "domain": "formal",
+   "summary": "변화를 셈하는 미적분."
+  },
+  {
+   "id": "computer_science",
+   "name": "정보·컴퓨터과학",
+   "parent": "logic",
+   "domain": "formal",
+   "summary": "계산과 정보의 학문."
+  },
+  {
+   "id": "cryptography",
+   "name": "암호학",
+   "parent": "mathematics",
+   "domain": "formal",
+   "summary": "비밀을 지키고 푸는 학문."
+  },
+  {
+   "id": "genetics",
+   "name": "유전학",
+   "parent": "biology",
+   "domain": "natural",
+   "summary": "대물림의 원리."
+  },
+  {
+   "id": "microbiology",
+   "name": "미생물학",
+   "parent": "biology",
+   "domain": "natural",
+   "summary": "보이지 않는 작은 생명."
+  },
+  {
+   "id": "thermodynamics",
+   "name": "열역학",
+   "parent": "physics",
+   "domain": "natural",
+   "summary": "열과 증기의 법칙."
+  },
+  {
+   "id": "electromagnetism",
+   "name": "전자기학",
+   "parent": "physics",
+   "domain": "natural",
+   "summary": "전기와 자기."
+  },
+  {
+   "id": "organic_chemistry",
+   "name": "유기화학",
+   "parent": "chemistry",
+   "domain": "natural",
+   "summary": "생명 물질의 화학."
+  },
+  {
+   "id": "cosmology",
+   "name": "우주론",
+   "parent": "astronomy",
+   "domain": "natural",
+   "summary": "우주의 구조와 기원."
+  },
+  {
+   "id": "climatology",
+   "name": "기후학",
+   "parent": "meteorology",
+   "domain": "natural",
+   "summary": "오랜 날씨의 흐름."
+  },
+  {
+   "id": "mechanical_engineering",
+   "name": "기계공학",
+   "parent": "mechanics",
+   "domain": "applied",
+   "summary": "기계와 증기 기관."
+  },
+  {
+   "id": "surgery",
+   "name": "외과학",
+   "parent": "medicine",
+   "domain": "applied",
+   "summary": "수술과 부상 치료."
+  },
+  {
+   "id": "veterinary",
+   "name": "수의학",
+   "parent": "zoology",
+   "domain": "applied",
+   "summary": "가축과 동물의 치료."
+  },
+  {
+   "id": "infantry_tactics",
+   "name": "보병술",
+   "parent": "military_science",
+   "domain": "applied",
+   "summary": "방진과 대열로 싸우는 보병의 전술."
+  },
+  {
+   "id": "cavalry_tactics",
+   "name": "기병술",
+   "parent": "military_science",
+   "domain": "applied",
+   "summary": "말과 낙타, 코끼리를 부리는 기동전."
+  },
+  {
+   "id": "archery",
+   "name": "궁술·사격술",
+   "parent": "military_science",
+   "domain": "applied",
+   "summary": "활·쇠뇌·화승총으로 멀리서 쏘는 기술."
+  },
+  {
+   "id": "siegecraft",
+   "name": "공성술",
+   "parent": "military_science",
+   "domain": "applied",
+   "summary": "투석기·충차·공성탑으로 성을 무너뜨리는 기술."
+  },
+  {
+   "id": "fortification",
+   "name": "축성학",
+   "parent": "military_science",
+   "domain": "applied",
+   "summary": "성벽과 요새를 짓는 학문."
+  },
+  {
+   "id": "strategy",
+   "name": "병법",
+   "parent": "military_science",
+   "domain": "applied",
+   "summary": "전쟁 전체를 읽고 계획하는 학문."
+  },
+  {
+   "id": "logistics",
+   "name": "병참학",
+   "parent": "military_science",
+   "domain": "applied",
+   "summary": "식량과 무기를 제때 대는 일."
+  },
+  {
+   "id": "espionage",
+   "name": "첩보술",
+   "parent": "military_science",
+   "domain": "applied",
+   "summary": "정보를 모으고 막는 기술."
+  },
+  {
+   "id": "literature",
+   "name": "문학",
+   "parent": "linguistics",
+   "domain": "humanities",
+   "summary": "이야기와 시."
+  },
+  {
+   "id": "aesthetics",
+   "name": "미학",
+   "parent": "philosophy",
+   "domain": "humanities",
+   "summary": "아름다움을 묻는 학문."
+  },
+  {
+   "id": "theology",
+   "name": "신학",
+   "parent": "philosophy",
+   "domain": "humanities",
+   "summary": "신과 믿음에 대한 학문."
+  },
+  {
+   "id": "sociology",
+   "name": "사회학",
+   "parent": "philosophy",
+   "domain": "social",
+   "summary": "사회의 구조와 변화."
+  },
+  {
+   "id": "psychology",
+   "name": "심리학",
+   "parent": "philosophy",
+   "domain": "social",
+   "summary": "마음과 행동."
+  },
+  {
+   "id": "education",
+   "name": "교육학",
+   "parent": "psychology",
+   "domain": "social",
+   "summary": "가르치고 배우는 일."
+  },
+  {
+   "id": "human_geography",
+   "name": "인문지리학",
+   "parent": "geography",
+   "domain": "social",
+   "summary": "사람과 땅의 관계."
+  },
+  {
+   "id": "music",
+   "name": "음악",
+   "parent": "art",
+   "domain": "arts",
+   "summary": "소리의 예술."
+  },
+  {
+   "id": "theater",
+   "name": "연극",
+   "parent": "literature",
+   "domain": "arts",
+   "summary": "무대 위의 이야기."
+  },
+  {
+   "id": "printmaking",
+   "name": "판화",
+   "parent": "painting",
+   "domain": "arts",
+   "summary": "찍어 내는 그림."
+  }
+ ],
+ "techs": [
+  {
+   "id": "watermill",
+   "name": "물레방아 제분",
+   "line": "흐르는 물로 맷돌을 돌린다",
+   "needs": [
+    "agronomy",
+    "mechanics"
+   ],
+   "after": [],
+   "buildings": [
+    "food_01"
+   ],
+   "goods": [],
+   "ship": ""
+  },
+  {
+   "id": "granary",
+   "name": "곡물 저장법",
+   "line": "습기와 쥐를 막아 해를 넘긴다",
+   "needs": [
+    "agronomy"
+   ],
+   "after": [],
+   "buildings": [
+    "food_03",
+    "food_14",
+    "food_15",
+    "c_31",
+    "c_32",
+    "c_33"
+   ],
+   "goods": [],
+   "ship": "보급품"
+  },
+  {
+   "id": "manure",
+   "name": "거름 배합",
+   "line": "흙의 힘을 되살린다",
+   "needs": [
+    "agronomy",
+    "chemistry"
+   ],
+   "after": [
+    "granary"
+   ],
+   "buildings": [],
+   "goods": [
+    "r_fertilizer"
+   ],
+   "ship": ""
+  },
+  {
+   "id": "press",
+   "name": "나사 압착기",
+   "line": "나사로 눌러 기름과 즙을 짠다",
+   "needs": [
+    "agronomy",
+    "mechanics"
+   ],
+   "after": [
+    "watermill"
+   ],
+   "buildings": [
+    "food_09",
+    "c_30"
+   ],
+   "goods": [
+    "r_olive"
+   ],
+   "ship": ""
+  },
+  {
+   "id": "curing",
+   "name": "염장과 건조",
+   "line": "소금과 바람으로 고기와 생선을 지킨다",
+   "needs": [
+    "cooking",
+    "zoology"
+   ],
+   "after": [
+    "salt"
+   ],
+   "buildings": [
+    "food_05",
+    "food_06",
+    "food_18"
+   ],
+   "goods": [
+    "r_fish_cure"
+   ],
+   "ship": "보급품"
+  },
+  {
+   "id": "ferment",
+   "name": "발효와 숙성",
+   "line": "시간이 맛을 만든다",
+   "needs": [
+    "cooking",
+    "chemistry"
+   ],
+   "after": [],
+   "buildings": [
+    "food_10",
+    "food_19"
+   ],
+   "goods": [
+    "r_aged_cheese"
+   ],
+   "ship": ""
+  },
+  {
+   "id": "brew",
+   "name": "양조",
+   "line": "곡식과 과일을 술로 바꾼다",
+   "needs": [
+    "brewing"
+   ],
+   "after": [
+    "ferment"
+   ],
+   "buildings": [
+    "food_07",
+    "food_08"
+   ],
+   "goods": [
+    "r_wine",
+    "r_beer",
+    "r_sake"
+   ],
+   "ship": ""
+  },
+  {
+   "id": "distill",
+   "name": "증류와 통 숙성",
+   "line": "끓여 모으고 참나무통에 재운다",
+   "needs": [
+    "brewing",
+    "chemistry"
+   ],
+   "after": [
+    "brew",
+    "sugar"
+   ],
+   "buildings": [],
+   "goods": [
+    "r_sugar_rum",
+    "r_vintage_wine",
+    "r_aged_beer"
+   ],
+   "ship": ""
+  },
+  {
+   "id": "salt",
+   "name": "소금 증발지",
+   "line": "볕과 바람으로 소금을 얻는다",
+   "needs": [
+    "chemistry"
+   ],
+   "after": [],
+   "buildings": [
+    "food_16",
+    "food_17",
+    "c_23"
+   ],
+   "goods": [],
+   "ship": "보급품"
+  },
+  {
+   "id": "sugar",
+   "name": "설탕 정제",
+   "line": "사탕수수 즙을 맑게 끓인다",
+   "needs": [
+    "chemistry",
+    "agronomy"
+   ],
+   "after": [
+    "press"
+   ],
+   "buildings": [
+    "food_12",
+    "c_35"
+   ],
+   "goods": [],
+   "ship": ""
+  },
+  {
+   "id": "spice",
+   "name": "향신료 감별과 배합",
+   "line": "산지와 등급을 코로 가른다",
+   "needs": [
+    "botany",
+    "trade_craft"
+   ],
+   "after": [],
+   "buildings": [
+    "food_11",
+    "food_20",
+    "c_25"
+   ],
+   "goods": [
+    "r_spice_blend"
+   ],
+   "ship": ""
+  },
+  {
+   "id": "leafcure",
+   "name": "찻잎·콩 덖기",
+   "line": "덖고 볶아 먼 길을 견디게 한다",
+   "needs": [
+    "botany",
+    "cooking"
+   ],
+   "after": [
+    "spice"
+   ],
+   "buildings": [
+    "food_13"
+   ],
+   "goods": [
+    "r_tea_cure"
+   ],
+   "ship": ""
+  },
+  {
+   "id": "loom",
+   "name": "물레와 베틀",
+   "line": "실을 고르게 잣고 천을 짠다",
+   "needs": [
+    "textiles"
+   ],
+   "after": [],
+   "buildings": [
+    "cloth_21",
+    "cloth_23",
+    "cloth_27"
+   ],
+   "goods": [
+    "r_cloth_wool",
+    "r_cloth_cotton"
+   ],
+   "ship": "돛천"
+  },
+  {
+   "id": "sericulture",
+   "name": "양잠",
+   "line": "누에를 길러 비단을 얻는다",
+   "needs": [
+    "textiles",
+    "biology"
+   ],
+   "after": [
+    "loom"
+   ],
+   "buildings": [
+    "cloth_24",
+    "c_26"
+   ],
+   "goods": [],
+   "ship": ""
+  },
+  {
+   "id": "dye",
+   "name": "매염 염색",
+   "line": "백반으로 색을 붙든다",
+   "needs": [
+    "textiles",
+    "chemistry"
+   ],
+   "after": [
+    "loom"
+   ],
+   "buildings": [
+    "cloth_22"
+   ],
+   "goods": [
+    "r_dye"
+   ],
+   "ship": ""
+  },
+  {
+   "id": "tanning",
+   "name": "무두질",
+   "line": "날가죽을 부드럽고 질기게 한다",
+   "needs": [
+    "chemistry",
+    "zoology"
+   ],
+   "after": [],
+   "buildings": [
+    "cloth_25",
+    "cloth_26",
+    "cloth_28"
+   ],
+   "goods": [
+    "r_leather",
+    "r_fur_goods"
+   ],
+   "ship": ""
+  },
+  {
+   "id": "frame",
+   "name": "목골과 기와",
+   "line": "기둥과 들보로 집을 세운다",
+   "needs": [
+    "architecture"
+   ],
+   "after": [],
+   "buildings": [
+    "home_29",
+    "home_31",
+    "home_32",
+    "home_33"
+   ],
+   "goods": [],
+   "ship": ""
+  },
+  {
+   "id": "masonry",
+   "name": "벽돌과 석회",
+   "line": "굽고 쌓아 불을 이긴다",
+   "needs": [
+    "civil_engineering",
+    "mineralogy"
+   ],
+   "after": [
+    "frame"
+   ],
+   "buildings": [
+    "home_30",
+    "home_34",
+    "home_35"
+   ],
+   "goods": [],
+   "ship": ""
+  },
+  {
+   "id": "dome",
+   "name": "아치와 돔",
+   "line": "돌의 무게를 곡선으로 흘려보낸다",
+   "needs": [
+    "architecture",
+    "geometry"
+   ],
+   "after": [
+    "masonry"
+   ],
+   "buildings": [
+    "c_16",
+    "c_17",
+    "c_18",
+    "c_19",
+    "c_20",
+    "c_21"
+   ],
+   "goods": [],
+   "ship": ""
+  },
+  {
+   "id": "carving",
+   "name": "석조 조각",
+   "line": "망치와 끌로 돌에 숨을 넣는다",
+   "needs": [
+    "sculpture"
+   ],
+   "after": [
+    "masonry"
+   ],
+   "buildings": [],
+   "goods": [
+    "r_marble_carving"
+   ],
+   "ship": ""
+  },
+  {
+   "id": "waterwork",
+   "name": "수로와 펌프",
+   "line": "물을 끌어오고 더러운 물을 내보낸다",
+   "needs": [
+    "civil_engineering"
+   ],
+   "after": [
+    "masonry"
+   ],
+   "buildings": [
+    "public_49",
+    "public_51",
+    "c_03",
+    "c_04"
+   ],
+   "goods": [],
+   "ship": "배수 펌프"
+  },
+  {
+   "id": "polder",
+   "name": "풍차 간척",
+   "line": "바람으로 바닷물을 퍼내 땅을 얻는다",
+   "needs": [
+    "civil_engineering",
+    "agronomy"
+   ],
+   "after": [
+    "waterwork",
+    "watermill"
+   ],
+   "buildings": [
+    "food_02",
+    "c_29"
+   ],
+   "goods": [],
+   "ship": ""
+  },
+  {
+   "id": "sawmill",
+   "name": "풍차 제재",
+   "line": "바람으로 톱을 돌려 널을 켠다",
+   "needs": [
+    "mechanics",
+    "forestry"
+   ],
+   "after": [
+    "watermill"
+   ],
+   "buildings": [
+    "home_36"
+   ],
+   "goods": [
+    "r_timber_plank"
+   ],
+   "ship": "선체 널"
+  },
+  {
+   "id": "cabinet",
+   "name": "가구 세공",
+   "line": "귀한 나무를 짜 맞춘다",
+   "needs": [
+    "crafts",
+    "forestry"
+   ],
+   "after": [
+    "sawmill"
+   ],
+   "buildings": [],
+   "goods": [
+    "r_fine_wood"
+   ],
+   "ship": ""
+  },
+  {
+   "id": "carvel",
+   "name": "맞댄이음 선체",
+   "line": "널을 맞대어 큰 배를 짓는다",
+   "needs": [
+    "shipbuilding",
+    "geometry"
+   ],
+   "after": [
+    "loom",
+    "forge"
+   ],
+   "buildings": [
+    "industry_43",
+    "c_24"
+   ],
+   "goods": [],
+   "ship": "큰 배"
+  },
+  {
+   "id": "crane",
+   "name": "발바퀴 기중기",
+   "line": "사람 몇이 큰 짐을 들어 올린다",
+   "needs": [
+    "civil_engineering",
+    "mechanics"
+   ],
+   "after": [
+    "frame"
+   ],
+   "buildings": [
+    "industry_48"
+   ],
+   "goods": [],
+   "ship": "짐 싣기"
+  },
+  {
+   "id": "beacon",
+   "name": "등대와 부표",
+   "line": "밤바다에 길을 낸다",
+   "needs": [
+    "navigation",
+    "optics"
+   ],
+   "after": [
+    "masonry"
+   ],
+   "buildings": [
+    "public_59"
+   ],
+   "goods": [],
+   "ship": "야간 항해"
+  },
+  {
+   "id": "forge",
+   "name": "단조",
+   "line": "달군 쇠를 두드려 벼린다",
+   "needs": [
+    "metallurgy"
+   ],
+   "after": [],
+   "buildings": [
+    "industry_38"
+   ],
+   "goods": [
+    "r_smelt_iron"
+   ],
+   "ship": "선체 못"
+  },
+  {
+   "id": "furnace",
+   "name": "용광로",
+   "line": "높은 불로 광석을 녹인다",
+   "needs": [
+    "metallurgy",
+    "mining"
+   ],
+   "after": [
+    "forge"
+   ],
+   "buildings": [
+    "industry_39",
+    "c_34"
+   ],
+   "goods": [
+    "r_smelt_copper"
+   ],
+   "ship": "대포"
+  },
+  {
+   "id": "refine",
+   "name": "금은 정련",
+   "line": "섞인 쇠붙이를 갈라 낸다",
+   "needs": [
+    "metallurgy",
+    "chemistry"
+   ],
+   "after": [
+    "furnace"
+   ],
+   "buildings": [],
+   "goods": [
+    "r_silver_coin"
+   ],
+   "ship": ""
+  },
+  {
+   "id": "jewel",
+   "name": "보석과 뼈 세공",
+   "line": "깎고 박아 빛을 낸다",
+   "needs": [
+    "crafts",
+    "geometry"
+   ],
+   "after": [
+    "refine"
+   ],
+   "buildings": [],
+   "goods": [
+    "r_jewelry",
+    "r_amber_craft",
+    "r_ivory_carving"
+   ],
+   "ship": ""
+  },
+  {
+   "id": "powder",
+   "name": "화약 알갱이 만들기",
+   "line": "고르게 터지는 화약을 만든다",
+   "needs": [
+    "chemistry",
+    "gunnery"
+   ],
+   "after": [
+    "refine"
+   ],
+   "buildings": [
+    "industry_42"
+   ],
+   "goods": [
+    "r_gunpowder"
+   ],
+   "ship": "대포"
+  },
+  {
+   "id": "glass",
+   "name": "유리 불기",
+   "line": "녹은 모래에 숨을 불어 넣는다",
+   "needs": [
+    "chemistry",
+    "crafts"
+   ],
+   "after": [],
+   "buildings": [
+    "industry_40",
+    "c_28"
+   ],
+   "goods": [
+    "r_glass"
+   ],
+   "ship": ""
+  },
+  {
+   "id": "lens",
+   "name": "렌즈 연마",
+   "line": "빛을 모으고 벌린다",
+   "needs": [
+    "optics"
+   ],
+   "after": [
+    "glass"
+   ],
+   "buildings": [],
+   "goods": [
+    "r_fine_glass"
+   ],
+   "ship": "망원경"
+  },
+  {
+   "id": "kiln",
+   "name": "고온 가마",
+   "line": "흙을 돌처럼 굽는다",
+   "needs": [
+    "crafts",
+    "chemistry"
+   ],
+   "after": [
+    "masonry"
+   ],
+   "buildings": [
+    "industry_41"
+   ],
+   "goods": [],
+   "ship": ""
+  },
+  {
+   "id": "perfume",
+   "name": "향료 증류",
+   "line": "꽃과 나무의 향을 뽑는다",
+   "needs": [
+    "medicinal_botany",
+    "chemistry"
+   ],
+   "after": [
+    "glass"
+   ],
+   "buildings": [],
+   "goods": [
+    "r_perfume"
+   ],
+   "ship": ""
+  },
+  {
+   "id": "apothecary",
+   "name": "약재 조제",
+   "line": "재고 달여 약을 짓는다",
+   "needs": [
+    "pharmacology",
+    "medicinal_botany"
+   ],
+   "after": [],
+   "buildings": [
+    "c_15"
+   ],
+   "goods": [
+    "r_ginseng_medicine"
+   ],
+   "ship": "선원 치료"
+  },
+  {
+   "id": "anatomy",
+   "name": "해부와 외과",
+   "line": "몸속을 알고 상처를 꿰맨다",
+   "needs": [
+    "medicine",
+    "biology"
+   ],
+   "after": [
+    "apothecary"
+   ],
+   "buildings": [
+    "public_52",
+    "c_13",
+    "c_14"
+   ],
+   "goods": [],
+   "ship": "선원 치료"
+  },
+  {
+   "id": "hygiene",
+   "name": "검역과 목욕",
+   "line": "병을 항구 밖에서 멈춘다",
+   "needs": [
+    "public_health"
+   ],
+   "after": [
+    "waterwork"
+   ],
+   "buildings": [
+    "public_50",
+    "c_01",
+    "c_02"
+   ],
+   "goods": [],
+   "ship": "역병 막기"
+  },
+  {
+   "id": "oil_lamp",
+   "name": "기름 정제",
+   "line": "그을음 없는 불을 얻는다",
+   "needs": [
+    "chemistry",
+    "sailing_craft"
+   ],
+   "after": [],
+   "buildings": [],
+   "goods": [
+    "r_whale_oil"
+   ],
+   "ship": "야간 항해"
+  },
+  {
+   "id": "printing",
+   "name": "활판 인쇄",
+   "line": "같은 책을 수백 권 찍는다",
+   "needs": [
+    "linguistics",
+    "mechanics"
+   ],
+   "after": [
+    "press",
+    "forge"
+   ],
+   "buildings": [
+    "industry_45"
+   ],
+   "goods": [
+    "r_resin"
+   ],
+   "ship": "지식 퍼짐"
+  },
+  {
+   "id": "academy",
+   "name": "학교와 서원",
+   "line": "배움을 다음 세대로 잇는다",
+   "needs": [
+    "philology"
+   ],
+   "after": [],
+   "buildings": [
+    "public_57",
+    "c_09",
+    "c_10"
+   ],
+   "goods": [],
+   "ship": "지식 퍼짐"
+  },
+  {
+   "id": "ledger",
+   "name": "복식 부기",
+   "line": "들어온 돈과 나간 돈을 맞춘다",
+   "needs": [
+    "commerce",
+    "mathematics"
+   ],
+   "after": [],
+   "buildings": [
+    "home_37",
+    "public_60",
+    "industry_46",
+    "c_05",
+    "c_22",
+    "c_27"
+   ],
+   "goods": [],
+   "ship": "장부"
+  },
+  {
+   "id": "port_law",
+   "name": "항구법과 계량",
+   "line": "저울과 규칙을 하나로 맞춘다",
+   "needs": [
+    "law",
+    "commerce"
+   ],
+   "after": [
+    "ledger"
+   ],
+   "buildings": [
+    "industry_47",
+    "public_54",
+    "c_08"
+   ],
+   "goods": [],
+   "ship": "관세"
+  },
+  {
+   "id": "council",
+   "name": "시정 제도",
+   "line": "도시가 스스로 살림을 꾸린다",
+   "needs": [
+    "political_science"
+   ],
+   "after": [
+    "port_law"
+   ],
+   "buildings": [
+    "public_53",
+    "c_06",
+    "c_07"
+   ],
+   "goods": [],
+   "ship": "치안"
+  },
+  {
+   "id": "star_nav",
+   "name": "천문 항법",
+   "line": "별의 높이로 위도를 잰다",
+   "needs": [
+    "navigation",
+    "trigonometry"
+   ],
+   "after": [],
+   "buildings": [],
+   "goods": [],
+   "ship": "먼 항로"
+  },
+  {
+   "id": "projection",
+   "name": "해도 도법",
+   "line": "둥근 바다를 평평한 종이에 옮긴다",
+   "needs": [
+    "cartography",
+    "trigonometry"
+   ],
+   "after": [
+    "star_nav",
+    "printing"
+   ],
+   "buildings": [],
+   "goods": [],
+   "ship": "해도"
+  },
+  {
+   "id": "squadron",
+   "name": "함대 진형",
+   "line": "여러 배가 한 몸처럼 싸운다",
+   "needs": [
+    "naval_warfare",
+    "gunnery"
+   ],
+   "after": [
+    "powder",
+    "carvel"
+   ],
+   "buildings": [],
+   "goods": [],
+   "ship": "함대전"
+  },
+  {
+   "id": "village_pact",
+   "name": "마을 약속",
+   "line": "어른들이 모여 물길과 품앗이를 정한다",
+   "needs": [
+    "ethics"
+   ],
+   "after": [],
+   "buildings": [],
+   "goods": [],
+   "ship": ""
+  },
+  {
+   "id": "city_ledger",
+   "name": "도시 살림 장부",
+   "line": "거둔 것과 쓴 것을 광장에 내붙인다",
+   "needs": [
+    "political_science",
+    "mathematics"
+   ],
+   "after": [
+    "council",
+    "ledger"
+   ],
+   "buildings": [
+    "public_56",
+    "food_04"
+   ],
+   "goods": [],
+   "ship": "세금"
+  },
+  {
+   "id": "embassy",
+   "name": "외교 문서",
+   "line": "말과 도장으로 먼 나라와 약속한다",
+   "needs": [
+    "political_science",
+    "linguistics"
+   ],
+   "after": [
+    "council"
+   ],
+   "buildings": [],
+   "goods": [],
+   "ship": "동맹"
+  },
+  {
+   "id": "charter",
+   "name": "의회와 헌장",
+   "line": "다스리는 이도 지켜야 할 글을 남긴다",
+   "needs": [
+    "law",
+    "political_science"
+   ],
+   "after": [
+    "city_ledger",
+    "printing"
+   ],
+   "buildings": [],
+   "goods": [],
+   "ship": "치안"
+  },
+  {
+   "id": "song",
+   "name": "노래와 춤",
+   "line": "장단에 맞춰 함께 일하고 논다",
+   "needs": [
+    "art"
+   ],
+   "after": [],
+   "buildings": [],
+   "goods": [],
+   "ship": "사기"
+  },
+  {
+   "id": "pigment",
+   "name": "물감 만들기",
+   "line": "돌과 벌레와 풀에서 빛깔을 얻는다",
+   "needs": [
+    "painting",
+    "chemistry"
+   ],
+   "after": [],
+   "buildings": [],
+   "goods": [],
+   "ship": ""
+  },
+  {
+   "id": "perspective",
+   "name": "원근법",
+   "line": "평평한 판에 깊은 거리를 그린다",
+   "needs": [
+    "painting",
+    "geometry"
+   ],
+   "after": [
+    "pigment"
+   ],
+   "buildings": [],
+   "goods": [],
+   "ship": ""
+  },
+  {
+   "id": "engraving",
+   "name": "판화",
+   "line": "한 번 새겨 여러 장을 찍는다",
+   "needs": [
+    "art",
+    "crafts"
+   ],
+   "after": [
+    "perspective",
+    "printing"
+   ],
+   "buildings": [],
+   "goods": [],
+   "ship": "해도"
+  },
+  {
+   "id": "stagecraft",
+   "name": "무대와 극장",
+   "line": "움직이는 배경 앞에서 이야기를 펼친다",
+   "needs": [
+    "art",
+    "mechanics"
+   ],
+   "after": [
+    "song",
+    "perspective"
+   ],
+   "buildings": [],
+   "goods": [],
+   "ship": ""
+  },
+  {
+   "id": "rites",
+   "name": "명절과 의례",
+   "line": "철마다 모여 고마움을 나눈다",
+   "needs": [
+    "religious_studies"
+   ],
+   "after": [],
+   "buildings": [
+    "public_61"
+   ],
+   "goods": [],
+   "ship": "사기"
+  },
+  {
+   "id": "feast",
+   "name": "잔치 상차림",
+   "line": "고장의 맛을 한 상에 차린다",
+   "needs": [
+    "cooking",
+    "anthropology"
+   ],
+   "after": [
+    "curing"
+   ],
+   "buildings": [],
+   "goods": [],
+   "ship": ""
+  },
+  {
+   "id": "collection",
+   "name": "박물 수집",
+   "line": "먼 곳의 것을 모아 이름을 붙인다",
+   "needs": [
+    "zoology",
+    "archaeology"
+   ],
+   "after": [
+    "dome"
+   ],
+   "buildings": [
+    "public_58"
+   ],
+   "goods": [],
+   "ship": ""
+  },
+  {
+   "id": "exposition",
+   "name": "박람회",
+   "line": "여러 나라의 솜씨를 한자리에 겨룬다",
+   "needs": [
+    "commerce",
+    "history"
+   ],
+   "after": [
+    "collection",
+    "port_law"
+   ],
+   "buildings": [],
+   "goods": [],
+   "ship": ""
+  },
+  {
+   "id": "letters",
+   "name": "글자와 셈",
+   "line": "아이들이 처음 배우는 두 가지",
+   "needs": [
+    "linguistics",
+    "mathematics"
+   ],
+   "after": [],
+   "buildings": [],
+   "goods": [],
+   "ship": ""
+  },
+  {
+   "id": "translation",
+   "name": "번역과 필사",
+   "line": "다른 말로 쓰인 앎을 옮겨 적는다",
+   "needs": [
+    "linguistics",
+    "philology"
+   ],
+   "after": [
+    "academy"
+   ],
+   "buildings": [
+    "c_11",
+    "c_12"
+   ],
+   "goods": [],
+   "ship": "지식 퍼짐"
+  },
+  {
+   "id": "experiment",
+   "name": "실험과 관찰",
+   "line": "되풀이해 보고 적는다",
+   "needs": [
+    "physics",
+    "philosophy"
+   ],
+   "after": [
+    "academy",
+    "glass"
+   ],
+   "buildings": [],
+   "goods": [],
+   "ship": "연구"
+  },
+  {
+   "id": "society",
+   "name": "학술원",
+   "line": "학자들이 모여 논문을 돌려 읽는다",
+   "needs": [
+    "philosophy",
+    "historiography"
+   ],
+   "after": [
+    "experiment",
+    "printing"
+   ],
+   "buildings": [],
+   "goods": [],
+   "ship": "연구"
+  },
+  {
+   "id": "husbandry",
+   "name": "목축과 품종",
+   "line": "좋은 짐승을 골라 대를 잇는다",
+   "needs": [
+    "zoology",
+    "agronomy"
+   ],
+   "after": [],
+   "buildings": [],
+   "goods": [],
+   "ship": ""
+  },
+  {
+   "id": "grafting",
+   "name": "접붙이기와 온실",
+   "line": "한 뿌리에 두 열매를 맺게 한다",
+   "needs": [
+    "agronomy",
+    "botany"
+   ],
+   "after": [
+    "manure"
+   ],
+   "buildings": [],
+   "goods": [],
+   "ship": ""
+  },
+  {
+   "id": "mining",
+   "name": "갱도 채굴",
+   "line": "버팀목을 세우고 물을 퍼내며 판다",
+   "needs": [
+    "mining",
+    "geology"
+   ],
+   "after": [
+    "forge"
+   ],
+   "buildings": [],
+   "goods": [],
+   "ship": ""
+  },
+  {
+   "id": "papermaking",
+   "name": "종이 뜨기",
+   "line": "껍질과 헌 천을 풀어 얇게 뜬다",
+   "needs": [
+    "crafts",
+    "botany"
+   ],
+   "after": [],
+   "buildings": [],
+   "goods": [],
+   "ship": ""
+  },
+  {
+   "id": "clockwork",
+   "name": "시계와 태엽",
+   "line": "톱니와 태엽으로 때를 센다",
+   "needs": [
+    "mechanics",
+    "metallurgy"
+   ],
+   "after": [
+    "forge",
+    "lens"
+   ],
+   "buildings": [],
+   "goods": [],
+   "ship": ""
+  },
+  {
+   "id": "caravan",
+   "name": "길과 역참",
+   "line": "짐승과 수레가 쉬어 가며 내륙을 잇는다",
+   "needs": [
+    "geography",
+    "commerce"
+   ],
+   "after": [],
+   "buildings": [],
+   "goods": [],
+   "ship": ""
+  },
+  {
+   "id": "insurance",
+   "name": "해상 보험과 은행",
+   "line": "잃을 때를 여럿이 나누어 진다",
+   "needs": [
+    "economics",
+    "law"
+   ],
+   "after": [
+    "ledger",
+    "port_law"
+   ],
+   "buildings": [],
+   "goods": [],
+   "ship": ""
+  },
+  {
+   "id": "fishing",
+   "name": "그물과 주낙",
+   "line": "물때와 고기 길에 맞춰 내린다",
+   "needs": [
+    "oceanography",
+    "zoology"
+   ],
+   "after": [],
+   "buildings": [],
+   "goods": [],
+   "ship": ""
+  },
+  {
+   "id": "rigging",
+   "name": "밧줄과 돛",
+   "line": "꼬고 깁고 매어 바람을 붙잡는다",
+   "needs": [
+    "sailing_craft",
+    "textiles"
+   ],
+   "after": [
+    "loom"
+   ],
+   "buildings": [
+    "industry_44"
+   ],
+   "goods": [],
+   "ship": ""
+  },
+  {
+   "id": "cannon",
+   "name": "대포 주조",
+   "line": "종 만드는 솜씨로 포신을 붓는다",
+   "needs": [
+    "gunnery",
+    "metallurgy"
+   ],
+   "after": [
+    "furnace",
+    "powder"
+   ],
+   "buildings": [],
+   "goods": [],
+   "ship": ""
+  },
+  {
+   "id": "diving",
+   "name": "잠수와 인양",
+   "line": "종을 뒤집어 쓰고 가라앉은 배에 닿는다",
+   "needs": [
+    "oceanography",
+    "physics"
+   ],
+   "after": [
+    "rigging"
+   ],
+   "buildings": [],
+   "goods": [],
+   "ship": ""
+  },
+  {
+   "id": "midwifery",
+   "name": "산파와 아기 돌보기",
+   "line": "새 목숨을 여럿이 함께 받는다",
+   "needs": [
+    "medicine",
+    "public_health"
+   ],
+   "after": [],
+   "buildings": [],
+   "goods": [],
+   "ship": ""
+  },
+  {
+   "id": "seahealth",
+   "name": "뱃사람 건강",
+   "line": "신 열매와 맑은 물로 긴 뱃길을 버틴다",
+   "needs": [
+    "medicine",
+    "cooking"
+   ],
+   "after": [
+    "apothecary",
+    "curing"
+   ],
+   "buildings": [],
+   "goods": [],
+   "ship": ""
+  },
+  {
+   "id": "watch",
+   "name": "야경과 소방",
+   "line": "밤마다 등을 들고 불씨를 살핀다",
+   "needs": [
+    "law",
+    "ethics"
+   ],
+   "after": [
+    "village_pact"
+   ],
+   "buildings": [
+    "public_55"
+   ],
+   "goods": [],
+   "ship": ""
+  },
+  {
+   "id": "drill",
+   "name": "창과 총 진형",
+   "line": "긴 창과 총이 한 몸으로 움직인다",
+   "needs": [
+    "military_science",
+    "geometry"
+   ],
+   "after": [
+    "fortress",
+    "powder"
+   ],
+   "buildings": [],
+   "goods": [],
+   "ship": ""
+  },
+  {
+   "id": "cavalry",
+   "name": "기병 조련",
+   "line": "말과 사람이 함께 발을 맞춘다",
+   "needs": [
+    "military_science",
+    "zoology"
+   ],
+   "after": [
+    "husbandry",
+    "forge"
+   ],
+   "buildings": [],
+   "goods": [],
+   "ship": ""
+  },
+  {
+   "id": "supply",
+   "name": "병참 수레",
+   "line": "굶지 않는 군대가 멀리 간다",
+   "needs": [
+    "military_science",
+    "commerce"
+   ],
+   "after": [
+    "caravan"
+   ],
+   "buildings": [],
+   "goods": [],
+   "ship": "보급품"
+  },
+  {
+   "id": "marine",
+   "name": "배 위 싸움 훈련",
+   "line": "흔들리는 갑판에서 버티고 건너뛴다",
+   "needs": [
+    "naval_warfare"
+   ],
+   "after": [
+    "rigging"
+   ],
+   "buildings": [],
+   "goods": [],
+   "ship": "접현전"
+  },
+  {
+   "id": "signal",
+   "name": "함대 신호기",
+   "line": "깃발과 등불로 배끼리 말한다",
+   "needs": [
+    "naval_warfare",
+    "optics"
+   ],
+   "after": [
+    "beacon",
+    "marine"
+   ],
+   "buildings": [],
+   "goods": [],
+   "ship": "함대전"
+  },
+  {
+   "id": "civil_exam",
+   "name": "벼슬아치 뽑기",
+   "line": "집안보다 셈과 글로 관리를 고른다",
+   "needs": [
+    "political_science",
+    "law"
+   ],
+   "after": [
+    "letters",
+    "council"
+   ],
+   "buildings": [],
+   "goods": [],
+   "ship": ""
+  },
+  {
+   "id": "fortress",
+   "name": "성곽 축성",
+   "line": "각진 벽으로 빈틈없이 지킨다",
+   "needs": [
+    "military_science",
+    "geometry"
+   ],
+   "after": [
+    "masonry"
+   ],
+   "buildings": [],
+   "goods": [],
+   "ship": ""
+  },
+  {
+   "id": "instrument",
+   "name": "악기 제작",
+   "line": "나무와 줄과 가죽에서 소리를 꺼낸다",
+   "needs": [
+    "art",
+    "crafts"
+   ],
+   "after": [
+    "song",
+    "cabinet"
+   ],
+   "buildings": [],
+   "goods": [],
+   "ship": ""
+  },
+  {
+   "id": "costume",
+   "name": "고장 옷차림",
+   "line": "옷 한 벌에 고장과 나이와 하는 일을 담는다",
+   "needs": [
+    "textiles",
+    "anthropology"
+   ],
+   "after": [
+    "loom"
+   ],
+   "buildings": [],
+   "goods": [],
+   "ship": ""
+  },
+  {
+   "id": "calendar",
+   "name": "달력과 천문대",
+   "line": "해와 달을 재어 씨 뿌릴 날을 정한다",
+   "needs": [
+    "astronomy",
+    "mathematics"
+   ],
+   "after": [
+    "letters"
+   ],
+   "buildings": [],
+   "goods": [],
+   "ship": ""
+  },
+  {
+   "id": "hunting",
+   "name": "사냥과 덫",
+   "line": "발자국을 읽고 필요한 만큼만 잡는다",
+   "needs": [
+    "zoology",
+    "ecology"
+   ],
+   "after": [],
+   "buildings": [],
+   "goods": [],
+   "ship": ""
+  },
+  {
+   "id": "logging",
+   "name": "벌목과 숲 가꾸기",
+   "line": "벤 자리에 다시 심는다",
+   "needs": [
+    "forestry"
+   ],
+   "after": [],
+   "buildings": [],
+   "goods": [],
+   "ship": ""
+  },
+  {
+   "id": "herbgarden",
+   "name": "약초밭 가꾸기",
+   "line": "약이 되는 풀을 담장 안에 모은다",
+   "needs": [
+    "medicinal_botany",
+    "botany"
+   ],
+   "after": [],
+   "buildings": [],
+   "goods": [],
+   "ship": ""
+  }
+ ],
+ "buildings": [
+  {
+   "id": "food_01",
+   "name": "밀밭·제분소(수차·풍차)",
+   "category": "food",
+   "minLevel": 1,
+   "where": "유럽",
+   "effect": "식량↑, 곡물 값 안정",
+   "tech": "watermill"
+  },
+  {
+   "id": "food_02",
+   "name": "풍차 배수 간척지",
+   "category": "food",
+   "minLevel": 3,
+   "where": "네덜란드",
+   "effect": "농지 확장",
+   "tech": "polder"
+  },
+  {
+   "id": "food_03",
+   "name": "곡물 창고",
+   "category": "food",
+   "minLevel": 2,
+   "where": "전 지역",
+   "effect": "흉년 완충",
+   "tech": "granary"
+  },
+  {
+   "id": "food_04",
+   "name": "관창(官倉)",
+   "category": "food",
+   "minLevel": 3,
+   "where": "동아시아",
+   "effect": "기근 대비",
+   "tech": "city_ledger"
+  },
+  {
+   "id": "food_05",
+   "name": "어시장·염장소",
+   "category": "food",
+   "minLevel": 1,
+   "where": "북유럽·북해",
+   "effect": "어획 가공, 청어·대구 교역",
+   "tech": "curing"
+  },
+  {
+   "id": "food_06",
+   "name": "건어물 저장고",
+   "category": "food",
+   "minLevel": 2,
+   "where": "북유럽",
+   "effect": "장기 항해 식량",
+   "tech": "curing"
+  },
+  {
+   "id": "food_07",
+   "name": "포도주 저장고·양조장",
+   "category": "food",
+   "minLevel": 2,
+   "where": "지중해·프랑스",
+   "effect": "술 교역",
+   "tech": "brew"
+  },
+  {
+   "id": "food_08",
+   "name": "맥주 양조장",
+   "category": "food",
+   "minLevel": 2,
+   "where": "북유럽·독일",
+   "effect": "선원 사기",
+   "tech": "brew"
+  },
+  {
+   "id": "food_09",
+   "name": "올리브 압착소",
+   "category": "food",
+   "minLevel": 2,
+   "where": "지중해",
+   "effect": "올리브유 교역",
+   "tech": "press"
+  },
+  {
+   "id": "food_10",
+   "name": "치즈 공방",
+   "category": "food",
+   "minLevel": 2,
+   "where": "서유럽",
+   "effect": "저장 식량",
+   "tech": "ferment"
+  },
+  {
+   "id": "food_11",
+   "name": "향신료 창고",
+   "category": "food",
+   "minLevel": 3,
+   "where": "인도양·동남아",
+   "effect": "향신료 교역",
+   "tech": "spice"
+  },
+  {
+   "id": "food_12",
+   "name": "설탕 정제소",
+   "category": "food",
+   "minLevel": 3,
+   "where": "대서양 섬·카리브",
+   "effect": "설탕 교역↑",
+   "tech": "sugar"
+  },
+  {
+   "id": "food_13",
+   "name": "차 시장·찻집",
+   "category": "food",
+   "minLevel": 3,
+   "where": "동아시아",
+   "effect": "차 교역",
+   "tech": "leafcure"
+  },
+  {
+   "id": "food_14",
+   "name": "쌀 시장·도정소",
+   "category": "food",
+   "minLevel": 2,
+   "where": "동·동남아시아",
+   "effect": "식량↑",
+   "tech": "granary"
+  },
+  {
+   "id": "food_15",
+   "name": "옥수수·감자 저장고",
+   "category": "food",
+   "minLevel": 2,
+   "where": "아메리카",
+   "effect": "식량↑",
+   "tech": "granary"
+  },
+  {
+   "id": "food_16",
+   "name": "소금 증발지",
+   "category": "food",
+   "minLevel": 2,
+   "where": "지중해·대서양 연안",
+   "effect": "소금 교역",
+   "tech": "salt"
+  },
+  {
+   "id": "food_17",
+   "name": "사하라 소금 교역소",
+   "category": "food",
+   "minLevel": 3,
+   "where": "서아프리카",
+   "effect": "금·소금 교환",
+   "tech": "salt"
+  },
+  {
+   "id": "food_18",
+   "name": "푸줏간·정육점",
+   "category": "food",
+   "minLevel": 1,
+   "where": "전 지역",
+   "effect": "식량 다양성",
+   "tech": "curing"
+  },
+  {
+   "id": "food_19",
+   "name": "빵집",
+   "category": "food",
+   "minLevel": 1,
+   "where": "유럽·서아시아",
+   "effect": "안정도↑",
+   "tech": "ferment"
+  },
+  {
+   "id": "food_20",
+   "name": "향신료 시장(바자르)",
+   "category": "food",
+   "minLevel": 3,
+   "where": "이슬람권",
+   "effect": "시세 정보",
+   "tech": "spice"
+  },
+  {
+   "id": "cloth_21",
+   "name": "양모 시장·직조 공방",
+   "category": "cloth",
+   "minLevel": 2,
+   "where": "영국·플랑드르",
+   "effect": "직물 교역",
+   "tech": "loom"
+  },
+  {
+   "id": "cloth_22",
+   "name": "염색소",
+   "category": "cloth",
+   "minLevel": 3,
+   "where": "유럽·인도",
+   "effect": "염료 교역, 안정도↑",
+   "tech": "dye"
+  },
+  {
+   "id": "cloth_23",
+   "name": "면직 공방",
+   "category": "cloth",
+   "minLevel": 2,
+   "where": "인도",
+   "effect": "면직 교역",
+   "tech": "loom"
+  },
+  {
+   "id": "cloth_24",
+   "name": "비단 공방·양잠소",
+   "category": "cloth",
+   "minLevel": 3,
+   "where": "중국·페르시아·이탈리아",
+   "effect": "비단 교역",
+   "tech": "sericulture"
+  },
+  {
+   "id": "cloth_25",
+   "name": "가죽 무두질 공방",
+   "category": "cloth",
+   "minLevel": 2,
+   "where": "지중해·이슬람권",
+   "effect": "가죽 제품",
+   "tech": "tanning"
+  },
+  {
+   "id": "cloth_26",
+   "name": "모직 재단·모자 가게",
+   "category": "cloth",
+   "minLevel": 2,
+   "where": "서유럽",
+   "effect": "복식 고급화",
+   "tech": "tanning"
+  },
+  {
+   "id": "cloth_27",
+   "name": "이불·솜 공방",
+   "category": "cloth",
+   "minLevel": 2,
+   "where": "동아시아",
+   "effect": "안정도↑",
+   "tech": "loom"
+  },
+  {
+   "id": "cloth_28",
+   "name": "깃털·모피 교역소",
+   "category": "cloth",
+   "minLevel": 3,
+   "where": "북유럽·북미",
+   "effect": "모피 교역",
+   "tech": "tanning"
+  },
+  {
+   "id": "home_29",
+   "name": "서민 주택",
+   "category": "home",
+   "minLevel": 1,
+   "where": "전 지역(양식 스킨)",
+   "effect": "인구↑",
+   "tech": "frame"
+  },
+  {
+   "id": "home_30",
+   "name": "상인 저택",
+   "category": "home",
+   "minLevel": 3,
+   "where": "서유럽·지중해",
+   "effect": "교역 슬롯↑",
+   "tech": "masonry"
+  },
+  {
+   "id": "home_31",
+   "name": "중정 주택·카라반사라이",
+   "category": "home",
+   "minLevel": 2,
+   "where": "이슬람권",
+   "effect": "대상 교역↑",
+   "tech": "frame"
+  },
+  {
+   "id": "home_32",
+   "name": "목조 주택·기와 가마",
+   "category": "home",
+   "minLevel": 2,
+   "where": "동아시아",
+   "effect": "안정도↑",
+   "tech": "frame"
+  },
+  {
+   "id": "home_33",
+   "name": "흙벽돌 주택",
+   "category": "home",
+   "minLevel": 1,
+   "where": "아프리카·서아시아",
+   "effect": "저비용 인구↑",
+   "tech": "frame"
+  },
+  {
+   "id": "home_34",
+   "name": "벽돌 가마",
+   "category": "home",
+   "minLevel": 2,
+   "where": "네덜란드·북독",
+   "effect": "건축 자재",
+   "tech": "masonry"
+  },
+  {
+   "id": "home_35",
+   "name": "석재 채석장",
+   "category": "home",
+   "minLevel": 2,
+   "where": "지중해·영국",
+   "effect": "석재 자재",
+   "tech": "masonry"
+  },
+  {
+   "id": "home_36",
+   "name": "제재소(톱질 풍차)",
+   "category": "home",
+   "minLevel": 2,
+   "where": "북유럽·네덜란드",
+   "effect": "목재 자재, 조선 연계",
+   "tech": "sawmill"
+  },
+  {
+   "id": "home_37",
+   "name": "여관·주점",
+   "category": "home",
+   "minLevel": 1,
+   "where": "전 지역",
+   "effect": "소식·선원 모집",
+   "tech": "ledger"
+  },
+  {
+   "id": "industry_38",
+   "name": "대장간",
+   "category": "industry",
+   "minLevel": 1,
+   "where": "전 지역",
+   "effect": "무기·공구",
+   "tech": "forge"
+  },
+  {
+   "id": "industry_39",
+   "name": "제련소·광산",
+   "category": "industry",
+   "minLevel": 3,
+   "where": "스웨덴·영국·독일·안데스",
+   "effect": "구리·철·은",
+   "tech": "furnace"
+  },
+  {
+   "id": "industry_40",
+   "name": "유리 공방",
+   "category": "industry",
+   "minLevel": 3,
+   "where": "베네치아",
+   "effect": "유리·렌즈 교역",
+   "tech": "glass"
+  },
+  {
+   "id": "industry_41",
+   "name": "도자기 가마",
+   "category": "industry",
+   "minLevel": 3,
+   "where": "중국·일본",
+   "effect": "도자기 교역",
+   "tech": "kiln"
+  },
+  {
+   "id": "industry_42",
+   "name": "화약 공방",
+   "category": "industry",
+   "minLevel": 3,
+   "where": "유럽·동아시아",
+   "effect": "포 화약",
+   "tech": "powder"
+  },
+  {
+   "id": "industry_43",
+   "name": "조선소·건선거",
+   "category": "industry",
+   "minLevel": 3,
+   "where": "해양 도시",
+   "effect": "선박 건조",
+   "tech": "carvel"
+  },
+  {
+   "id": "industry_44",
+   "name": "밧줄·돛 공방",
+   "category": "industry",
+   "minLevel": 2,
+   "where": "해양 도시",
+   "effect": "선박 유지",
+   "tech": "rigging"
+  },
+  {
+   "id": "industry_45",
+   "name": "인쇄소·신문사",
+   "category": "industry",
+   "minLevel": 4,
+   "where": "유럽 도시",
+   "effect": "정보·학문 효과 (PRINT 설계)",
+   "tech": "printing"
+  },
+  {
+   "id": "industry_46",
+   "name": "거래소·은행",
+   "category": "industry",
+   "minLevel": 4,
+   "where": "암스테르담 등",
+   "effect": "금융·시세",
+   "tech": "ledger"
+  },
+  {
+   "id": "industry_47",
+   "name": "세관·계량소",
+   "category": "industry",
+   "minLevel": 2,
+   "where": "모든 항구",
+   "effect": "관세 수입",
+   "tech": "port_law"
+  },
+  {
+   "id": "industry_48",
+   "name": "크레인·부두",
+   "category": "industry",
+   "minLevel": 3,
+   "where": "항구",
+   "effect": "하역 속도",
+   "tech": "crane"
+  },
+  {
+   "id": "public_49",
+   "name": "우물·급수탑·수로",
+   "category": "public",
+   "minLevel": 1,
+   "where": "전 지역",
+   "effect": "위생↑",
+   "tech": "waterwork"
+  },
+  {
+   "id": "public_50",
+   "name": "공중목욕탕",
+   "category": "public",
+   "minLevel": 2,
+   "where": "이슬람권·로마 문화권·일본",
+   "effect": "위생↑, 역병 완화",
+   "tech": "hygiene"
+  },
+  {
+   "id": "public_51",
+   "name": "하수·배수로",
+   "category": "public",
+   "minLevel": 3,
+   "where": "유럽 도시",
+   "effect": "역병 위험↓",
+   "tech": "waterwork"
+  },
+  {
+   "id": "public_52",
+   "name": "병원·검역소",
+   "category": "public",
+   "minLevel": 2,
+   "where": "항구",
+   "effect": "선원 회복, 역병 완화",
+   "tech": "anatomy"
+  },
+  {
+   "id": "public_53",
+   "name": "시청·관청",
+   "category": "public",
+   "minLevel": 2,
+   "where": "전 지역",
+   "effect": "세금 효율",
+   "tech": "council"
+  },
+  {
+   "id": "public_54",
+   "name": "재판소·감옥",
+   "category": "public",
+   "minLevel": 2,
+   "where": "전 지역",
+   "effect": "치안↑",
+   "tech": "port_law"
+  },
+  {
+   "id": "public_55",
+   "name": "소방대·물탱크",
+   "category": "public",
+   "minLevel": 3,
+   "where": "목조 도시",
+   "effect": "화재 피해↓",
+   "tech": "watch"
+  },
+  {
+   "id": "public_56",
+   "name": "구빈원·고아원",
+   "category": "public",
+   "minLevel": 3,
+   "where": "유럽·이슬람권(와크프)",
+   "effect": "불만↓",
+   "tech": "city_ledger"
+  },
+  {
+   "id": "public_57",
+   "name": "학교·서원·마드라사",
+   "category": "public",
+   "minLevel": 2,
+   "where": "유럽·동아시아·이슬람권",
+   "effect": "학문 효과",
+   "tech": "academy"
+  },
+  {
+   "id": "public_58",
+   "name": "도서관·박물관",
+   "category": "public",
+   "minLevel": 4,
+   "where": "학술 도시",
+   "effect": "카드·연구",
+   "tech": "collection"
+  },
+  {
+   "id": "public_59",
+   "name": "등대·부표",
+   "category": "public",
+   "minLevel": 2,
+   "where": "항구",
+   "effect": "항해 안전",
+   "tech": "beacon"
+  },
+  {
+   "id": "public_60",
+   "name": "시장 광장",
+   "category": "public",
+   "minLevel": 1,
+   "where": "전 지역",
+   "effect": "거래 편의",
+   "tech": "ledger"
+  },
+  {
+   "id": "public_61",
+   "name": "묘지·성지",
+   "category": "public",
+   "minLevel": 1,
+   "where": "전 지역",
+   "effect": "안정도",
+   "tech": "rites"
+  },
+  {
+   "id": "c_01",
+   "name": "함맘(공중 목욕탕)",
+   "category": "public",
+   "minLevel": 2,
+   "where": "문화권별",
+   "effect": "위생↑, 역병 완화",
+   "tech": "hygiene"
+  },
+  {
+   "id": "c_02",
+   "name": "센토(공중 목욕탕)",
+   "category": "public",
+   "minLevel": 2,
+   "where": "문화권별",
+   "effect": "위생↑, 안정도",
+   "tech": "hygiene"
+  },
+  {
+   "id": "c_03",
+   "name": "분수 광장·급수 우물",
+   "category": "public",
+   "minLevel": 1,
+   "where": "문화권별",
+   "effect": "위생↑",
+   "tech": "waterwork"
+  },
+  {
+   "id": "c_04",
+   "name": "계단식 우물·저수지",
+   "category": "public",
+   "minLevel": 2,
+   "where": "문화권별",
+   "effect": "물 공급↑",
+   "tech": "waterwork"
+  },
+  {
+   "id": "c_05",
+   "name": "수상 시장·수로",
+   "category": "public",
+   "minLevel": 2,
+   "where": "문화권별",
+   "effect": "식량·교역",
+   "tech": "ledger"
+  },
+  {
+   "id": "c_06",
+   "name": "시청·길드 회관",
+   "category": "public",
+   "minLevel": 2,
+   "where": "문화권별",
+   "effect": "세금 효율",
+   "tech": "council"
+  },
+  {
+   "id": "c_07",
+   "name": "관아·관청",
+   "category": "public",
+   "minLevel": 2,
+   "where": "문화권별",
+   "effect": "세금 효율, 치안",
+   "tech": "council"
+  },
+  {
+   "id": "c_08",
+   "name": "디완(관청)·카디 법정",
+   "category": "public",
+   "minLevel": 2,
+   "where": "문화권별",
+   "effect": "치안↑",
+   "tech": "port_law"
+  },
+  {
+   "id": "c_09",
+   "name": "대학·학원",
+   "category": "public",
+   "minLevel": 4,
+   "where": "문화권별",
+   "effect": "학문 효과",
+   "tech": "academy"
+  },
+  {
+   "id": "c_10",
+   "name": "서원·향교",
+   "category": "public",
+   "minLevel": 3,
+   "where": "문화권별",
+   "effect": "학문 효과",
+   "tech": "academy"
+  },
+  {
+   "id": "c_11",
+   "name": "마드라사·도서관",
+   "category": "public",
+   "minLevel": 3,
+   "where": "문화권별",
+   "effect": "학문 효과",
+   "tech": "translation"
+  },
+  {
+   "id": "c_12",
+   "name": "힌두·불교 학당",
+   "category": "public",
+   "minLevel": 3,
+   "where": "문화권별",
+   "effect": "학문 효과",
+   "tech": "translation"
+  },
+  {
+   "id": "c_13",
+   "name": "병원(수도원·시립)",
+   "category": "public",
+   "minLevel": 3,
+   "where": "문화권별",
+   "effect": "역병 완화",
+   "tech": "anatomy"
+  },
+  {
+   "id": "c_14",
+   "name": "비마리스탄(병원)",
+   "category": "public",
+   "minLevel": 3,
+   "where": "문화권별",
+   "effect": "역병 완화, 의학",
+   "tech": "anatomy"
+  },
+  {
+   "id": "c_15",
+   "name": "약방·한의원",
+   "category": "public",
+   "minLevel": 2,
+   "where": "문화권별",
+   "effect": "위생·회복",
+   "tech": "apothecary"
+  },
+  {
+   "id": "c_16",
+   "name": "대성당·성당",
+   "category": "faith",
+   "minLevel": 2,
+   "where": "문화권별",
+   "effect": "안정도↑, 축제",
+   "tech": "dome"
+  },
+  {
+   "id": "c_17",
+   "name": "모스크",
+   "category": "faith",
+   "minLevel": 2,
+   "where": "문화권별",
+   "effect": "안정도↑, 축제",
+   "tech": "dome"
+  },
+  {
+   "id": "c_18",
+   "name": "힌두·불교 사원",
+   "category": "faith",
+   "minLevel": 2,
+   "where": "문화권별",
+   "effect": "안정도↑, 축제",
+   "tech": "dome"
+  },
+  {
+   "id": "c_19",
+   "name": "신사·사원",
+   "category": "faith",
+   "minLevel": 2,
+   "where": "문화권별",
+   "effect": "안정도↑, 축제",
+   "tech": "dome"
+  },
+  {
+   "id": "c_20",
+   "name": "원주민 신전 광장",
+   "category": "faith",
+   "minLevel": 3,
+   "where": "문화권별",
+   "effect": "안정도↑, 의례",
+   "tech": "dome"
+  },
+  {
+   "id": "c_21",
+   "name": "산호석 모스크",
+   "category": "faith",
+   "minLevel": 3,
+   "where": "문화권별",
+   "effect": "안정도↑",
+   "tech": "dome"
+  },
+  {
+   "id": "c_22",
+   "name": "바자르(지붕 시장)",
+   "category": "industry",
+   "minLevel": 3,
+   "where": "문화권별",
+   "effect": "중계 교역↑",
+   "tech": "ledger"
+  },
+  {
+   "id": "c_23",
+   "name": "흙벽돌 시장·소금 교역소",
+   "category": "industry",
+   "minLevel": 2,
+   "where": "문화권별",
+   "effect": "금·소금 교환",
+   "tech": "salt"
+  },
+  {
+   "id": "c_24",
+   "name": "다우선 선착장",
+   "category": "industry",
+   "minLevel": 2,
+   "where": "문화권별",
+   "effect": "인도양 항해",
+   "tech": "carvel"
+  },
+  {
+   "id": "c_25",
+   "name": "향신료 창고·상관",
+   "category": "industry",
+   "minLevel": 3,
+   "where": "문화권별",
+   "effect": "향신료 교역",
+   "tech": "spice"
+  },
+  {
+   "id": "c_26",
+   "name": "도자기·비단 공방가",
+   "category": "industry",
+   "minLevel": 3,
+   "where": "문화권별",
+   "effect": "수출 상품",
+   "tech": "sericulture"
+  },
+  {
+   "id": "c_27",
+   "name": "한자 상관·창고",
+   "category": "industry",
+   "minLevel": 2,
+   "where": "문화권별",
+   "effect": "북해 교역",
+   "tech": "ledger"
+  },
+  {
+   "id": "c_28",
+   "name": "유리·직조 공방가",
+   "category": "industry",
+   "minLevel": 3,
+   "where": "문화권별",
+   "effect": "사치품",
+   "tech": "glass"
+  },
+  {
+   "id": "c_29",
+   "name": "풍차·간척 배수 시설",
+   "category": "food",
+   "minLevel": 3,
+   "where": "문화권별",
+   "effect": "농지·식량",
+   "tech": "polder"
+  },
+  {
+   "id": "c_30",
+   "name": "올리브·포도 압착소",
+   "category": "food",
+   "minLevel": 2,
+   "where": "문화권별",
+   "effect": "식량·술",
+   "tech": "press"
+  },
+  {
+   "id": "c_31",
+   "name": "논·쌀 창고",
+   "category": "food",
+   "minLevel": 2,
+   "where": "문화권별",
+   "effect": "식량↑",
+   "tech": "granary"
+  },
+  {
+   "id": "c_32",
+   "name": "옥수수·감자 저장고",
+   "category": "food",
+   "minLevel": 2,
+   "where": "문화권별",
+   "effect": "식량↑",
+   "tech": "granary"
+  },
+  {
+   "id": "c_33",
+   "name": "기장·야자 저장고",
+   "category": "food",
+   "minLevel": 2,
+   "where": "문화권별",
+   "effect": "식량↑",
+   "tech": "granary"
+  },
+  {
+   "id": "c_34",
+   "name": "은광·정제소",
+   "category": "industry",
+   "minLevel": 3,
+   "where": "문화권별",
+   "effect": "은 생산",
+   "tech": "furnace"
+  },
+  {
+   "id": "c_35",
+   "name": "설탕 농장·정제소",
+   "category": "food",
+   "minLevel": 3,
+   "where": "문화권별",
+   "effect": "설탕 교역",
+   "tech": "sugar"
+  }
+ ],
+ "goods": [
+  {
+   "id": "r_cloth_wool",
+   "name": "직물(모직)",
+   "from": [
+    "wool"
+   ],
+   "building": "양모 시장·직조 공방",
+   "minLevel": 2,
+   "tech": "loom"
+  },
+  {
+   "id": "r_cloth_cotton",
+   "name": "면직물",
+   "from": [
+    "cotton"
+   ],
+   "building": "면직 공방",
+   "minLevel": 2,
+   "tech": "loom"
+  },
+  {
+   "id": "r_dye",
+   "name": "염색 직물",
+   "from": [
+    "indigo",
+    "cochineal",
+    "brazilwood",
+    "logwood"
+   ],
+   "building": "염색소",
+   "minLevel": 3,
+   "tech": "dye"
+  },
+  {
+   "id": "r_leather",
+   "name": "가죽 제품",
+   "from": [
+    "leather",
+    "sealskin"
+   ],
+   "building": "가죽 무두질 공방",
+   "minLevel": 2,
+   "tech": "tanning"
+  },
+  {
+   "id": "r_fur_goods",
+   "name": "모피·깃털 의류",
+   "from": [
+    "fur",
+    "feathers"
+   ],
+   "building": "깃털·모피 교역소",
+   "minLevel": 3,
+   "tech": "tanning"
+  },
+  {
+   "id": "r_smelt_iron",
+   "name": "철제 공구·무기",
+   "from": [
+    "iron"
+   ],
+   "building": "대장간",
+   "minLevel": 1,
+   "tech": "forge"
+  },
+  {
+   "id": "r_smelt_copper",
+   "name": "청동 제품·화포",
+   "from": [
+    "copper",
+    "tin"
+   ],
+   "building": "제련소·광산",
+   "minLevel": 3,
+   "tech": "furnace"
+  },
+  {
+   "id": "r_silver_coin",
+   "name": "주화·세공품",
+   "from": [
+    "silver",
+    "gold"
+   ],
+   "building": "제련소·광산",
+   "minLevel": 3,
+   "tech": "refine"
+  },
+  {
+   "id": "r_gunpowder",
+   "name": "화약",
+   "from": [
+    "nitrate",
+    "coal"
+   ],
+   "building": "화약 공방",
+   "minLevel": 3,
+   "tech": "powder"
+  },
+  {
+   "id": "r_glass",
+   "name": "유리 제품",
+   "from": [
+    "salt",
+    "coal"
+   ],
+   "building": "유리 공방",
+   "minLevel": 3,
+   "tech": "glass"
+  },
+  {
+   "id": "r_marble_carving",
+   "name": "대리석 조각·건축재",
+   "from": [
+    "marble"
+   ],
+   "building": "석재 채석장",
+   "minLevel": 2,
+   "tech": "carving"
+  },
+  {
+   "id": "r_jewelry",
+   "name": "보석 세공품",
+   "from": [
+    "gems",
+    "jade",
+    "pearls",
+    "coral"
+   ],
+   "building": "제련소·광산",
+   "minLevel": 4,
+   "tech": "jewel"
+  },
+  {
+   "id": "r_amber_craft",
+   "name": "호박·자개 공예",
+   "from": [
+    "amber",
+    "pearl_shell"
+   ],
+   "building": "도자기 가마",
+   "minLevel": 3,
+   "tech": "jewel"
+  },
+  {
+   "id": "r_ivory_carving",
+   "name": "상아 조각",
+   "from": [
+    "ivory"
+   ],
+   "building": "도자기 가마",
+   "minLevel": 3,
+   "tech": "jewel"
+  },
+  {
+   "id": "r_whale_oil",
+   "name": "정제 등유·양초",
+   "from": [
+    "whale_oil"
+   ],
+   "building": "대장간",
+   "minLevel": 2,
+   "tech": "oil_lamp"
+  },
+  {
+   "id": "r_perfume",
+   "name": "향수·향료",
+   "from": [
+    "ambergris",
+    "incense",
+    "sandalwood",
+    "camphor"
+   ],
+   "building": "향신료 창고",
+   "minLevel": 4,
+   "tech": "perfume"
+  },
+  {
+   "id": "r_sugar_rum",
+   "name": "럼",
+   "from": [
+    "sugar"
+   ],
+   "building": "설탕 정제소",
+   "minLevel": 3,
+   "tech": "distill"
+  },
+  {
+   "id": "r_sake",
+   "name": "청주·쌀 가공",
+   "from": [
+    "rice"
+   ],
+   "building": "쌀 시장·도정소",
+   "minLevel": 2,
+   "tech": "brew"
+  },
+  {
+   "id": "r_wine",
+   "name": "와인·건과",
+   "from": [
+    "raisins",
+    "dates"
+   ],
+   "building": "포도주 저장고·양조장",
+   "minLevel": 2,
+   "tech": "brew"
+  },
+  {
+   "id": "r_beer",
+   "name": "맥주·옥수수 가공",
+   "from": [
+    "maize"
+   ],
+   "building": "맥주 양조장",
+   "minLevel": 2,
+   "tech": "brew"
+  },
+  {
+   "id": "r_olive",
+   "name": "정제 식용유·비누",
+   "from": [
+    "palm_oil"
+   ],
+   "building": "올리브 압착소",
+   "minLevel": 2,
+   "tech": "press"
+  },
+  {
+   "id": "r_fish_cure",
+   "name": "염장·건어물",
+   "from": [
+    "fish"
+   ],
+   "building": "어시장·염장소",
+   "minLevel": 1,
+   "tech": "curing"
+  },
+  {
+   "id": "r_spice_blend",
+   "name": "혼합 향신료",
+   "from": [
+    "pepper",
+    "cloves",
+    "nutmeg",
+    "cinnamon",
+    "saffron",
+    "vanilla"
+   ],
+   "building": "향신료 창고",
+   "minLevel": 3,
+   "tech": "spice"
+  },
+  {
+   "id": "r_tea_cure",
+   "name": "가공 차·커피·초콜릿",
+   "from": [
+    "tea",
+    "coffee",
+    "cocoa"
+   ],
+   "building": "차 시장·찻집",
+   "minLevel": 3,
+   "tech": "leafcure"
+  },
+  {
+   "id": "r_timber_plank",
+   "name": "판재·선박 부재",
+   "from": [
+    "timber",
+    "kauri"
+   ],
+   "building": "제재소(톱질 풍차)",
+   "minLevel": 2,
+   "tech": "sawmill"
+  },
+  {
+   "id": "r_fine_wood",
+   "name": "고급 가구",
+   "from": [
+    "ebony",
+    "mahogany",
+    "sandalwood_hi"
+   ],
+   "building": "목조 주택·기와 가마",
+   "minLevel": 3,
+   "tech": "cabinet"
+  },
+  {
+   "id": "r_fertilizer",
+   "name": "비료",
+   "from": [
+    "guano",
+    "nitrate"
+   ],
+   "building": "곡물 창고",
+   "minLevel": 3,
+   "tech": "manure"
+  },
+  {
+   "id": "r_resin",
+   "name": "아교·잉크",
+   "from": [
+    "gum_arabic"
+   ],
+   "building": "인쇄소·신문사",
+   "minLevel": 4,
+   "tech": "printing"
+  },
+  {
+   "id": "r_aged_cheese",
+   "name": "숙성 치즈",
+   "from": [
+    "cheese"
+   ],
+   "building": "치즈 공방",
+   "minLevel": 2,
+   "tech": "ferment"
+  },
+  {
+   "id": "r_fine_glass",
+   "name": "세공 유리",
+   "from": [
+    "glass"
+   ],
+   "building": "유리 공방",
+   "minLevel": 3,
+   "tech": "lens"
+  },
+  {
+   "id": "r_vintage_wine",
+   "name": "숙성 와인",
+   "from": [
+    "wine"
+   ],
+   "building": "포도주 저장고·양조장",
+   "minLevel": 2,
+   "tech": "distill"
+  },
+  {
+   "id": "r_ginseng_medicine",
+   "name": "정제 인삼 약재",
+   "from": [
+    "ginseng"
+   ],
+   "building": "약방·한의원",
+   "minLevel": 3,
+   "tech": "apothecary"
+  },
+  {
+   "id": "r_aged_beer",
+   "name": "숙성 맥주",
+   "from": [
+    "beer"
+   ],
+   "building": "맥주 양조장",
+   "minLevel": 2,
+   "tech": "distill"
+  }
+ ]
+}

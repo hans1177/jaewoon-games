@@ -27,12 +27,12 @@
       "author": "Kenney"
     }
   ],
-  "modification": "Removed four flat parapets, added approved pitched roof behind existing bell facade, broadened entrance steps, rotated existing door. Retained original bell, clapper, cross, shutters, geometry, UV and texture. Exact Caribbean hipped roof and timber finish not verified.",
-  "sha256": "1bba7bb440b2f513f4e15f05a9c15c4df00349251c6034262698087378cec36d",
-  "sourceSha256": "1bba7bb440b2f513f4e15f05a9c15c4df00349251c6034262698087378cec36d",
-  "sourceGitBlobSha1": "6c99e94367f385b8a1f3cb5565e1a4783ee76a06",
-  "bytes": 186508,
-  "sourceSizeBytes": 186508,
+  "modification": "Removed four flat parapets, added approved pitched roof behind existing bell facade, broadened entrance steps, rotated existing door. Retained original bell, clapper, cross, shutters, geometry, UV and texture. Exact Caribbean hipped roof and timber finish not verified. Applied registered CC0 weathered timber color, OpenGL normal and roughness maps to existing bell support and wooden cross only. Per-corner UV projection retains exact triangle positions and normals; original buffer retained. Bell, clapper, door, facade, roof and shutters unchanged.",
+  "sha256": "781d5b9ca002a6f2f4ceb18f3329518e6ea50d1fc8ec2b5038c874c6bf158c4c",
+  "sourceSha256": "781d5b9ca002a6f2f4ceb18f3329518e6ea50d1fc8ec2b5038c874c6bf158c4c",
+  "sourceGitBlobSha1": "d04157cb5a093f85b983a019b4ba8570ad5d4376",
+  "bytes": 876884,
+  "sourceSizeBytes": 876884,
   "triangles": 2620,
   "sceneTriangles": 2620,
   "staticBounds": {
@@ -50,16 +50,81 @@
   "portId": "havana",
   "modelRole": "chapel",
   "stage": 1,
-  "sourceRevision": "2c326171fcab3c338676682233aadecc35ca3a21",
+  "sourceRevision": "6e1ba24a0ea4d128af30f260304924566a51a323",
   "sourceUniverseId": "10775310508",
   "requiredSubjectDetailsMissing": true,
   "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
-  "validation": "GLB_HEADER_FINITE_VERTEX_INDEX_BOUNDS_TRIANGLE_COUNT_SOURCE_HASH_CHECKED",
+  "validation": "GLB_HEADER_FINITE_VERTEX_INDEX_BOUNDS_TRIANGLE_COUNT_SOURCE_HASH_CHECKED; REGISTERED_CC0_TIMBER_SHA256_AND_UV_TRIANGLE_AREA_CHECKED",
   "visualQualityApproved": false,
   "historicalFitVerified": false,
   "actualRobloxRuntimeVerified": false,
   "gameBindingApproved": false,
   "missingRequiredDetails": [
-    "Exact Caribbean hipped roof, timber finish and facade fit; bell clearance, entrance collision, PBR, visual and mobile runtime review"
-  ]
+    "Exact Caribbean hipped roof and timber facade fit; remaining wall/roof/door materials, timber grain orientation, bell clearance, entrance collision, historical fit, native visual and mobile runtime review"
+  ],
+  "previousCandidateSha256": "1bba7bb440b2f513f4e15f05a9c15c4df00349251c6034262698087378cec36d",
+  "materialSourceFiles": [
+    {
+      "assetKey": "Materials/mat_wood_planks_worn_bc",
+      "assetId": "127447931729796",
+      "repositoryPath": "roblox-games/mare-essentia/assets/materials/mat_wood_planks_worn_bc.jpg",
+      "sha256": "94833feda44e025a9139f7b5723ea84e4f0258d3b54939a79e1013c133085e29",
+      "gitBlobSha1": "7100e67bbb3b0a5290a3338b92386ced7d652457",
+      "license": "CC0-1.0",
+      "author": "Dimitrios Savva (photography); Rico Cilliers (processing)",
+      "originalUrl": "https://polyhaven.com/a/weathered_brown_planks",
+      "textureMap": "Color",
+      "resolution": "1024x1024"
+    },
+    {
+      "assetKey": "Materials/mat_wood_planks_worn_n",
+      "assetId": "71440097098133",
+      "repositoryPath": "roblox-games/mare-essentia/assets/materials/mat_wood_planks_worn_n.jpg",
+      "sha256": "8d38f02f121c0e58eaedc19cd668faea21381ae3ff4d5332cd90de75e6683393",
+      "gitBlobSha1": "02352fbd1ad1c6c205f11ba49e59e722656ab65d",
+      "license": "CC0-1.0",
+      "author": "Dimitrios Savva (photography); Rico Cilliers (processing)",
+      "originalUrl": "https://polyhaven.com/a/weathered_brown_planks",
+      "textureMap": "NormalGL",
+      "resolution": "1024x1024"
+    },
+    {
+      "assetKey": "Materials/mat_wood_planks_worn_r",
+      "assetId": "133118986308891",
+      "repositoryPath": "roblox-games/mare-essentia/assets/materials/mat_wood_planks_worn_r.jpg",
+      "sha256": "b80c45969d8299ca5f21de969f0269138a5e3e78e51fc911af809683d99c5bc9",
+      "gitBlobSha1": "6e070f53a7dd8c233a10846feceba0e44370a224",
+      "license": "CC0-1.0",
+      "author": "Dimitrios Savva (photography); Rico Cilliers (processing)",
+      "originalUrl": "https://polyhaven.com/a/weathered_brown_planks",
+      "textureMap": "Roughness",
+      "resolution": "1024x1024"
+    }
+  ],
+  "materialRefinement": {
+    "materialSlots": [
+      10
+    ],
+    "uvRepair": [
+      {
+        "mesh": "bell_support",
+        "triangles": 12,
+        "collapsedUvTrianglesAfter": 0
+      },
+      {
+        "mesh": "cross_vertical",
+        "triangles": 12,
+        "collapsedUvTrianglesAfter": 0
+      },
+      {
+        "mesh": "cross_horizontal",
+        "triangles": 12,
+        "collapsedUvTrianglesAfter": 0
+      }
+    ],
+    "originalBufferPreserved": true,
+    "geometryAndNormalsPreserved": true,
+    "sceneTrianglesPreserved": true,
+    "review": "UNVERIFIED"
+  }
 }

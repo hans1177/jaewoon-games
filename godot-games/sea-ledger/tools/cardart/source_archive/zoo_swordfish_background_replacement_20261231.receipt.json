@@ -1,0 +1,38 @@
+{
+  "schema": "sea-ledger-card-background-replacement-v1",
+  "card_id": "zoo_swordfish",
+  "reason": "owner requested habitat/background on knowledge cards; prior exact card isolated transparent cutout, no habitat",
+  "prior_git_blob": "e07a9a2139b3fb3ad3238efaed7cf26afacfd95a",
+  "prior_commit": "3ea6cfac86d68c27c8a3a299179d7273ebeb57ce",
+  "source": {
+    "kind": "built-in ImageGen original",
+    "provider_authenticated": false,
+    "owner_signed": false,
+    "independent_rights_verification": false,
+    "archive_commit": "15b076772be75b00bc67bee2fc4c669e1b0d983f",
+    "archive_path": "godot-games/sea-ledger/tools/cardart/source_archive/zoo_swordfish_background_replacement_20261231.png",
+    "git_blob": "61d7eb1f31b76f5032b226b274b324400b0e0737",
+    "sha256": "e3a44053da007340baaa5a6dde11e4ab0e5b74957ae663c64a1ac7aaecdfc6ce",
+    "bytes": 2092430,
+    "dimensions": [
+      1024,
+      1536
+    ],
+    "mode": "RGB"
+  },
+  "derivative": {
+    "path": "godot-games/sea-ledger/assets/cards/zoo_swordfish.webp",
+    "git_blob": "114c81a28b7bca9b7aa66806a44655934170cbb1",
+    "sha256": "dae37edc9bcd13d14b8397182b554c5ededdf578107ee77497d45f5e40fcedc0",
+    "bytes": 18794,
+    "dimensions": [
+      358,
+      512
+    ],
+    "mode": "RGB",
+    "conversion": "Pillow ImageOps.fit Lanczos, WEBP quality88 method6"
+  },
+  "visual_review": "Full-bleed open ocean, surface light rays and small distant shoal; recognizable single swordfish with elongated upper jaw, curved dorsal and crescent tail; whole subject visible. No text, border or transparency. Creative natural history illustration, not a scientific scan.",
+  "three_d_asset_unchanged": true,
+  "production_scope": "2D card art only"
+}

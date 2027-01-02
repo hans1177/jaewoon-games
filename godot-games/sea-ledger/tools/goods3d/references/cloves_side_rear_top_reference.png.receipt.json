@@ -1,0 +1,73 @@
+{
+  "schema": "sea-ledger-original-source-art-v1",
+  "platform": "godot",
+  "target_asset_key": "cloves",
+  "source_origin": "generated_original",
+  "project_original": true,
+  "source_kind": "supplemental_side_rear_top_trade_good_reference",
+  "source_path": "tools/goods3d/references/cloves_side_rear_top_reference.png",
+  "source_sha256": "a89da22dccc691e313d317dc6dc27e6e204b312589dc6ff5c57537fe14848ccf",
+  "source_git_blob": "bd4adeaaf75732bb6d6741ab94e4f119284abe2d",
+  "source_bytes": 1060828,
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "png_integrity": {
+    "width": 1536,
+    "height": 1024,
+    "bit_depth": 8,
+    "color_type": 2,
+    "chunks": 4,
+    "idat_bytes": 1037105,
+    "crc_all": true
+  },
+  "source_review": "HOLD_SOURCE_NATIVE_VALIDATION_PENDING",
+  "source_semantics_verified": false,
+  "production_activation": false,
+  "visual_approval": false,
+  "geometry_produced": false,
+  "existing_source_preserved": true,
+  "pinned_source_commit": "1b03b7085eb26670806c08fa25ad618a8fcc57cd",
+  "existing_runtime": {
+    "model_path": "assets/goods3d_glb/cloves.glb",
+    "model_git_blob": "c01d40f81c1cd490b19464c34bae2722adad4eb0",
+    "model_bytes": 410976,
+    "legacy_meta_path": "assets/goods3d_glb/cloves.json",
+    "legacy_meta_git_blob": "7b6176e48cfcb7aa68d72fdd24a11776c58e75ba",
+    "legacy_recipe": "stabilityai/TripoSR (MIT)",
+    "legacy_front_iou": 0.4624,
+    "archived_input_art_name": "cloves.png",
+    "archived_input_art_sha256": "d592fbb1ae8d1a78785d7f6b01c2d4fa12ffb80bdfe42e255bcdf9dbc4a8375b",
+    "archived_input_matches_conditioning_icon": false,
+    "archived_input_note": "Meta records different original input SHA; that exact high-resolution source not available at committed Godot goods_hd path. Not fetched from Roblox; current exact Godot display icon and adopted model thumbnail used as visual conditioning only."
+  },
+  "conditioned_on": [
+    {
+      "path": "assets/goods/cloves.png",
+      "sha256": "09bc6ddda68fc7e5d18e691715baf4033224ed77ff5ec23ebd518dbdaa354bb6",
+      "git_blob": "0ef416aae40e00b5a79c193a3ea66246c93a7074",
+      "dimensions": [
+        128,
+        128
+      ],
+      "role": "current Godot display icon"
+    },
+    {
+      "path": "assets/goods3d_ai/cloves.png",
+      "sha256": "8c18308f0bb201d3cd1d26f2596e78f464dc22d9de61257c0c17783c5b789091",
+      "git_blob": "4a09b32b329ff0c38529bf942cb32f87acfda63b",
+      "dimensions": [
+        192,
+        192
+      ],
+      "role": "current adopted Godot native thumbnail"
+    }
+  ],
+  "view_layout": {
+    "left": "side_or_edge",
+    "center": "reverse_or_broad_opposite",
+    "right": "top_oblique"
+  },
+  "notes": "Five separate crossed brown clove stems and bud crowns in three views; left edge profile clearly separates depth. Middle and right are similar broad views, top oblique not a calibrated orthographic projection; no claim exact hidden positions. No invented basket.",
+  "source_integrity_boundary": "Actual generated output visually inspected; PNG byte hash, complete chunk CRCs and header validated. Hidden surfaces are creative inference, not measured native geometry. No asset, icon or live route change."
+}

@@ -1,0 +1,18 @@
+[
+ {"type": "wait", "ms": 20000},
+ {"type": "luau", "ctx": "Edit", "code": "-- [로블록스 AI 동작 시범] 동작을 입힐 R15 인형을 원점에 세운다\nlocal P=game:GetService('Players')\nlocal ok,rig=pcall(function() return P:CreateHumanoidModelFromDescription(Instance.new('HumanoidDescription'), Enum.HumanoidRigType.R15) end)\nif not ok or not rig then return 'MOTION_RIG_FAILED '..tostring(rig) end\nrig.Name='MotionRig' rig.Parent=workspace rig:PivotTo(CFrame.new(0,3,0))\nlocal cam=workspace.CurrentCamera cam.CFrame=CFrame.lookAt(Vector3.new(7,4,7),Vector3.new(0,2.5,0))\nreturn 'MOTION_RIG_READY joints='..#rig:GetDescendants()"},
+ {"type": "mcp_tool", "tool": "generate_animation", "label": "motion_run", "optional": true, "timeoutMs": 300000, "prompt": "a natural running cycle, arms swinging opposite to legs, slight forward lean, loopable"},
+ {"type": "wait", "ms": 3000},
+ {"type": "mcp_tool", "tool": "generate_animation", "label": "motion_sword_slash", "optional": true, "timeoutMs": 300000, "prompt": "a one-handed sword diagonal slash from right shoulder to left hip with a step forward, then return to guard"},
+ {"type": "wait", "ms": 3000},
+ {"type": "mcp_tool", "tool": "generate_animation", "label": "motion_hoe_till", "optional": true, "timeoutMs": 300000, "prompt": "a farmer raises a hoe over the shoulder and swings it down to till the soil, natural weight shift, loopable"},
+ {"type": "wait", "ms": 3000},
+ {"type": "mcp_tool", "tool": "generate_animation", "label": "motion_net_throw", "optional": true, "timeoutMs": 300000, "prompt": "a fisherman throws a round casting net with a twisting full-body motion and pulls it back"},
+ {"type": "wait", "ms": 3000},
+ {"type": "mcp_tool", "tool": "generate_animation", "label": "motion_hammer_anvil", "optional": true, "timeoutMs": 300000, "prompt": "a blacksmith strikes an anvil with a hammer three times, holding tongs in the other hand, loopable"},
+ {"type": "wait", "ms": 3000},
+ {"type": "mcp_tool", "tool": "generate_animation", "label": "motion_bow_shot", "optional": true, "timeoutMs": 300000, "prompt": "a hunter draws a longbow, aims and releases an arrow, follow-through"},
+ {"type": "wait", "ms": 3000},
+ {"type": "luau", "ctx": "Edit", "code": "-- [로블록스 AI 동작 시범] 만들어진 애니메이션 기록\nlocal out={} for _,d in ipairs(game:GetDescendants()) do local ok,isA=pcall(function() return d:IsA('Animation') or d:IsA('KeyframeSequence') or d:IsA('AnimationClip') end) if ok and isA and #out<20 then local id=d:IsA('Animation') and d.AnimationId or '' table.insert(out,d.ClassName..':'..d.Name:sub(1,50)..':'..id..'@'..d.Parent.Name:sub(1,20)) end end\nreturn 'ROBLOX_AI_MOTIONS n='..#out..' | '..table.concat(out,' | ')"},
+ {"type": "capture", "name": "robloxai_motion_rig"}
+]

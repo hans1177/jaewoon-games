@@ -1,0 +1,16 @@
+[   367.228] _XSERVTransSocketOpenCOTSServer: Unable to open socket for local
+[   367.228] _XSERVTransOpen: transport open failed for local/cdc06fbc4089:98
+[   367.228] _XSERVTransMakeAllCOTSServerListeners: failed to open listener for local
+[   367.228] _XSERVTransSocketOpenCOTSServer: Unable to open socket for unix
+[   367.228] _XSERVTransOpen: transport open failed for unix/cdc06fbc4089:98
+[   367.228] _XSERVTransMakeAllCOTSServerListeners: failed to open listener for unix
+[   367.228] (EE) 
+Fatal server error:
+[   367.228] (EE) Cannot establish any listening sockets - Make sure an X server isn't already running(EE) 
+[   367.228] (EE) 
+Please consult the The X.Org Foundation support 
+	 at http://wiki.x.org
+ for help. 
+[   367.228] (EE) Please also check the log file at "/workspace/scratch/dbeb5ea28591/mount-check/godot-games/three-act-war/tools/mount_maker/output/v12_xorg.log" for additional information.
+[   367.228] (EE) 
+[   367.228] (EE) Server terminated with error (1). Closing log file.

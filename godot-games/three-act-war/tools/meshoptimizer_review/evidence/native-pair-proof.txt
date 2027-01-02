@@ -1,0 +1,11 @@
+Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org
+
+PAIR meshes=31 -> 1 skeleton names/rest exact=true bones=["root", "hips", "spine", "neck", "head", "upper_arm.L", "forearm.L", "hand.L", "upper_arm.R", "forearm.R", "hand.R", "thigh.L", "shin.L", "foot.L", "thigh.R", "shin.R", "foot.R"]
+PAIR clip=idle duration=1.95833337306976 tracks=12 sampled pose max component delta=0
+PAIR clip=walk duration=1.29166662693024 tracks=12 sampled pose max component delta=0
+PAIR clip=attack duration=1.125 tracks=12 sampled pose max component delta=0
+PAIR clip=hit duration=0.875 tracks=12 sampled pose max component delta=0
+PAIR clip=death duration=1.625 tracks=12 sampled pose max component delta=0
+PAIR_RESULT ok=true bone_pose_samples=680 max_component_delta=0
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)

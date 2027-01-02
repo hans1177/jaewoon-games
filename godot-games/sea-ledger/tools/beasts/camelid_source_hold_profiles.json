@@ -1,0 +1,153 @@
+{
+  "camel": {
+    "species": "camel",
+    "source": "tools/beasts/references/camel_reference.png",
+    "source_sha256": "f3cf2d8905f49687cb131907b771d1c53953d34e3d28cab54921ed12d7d5aab5",
+    "source_git_blob": "7353faa6ee605ac3daa987bcb0281ee944df6517",
+    "source_receipt": "tools/beasts/references/camel_reference.png.receipt.json",
+    "source_receipt_git_blob": "64902b1ea45652b77cb4651c9db0fad5694e1d3e",
+    "source_dimensions": [
+      1536,
+      1024
+    ],
+    "side_crop": [
+      0,
+      0,
+      1090,
+      1024
+    ],
+    "front_crop": [
+      1105,
+      0,
+      1536,
+      485
+    ],
+    "rear_crop": [
+      1105,
+      498,
+      1536,
+      1024
+    ],
+    "side_fit_factor": 0.46,
+    "scale": {
+      "creative_shoulder_height_m": 1.8,
+      "ground_y": 938,
+      "withers_y": 260
+    },
+    "head_tail_landmarks_pixels": {
+      "nose": [
+        46,
+        200
+      ],
+      "eye": [
+        165,
+        157
+      ],
+      "ear": [
+        239,
+        121
+      ],
+      "head": [
+        204,
+        179
+      ],
+      "neck2": [
+        280,
+        300
+      ],
+      "neck1": [
+        360,
+        404
+      ],
+      "tail1": [
+        976,
+        350
+      ],
+      "tail2": [
+        1004,
+        420
+      ],
+      "tail3": [
+        1024,
+        485
+      ],
+      "tail4": [
+        1028,
+        560
+      ],
+      "tail5": [
+        1028,
+        630
+      ]
+    },
+    "ear_cut_polygon_pixels": [
+      [
+        200,
+        86
+      ],
+      [
+        270,
+        86
+      ],
+      [
+        270,
+        123
+      ],
+      [
+        245,
+        145
+      ],
+      [
+        224,
+        139
+      ],
+      [
+        205,
+        125
+      ]
+    ],
+    "side_body_sample_x": [
+      500,
+      820
+    ],
+    "side_pad_length_rows": [
+      905,
+      910,
+      915,
+      920,
+      925
+    ],
+    "side_pad_height_px": 30,
+    "fixed_inferred_width_ratios": [
+      0.78,
+      0.55
+    ],
+    "shape": {
+      "earside": 0,
+      "ear": 0.7,
+      "fur": 0.3,
+      "mane": 1,
+      "tailfur": 1.4,
+      "tailr": 0.45,
+      "mw": 1.15,
+      "reach": 1.65,
+      "hump": 1,
+      "tris": 10000
+    },
+    "required_clips": [
+      "idle",
+      "walk",
+      "trot",
+      "run",
+      "graze",
+      "die"
+    ],
+    "triangle_budget": 12000,
+    "automatic_dispatch": false,
+    "status": "HOLD_BODY_OPEN",
+    "native_render_verified": false,
+    "visual_approval": false,
+    "production_activation": false,
+    "runtime_slot": "existing procedural port traffic fallback; never replace"
+  }
+}

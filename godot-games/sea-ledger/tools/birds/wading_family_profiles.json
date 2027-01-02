@@ -1,0 +1,33 @@
+{
+  "schema": "sea-ledger-wading-family-profiles-v1",
+  "profiles": {
+    "flamingo": {
+      "label":"홍학","card":"zoo_flamingo","source_sha256":"a2ebf54bdf6e2a98f83463f34111f63df25d64ee3492f4596e90c60411933678","source_git_blob":"df7a2d755e19bd9a6064558aea34db4e5ad8d75c","receipt_git_blob":"0cdcf287610a85531bb88c43c31d9e6eed6bbd09",
+      "standing_height_m":1.15,"side_origin_x":510,"ground_y":1466,"head_top_y":555,"front_height_px":930,"front_foot_span_px":63,
+      "body":{"center":[527,880],"half_length":234,"half_height":125,"half_width":98,"tail":[849,1006]},
+      "neck":[[350,930,52],[278,921,40],[256,865,36],[295,793,32],[322,721,32],[305,651,35],[260,594,39]],
+      "beak":[[222,615,29],[190,640,24],[160,698,4]],"leg":[[548,982],[552,1066],[565,1150],[572,1436]],"leg_radii_px":[15,10,8,7],"toe_length_px":73,"toe_span_px":42,"webbed":true,
+      "wing":{"center":[1791,1430],"left":[[1791,1415],[1585,1389],[1410,1410],[1261,1450],[1238,1484],[1290,1533],[1440,1576],[1618,1598],[1791,1618]],"right":[[1791,1415],[1997,1389],[2172,1410],[2321,1450],[2344,1484],[2292,1533],[2142,1576],[1964,1598],[1791,1618]],"dorsal_px_per_m":495,"root":[423,858],"folded_length_px":365,"folded_depth_px":160},
+      "status":"ATTEMPT_HOLD","inference":"Prior exact side mirror and source-conditioned frontal/spread dorsal. Separate pale/skin neck, webbed foot, unseen underside and fold contact are creative inference, not approval."
+    },
+    "cflamingo": {
+      "label":"카리브 홍학","card":"am_flamingo_carib","source_sha256":"4ab0a2a3c74ce704090c1197195c216db2f556d9b1829c3aa4f93f568aa2ebfb","source_git_blob":"92ca96f88241769ae3526726a2a5ec6c4e95d275","receipt_git_blob":"08fd3de59f035a67b2adbb2425db4f0025a20033",
+      "standing_height_m":1.22,"side_origin_x":450,"ground_y":991,"head_top_y":22,"front_height_px":473,"front_foot_span_px":48,
+      "body":{"center":[454,409],"half_length":209,"half_height":112,"half_width":87,"tail":[709,551]},
+      "neck":[[293,442,65],[246,386,43],[247,327,34],[284,247,31],[320,174,30],[321,105,34],[264,60,40]],
+      "beak":[[209,88,27],[179,112,23],[164,185,5]],"leg":[[450,494],[449,584],[459,681],[460,958]],"leg_radii_px":[13,10,8,6],"toe_length_px":78,"toe_span_px":42,"webbed":true,
+      "wing":{"center":[1110,689],"left":[[1110,680],[1012,661],[945,660],[847,699],[759,734],[760,748],[806,768],[902,780],[1046,803],[1110,803]],"right":[[1110,680],[1210,661],[1274,660],[1374,699],[1465,734],[1460,748],[1414,768],[1318,780],[1174,803],[1110,803]],"dorsal_px_per_m":328,"root":[382,365],"folded_length_px":280,"folded_depth_px":122},
+      "status":"ATTEMPT_HOLD","inference":"Flight dorsal is extended neck/legs; standing side/front distinct. Same broad wader family, actual coral feather source, hidden anatomy inferred."
+    },
+    "stork": {
+      "label":"황새","card":"zoo_stork","source_sha256":"fff7c7bbe7ec68d9eba7d3401bb7dcc50c46c2168236cb31dcf4f6f0f8ea3704","source_git_blob":"4fdeb8cfceee364619fd7fe71debc085d8601eb7","receipt_git_blob":"3206c8e116a91e61b6758f2c5bb354d9226d18a2",
+      "standing_height_m":1.1,"side_origin_x":405,"ground_y":950,"head_top_y":60,"front_height_px":480,"front_foot_span_px":50,
+      "body":{"center":[404,446],"half_length":218,"half_height":142,"half_width":104,"tail":[686,644]},
+      "neck":[[267,380,70],[208,303,49],[187,250,38],[188,185,35],[207,134,37],[196,105,40]],
+      "beak":[[150,133,24],[88,189,14],[25,241,3]],"leg":[[375,577],[384,638],[400,705],[373,911]],"leg_radii_px":[12,9,7,6],"toe_length_px":89,"toe_span_px":51,"webbed":false,
+      "wing":{"center":[1112,702],"left":[[1112,698],[1017,682],[930,683],[840,680],[763,676],[733,700],[726,728],[740,755],[824,786],[937,815],[1080,834],[1112,833]],"right":[[1112,698],[1207,682],[1294,683],[1384,680],[1461,676],[1488,700],[1500,728],[1484,755],[1400,786],[1287,815],[1144,834],[1112,833]],"dorsal_px_per_m":385,"root":[322,367],"folded_length_px":330,"folded_depth_px":168},
+      "status":"ATTEMPT_HOLD","inference":"Knowledge-only white stork source, no hunting placement asserted. Long straight tapered bill, unwebbed toes, black flight feathers. Concealed depth and fold contact unverified."
+    },
+    "crane":{"label":"두루미","card":"zoo_crane","source_sha256":"d07bee3837c6fc2cfe8bda5584c31bc18b5580f51df12657fc69d7184830eef9","source_git_blob":"602c5f3756a86869bfa2b77db36a0039a3ede29a","receipt_git_blob":"92cb1c6048caa703457d3f636730c45028292bd4","status":"HOLD_SIDE_OBLIQUE","inference":"Upper-left source is an oblique wing-spread frontal view rather than lateral standing silhouette. Do not invent measured torso depth or claim an exact side. Recover a true side before enabling this same family."}
+  }
+}

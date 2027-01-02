@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "asset_id": "shield",
+  "type": "OWNER_ACCEPTED_SOURCE_SUPPLEMENT_ONLY",
+  "source_file": "shield_face_neutral_reference.png",
+  "sha256": "92b1b9d8d768269bf1f5ca1abe4abd64afcc21c41dfdff54ed468737e22eb4cd",
+  "git_blob": "fe38533cb1fbece0e896ae51beb9d2c18776f187",
+  "bytes": 1885640,
+  "pixel_size": [
+    2172,
+    724
+  ],
+  "mode": "RGB",
+  "parent_source": {
+    "path": "godot-games/three-act-war/art/characters/shield.png",
+    "sha256": "a664ea43d382de96130c06fcef975fcd5dd842d87d8a211c19726c1d486f45f6",
+    "git_blob": "a96d72a4869f7422f9cc6c82cbc8abb8a61f8f7f",
+    "unchanged": true
+  },
+  "generation": {
+    "tool": "ImageGen",
+    "observed_kst": "2027-01-01 15:14",
+    "authenticated_provider_model_version": null,
+    "authenticated_copyright_provenance": false
+  },
+  "owner_review": {
+    "observed_kst": "2027-01-01 15:15",
+    "response": "좋아",
+    "scope": "visual reference source acceptance only"
+  },
+  "views": {
+    "layout": "three adjacent 724 × 724 cells",
+    "order": [
+      "front",
+      "right-facing profile",
+      "rear"
+    ],
+    "margin_order": [
+      "left",
+      "top",
+      "right",
+      "bottom"
+    ],
+    "threshold_method": "Foreground approximate RGB max-min >= threshold, grayscale background",
+    "margins_px": {
+      "12": [
+        [
+          148,
+          10,
+          137,
+          11
+        ],
+        [
+          60,
+          13,
+          139,
+          11
+        ],
+        [
+          134,
+          10,
+          148,
+          14
+        ]
+      ],
+      "20": [
+        [
+          148,
+          11,
+          137,
+          12
+        ],
+        [
+          60,
+          14,
+          139,
+          12
+        ],
+        [
+          135,
+          11,
+          148,
+          15
+        ]
+      ],
+      "28": [
+        [
+          148,
+          11,
+          138,
+          12
+        ],
+        [
+          60,
+          14,
+          139,
+          12
+        ],
+        [
+          135,
+          11,
+          149,
+          15
+        ]
+      ]
+    },
+    "touches_cell_edge": false,
+    "visual_observation": "Hair/collar fully visible in each cell; small 10 px minimum measured margin preserved. No exact orthographic camera/feature correspondence claim."
+  },
+  "raw_bytes_unchanged": true,
+  "source_acceptance": true,
+  "rigging_status": "HOLD_NOT_BAKED_FROM_SUPPLEMENT",
+  "visual_model_approval": false,
+  "game_registration": false,
+  "production_activation": false
+}

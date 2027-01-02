@@ -1,0 +1,78 @@
+[
+ {
+  "type": "wait",
+  "ms": 20000
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_animation",
+  "label": "motion_walk",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "a relaxed natural walking cycle, arms swinging gently, loopable"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_animation",
+  "label": "motion_idle",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "a calm standing idle with subtle breathing and weight shift, loopable"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_animation",
+  "label": "motion_sprint",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "a fast sprint, strong arm drive and forward lean, loopable"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_animation",
+  "label": "motion_jump",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "a running jump with takeoff, airborne tuck and landing"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_animation",
+  "label": "motion_swim",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "a breaststroke swimming cycle at the water surface, loopable"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_animation",
+  "label": "motion_climb_rope",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "climbing a ship rope ladder hand over hand, loopable"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ }
+]

@@ -1,0 +1,391 @@
+{
+  "schema": "sea-ledger-crane-wading-fixture-observation-v1",
+  "source_commit": "51bfacbae8f354028ee32217f202f95b243086ac",
+  "source_parent": {
+    "sha256": "d07bee3837c6fc2cfe8bda5584c31bc18b5580f51df12657fc69d7184830eef9",
+    "blob": "602c5f3756a86869bfa2b77db36a0039a3ede29a",
+    "receipt_blob": "92cb1c6048caa703457d3f636730c45028292bd4",
+    "preserved": true
+  },
+  "corrected_source": {
+    "sha256": "8b744706ba44d37572cfa2e730706ef362b6cc2e05b1f7123a13b9816dc23a4a",
+    "blob": "22967f238dd462da24a59b926c914f5022b3f096",
+    "receipt_blob": "8b9ae49aade7eb99bd194b5766a9d841d1c1e17e"
+  },
+  "existing_core_blobs": {
+    "wading_family_source.py": "928f8e4ff304c66a46070cad0141a855b6e23f24",
+    "compact_galliform_motion_probe.gd": "7bc0f9eb4a0eb4d88f43d60556b6334afdfc1a73",
+    "compact_galliform_source.py": "e835a84f34b4ee43154f4fa7529b8c15e5e29fcc"
+  },
+  "source_code_sha256": {
+    "profile": "43a1567814854318488ef37a66e35f8e59e01e1ec38b04097c36223d48f6cfc6",
+    "stage": "ecd24c0983deffed9bada749e2d63d3b566aa5e10b7c52c33580a67e0df3baf8"
+  },
+  "actual_rows": [
+    {
+      "candidate": {
+        "file": "crane.glb",
+        "sha256": "baaeb0d5400d5c85388ca630bfd7c9d42fef89ca280a3a4c35a5b976762d5ad6",
+        "bytes": 1302680,
+        "triangles": 3712,
+        "joints": 44,
+        "clips": [
+          "Idle",
+          "Walk",
+          "Run",
+          "Peck",
+          "Alert",
+          "Fly_Takeoff",
+          "Fly_Flap",
+          "Fly_Glide",
+          "Fly_Land",
+          "Flee_Start"
+        ],
+        "parts": 19,
+        "gait_attempts": {
+          "Walk": [
+            {
+              "factor": 0.18,
+              "reachable": true
+            }
+          ],
+          "Run": [
+            {
+              "factor": 0.26,
+              "reachable": false
+            },
+            {
+              "factor": 0.18,
+              "reachable": true
+            }
+          ]
+        },
+        "neck_joints": 6,
+        "source_projection": "UV source atlas; hidden underside/depth inferred",
+        "wing_fold_scale": {
+          "L": [
+            1,
+            2.0483552631578945,
+            2.487190096231833
+          ],
+          "R": [
+            1,
+            2.0483552631578945,
+            2.5003151099322647
+          ]
+        },
+        "schema": "sea-ledger-wading-candidate-v1",
+        "species": "crane",
+        "lod": "pc",
+        "source_sha256": "8b744706ba44d37572cfa2e730706ef362b6cc2e05b1f7123a13b9816dc23a4a",
+        "profile_sha256": "43a1567814854318488ef37a66e35f8e59e01e1ec38b04097c36223d48f6cfc6",
+        "inference": "Corrected representative common-crane-type source; exact standing side/front and spread dorsal, long slender neck, pointed bill, unwebbed toes. Existing long-leg wader profile; measured source-native visible landmark proposals, hidden depth and feather articulation inferred. Original source preserved; knowledge-only review.",
+        "status": "REVIEW_HOLD",
+        "visual_approval": false,
+        "native_render_verified": false,
+        "production_activation": false
+      },
+      "actual_static": {
+        "measured_issues": [],
+        "topology": {
+          "method": "rest mesh triangle incidence, positions quantized to 1um; no self-intersection or volume/solid proof",
+          "triangles": 3712,
+          "welded_boundary_edges": 0,
+          "welded_nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "invalid_or_missing_normals": 0,
+          "body_closed_verified": false,
+          "physical_printability_verified": false
+        },
+        "joints": 44,
+        "triangles": 3712,
+        "clips": [
+          "Idle",
+          "Walk",
+          "Run",
+          "Peck",
+          "Alert",
+          "Fly_Takeoff",
+          "Fly_Flap",
+          "Fly_Glide",
+          "Fly_Land",
+          "Flee_Start"
+        ]
+      },
+      "exact_replay_candidate_sha256": "baaeb0d5400d5c85388ca630bfd7c9d42fef89ca280a3a4c35a5b976762d5ad6",
+      "actual_native48": {
+        "bones": 44,
+        "deployed_wing_span_m": 2.22706317901611,
+        "engine": "4.8-stable (official)",
+        "failures": 0,
+        "rows": [
+          {
+            "clip": "Idle",
+            "driven_bones": 1,
+            "max_step_m": 0.0000577676801185589,
+            "minimum_motion": 0.00220888270996511,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Walk",
+            "driven_bones": 2,
+            "max_step_m": 0.00314200576394796,
+            "minimum_motion": 0.049026470631361,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Run",
+            "driven_bones": 2,
+            "max_step_m": 0.00412104185670614,
+            "minimum_motion": 0.0559143424034119,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Peck",
+            "driven_bones": 1,
+            "max_step_m": 0.000934529700316489,
+            "minimum_motion": 0.0395376719534397,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Alert",
+            "driven_bones": 1,
+            "max_step_m": 0,
+            "minimum_motion": 0.0022552764415741,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Fly_Takeoff",
+            "driven_bones": 2,
+            "max_step_m": 0.0262273624539375,
+            "minimum_motion": 1.07632303237915,
+            "pass": true,
+            "seam_m": 1.07984864711761
+          },
+          {
+            "clip": "Fly_Flap",
+            "driven_bones": 2,
+            "max_step_m": 0.0271009523421526,
+            "minimum_motion": 0.485306948423386,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Fly_Glide",
+            "driven_bones": 2,
+            "max_step_m": 0,
+            "minimum_motion": 0,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Fly_Land",
+            "driven_bones": 2,
+            "max_step_m": 0.0253979712724686,
+            "minimum_motion": 1.07496345043182,
+            "pass": true,
+            "seam_m": 1.07984864711761
+          },
+          {
+            "clip": "Flee_Start",
+            "driven_bones": 2,
+            "max_step_m": 0.0262273624539375,
+            "minimum_motion": 1.07632303237915,
+            "pass": true,
+            "seam_m": 1.07984864711761
+          }
+        ]
+      },
+      "native48_log_sha256": "bff13931eb71bd99c88b841e431c10cee58773b91fb98323237121b1ac03e328"
+    },
+    {
+      "candidate": {
+        "file": "crane_mobile.glb",
+        "sha256": "c5aeea11a0b1b5e0a65e5cc43907fd6754acf632dbcd4007389912988abf7529",
+        "bytes": 426984,
+        "triangles": 1944,
+        "joints": 44,
+        "clips": [
+          "Idle",
+          "Walk",
+          "Run",
+          "Peck",
+          "Alert",
+          "Fly_Takeoff",
+          "Fly_Flap",
+          "Fly_Glide",
+          "Fly_Land",
+          "Flee_Start"
+        ],
+        "parts": 19,
+        "gait_attempts": {
+          "Walk": [
+            {
+              "factor": 0.18,
+              "reachable": true
+            }
+          ],
+          "Run": [
+            {
+              "factor": 0.26,
+              "reachable": false
+            },
+            {
+              "factor": 0.18,
+              "reachable": true
+            }
+          ]
+        },
+        "neck_joints": 6,
+        "source_projection": "UV source atlas; hidden underside/depth inferred",
+        "wing_fold_scale": {
+          "L": [
+            1,
+            2.0483552631578945,
+            2.487190096231833
+          ],
+          "R": [
+            1,
+            2.0483552631578945,
+            2.5003151099322647
+          ]
+        },
+        "schema": "sea-ledger-wading-candidate-v1",
+        "species": "crane",
+        "lod": "mobile",
+        "source_sha256": "8b744706ba44d37572cfa2e730706ef362b6cc2e05b1f7123a13b9816dc23a4a",
+        "profile_sha256": "43a1567814854318488ef37a66e35f8e59e01e1ec38b04097c36223d48f6cfc6",
+        "inference": "Corrected representative common-crane-type source; exact standing side/front and spread dorsal, long slender neck, pointed bill, unwebbed toes. Existing long-leg wader profile; measured source-native visible landmark proposals, hidden depth and feather articulation inferred. Original source preserved; knowledge-only review.",
+        "status": "REVIEW_HOLD",
+        "visual_approval": false,
+        "native_render_verified": false,
+        "production_activation": false
+      },
+      "actual_static": {
+        "measured_issues": [],
+        "topology": {
+          "method": "rest mesh triangle incidence, positions quantized to 1um; no self-intersection or volume/solid proof",
+          "triangles": 1944,
+          "welded_boundary_edges": 0,
+          "welded_nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "invalid_or_missing_normals": 0,
+          "body_closed_verified": false,
+          "physical_printability_verified": false
+        },
+        "joints": 44,
+        "triangles": 1944,
+        "clips": [
+          "Idle",
+          "Walk",
+          "Run",
+          "Peck",
+          "Alert",
+          "Fly_Takeoff",
+          "Fly_Flap",
+          "Fly_Glide",
+          "Fly_Land",
+          "Flee_Start"
+        ]
+      },
+      "exact_replay_candidate_sha256": "c5aeea11a0b1b5e0a65e5cc43907fd6754acf632dbcd4007389912988abf7529",
+      "actual_native48": {
+        "bones": 44,
+        "deployed_wing_span_m": 2.22706317901611,
+        "engine": "4.8-stable (official)",
+        "failures": 0,
+        "rows": [
+          {
+            "clip": "Idle",
+            "driven_bones": 1,
+            "max_step_m": 0.0000577676801185589,
+            "minimum_motion": 0.00220888270996511,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Walk",
+            "driven_bones": 2,
+            "max_step_m": 0.00314200576394796,
+            "minimum_motion": 0.049026470631361,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Run",
+            "driven_bones": 2,
+            "max_step_m": 0.00412104185670614,
+            "minimum_motion": 0.0559143424034119,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Peck",
+            "driven_bones": 1,
+            "max_step_m": 0.000934529700316489,
+            "minimum_motion": 0.0395376719534397,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Alert",
+            "driven_bones": 1,
+            "max_step_m": 0,
+            "minimum_motion": 0.0022552764415741,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Fly_Takeoff",
+            "driven_bones": 2,
+            "max_step_m": 0.0262273624539375,
+            "minimum_motion": 1.07632303237915,
+            "pass": true,
+            "seam_m": 1.07984864711761
+          },
+          {
+            "clip": "Fly_Flap",
+            "driven_bones": 2,
+            "max_step_m": 0.0271009523421526,
+            "minimum_motion": 0.485306948423386,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Fly_Glide",
+            "driven_bones": 2,
+            "max_step_m": 0,
+            "minimum_motion": 0,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Fly_Land",
+            "driven_bones": 2,
+            "max_step_m": 0.0253979712724686,
+            "minimum_motion": 1.07496345043182,
+            "pass": true,
+            "seam_m": 1.07984864711761
+          },
+          {
+            "clip": "Flee_Start",
+            "driven_bones": 2,
+            "max_step_m": 0.0262273624539375,
+            "minimum_motion": 1.07632303237915,
+            "pass": true,
+            "seam_m": 1.07984864711761
+          }
+        ]
+      },
+      "native48_log_sha256": "bff13931eb71bd99c88b841e431c10cee58773b91fb98323237121b1ac03e328"
+    }
+  ],
+  "observation": "Two actual source-specific crane PC/mobile GLBs using exact unchanged committed wading family producer; exact deterministic byte replay. Actual official Godot4.8 headless motion 20/20, 44 joints, 6 neck stations, 2.227m deployed creative wingspan, zero measured topology issues. Target4.3, actual game rendering, dispatcher source-correction identity integration, visual source validity and all production activation pending. Original source unchanged; hidden underside/depth/fold contact unverified.",
+  "visual_approval": false,
+  "production_activation": false
+}

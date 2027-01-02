@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/nagasaki_stall_porcelain",
+  "bytes": 150704,
+  "triangles": 974,
+  "sourceSha256": "d9b1c7d35eee88e0d6aa2a10fd5f76dfdb4411114100a0aca8545699a5d70fab",
+  "sha256": "d9b1c7d35eee88e0d6aa2a10fd5f76dfdb4411114100a0aca8545699a5d70fab",
+  "sourceGitBlobSha1": "2a42d70491ada4d21aebf8c3473bda825ea8a166",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "3befff09cb65f0bee566a29346be134d8be8c6f1",
+  "workflowRun": "local",
+  "params": {
+    "port": "nagasaki",
+    "style": "japan",
+    "good": "porcelain"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 974,
+    "bytes": 150704
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "schema": "sea-ledger-beast-reference-intake-v1",
+  "platform": "godot",
+  "species": "oryx",
+  "canonical_knowledge_card": "zoo_oryx",
+  "reference": "oryx_rear_reference.png",
+  "reference_sha256": "52389e2d29369faf4d87dee5511a95ad9f2c41c3402d02302be0bcc934e9e4b3",
+  "reference_git_blob": "bb155018d06af7e8ecf0fc4fc5e208508b69b9e2",
+  "bytes": 1369804,
+  "image": {
+    "format": "PNG",
+    "width": 1254,
+    "height": 1254,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "OpenAI ImageGen",
+    "taxon": "Arabian-oryx-type adult representative",
+    "conditioned_on_sha256": "8eeb3e900e3c5eaa04783f4ecaaa3e7d216cb34677a3c20c483865565259c7f8"
+  },
+  "layout": {
+    "kind": "quadruped_rear",
+    "status": "RAW_SOURCE_ONLY_HOLD",
+    "panels": [
+      {
+        "view": "rear",
+        "region": "full"
+      }
+    ]
+  },
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}
