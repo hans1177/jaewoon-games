@@ -475427,14 +475427,103 @@
       "impactComponents": null,
       "createdAt": "2027-01-02T00:38:14.624Z",
       "updatedAt": "2027-01-02T00:38:14.624Z"
+    },
+    {
+      "id": "sys-qa-source-sync-181d4c53d241d02d60c3ca35",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "three-act-war",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/three-act-war/art/review/source-profile-maker/shield_full/selective_detail/proof.gd",
+        "godot-games/three-act-war/art/review/source-profile-maker/shield_full/selective_detail/selective_detail.py",
+        "godot-games/three-act-war/art/review/source-profile-maker/shield_full/selective_detail/test_selective_detail.py",
+        "godot-games/three-act-war/tools/humanoid_retarget_review/humanoid_review_map.gd",
+        "godot-games/three-act-war/tools/humanoid_retarget_review/test_humanoid_review_map.gd",
+        "godot-games/three-act-war/tools/mare_walk_retarget_review/native_bones_walk.gd",
+        "godot-games/three-act-war/tools/mare_walk_retarget_review/native_shield_motion.gd",
+        "godot-games/three-act-war/tools/mare_walk_retarget_review/native_walk.gd",
+        "godot-games/three-act-war/tools/mare_walk_retarget_review/retarget_bones_walk.py",
+        "godot-games/three-act-war/tools/mare_walk_retarget_review/retarget_shield_motion.py",
+        "godot-games/three-act-war/tools/mare_walk_retarget_review/retarget_walk.py",
+        "godot-games/three-act-war/tools/mare_walk_retarget_review/select_motion_source.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:42242dc6efe91dfaaa4f74b90f0a250f9e6ac872",
+        "qa-auto-source-head:64d4cad063183c772d64f2bc16716531bcfb0ea5",
+        "qa-auto-source-blob:0147c5b452175a99313ec6f810f220a0f5dffdec:godot-games/three-act-war/art/review/source-profile-maker/shield_full/selective_detail/proof.gd",
+        "qa-auto-source-blob:9e04fd9045f1c0d40dc5b954d59f2cab95cfac0b:godot-games/three-act-war/art/review/source-profile-maker/shield_full/selective_detail/selective_detail.py",
+        "qa-auto-source-blob:ade263a534c5600b12f225fe74743f110e5c7859:godot-games/three-act-war/art/review/source-profile-maker/shield_full/selective_detail/test_selective_detail.py",
+        "qa-auto-source-blob:edcca639821bc954f1745f9f09c34bbba0739a83:godot-games/three-act-war/tools/humanoid_retarget_review/humanoid_review_map.gd",
+        "qa-auto-source-blob:62ac500333216616d5bce56f314cbeb892ebfc98:godot-games/three-act-war/tools/humanoid_retarget_review/test_humanoid_review_map.gd",
+        "qa-auto-source-blob:4f8d8399d726fe0d7ea205cae2677a8f540d2fe9:godot-games/three-act-war/tools/mare_walk_retarget_review/native_bones_walk.gd",
+        "qa-auto-source-blob:003ca8b679c24bea8634e162ca44e3700354c475:godot-games/three-act-war/tools/mare_walk_retarget_review/native_shield_motion.gd",
+        "qa-auto-source-blob:e0904d488300aefa8cc412b11249ab434bf8f2cf:godot-games/three-act-war/tools/mare_walk_retarget_review/native_walk.gd",
+        "qa-auto-source-blob:daa4850aea525d4a0604ed54b7130e8fffb758ed:godot-games/three-act-war/tools/mare_walk_retarget_review/retarget_bones_walk.py",
+        "qa-auto-source-blob:963f98f9a8050a9add8d8c45fc7d4eac4248eefc:godot-games/three-act-war/tools/mare_walk_retarget_review/retarget_shield_motion.py",
+        "qa-auto-source-blob:acd407e41458669837d48a606bf5ce5ac37ca978:godot-games/three-act-war/tools/mare_walk_retarget_review/retarget_walk.py",
+        "qa-auto-source-blob:41f01268e3cad14a4b932e6ccc16ef2752565dfc:godot-games/three-act-war/tools/mare_walk_retarget_review/select_motion_source.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:three-act-war"
+    },
+    {
+      "id": "sys-qa-source-sync-bd160da919e4ad0fb303febb",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "three-act-war",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/three-act-war/art/review/source-profile-maker/source-fidelity/source_fidelity.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:e7a7375c5d764a254c1eeb5cf9b9e6d75bfdc880",
+        "qa-auto-source-head:3b24f30f422e80ef9a1a2b3a6a7b4052393e6a35",
+        "qa-auto-source-blob:9368b7f9158df871bcde816fd3efac27952eff1e:godot-games/three-act-war/art/review/source-profile-maker/source-fidelity/source_fidelity.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:three-act-war"
     }
   ],
   "qaAssignmentReceipts": [
-    {
-      "runId": "51873464566",
-      "head": "c2aff987a673304cf8b834895807df4e9c522069",
-      "createdAt": "2026-12-26T00:51:13.000Z"
-    },
     {
       "runId": "51874772984",
       "head": "d0293ad6fe7668ee8a8238cc2c73d273b0e54967",
@@ -477306,6 +477395,11 @@
       "createdAt": "2027-01-01T04:51:19.000Z"
     },
     {
+      "runId": "53091300644",
+      "head": "64d4cad063183c772d64f2bc16716531bcfb0ea5",
+      "createdAt": "2027-01-01T04:56:24.000Z"
+    },
+    {
       "runId": "53091597185",
       "head": "6eb7bb569647c16fdc7978d3570e863424ddd2e4",
       "createdAt": "2027-01-01T04:59:41.000Z"
@@ -477339,6 +477433,11 @@
       "runId": "53094942726",
       "head": "e7a7375c5d764a254c1eeb5cf9b9e6d75bfdc880",
       "createdAt": "2027-01-01T05:31:56.000Z"
+    },
+    {
+      "runId": "53095029194",
+      "head": "3b24f30f422e80ef9a1a2b3a6a7b4052393e6a35",
+      "createdAt": "2027-01-01T05:32:45.000Z"
     },
     {
       "runId": "53095211077",
