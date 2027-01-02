@@ -477637,14 +477637,65 @@
       "impactComponents": null,
       "createdAt": "2027-01-02T08:50:02.404Z",
       "updatedAt": "2027-01-02T08:50:02.404Z"
+    },
+    {
+      "id": "sys-qa-source-sync-0b2a6b5816eecbb199fcd331",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "three-act-war",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/three-act-war/tools/character_maker/atlas.py",
+        "godot-games/three-act-war/tools/character_maker/auto.py",
+        "godot-games/three-act-war/tools/character_maker/bake.py",
+        "godot-games/three-act-war/tools/character_maker/cast.py",
+        "godot-games/three-act-war/tools/character_maker/fit.py",
+        "godot-games/three-act-war/tools/character_maker/godot/export.gd",
+        "godot-games/three-act-war/tools/character_maker/godot/soldier.gd",
+        "godot-games/three-act-war/tools/character_maker/godot/toon.gd",
+        "godot-games/three-act-war/tools/character_maker/head.py",
+        "godot-games/three-act-war/tools/character_maker/inspector.py",
+        "godot-games/three-act-war/tools/character_maker/make.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:dafd4a0c48c8b7fdaf761c9e28af741ea3fde61b",
+        "qa-auto-source-head:f78a089c311ffd6a0d0782a6c33a04af0b2174f3",
+        "qa-auto-source-blob:18167ff7923be37cfb457ff93862a3e4d7fd1a67:godot-games/three-act-war/tools/character_maker/atlas.py",
+        "qa-auto-source-blob:1f550f118608db5a6f93483119201763d8e710d4:godot-games/three-act-war/tools/character_maker/auto.py",
+        "qa-auto-source-blob:3e8673133f0fab8b56b0ba47d3df15edfb3eb9a7:godot-games/three-act-war/tools/character_maker/bake.py",
+        "qa-auto-source-blob:a6dec33263e634e745941995130fd579bb67c4dc:godot-games/three-act-war/tools/character_maker/cast.py",
+        "qa-auto-source-blob:882c7d27921b68113b54a2a43869979d0f7214f5:godot-games/three-act-war/tools/character_maker/fit.py",
+        "qa-auto-source-blob:ec90c8cde6ed51c9d6849d7a43b7b640bd0a766b:godot-games/three-act-war/tools/character_maker/godot/export.gd",
+        "qa-auto-source-blob:dd6a6786af23c8e2a8a49011745259130fbb36d6:godot-games/three-act-war/tools/character_maker/godot/soldier.gd",
+        "qa-auto-source-blob:cbb99328a4ba4fac8b31d1ec0e87b00d61229849:godot-games/three-act-war/tools/character_maker/godot/toon.gd",
+        "qa-auto-source-blob:47d8380003f21705464f1f738db535da59f8e47f:godot-games/three-act-war/tools/character_maker/head.py",
+        "qa-auto-source-blob:823d3215d1b28130ffe18c82c71ffeb7bbfb3765:godot-games/three-act-war/tools/character_maker/inspector.py",
+        "qa-auto-source-blob:96453845bbf84abb50a8df39f9fa9a9feee4f333:godot-games/three-act-war/tools/character_maker/make.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:three-act-war"
     }
   ],
   "qaAssignmentReceipts": [
-    {
-      "runId": "51930021806",
-      "head": "fbd76cae29be3da37fef568b324e25a0c70f6af7",
-      "createdAt": "2026-12-26T09:44:54.000Z"
-    },
     {
       "runId": "51941020518",
       "head": "171089acec08bc8daa5ea2709ee8d9e07344e423",
@@ -478659,6 +478710,11 @@
       "runId": "52680421535",
       "head": "9f7d9cee2a41b284d8b3d901f98e1a45a44bb3c9",
       "createdAt": "2026-12-30T04:38:00.000Z"
+    },
+    {
+      "runId": "52680618331",
+      "head": "647bbc32dd4270879d9a1618bc9625fb72bad31d",
+      "createdAt": "2026-12-30T04:39:33.000Z"
     },
     {
       "runId": "52680699558",
@@ -479714,6 +479770,11 @@
       "runId": "53272191553",
       "head": "23e283ad7892d5f4e421a0392e5abe0e83724b3d",
       "createdAt": "2027-01-02T08:27:16.000Z"
+    },
+    {
+      "runId": "53281333155",
+      "head": "f78a089c311ffd6a0d0782a6c33a04af0b2174f3",
+      "createdAt": "2027-01-02T09:56:22.000Z"
     }
   ]
 }
