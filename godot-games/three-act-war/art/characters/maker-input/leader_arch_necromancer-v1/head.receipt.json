@@ -1,0 +1,44 @@
+{
+  "name": "대강령술사(여성)",
+  "slot": "head",
+  "status": "SOURCE_REVIEW_ONLY",
+  "image": {
+    "git_blob": "3395a70e8b14461ec4dabf82bbd3d089f927bb2a",
+    "sha256": "a2bb11cb77065361a809ff82632b26eb380a121098e8df2fe8371a8ebebfa5a8",
+    "bytes": 1950248,
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB"
+  },
+  "parent_body_git_blob": "846606a1547af91e95338392c2f70170a9638ddc",
+  "generation": "ImageGen body-conditioned, owner-approved v2",
+  "views": [
+    "front",
+    "right_side",
+    "rear"
+  ],
+  "segmentation": {
+    "method": "three largest 4-connected foreground components border median threshold20",
+    "bounds_xyxy_inclusive": [
+      [
+        83,
+        60,
+        487,
+        884
+      ],
+      [
+        584,
+        63,
+        951,
+        978
+      ],
+      [
+        1081,
+        63,
+        1456,
+        977
+      ]
+    ]
+  },
+  "notes": "head identity/hood/neck, hair tips front vs rear differ by 94px; use body hair extent for actual mesh, avoid automatic height normalization and inspect before bake; head-body exact proportional fit not yet proven, no generated model; actual maker adjust using body dimensions"
+}

@@ -1,0 +1,44 @@
+{
+  "name": "불멸왕",
+  "slot": "head",
+  "status": "SOURCE_REVIEW_ONLY",
+  "image": {
+    "git_blob": "bdc3b20872100448f60e966f7cfe9c6683ead848",
+    "sha256": "070258988f61adbc79639129811336c09e9c2b3c16d8f38d48d357e47ef97b26",
+    "bytes": 1769702,
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB"
+  },
+  "parent_body_git_blob": "3c10f1cc9af6699c1e07d025c9e05a5f7ad7135e",
+  "generation": "ImageGen body-conditioned, owner-approved v2",
+  "views": [
+    "front",
+    "right_side",
+    "rear"
+  ],
+  "segmentation": {
+    "method": "three largest 4-connected foreground components border median threshold20",
+    "bounds_xyxy_inclusive": [
+      [
+        107,
+        62,
+        451,
+        859
+      ],
+      [
+        579,
+        64,
+        955,
+        859
+      ],
+      [
+        1091,
+        66,
+        1432,
+        858
+      ]
+    ]
+  },
+  "notes": "skull and crown, cervical connector intentionally exposed in close-up; actual neck length must use body; head-body exact proportional fit not yet proven, no generated model; actual maker adjust using body dimensions"
+}
