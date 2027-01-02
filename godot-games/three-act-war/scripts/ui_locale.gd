@@ -3,7 +3,7 @@ extends RefCounted
 
 const LANGS = ["ko","en","ja","zh_CN"]
 const TITLES = ["한국어","English","日本語","简体中文"]
-const FONTS = ["res://assets/fonts/NotoSansKR-Medium-sub.otf","res://assets/fonts/NotoSansKR-Medium-sub.otf","res://assets/fonts/Triwar-JA.otf","res://assets/fonts/Triwar-ZH.otf"]
+const FONTS = ["res://assets/fonts/Pretendard-Medium.otf","res://assets/fonts/NotoSansKR-Medium-sub.otf","res://assets/fonts/Triwar-JA.otf","res://assets/fonts/Triwar-ZH.otf"]
 const PREF = "user://language.cfg"
 const DATA = {
   "방어": {
@@ -1086,9 +1086,13 @@ static func font(locale:String)->Font:
 
 
 static var rounded_cache:Font
+static var korean_display:Font
 static func display_font(locale:String)->Font:
-	if locale not in ["ko","en"]:return font(locale)
+	if locale=="ko":
+		if korean_display==null:korean_display=load("res://assets/fonts/Pretendard-Bold.otf") as Font
+		return korean_display
+	if locale!="en":return font(locale)
 	if rounded_cache==null:
 		rounded_cache=load("res://assets/fonts/Triwar-Rounded.ttf") as Font
-		rounded_cache.fallbacks=[font("ko")]
+		rounded_cache.fallbacks=[font("en")]
 	return rounded_cache

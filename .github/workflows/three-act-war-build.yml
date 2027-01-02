@@ -64,6 +64,7 @@ jobs:
           grep -q 'FACTION_SELECTION=true AVAILABLE=2 LOCKED=4' "$proj/build/android/smoke.txt"
           grep -q 'VISUAL_CARD_REPLACEMENT=true' "$proj/build/android/smoke.txt"
           grep -q 'CARD_TACTICAL_LINKS=26/26 PASS=true' "$proj/build/android/smoke.txt"
+          grep -q 'FONT_CARD_LABELS=56/56 PASS=true' "$proj/build/android/smoke.txt"
           grep -q 'DEFAULT_COLLAPSED_DRAWERS=true' "$proj/build/android/smoke.txt"
           grep -q 'FULLSCREEN_CINEMA=true VIEWPORT=(1280, 720)' "$proj/build/android/smoke.txt"
           grep -q 'BATTLE_ICON_HUD=true' "$proj/build/android/smoke.txt"

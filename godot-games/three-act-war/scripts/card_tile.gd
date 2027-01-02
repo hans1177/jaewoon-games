@@ -49,7 +49,7 @@ func build() -> void:
 	footer.offset_bottom = -3
 	name_label = Label.new()
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	name_label.add_theme_font_size_override("font_size", 17)
+	name_label.add_theme_font_size_override("font_size", 18 if TranslationServer.get_locale()=="ko" else 17)
 	name_label.add_theme_font_override("font",LocaleUI.display_font(TranslationServer.get_locale()))
 	name_label.add_theme_color_override("font_color", Color("#f2e9d6"))
 	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -60,7 +60,7 @@ func build() -> void:
 	name_label.clip_text = true
 	role_label = Label.new()
 	role_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	role_label.add_theme_font_size_override("font_size", 13)
+	role_label.add_theme_font_size_override("font_size", 15 if TranslationServer.get_locale()=="ko" else 13)
 	role_label.add_theme_color_override("font_color", Color("#e4eaf1"))
 	role_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(role_label)
@@ -162,6 +162,9 @@ func set_card(card: Array, role: String, art: Texture2D, tint: Color) -> void:
 	missing_label.visible = art == null
 	name_label.text = tr(str(card[1]))
 	role_label.text = role
-	role_label.modulate = tint
+	if TranslationServer.get_locale()=="ko":
+		role_label.modulate=Color.WHITE
+		role_label.add_theme_color_override("font_color",tint.lightened(0.40))
+	else:role_label.modulate = tint
 	cost_label.text = str(card[2])
 	tooltip_text = "%s · %s · %d" % [tr(str(card[1])), role, card[2]]
