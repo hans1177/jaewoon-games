@@ -59,6 +59,7 @@ func run():
   assert(ap.get_animation_list()==rp.get_animation_list())
   var tests=[]
   var max_delta=0.0
+  var corrected_delta=0.0
   var marker_max=0.0
   var marker_basis_max=0.0
   var seat_idx=sk.find_bone("spine2")
@@ -75,13 +76,16 @@ func run():
     marker_basis_max=max(marker_basis_max,expected_seat.basis.x.distance_to(saddle.global_basis.x),expected_seat.basis.y.distance_to(saddle.global_basis.y),expected_seat.basis.z.distance_to(saddle.global_basis.z))
     for i in range(a.size()):
      var delta=a[i].basis.x.distance_to(b[i].basis.x)+a[i].basis.y.distance_to(b[i].basis.y)+a[i].basis.z.distance_to(b[i].basis.z)
-     max_delta=max(delta,max_delta)
+     var name=sk.get_bone_name(i)
+     var is_corrected=("cavalry" in path and motion in ["walk","run"] and (name.begins_with("shl_") or name.begins_with("elb_") or name.begins_with("wri_") or name.begins_with("fpaw_")))
+     if is_corrected:corrected_delta=max(delta,corrected_delta)
+     else:max_delta=max(delta,max_delta)
      motion_max=max(motion_max,first[i].basis.x.distance_to(b[i].basis.x)+first[i].basis.y.distance_to(b[i].basis.y)+first[i].basis.z.distance_to(b[i].basis.z))
    tests.append({"motion":motion,"duration":ap.get_animation(motion).length,"moving_delta":motion_max,"samples":8})
   assert(max_delta<0.00001,"native relative rotation mismatch")
   assert(marker_max<0.005,"saddle marker drift "+str(marker_max))
   assert(marker_basis_max<0.005,"saddle basis drift "+str(marker_basis_max))
-  result[path]={"bone_count":sk.get_bone_count(),"bone_names":names,"clips":Array(ap.get_animation_list()),"saddle_class":saddle.get_class(),"saddle_parent":str(saddle.get_parent().name),"saddle_world_position":str(saddle.global_position),"max_source_relative_rotation_basis_delta":max_delta,"saddle_max_position_error_m":marker_max,"saddle_max_basis_vector_error":marker_basis_max,"tests":tests}
+  result[path]={"bone_count":sk.get_bone_count(),"bone_names":names,"clips":Array(ap.get_animation_list()),"saddle_class":saddle.get_class(),"saddle_parent":str(saddle.get_parent().name),"saddle_world_position":str(saddle.global_position),"max_source_relative_rotation_basis_delta":max_delta,"max_intentionally_corrected_basis_delta":corrected_delta,"saddle_max_position_error_m":marker_max,"saddle_max_basis_vector_error":marker_basis_max,"tests":tests}
   item.queue_free()
  var f=FileAccess.open("res://output/native_godot43.json",FileAccess.WRITE)
  f.store_string(JSON.stringify(result,"  "))

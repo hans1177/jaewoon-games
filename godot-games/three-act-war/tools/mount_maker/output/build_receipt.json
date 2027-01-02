@@ -518,9 +518,9 @@
         0.40793999999999997,
         -0.15580000000000002
       ],
-      "git_blob": "8bc15609d5ff7762202ebb36f69dc8469fb9182e",
-      "sha256": "439f75aae6a316351ec926be05db2c3184e4154eeab5c6710868cb79f2c79fe4",
-      "bytes": 5866032,
+      "git_blob": "21798accefc5833b1b3c47aac30570b382b3ef68",
+      "sha256": "b4fa49162140812c91d838cc29a1db42dcc551598d7fe47aad1f3ed33356c3c6",
+      "bytes": 6022928,
       "intermediate_triangles": 11730,
       "tiny_faces_removed": {
         "body": 7,
@@ -532,9 +532,28 @@
       "intermediate_git_blob": "f37708a8d8916c45e8d3c470ed6ca2d51ef95108",
       "intermediate_sha256": "375c4cb651812188417c0f0708533d8c13e80e4b29e488ea43a04c44286afc20",
       "rest_proportion_retarget": true,
-      "source_rotation_tracks_exact": 760,
+      "source_rotation_tracks_exact": 744,
       "source_pelvis_translation_tracks_retargeted": 20,
-      "inverse_bind_matrices_recomputed": true
+      "inverse_bind_matrices_recomputed": true,
+      "v4_base_git_blob": "8bc15609d5ff7762202ebb36f69dc8469fb9182e",
+      "foreleg_v5_modified_rotation_tracks": [
+        "walk/shl_l",
+        "walk/elb_l",
+        "walk/wri_l",
+        "walk/fpaw_l",
+        "walk/shl_r",
+        "walk/elb_r",
+        "walk/wri_r",
+        "walk/fpaw_r",
+        "run/shl_l",
+        "run/elb_l",
+        "run/wri_l",
+        "run/fpaw_l",
+        "run/shl_r",
+        "run/elb_r",
+        "run/wri_r",
+        "run/fpaw_r"
+      ]
     },
     "knight": {
       "triangles": 10587,

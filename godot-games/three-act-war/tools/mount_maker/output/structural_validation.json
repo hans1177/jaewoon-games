@@ -31,7 +31,7 @@
       "original_BINARY_prefix_byte_exact": true,
       "original_skin_exact": false,
       "inverse_bind_retargeted": true,
-      "original_rotation_tracks_byte_exact": 760,
+      "original_rotation_tracks_byte_exact": 744,
       "pelvis_translation_tracks_retargeted": 20,
       "mesh_rows": [
         {
@@ -65,8 +65,26 @@
       ],
       "images": 1,
       "materials": 1,
-      "sha256": "439f75aae6a316351ec926be05db2c3184e4154eeab5c6710868cb79f2c79fe4",
-      "git_blob": "8bc15609d5ff7762202ebb36f69dc8469fb9182e"
+      "sha256": "b4fa49162140812c91d838cc29a1db42dcc551598d7fe47aad1f3ed33356c3c6",
+      "git_blob": "21798accefc5833b1b3c47aac30570b382b3ef68",
+      "foreleg_v5_modified_rotation_tracks": [
+        "walk/shl_l",
+        "walk/elb_l",
+        "walk/wri_l",
+        "walk/fpaw_l",
+        "walk/shl_r",
+        "walk/elb_r",
+        "walk/wri_r",
+        "walk/fpaw_r",
+        "run/shl_l",
+        "run/elb_l",
+        "run/wri_l",
+        "run/fpaw_l",
+        "run/shl_r",
+        "run/elb_r",
+        "run/wri_r",
+        "run/fpaw_r"
+      ]
     },
     "knight": {
       "triangles": 10587,

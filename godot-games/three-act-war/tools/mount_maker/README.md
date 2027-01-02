@@ -1,3 +1,39 @@
+# 삼막전쟁 말 제작기 V5 — 경기병마 앞다리 국소 교정
+
+**TECHNICAL PASS / VISUAL REVIEW HOLD / knight 모델 byte-exact / 게임·런타임·APK 미연결.** 기존 V4 제작기 및 원화 5종을 보존한다. 기존 V4의 앞다리 움직임을 실제 Sea Ledger 원본과 비교한 결과, 원본 carpus가 walk 시 −40° 과신전, run 시 ±180° 과접힘, elbow −106°로 접혀 앞발이 몸통 안으로 들어가는 현상이 확인됐다. V5는 경기병마 한 종에만 대응한다.
+
+## 재현 및 제작기 보강
+
+```sh
+# 전체 원화 제작기부터 실행할 때:
+python run_maker.py --repo /path/to/jaewoon-games --godot /path/to/Godot_v4.3 --foreleg-v5
+# 이미 승인된 V4 cavalry를 previous/cavalry_mount.glb에 넣었다면:
+python foreleg_refine.py
+python foreleg_qa.py --rerun
+python motion_smoothness.py
+# 4.3 실제 검증과 새 캡처
+/path/to/Godot_v4.3 --headless --path . --script native_test.gd
+python audit_native_lods.py --godot /path/to/Godot_v4.3
+blender -b -t 4 --python render_mounts.py -- cavalry
+blender -b -t 4 --python render_foreleg_comparison.py
+python compose_foreleg.py
+blender -b -t 4 --python check_ground.py
+python saddle_contact.py
+```
+
+V4 cavalry Git blob `8bc15609d5ff7762202ebb36f69dc8469fb9182e`; V5 `21798accefc5833b1b3c47aac30570b382b3ef68`; knight는 정확히 `7ca1f79076a603dbabd21afb343c1ec54b06cc19` 보존. 11,723면, 1 텍스처/재질, 39 관절명, 20 clip 유지. Rest 위치/skin inverse bind/UV/vertex 위치/정점 인덱스는 V4와 정확히 동일. 몸체 앞발/발목 skin 325 정점 교정, 그중 107 발굽 정점을 forepaw 강체로 가중하고 경계에서 원본 weight로 부드럽게 전환.
+
+- walk/run의 shl·elb·wri·fpaw 양측 8×2 = 16 rotation channels에 실제 source-target IK 및 cyclic phase/가속/회전량 제약을 적용. 원본 rotation 760개 중 744개 byte-exact. idle 및 다른 clip 회전은 그대로. idle/walk/run pelvis translation 및 대응 saddle translation만 원본 최저 발굽 유지 목적으로 재계산. 안장 rotation 및 모든 다른 채널 유지. 달리기 swing 원래 target이 해부학 제한 내 불가능하므로 궤적 정확히 같다고 주장하지 않는다.
+- 손목 앞/뒤 제한 −8…135°, 팔꿈치 −40…75°로 한정. run 인접 키 최대 회전 61.44→28.63°; 어깨46.75→23.46°, 팔꿈치61.44→18.37°, 손목45.09→28.63°, 발목16.15→9.95°. 담당 회전 트랙 closure 원래 주기와 동일. 실제 단면/정면 coronal/3D 관절각은 `foreleg_refine.json` 및 `foreleg_qa.json`에서 비교한다.
+- 539 temporal samples/model (idle361, walk125, run53 원본 key+midpoint): 포즈된 몸통 삼각형의 양방향 X ray parity 기반 발굽 내부 점수 run original L0/R6, V4 L4/R6, V5 L0/R0; idle/walk 0. 이는 보수적인 몸통 국소 occupancy heuristic이지 전체 자기충돌 물리 검증은 아니다. 숨겨진 발굽이 실제 앞에서 보이는지 8개 시점 실측 캡처에서 확인. 
+- 기존 ground phase 대비 20mm 이상 새 hover 0, 10mm 이상 깊은 침투 0. per-forehoof stance 높이 차이 mid-key 최대 walk16.0mm/run11.3mm; global grounded walk2.3mm/run11.3mm. all-phase run 차이23.7mm는 기존 공중 시점. 원본 공중 phase는 유지한다. 원래 source gait의 다른 동작이나 모든 stance의 완전 접지 승인 아님.
+- Godot4.3 실제 source-relative unaffected rotation basis max 0, 의도 교정한 회전은 분리 확인. saddle marker 약 .237mm, LOD cavalry9/knight7 levels, zero nonfinite warning/invalid indices. `foreleg_qa.py --rerun` 실제 GLB 및 receipt 바이트 동일.
+- 실제 Blender side 8 phases before/after, source/V4/V5 동일 크기의 9 전방 다리 closeups, V5 9 native view shots. source 피부의 급격한 carpus fold crease 및 swing 스타일 차이는 여전히 있으므로 상용 visual HOLD. knight 외형/모델 파일은 변경하지 않았다.
+
+### V5 증거
+`output/foreleg_refine.json`, `foreleg_qa.json`, `foreleg_motion_audit.json`은 실제 source/이전/현재 정량. `cavalry_foreleg_closeup.jpg`, `cavalry_run_temporal.jpg`, `cavalry_motion_contact.jpg`, `cavalry_source_vs_actual.jpg`는 실제 Blender 캡처. V4 기반의 원화 투영/geometry maker 기술과 knight proof는 아래 보존. 기존 V4 report의 rotation 760개 exact는 V4 기반에 한정하며 V5은 위 예외 16개를 명시한다.
+
+---
 # 삼막전쟁 말 제작기 V4 — 원화 투영·형상 자동화·실제 네이티브 QA
 
 **TECHNICAL PASS / VISUAL REVIEW HOLD / 게임·런타임·APK 미연결.** 승인된 원화 5종과 Sea Ledger 원본 말 GLB의 해시를 검증한다. 기존 character_maker 및 원화는 읽기 전용. V3 보고서/인간 10종 판독은 보존하고 이 독립 폴더만 변경한다.
