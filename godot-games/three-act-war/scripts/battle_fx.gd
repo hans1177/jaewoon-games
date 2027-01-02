@@ -9,6 +9,7 @@ var trail_mesh := ImmediateMesh.new()
 var spark_tex: Texture2D
 var puff_tex: Texture2D
 var flash: StandardMaterial3D
+var glow: Array[StandardMaterial3D] = []
 
 func _ready()->void:
 	spark_tex=_texture(true)
@@ -29,6 +30,9 @@ func _ready()->void:
 	flash.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
 	flash.blend_mode=BaseMaterial3D.BLEND_MODE_ADD
 	flash.albedo_color=Color(1,0.92,0.78,0.34)
+	for c in TINT:
+		var g:=flash.duplicate() as StandardMaterial3D
+		g.albedo_color=Color(c,0.55);glow.append(g)
 
 func _texture(star:bool)->Texture2D:
 	var img:=Image.create(96,96,false,Image.FORMAT_RGBA8)
@@ -45,7 +49,7 @@ func _texture(star:bool)->Texture2D:
 
 func _sprite(tex:Texture2D,tint:Color,add:bool)->Sprite3D:
 	var s:=Sprite3D.new()
-	s.texture=tex;s.pixel_size=0.01;s.billboard=BaseMaterial3D.BILLBOARD_ENABLED;s.shaded=false;s.modulate=tint
+	s.texture=tex;s.pixel_size=0.96/tex.get_width();s.billboard=BaseMaterial3D.BILLBOARD_ENABLED;s.shaded=false;s.modulate=tint
 	if add:
 		var m:=StandardMaterial3D.new()
 		m.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED;m.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA;m.blend_mode=BaseMaterial3D.BLEND_MODE_ADD
@@ -64,7 +68,7 @@ func spark(at:Vector3,side:int,power:float)->void:
 
 func dust(at:Vector3,size:float)->void:
 	if items.size()>=MAX_ITEMS:return
-	items.append({"kind":"dust","node":_sprite(puff_tex,Color(0.72,0.66,0.60,0.5),false),"at":at+Vector3(randf_range(-0.15,0.15),0.15,randf_range(-0.15,0.15)),"age":0.0,"life":0.5,"size":size})
+	items.append({"kind":"dust","node":_sprite(art("dust",puff_tex),Color(0.72,0.66,0.60,0.5),false),"at":at+Vector3(randf_range(-0.15,0.15),0.15,randf_range(-0.15,0.15)),"age":0.0,"life":0.5,"size":size})
 
 func beam(at:Vector3,color:Color,wide:float,life:float)->void: # 하늘에서 내려오는 빛기둥
 	if items.size()>=MAX_ITEMS:return
@@ -93,21 +97,42 @@ func art(name_:String,fallback:Texture2D)->Texture2D:
 
 func sigil(at:Vector3,side:int,size:float,life:float)->void: # 바닥에 그려지며 천천히 도는 진영 문양
 	if items.size()>=MAX_ITEMS:return
-	var color:=Color(TINT[side],0.8 if size<7.0 else 0.5)
+	var name_:="sigil_human" if side==0 else "sigil_undead"
+	var color:=Color(Color.WHITE if art(name_,null)!=null else TINT[side],0.9 if size<7.0 else 0.75)
 	var m:=StandardMaterial3D.new()
 	m.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED;m.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA;m.blend_mode=BaseMaterial3D.BLEND_MODE_ADD;m.cull_mode=BaseMaterial3D.CULL_DISABLED
-	m.albedo_texture=art("sigil_human" if side==0 else "sigil_undead",_halo());m.albedo_color=color
+	m.albedo_texture=art(name_,_halo());m.albedo_color=color
 	var q:=PlaneMesh.new()
 	q.size=Vector2(size,size);q.material=m
 	_hold(q,m,at+Vector3(0,0.05,0),"sigil",life,color)
 
 func soul(from:Vector3,to:Vector3)->void: # 쓰러진 언데드의 영혼이 떠올라 아군 뒤쪽으로 흘러간다
 	if items.size()>=MAX_ITEMS:return
-	items.append({"kind":"soul","node":_sprite(art("soul_flame",puff_tex),Color(0.42,1.0,0.88,0.9),true),"from":from+Vector3(0,0.5,0),"to":to+Vector3(0,2.6,0),"age":0.0,"life":randf_range(1.5,1.9),"sway":randf()*TAU,"tail":0.0})
+	items.append({"kind":"soul","node":_sprite(art("soul_flame",puff_tex),Color(1,1,1,0.9) if art("soul_flame",null)!=null else Color(0.42,1.0,0.88,0.9),true),"from":from+Vector3(0,0.5,0),"to":to+Vector3(0,2.6,0),"age":0.0,"life":randf_range(1.5,1.9),"sway":randf()*TAU,"tail":0.0})
+
+func fade_away(at:Vector3,side:int)->void: # 쓰러진 병사가 흩어진다: 인간은 금빛 가루, 언데드는 청록 안개
+	if side==1:mist(at+Vector3(0,-0.25,0),Color(0.35,0.75,0.66,0.36),1.8,1.5)
+	for i in range(7 if side==0 else 4):
+		if items.size()>=MAX_ITEMS:return
+		items.append({"kind":"mote","node":_sprite(puff_tex,Color(TINT[side],0.9),true),"at":at+Vector3(randf_range(-0.8,0.8),randf_range(0.05,0.35),randf_range(-0.35,0.35)),"age":-i*0.08,"life":randf_range(0.8,1.3),"size":randf_range(0.12,0.22)})
+
+func flash_art(name_:String,at:Vector3,size:float,life:float,flip:=false,alpha:=0.85)->void: # 그림 한 장이 번쩍였다 사라진다(할퀸 자국·칼자국·방어막)
+	var tex:=art(name_,null)
+	if tex==null or items.size()>=MAX_ITEMS:return
+	var s:=_sprite(tex,Color(1,1,1,alpha),true)
+	s.flip_h=flip
+	items.append({"kind":"card","node":s,"at":at,"age":0.0,"life":life,"size":size,"alpha":alpha})
+
+func explosion(at:Vector3)->void: # 네 칸 그림으로 커지는 폭발
+	var tex:=art("explosion",null)
+	if tex==null:return
+	var s:=_sprite(tex,Color.WHITE,true)
+	s.hframes=2;s.vframes=2
+	items.append({"kind":"boom","node":s,"at":at+Vector3(0,1.3,0),"age":0.0,"life":0.55,"size":9.5})
 
 func heal(at:Vector3)->void: # 치유: 몸을 감싸며 떠오르는 작은 빛
 	if items.size()>=MAX_ITEMS:return
-	items.append({"kind":"spark","node":_sprite(art("heal_glow",puff_tex),Color(0.80,1.0,0.62,0.7),true),"at":at+Vector3(0,1.0,0),"age":0.0,"life":0.8,"size":2.0,"turn":0.0})
+	items.append({"kind":"spark","node":_sprite(art("heal_glow",puff_tex),Color(0.95,1.0,0.8,0.8),true),"at":at+Vector3(0,1.0,0),"age":0.0,"life":0.8,"size":2.0,"turn":0.0})
 	for i in range(5):
 		if items.size()>=MAX_ITEMS:return
 		items.append({"kind":"mote","node":_sprite(puff_tex,Color(0.9,1.0,0.6,0.9),true),"at":at+Vector3(randf_range(-0.45,0.45),randf_range(0.2,0.9),randf_range(-0.45,0.45)),"age":-i*0.07,"life":0.9,"size":0.16})
@@ -221,6 +246,12 @@ func tick(d:float)->void:
 				e.tail+=d
 				if e.tail>0.07 and items.size()<MAX_ITEMS-20:
 					e.tail=0.0;items.append({"kind":"mote","node":_sprite(puff_tex,Color(0.42,1.0,0.88,0.5),true),"at":node.position,"age":0.0,"life":0.45,"size":0.34})
+			"card":
+				node.position=e.at;node.scale=Vector3.ONE*float(e.size)*(0.82+0.18*smoothstep(0.0,0.4,t))
+				_fade(node,float(e.alpha)*smoothstep(0.0,0.12,t)*(1.0-smoothstep(0.45,1.0,t)))
+			"boom":
+				node.position=e.at;node.scale=Vector3.ONE*float(e.size);(node as Sprite3D).frame=mini(3,int(t*4.6))
+				_fade(node,1.0-smoothstep(0.7,1.0,t))
 			"mote":
 				node.visible=e.age>0.0
 				node.position=e.at+Vector3(0,0.9*maxf(t,0.0),0);node.scale=Vector3.ONE*float(e.size)
