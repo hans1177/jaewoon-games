@@ -1,0 +1,186 @@
+{
+  "scope": "source-only for Claude director comment8314841601; no runtime/game/maker changes, 3D remains priority",
+  "style_refs": [
+    {
+      "pr": 23705,
+      "path": "protective_dome.png",
+      "git": "3674dd8ef65fa8aa212d086306a4984bd7273bb8"
+    },
+    {
+      "pr": 23712,
+      "path": "leon_lion.png",
+      "git": "a98339e6f397abb66d91d2326fd9cbc6301c899b"
+    }
+  ],
+  "method": "Actual original ImageGen with transparent_background=true, true RGBA. Crop meaningful alpha support, aspect-preserving Lanczos downscale to 464 px maximum dimension, center in 512×512 true transparent canvas. Remove only alpha1/2 noise, blank RGB for zero alpha. No synthetic alpha extraction. Reviewed all four composed over neutral gray; readable and restrained.",
+  "files": [
+    {
+      "path": "godot-games/three-act-war/art/vfx-source/fx_shieldwall.png",
+      "official_effect": "철벽진형",
+      "key": "fx_shieldwall",
+      "source_size": [
+        1774,
+        887
+      ],
+      "source_sha256": "2ed38cca0bee54218a519f3088352b34db8bcd8325ace0342a4744f3d442d8ea",
+      "source_noise_alpha1_2_removed": 68551,
+      "crop_bbox": [
+        88,
+        217,
+        1678,
+        687
+      ],
+      "content_scaled_size": [
+        464,
+        137
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "bytes": 102971,
+      "b64len": 137296,
+      "sha256": "bf184086d705e3feac1eee5d57204bcd0964dca04ee75bc2e1157b1c03212ce6",
+      "git": "9126301a7bc7e5b94171d90b8ef83149c6ee3625",
+      "alpha_bbox": [
+        25,
+        187,
+        486,
+        322
+      ],
+      "min_margin": 25,
+      "transparent": 211594,
+      "partial": 50466,
+      "opaque": 84,
+      "alpha_max": 255,
+      "outer24_zero": true
+    },
+    {
+      "path": "godot-games/three-act-war/art/vfx-source/fx_cavalry.png",
+      "official_effect": "기병돌격",
+      "key": "fx_cavalry",
+      "source_size": [
+        2172,
+        724
+      ],
+      "source_sha256": "88b3939d13b3b42ff174d24aba2c28d3267aeccac4554113481815ed3edfb239",
+      "source_noise_alpha1_2_removed": 327594,
+      "crop_bbox": [
+        25,
+        89,
+        2090,
+        652
+      ],
+      "content_scaled_size": [
+        464,
+        127
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "bytes": 96506,
+      "b64len": 128676,
+      "sha256": "8a0f6f5c891a8da7a2be9d22ca4824d59cc9ae86768f0e786607ee0d6002370b",
+      "git": "685e7c25211fe17115b0515b58ae562afb9405b3",
+      "alpha_bbox": [
+        25,
+        194,
+        486,
+        317
+      ],
+      "min_margin": 25,
+      "transparent": 219723,
+      "partial": 42419,
+      "opaque": 2,
+      "alpha_max": 255,
+      "outer24_zero": true
+    },
+    {
+      "path": "godot-games/three-act-war/art/vfx-source/fx_arrowrain.png",
+      "official_effect": "화살비",
+      "key": "fx_arrowrain",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source_sha256": "a1d609642587cc1624e8e4faf12890db09107dee0e52d815024668db7a958b25",
+      "source_noise_alpha1_2_removed": 127212,
+      "crop_bbox": [
+        190,
+        226,
+        1079,
+        1027
+      ],
+      "content_scaled_size": [
+        464,
+        418
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "bytes": 92328,
+      "b64len": 123104,
+      "sha256": "ef5654873d37a292b8a668ef52e2578c1c2f47bf98a88cb1260d9adfa2fdd658",
+      "git": "155631a911defeb385497ae16ef80381dc56b8f8",
+      "alpha_bbox": [
+        25,
+        48,
+        487,
+        464
+      ],
+      "min_margin": 24,
+      "transparent": 230202,
+      "partial": 31932,
+      "opaque": 10,
+      "alpha_max": 255,
+      "outer24_zero": true
+    },
+    {
+      "path": "godot-games/three-act-war/art/vfx-source/fx_quake.png",
+      "official_effect": "지진",
+      "key": "fx_quake",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source_sha256": "901cefdd870ac299753d42623d278b13d04a7ba0449cf2b6e3a1c9e04b876729",
+      "source_noise_alpha1_2_removed": 305376,
+      "crop_bbox": [
+        25,
+        83,
+        1204,
+        1124
+      ],
+      "content_scaled_size": [
+        464,
+        410
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "bytes": 190153,
+      "b64len": 253540,
+      "sha256": "2d266e451e7099ebac00a175b45648d853731af68db1a92ade1737ca6a598606",
+      "git": "6f7ed4e4cb4b4d1767e3647b7010675948d858a7",
+      "alpha_bbox": [
+        27,
+        51,
+        483,
+        458
+      ],
+      "min_margin": 27,
+      "transparent": 171332,
+      "partial": 90812,
+      "opaque": 0,
+      "alpha_max": 253,
+      "outer24_zero": true
+    }
+  ]
+}
