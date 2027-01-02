@@ -1,0 +1,962 @@
+{
+  "schema_version": 1,
+  "project": "Three Act War",
+  "purpose": "official missing human/undead hero 8 source-art expansion for review only",
+  "plan_path": "godot-games/three-act-war/GAME_DESIGN.md",
+  "plan_blob_sha": "5f1e3f5de5962b6683240f51d33f5746f1ed234e",
+  "base_commit": "8263f46e57ce57b14bb2e22f510d5adb93895aa5",
+  "scope": "No added runtime card IDs, no game balance or rules, no leader redesign, no final card art, no maker/runtime code, no GLB or gameplay activation.",
+  "source_count": 21,
+  "hero_count": 8,
+  "body_count": 8,
+  "head_count": 8,
+  "head_required_count": 7,
+  "optional_head_count": 1,
+  "new_gear_count": 4,
+  "wing_spread_count": 1,
+  "source_views_total": 58,
+  "validation_method": "Independent Pillow + NumPy + SciPy pixel inspection of exact decoded ImageGen PNG bytes, visually inspect each sheet, actual component bounds for front/side/rear. Threshold12/18/24 from median gray corners. These checks establish source readability/separation only; no parser or blender/Godot import certification.",
+  "generation": "Individual original built-in ChatGPT ImageGen calls. 8 bodies original; head and gear and wing supplement used matching exact body image reference in conversation. Original returned PNG payloads preserved, no edits, no authenticated exact model/version receipt.",
+  "preserved_existing": {
+    "leon": {
+      "body": "db9533b7dc46f9392f6064b6b0fe2d7f88611374",
+      "head": "751ef27d75349e7b8dac762ebc37ae8e959a7a41",
+      "card": "fa6cb8b1b2d317f5da79dae9a9c414c0fd6fbfc3"
+    },
+    "morden": {
+      "body": "9e6fbeb41ccf19063312657646a471bcd8c58162",
+      "head": "2c56c7c63fdf753aacbabcf1b539f8e5d8974fb1",
+      "card": "77e8d25c0bbfb88bdbd5442da3a435ac7c7c1036"
+    }
+  },
+  "heroes": [
+    {
+      "source_id": "elysia",
+      "source_id_status": "provisional maker ID, not runtime card ID",
+      "display_name_ko": "성녀 엘리시아",
+      "faction": "Human",
+      "design_effect_ko": "광역 치유·정화",
+      "assets": [
+        {
+          "type": "body",
+          "path": "elysia/body.png",
+          "receipt": "elysia/body_receipt.json",
+          "git_blob_sha": "b6cdf5b6daeeca31b1ede4f67472791754aaf1ec",
+          "receipt_git_blob_sha": "deaf7b1693035a94280472a62d496d2fdc5d244e",
+          "sha256": "029df17d2af36edbba8220c68ba8b2d295d13d6f946986ec17ebe9bf34460646",
+          "bytes": 1782578,
+          "size": [
+            1536,
+            1024
+          ],
+          "mode": "RGB",
+          "views": 3,
+          "actual_bounds_threshold18": [
+            [
+              72,
+              28,
+              513,
+              974,
+              153982
+            ],
+            [
+              654,
+              29,
+              828,
+              974,
+              98526
+            ],
+            [
+              1024,
+              30,
+              1465,
+              974,
+              153807
+            ]
+          ],
+          "review_note": "Unarmed adult female; tied-up gold hair and blue pin, ivory/navy/gold coat; front/back arms readable. High threshold24 fragments white garment edges: use actual threshold12/18 connected view and body silhouette. Upper margin 28px, not clipped.",
+          "status": "SOURCE_ART_REVIEW_ONLY"
+        },
+        {
+          "type": "head",
+          "path": "elysia/head.png",
+          "receipt": "elysia/head_receipt.json",
+          "git_blob_sha": "f766b338597f8ce1e9892dfa9ed8c24e57bc93cb",
+          "receipt_git_blob_sha": "27c88b31bfc5233ae88f9fb5739ad8c3634054a3",
+          "sha256": "809e4139958969d71e63b50c52cbb9daa22f7fa6835ff44b390cf1f1a63ddd2f",
+          "bytes": 1903726,
+          "size": [
+            1536,
+            1024
+          ],
+          "mode": "RGB",
+          "views": 3,
+          "actual_bounds_threshold18": [
+            [
+              53,
+              193,
+              474,
+              763,
+              169579
+            ],
+            [
+              494,
+              196,
+              1021,
+              764,
+              216743
+            ],
+            [
+              1074,
+              195,
+              1486,
+              764,
+              168158
+            ]
+          ],
+          "review_note": "Blue-eyed healer identity and single star hairclip, braided loop, facial strands preserved from body; narrow first gap20px, use actual bounds. Head-only neck cutoff is reference, do not extend body neck.",
+          "status": "SOURCE_ART_REVIEW_ONLY"
+        }
+      ],
+      "shared_gear_reuse_candidates": [
+        {
+          "path": "godot-games/three-act-war/art/characters/maker-input/priest-v1/priest_staff.png",
+          "git_blob_sha": "f1190921c20379b8c14ecf1e0ace440d95decc09",
+          "note": "Existing faction solar staff: visual gold sun, navy grip and ivory core match healer's gold solar marks; no redraw.",
+          "status": "Exact existing source bytes reviewed, assignment/3D fit pending director approval; no source copy"
+        }
+      ],
+      "status": "SOURCE_ART_REVIEW_ONLY"
+    },
+    {
+      "source_id": "arden",
+      "source_id_status": "provisional maker ID, not runtime card ID",
+      "display_name_ko": "대마법사 아르덴",
+      "faction": "Human",
+      "design_effect_ko": "복합마법",
+      "assets": [
+        {
+          "type": "body",
+          "path": "arden/body.png",
+          "receipt": "arden/body_receipt.json",
+          "git_blob_sha": "846f1f839e5d885793c9925fb86911633cf32852",
+          "receipt_git_blob_sha": "9c90400bdcf36a12a092e24679395f0f1a473653",
+          "sha256": "1d61e121883c9e720bf1ba67cd820aad564c7b682583006751c39067a257f27a",
+          "bytes": 1772758,
+          "size": [
+            1536,
+            1024
+          ],
+          "mode": "RGB",
+          "views": 3,
+          "actual_bounds_threshold18": [
+            [
+              51,
+              13,
+              521,
+              991,
+              190886
+            ],
+            [
+              657,
+              15,
+              855,
+              992,
+              114906
+            ],
+            [
+              1014,
+              13,
+              1488,
+              991,
+              193782
+            ]
+          ],
+          "review_note": "Unarmed adult male caster with three jewel clasps, dark ponytail, navy/indigo/burgundy coat. Top margin 13px and heel margin 32px, no clipping. Full body silhouette governs head-to-body proportions.",
+          "status": "SOURCE_ART_REVIEW_ONLY"
+        },
+        {
+          "type": "head",
+          "path": "arden/head.png",
+          "receipt": "arden/head_receipt.json",
+          "git_blob_sha": "5e43bdcdf908908cb65a372d20e25c944f47e07b",
+          "receipt_git_blob_sha": "2ba3a8c82931a96df36b59449cd5415f2145e80a",
+          "sha256": "e8547867c9d41e5e69fe6fd3047f448a5b41b37ed236da2cc6a595705d0a50f0",
+          "bytes": 1834097,
+          "size": [
+            1536,
+            1024
+          ],
+          "mode": "RGB",
+          "views": 3,
+          "actual_bounds_threshold18": [
+            [
+              46,
+              181,
+              461,
+              773,
+              180698
+            ],
+            [
+              488,
+              187,
+              1052,
+              774,
+              231128
+            ],
+            [
+              1099,
+              183,
+              1503,
+              780,
+              174552
+            ]
+          ],
+          "review_note": "Ponytail and short beard match body; profile full ponytail. Gap27px, hair tip baseline varies7px; body hair/neck scale canonical.",
+          "status": "SOURCE_ART_REVIEW_ONLY"
+        },
+        {
+          "type": "gear",
+          "path": "arden/elemental_staff.png",
+          "receipt": "arden/elemental_staff_receipt.json",
+          "git_blob_sha": "1d458420738d65b5c50b81ccb05be0a178fe610e",
+          "receipt_git_blob_sha": "7f23b2ed705a6879e22909f8e5d1879b49349037",
+          "sha256": "f2d66d67c8742a33ee18480001f69314578aef7be4c7f7f185af6379ce393334",
+          "bytes": 840864,
+          "size": [
+            1536,
+            1024
+          ],
+          "mode": "RGB",
+          "views": 2,
+          "actual_bounds_threshold18": [
+            [
+              450,
+              15,
+              638,
+              997,
+              37611
+            ],
+            [
+              974,
+              15,
+              1032,
+              998,
+              28873
+            ]
+          ],
+          "review_note": "Two orthographic front/side views show visible fixed three gems matching chest and midshaft leather grip. Top margin15px; complete tip/base. Provisional dedicated prop, no runtime support asserted.",
+          "status": "SOURCE_ART_REVIEW_ONLY"
+        }
+      ],
+      "shared_gear_reuse_candidates": [],
+      "status": "SOURCE_ART_REVIEW_ONLY"
+    },
+    {
+      "source_id": "valen",
+      "source_id_status": "provisional maker ID, not runtime card ID",
+      "display_name_ko": "철벽장군 발렌",
+      "faction": "Human",
+      "design_effect_ko": "진형·반격",
+      "assets": [
+        {
+          "type": "body",
+          "path": "valen/body.png",
+          "receipt": "valen/body_receipt.json",
+          "git_blob_sha": "cb406a5eeaa3f398571989163e43be82b7a612a2",
+          "receipt_git_blob_sha": "e2d2903d93eb0a856c58d462db06b5c232428672",
+          "sha256": "c446c4ad007183d0040425e282dbb06691e1b0dd6941b2c632edf75583b0f613",
+          "bytes": 1931046,
+          "size": [
+            1536,
+            1024
+          ],
+          "mode": "RGB",
+          "views": 3,
+          "actual_bounds_threshold18": [
+            [
+              48,
+              30,
+              560,
+              970,
+              197580
+            ],
+            [
+              655,
+              30,
+              845,
+              968,
+              118320
+            ],
+            [
+              981,
+              31,
+              1491,
+              969,
+              197932
+            ]
+          ],
+          "review_note": "Unarmed broad mature male general, layered dark steel armor, cobalt mantle and gold laurel; front/rear hands cross nominal 512 boundaries but all views gap>=95px; actual bounds only.",
+          "status": "SOURCE_ART_REVIEW_ONLY"
+        },
+        {
+          "type": "head",
+          "path": "valen/head.png",
+          "receipt": "valen/head_receipt.json",
+          "git_blob_sha": "24aa4a23c364dcdefc47ef42f61affa649e77c5b",
+          "receipt_git_blob_sha": "cb94d3095df508ec635b42216c7035b4e797d35f",
+          "sha256": "f638d3624d471ec38300497aee8e2474393b89c7234ea8f1cb05bd3ff15a3cc8",
+          "bytes": 2019592,
+          "size": [
+            1536,
+            1024
+          ],
+          "mode": "RGB",
+          "views": 3,
+          "actual_bounds_threshold18": [
+            [
+              62,
+              173,
+              446,
+              801,
+              198645
+            ],
+            [
+              519,
+              173,
+              1014,
+              804,
+              235988
+            ],
+            [
+              1095,
+              172,
+              1492,
+              786,
+              199547
+            ]
+          ],
+          "review_note": "Copper-brown short hair and neat beard, broad stern face; collar edge/neck cutoff differences 18px, not ground or exact neck length; full body collar and neck canonical.",
+          "status": "SOURCE_ART_REVIEW_ONLY"
+        },
+        {
+          "type": "gear",
+          "path": "valen/tower_shield.png",
+          "receipt": "valen/tower_shield_receipt.json",
+          "git_blob_sha": "9b74862cb5be19d774e377d928173887584186a7",
+          "receipt_git_blob_sha": "d6f7161a80535784271b34d35b07a66cfee59b4e",
+          "sha256": "a9088abb29416b5e0081a7a336e06090a8c1a9d1234c62207b37973458bf9dbb",
+          "bytes": 2132833,
+          "size": [
+            1536,
+            1024
+          ],
+          "mode": "RGB",
+          "views": 3,
+          "actual_bounds_threshold18": [
+            [
+              120,
+              21,
+              543,
+              995,
+              337440
+            ],
+            [
+              686,
+              22,
+              802,
+              995,
+              83484
+            ],
+            [
+              987,
+              21,
+              1415,
+              995,
+              347008
+            ]
+          ],
+          "review_note": "Three views of tower shield exterior/edge/rear, clear leather handgrip and forearm strap on reverse. Side slight obliquity exposes front curvature; grip depth/strap clearance require later actual mesh fit. Source-only.",
+          "status": "SOURCE_ART_REVIEW_ONLY"
+        }
+      ],
+      "shared_gear_reuse_candidates": [
+        {
+          "path": "godot-games/three-act-war/art/characters/maker-input/sword-v1/sword_prop.png",
+          "git_blob_sha": "7fe45b6d822796ae4244b593fd30e960281cd1ad",
+          "note": "Existing faction steel/gold/navy sword as exact source reuse candidate.",
+          "status": "Exact existing source bytes reviewed, assignment/3D fit pending director approval; no source copy"
+        }
+      ],
+      "status": "SOURCE_ART_REVIEW_ONLY"
+    },
+    {
+      "source_id": "kyle",
+      "source_id_status": "provisional maker ID, not runtime card ID",
+      "display_name_ko": "왕국수호자 카일",
+      "faction": "Human",
+      "design_effect_ko": "치명타 생존·반격",
+      "assets": [
+        {
+          "type": "body",
+          "path": "kyle/body.png",
+          "receipt": "kyle/body_receipt.json",
+          "git_blob_sha": "7d0f89bd38263c10e1275647022eaa213a0885b0",
+          "receipt_git_blob_sha": "17603276525940a415270ff6e4066ba5edefbcd8",
+          "sha256": "dd0b338274e29ba9d195194f3243359f288e01893c5573a02b576ae13d106e11",
+          "bytes": 1825797,
+          "size": [
+            1536,
+            1024
+          ],
+          "mode": "RGB",
+          "views": 3,
+          "actual_bounds_threshold18": [
+            [
+              50,
+              19,
+              535,
+              949,
+              159092
+            ],
+            [
+              667,
+              19,
+              838,
+              949,
+              96045
+            ],
+            [
+              1001,
+              19,
+              1483,
+              949,
+              160177
+            ]
+          ],
+          "review_note": "Unarmed adult agile defender, compact silver armor and navy quilted cloth; high top margin tight 19px, no crop. Body lighter than Valen, young face clean shaven.",
+          "status": "SOURCE_ART_REVIEW_ONLY"
+        },
+        {
+          "type": "head",
+          "path": "kyle/head.png",
+          "receipt": "kyle/head_receipt.json",
+          "git_blob_sha": "c72ae79a223b76b945dd253cd6cd2d4a2e6bcca4",
+          "receipt_git_blob_sha": "3929b169d96af8e2231df0b0b7ba1f793173854c",
+          "sha256": "737eb899a4d68021b184184c6e72901b97e2c019865ab563a79e109d4c00a163",
+          "bytes": 1710635,
+          "size": [
+            1536,
+            1024
+          ],
+          "mode": "RGB",
+          "views": 3,
+          "actual_bounds_threshold18": [
+            [
+              46,
+              190,
+              463,
+              778,
+              165674
+            ],
+            [
+              517,
+              203,
+              990,
+              777,
+              195935
+            ],
+            [
+              1080,
+              195,
+              1516,
+              777,
+              170839
+            ]
+          ],
+          "review_note": "Young adult clean-shaven brown-eyed hair and face; right outer margin20px clear. Fit head to body proportion.",
+          "status": "SOURCE_ART_REVIEW_ONLY"
+        }
+      ],
+      "shared_gear_reuse_candidates": [
+        {
+          "path": "godot-games/three-act-war/art/characters/maker-input/sword-v1/sword_prop.png",
+          "git_blob_sha": "7fe45b6d822796ae4244b593fd30e960281cd1ad",
+          "note": "Existing faction steel/gold/navy sword source.",
+          "status": "Exact existing source bytes reviewed, assignment/3D fit pending director approval; no source copy"
+        },
+        {
+          "path": "godot-games/three-act-war/art/characters/maker-input/shield-v1/shield_shield.png",
+          "git_blob_sha": "3a9e83aeabbbecabdc5852e0e87efc57ccee20aa",
+          "note": "Existing faction navy/gold shield with rear grip; no duplicate drawing.",
+          "status": "Exact existing source bytes reviewed, assignment/3D fit pending director approval; no source copy"
+        }
+      ],
+      "status": "SOURCE_ART_REVIEW_ONLY"
+    },
+    {
+      "source_id": "nechron",
+      "source_id_status": "provisional maker ID, not runtime card ID",
+      "display_name_ko": "대리치 네크론",
+      "faction": "Undead",
+      "design_effect_ko": "정예 소환",
+      "assets": [
+        {
+          "type": "body",
+          "path": "nechron/body.png",
+          "receipt": "nechron/body_receipt.json",
+          "git_blob_sha": "0064d8dbea5c792d503ec8852048e67853368d74",
+          "receipt_git_blob_sha": "affb16669bf1a3e3848549205f49ecfeb5a55947",
+          "sha256": "448ad3f2c6aef82e8e2d9d653a196ea7c3a3e04c1b9c12dc307e60641e513376",
+          "bytes": 1977885,
+          "size": [
+            1536,
+            1024
+          ],
+          "mode": "RGB",
+          "views": 3,
+          "actual_bounds_threshold18": [
+            [
+              37,
+              22,
+              533,
+              980,
+              188722
+            ],
+            [
+              639,
+              22,
+              848,
+              980,
+              118997
+            ],
+            [
+              1003,
+              22,
+              1500,
+              981,
+              189451
+            ]
+          ],
+          "review_note": "Exposed skeletal skull, bony neck/rib anatomy, teal-and-charcoal mage cloth and bronze trim; normal humanoid rig candidate with skeletal neck, no flesh rebuilding or king's armor alias. 22px top margin.",
+          "status": "SOURCE_ART_REVIEW_ONLY"
+        },
+        {
+          "type": "head",
+          "path": "nechron/head.png",
+          "receipt": "nechron/head_receipt.json",
+          "git_blob_sha": "2d82775d33d53f7ea5dea71bfe09313ea8a5a3b8",
+          "receipt_git_blob_sha": "25e7697ceac8df0299a59a60374602fbe174b3c8",
+          "sha256": "ded85d5b60b4d82d2f538832ca43ae843e4ad5c940decca6647720862dfecffe",
+          "bytes": 1955798,
+          "size": [
+            1536,
+            1024
+          ],
+          "mode": "RGB",
+          "views": 3,
+          "actual_bounds_threshold18": [
+            [
+              57,
+              198,
+              447,
+              815,
+              148929
+            ],
+            [
+              523,
+              198,
+              984,
+              815,
+              187704
+            ],
+            [
+              1084,
+              198,
+              1486,
+              816,
+              154720
+            ]
+          ],
+          "review_note": "Low iron circlet with centered turquoise jewel, skull and cervical bone shapes; body determines neck length and circumference.",
+          "status": "SOURCE_ART_REVIEW_ONLY"
+        }
+      ],
+      "shared_gear_reuse_candidates": [
+        {
+          "path": "godot-games/three-act-war/art/characters/maker-input/necromancer-v1/staff.png",
+          "git_blob_sha": "28f710f18e3f20d2402a9c06532c0fc6b337be5f",
+          "note": "Existing teal/aged bronze skull summoning staff source: matches necromancy material and theme; no redraw.",
+          "status": "Exact existing source bytes reviewed, assignment/3D fit pending director approval; no source copy"
+        }
+      ],
+      "status": "SOURCE_ART_REVIEW_ONLY"
+    },
+    {
+      "source_id": "vermos",
+      "source_id_status": "provisional maker ID, not runtime card ID",
+      "display_name_ko": "역병군주 베르모스",
+      "faction": "Undead",
+      "design_effect_ko": "역병 확산",
+      "assets": [
+        {
+          "type": "body",
+          "path": "vermos/body.png",
+          "receipt": "vermos/body_receipt.json",
+          "git_blob_sha": "11476715e905319474d593ab17812fd65aa29951",
+          "receipt_git_blob_sha": "fce60fd50f3c323c649e391900418822e2a7fd64",
+          "sha256": "070e092cf6b577a8176341fdd19c0c2a6a9299fadfe4588ad2ab1f3bab3cc54a",
+          "bytes": 2004523,
+          "size": [
+            1536,
+            1024
+          ],
+          "mode": "RGB",
+          "views": 3,
+          "actual_bounds_threshold18": [
+            [
+              29,
+              32,
+              552,
+              983,
+              235223
+            ],
+            [
+              651,
+              34,
+              865,
+              984,
+              146168
+            ],
+            [
+              985,
+              33,
+              1509,
+              984,
+              235721
+            ]
+          ],
+          "review_note": "Enclosed weathered plague mask, olive cloth and two sealed belt vials; preserve face equipment without inventing hidden face. 27px right/29px left margins, fully visible body. Head beak shape on body remains canonical.",
+          "status": "SOURCE_ART_REVIEW_ONLY"
+        },
+        {
+          "type": "head",
+          "path": "vermos/head.png",
+          "receipt": "vermos/head_receipt.json",
+          "git_blob_sha": "c538ae17de05345d8dbe85ea494bb05039c956b0",
+          "receipt_git_blob_sha": "3e0cbe438d933c75c46a31299f5cb3420a539c38",
+          "sha256": "cecb06c450b47a0b29babee3efcda78c93a7ab9d8fa3ec0f8c5451459c5078dc",
+          "bytes": 1891896,
+          "size": [
+            1536,
+            1024
+          ],
+          "mode": "RGB",
+          "views": 3,
+          "actual_bounds_threshold18": [
+            [
+              61,
+              209,
+              439,
+              775,
+              160607
+            ],
+            [
+              499,
+              218,
+              1084,
+              776,
+              212025
+            ],
+            [
+              1109,
+              209,
+              1490,
+              750,
+              157308
+            ]
+          ],
+          "review_note": "Closed iron beak/green lenses with same back straps/closure as body. Neck lower cutoff differs26px, side/back gap25px. Use body helmet proportions; no hidden face.",
+          "status": "SOURCE_ART_REVIEW_ONLY"
+        },
+        {
+          "type": "gear",
+          "path": "vermos/belt_vial.png",
+          "receipt": "vermos/belt_vial_receipt.json",
+          "git_blob_sha": "bb832cf3ed8048c004800e4dd7bf28d883fead5c",
+          "receipt_git_blob_sha": "99030c755931b9da9e3757300fc714be8d4eb3ab",
+          "sha256": "aa4eda830a50ac9b6acfa9552536fec354ba4921c1595731b075c96decbe6ad6",
+          "bytes": 1579464,
+          "size": [
+            1536,
+            1024
+          ],
+          "mode": "RGB",
+          "views": 2,
+          "actual_bounds_threshold18": [
+            [
+              240,
+              123,
+              598,
+              853,
+              191660
+            ],
+            [
+              947,
+              124,
+              1322,
+              853,
+              193871
+            ]
+          ],
+          "review_note": "Two views of same body-mounted olive glass sealed vial with belt cradle and rear mounting loop. Body already has these shapes, use one exact prop instance duplicated at two hips (no new weapon).",
+          "status": "SOURCE_ART_REVIEW_ONLY"
+        }
+      ],
+      "shared_gear_reuse_candidates": [],
+      "status": "SOURCE_ART_REVIEW_ONLY"
+    },
+    {
+      "source_id": "mortia",
+      "source_id_status": "provisional maker ID, not runtime card ID",
+      "display_name_ko": "죽음의 여왕 모르티아",
+      "faction": "Undead",
+      "design_effect_ko": "사망 효과 추가",
+      "assets": [
+        {
+          "type": "body",
+          "path": "mortia/body.png",
+          "receipt": "mortia/body_receipt.json",
+          "git_blob_sha": "f588afc84bf8234bd6f72cda667af12d05578708",
+          "receipt_git_blob_sha": "2c2bb2e16d0dfbf7c30a86f85db86a1c961c3f5c",
+          "sha256": "62b839d3215c7e7ae1fc9496f7c2e22665d81f9774572a8b72a59af7ec583add",
+          "bytes": 1786325,
+          "size": [
+            1536,
+            1024
+          ],
+          "mode": "RGB",
+          "views": 3,
+          "actual_bounds_threshold18": [
+            [
+              73,
+              20,
+              525,
+              980,
+              159426
+            ],
+            [
+              653,
+              20,
+              838,
+              980,
+              100040
+            ],
+            [
+              1011,
+              39,
+              1463,
+              980,
+              156167
+            ]
+          ],
+          "review_note": "Adult female pale gray skin, silver hair and low coronet, dark teal tailored regal armor with violet gems. No clipping. High-value silver hair edges give small disconnected components; use visual contour/actual body hair extent, not fixed crop.",
+          "status": "SOURCE_ART_REVIEW_ONLY"
+        },
+        {
+          "type": "head",
+          "path": "mortia/head.png",
+          "receipt": "mortia/head_receipt.json",
+          "git_blob_sha": "50ff695d57eb8fb4d811941340e99c499870368b",
+          "receipt_git_blob_sha": "e2ca795ef041e15392e39479c898b687ae76fe3c",
+          "sha256": "35b2352dcea2eb909d3fa92452a207b496f6f145a556249b2ebbe3f0c8531f6a",
+          "bytes": 1982823,
+          "size": [
+            1536,
+            1024
+          ],
+          "mode": "RGB",
+          "views": 3,
+          "actual_bounds_threshold18": [
+            [
+              68,
+              65,
+              464,
+              907,
+              142373
+            ],
+            [
+              520,
+              65,
+              962,
+              938,
+              133557
+            ],
+            [
+              1060,
+              65,
+              1477,
+              964,
+              129438
+            ]
+          ],
+          "review_note": "Silver hair and dark silver coronet, adult pale face and turquoise eyes matched to body. Pale gray hair has detached threshold edge islands; threshold12/18 primary3 components, hair tips vary38/57px (not ground baseline); preserve body's exact relative hair length and design. Detail sheet is visual supplement, not exact geometry/neck cut.",
+          "status": "SOURCE_ART_REVIEW_ONLY"
+        },
+        {
+          "type": "gear",
+          "path": "mortia/funerary_scepter.png",
+          "receipt": "mortia/funerary_scepter_receipt.json",
+          "git_blob_sha": "c2d80703b9836d266d21f83614751267041d1465",
+          "receipt_git_blob_sha": "ee9b0d77bd41fcff8094aecf69893103e7e29e42",
+          "sha256": "b76e7180cc1ec62d39f794b2d18fc901e270a154096f9485c1110f9570dfdd39",
+          "bytes": 834288,
+          "size": [
+            1536,
+            1024
+          ],
+          "mode": "RGB",
+          "views": 2,
+          "actual_bounds_threshold18": [
+            [
+              450,
+              28,
+              571,
+              998,
+              36616
+            ],
+            [
+              988,
+              27,
+              1061,
+              998,
+              32046
+            ]
+          ],
+          "review_note": "Front/side two views of silver/teal funerary scepter, violet and teal mounted gemstone and leather grip. Restrained glow. Provisional role-specific prop, no runtime claim.",
+          "status": "SOURCE_ART_REVIEW_ONLY"
+        }
+      ],
+      "shared_gear_reuse_candidates": [],
+      "status": "SOURCE_ART_REVIEW_ONLY"
+    },
+    {
+      "source_id": "karmoth",
+      "source_id_status": "provisional maker ID, not runtime card ID",
+      "display_name_ko": "망령룡 카르모스",
+      "faction": "Undead",
+      "design_effect_ko": "영혼 흡수",
+      "assets": [
+        {
+          "type": "body",
+          "path": "karmoth/body.png",
+          "receipt": "karmoth/body_receipt.json",
+          "git_blob_sha": "bd1f2a79d6e65ff77c807a07aeeac0ac4e0c94a5",
+          "receipt_git_blob_sha": "b7f43c6841f1d35d72d5a0193e58c3da71cf0602",
+          "sha256": "82f92cd5e553478c0e2d736ed5884bd6168ff07dcbdce1c02456922946423ba9",
+          "bytes": 1763224,
+          "size": [
+            1536,
+            1024
+          ],
+          "mode": "RGB",
+          "views": 3,
+          "actual_bounds_threshold18": [
+            [
+              30,
+              166,
+              332,
+              799,
+              101048
+            ],
+            [
+              343,
+              154,
+              1176,
+              799,
+              173675
+            ],
+            [
+              1213,
+              167,
+              1506,
+              799,
+              102935
+            ]
+          ],
+          "review_note": "One non-human solid slate-scale spectral dragon: 4 articulated legs, two folded connected wings, paired swept horns, long tail. Distinct three views; front-vs-side narrow gap 11px at threshold18 (10px at 12). Never fixed 512 crop. Reference actual bounds and use dedicated wings-spread supplement. No humanoid rig.",
+          "status": "SOURCE_ART_REVIEW_ONLY"
+        },
+        {
+          "type": "head",
+          "path": "karmoth/review_supplements/head.png",
+          "receipt": "karmoth/review_supplements/head_receipt.json",
+          "git_blob_sha": "8357383d67fbafd856a4b1a072a2952ca4dfd777",
+          "receipt_git_blob_sha": "73fa084850c39cb1e95dd83b2ecc7bbc20e0a665",
+          "sha256": "681bc5742da6e399099d094f87f8ac4db471e6300bf64176e9b000c5bb0c425a",
+          "bytes": 1835036,
+          "size": [
+            1536,
+            1024
+          ],
+          "mode": "RGB",
+          "views": 3,
+          "actual_bounds_threshold18": [
+            [
+              76,
+              127,
+              430,
+              811,
+              121200
+            ],
+            [
+              498,
+              143,
+              1053,
+              811,
+              163539
+            ],
+            [
+              1107,
+              128,
+              1467,
+              811,
+              126850
+            ]
+          ],
+          "review_note": "Optional review-only head detail (director did not require separate dragon head); same skull plating, pair of horns, cyan eyes. Use actual body+wing sheet for primary geometry. Short neck cut is illustrative only.",
+          "status": "OPTIONAL_VISUAL_REVIEW_ONLY"
+        },
+        {
+          "type": "wing",
+          "path": "karmoth/wings_spread.png",
+          "receipt": "karmoth/wings_spread_receipt.json",
+          "git_blob_sha": "bf538732a6cc6d3b00c1d217431a1de933dec866",
+          "receipt_git_blob_sha": "b6e5d1da5051fd52f0d473b798159174f3a55858",
+          "sha256": "c1834e2a688d9c1c30daea9fe5286e96ca17d3d2355bf41981d0c1a9233cad35",
+          "bytes": 1684719,
+          "size": [
+            1536,
+            1024
+          ],
+          "mode": "RGB",
+          "views": 1,
+          "actual_bounds_threshold18": [
+            [
+              48,
+              137,
+              1488,
+              862,
+              391999
+            ]
+          ],
+          "review_note": "One true front view with wings spread, same dark slate-scale dragon identity and paired horns, four grounded feet, teal membranes and structural paired wings. Actual full image one major component at thresholds12/18/24; x margin48px each. This is required wing geometry supplement, not new unit or effects.",
+          "status": "SOURCE_ART_REVIEW_ONLY"
+        }
+      ],
+      "shared_gear_reuse_candidates": [],
+      "status": "SOURCE_ART_REVIEW_ONLY"
+    }
+  ],
+  "source_bytes_total": 37049907
+}

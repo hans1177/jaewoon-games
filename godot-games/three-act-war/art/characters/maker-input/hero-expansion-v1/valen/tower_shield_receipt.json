@@ -1,0 +1,154 @@
+{
+  "schema_version": 1,
+  "source_id": "valen",
+  "display_name_ko": "철벽장군 발렌",
+  "design_effect_ko": "진형·반격",
+  "type": "gear",
+  "status": "SOURCE_ART_REVIEW_ONLY",
+  "path": "valen/tower_shield.png",
+  "git_blob_sha": "9b74862cb5be19d774e377d928173887584186a7",
+  "source_plan_blob": "5f1e3f5de5962b6683240f51d33f5746f1ed234e",
+  "base_commit": "8263f46e57ce57b14bb2e22f510d5adb93895aa5",
+  "original_reference": {
+    "path": "valen/body.png",
+    "git_blob_sha": "cb406a5eeaa3f398571989163e43be82b7a612a2",
+    "note": "Matching body turnaround reference used during ImageGen; not pixel-exact geometry reconstruction."
+  },
+  "source_prompt": "Use case: stylized-concept. Asset type: original 3D-model-maker prop turnaround supplement for Three Act War matching the indicated one existing hero body visual reference, not concept portrait. Make ONLY one physical prop, depicted in exactly specified orthographic views on 1536×1024 landscape neutral uniform gray #B8B8B8 background. Same exact geometry, color, texture, dimensions and all attachments in both or all views, without perspective or pose changes. Isolated complete silhouettes, ample blank gaps, absolutely no floor/cast shadow, no labels, no text, no borders, no watermark. Premium semi-realistic stylized cartoon sculptural shapes and precise material shading. Preserve obvious grip/sling attachment where applicable, no invented additional equipment. Subject: Image 2 body design reference only. Distinct large heavy formation general tower shield, one single vertically elongated blunt-tapered rectangular curved slab, dense dark blue-gray tempered steel exterior, gold-edged ribs echo his breastplate, central navy panel embossed with one understated bronze-gold laurel crest matching his shoulder plate medallions. Clearly functional leather grip and forearm attachment on reverse, edges modestly stout. THREE orthographic views LEFT shield exterior front, CENTER strict side edge profile, RIGHT reverse showing exact handle and forearm strap, all same scale and shape; no sword or unrelated prop.",
+  "generated_original": "Actual returned built-in ImageGen PNG bytes unchanged; exact generation model/version receipt unavailable.",
+  "view_order": [
+    "front exterior",
+    "side profile",
+    "rear grip/strap"
+  ],
+  "pixel_verification": {
+    "id": "gear_valen",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "format": "PNG",
+    "sha256": "a9088abb29416b5e0081a7a336e06090a8c1a9d1234c62207b37973458bf9dbb",
+    "bytes": 2132833,
+    "background": [
+      180,
+      180,
+      180
+    ],
+    "thresholds": {
+      "12": {
+        "major_components": [
+          [
+            119,
+            21,
+            543,
+            995,
+            338731
+          ],
+          [
+            686,
+            22,
+            802,
+            996,
+            83781
+          ],
+          [
+            987,
+            21,
+            1416,
+            995,
+            347409
+          ]
+        ],
+        "gaps_x": [
+          143,
+          185
+        ],
+        "margins_LTRB": [
+          119,
+          21,
+          120,
+          28
+        ],
+        "baseline_span": 1,
+        "secondary_components_ge100px": 0
+      },
+      "18": {
+        "major_components": [
+          [
+            120,
+            21,
+            543,
+            995,
+            337440
+          ],
+          [
+            686,
+            22,
+            802,
+            995,
+            83484
+          ],
+          [
+            987,
+            21,
+            1415,
+            995,
+            347008
+          ]
+        ],
+        "gaps_x": [
+          143,
+          185
+        ],
+        "margins_LTRB": [
+          120,
+          21,
+          121,
+          29
+        ],
+        "baseline_span": 0,
+        "secondary_components_ge100px": 0
+      },
+      "24": {
+        "major_components": [
+          [
+            120,
+            21,
+            542,
+            995,
+            336333
+          ],
+          [
+            686,
+            22,
+            801,
+            995,
+            83372
+          ],
+          [
+            987,
+            21,
+            1415,
+            994,
+            346858
+          ]
+        ],
+        "gaps_x": [
+          144,
+          186
+        ],
+        "margins_LTRB": [
+          120,
+          21,
+          121,
+          29
+        ],
+        "baseline_span": 1,
+        "secondary_components_ge100px": 0
+      }
+    }
+  },
+  "visual_review": "Three views of tower shield exterior/edge/rear, clear leather handgrip and forearm strap on reverse. Side slight obliquity exposes front curvature; grip depth/strap clearance require later actual mesh fit. Source-only."
+}

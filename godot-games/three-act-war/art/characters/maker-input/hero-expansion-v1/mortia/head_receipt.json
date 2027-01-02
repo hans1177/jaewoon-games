@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "source_id": "mortia",
+  "display_name_ko": "죽음의 여왕 모르티아",
+  "design_effect_ko": "사망 효과 추가",
+  "type": "head",
+  "status": "SOURCE_ART_REVIEW_ONLY",
+  "path": "mortia/head.png",
+  "git_blob_sha": "50ff695d57eb8fb4d811941340e99c499870368b",
+  "source_plan_blob": "5f1e3f5de5962b6683240f51d33f5746f1ed234e",
+  "base_commit": "8263f46e57ce57b14bb2e22f510d5adb93895aa5",
+  "original_reference": {
+    "path": "mortia/body.png",
+    "git_blob_sha": "f588afc84bf8234bd6f72cda667af12d05578708",
+    "note": "Matching body turnaround reference used during ImageGen; not pixel-exact geometry reconstruction."
+  },
+  "source_prompt": "Create a new production HEAD DETAIL three-view source sheet derived from the indicated one character in the supplied four exact body turnaround reference images. Use only that character, do not mix them or redesign. Same face proportions, eye/jaw/ears/hair/headgear identity and colors as its actual reference. Neutral expression and same posture. Technical orthographic layout 1536×1024 landscape, LEFT front head, CENTER strict right-facing side head, RIGHT direct back of same head, all same scale/height/neck baseline, every hair/horn/headgear tip fully inside canvas and within separate silhouette columns with >=35px blank gray; no other characters, no shoulders or clothing except minimal neck attachment at lower edge where needed, no floor, cast shadow, text, labels, borders, glyphs, captions, effects or backgrounds other than uniform medium gray #B8B8B8. High detail model-ready semireal stylized cartoon matching actual reference. Subject: Image 3 of these four turnaround references; ONLY the adult woman with pale cool gray skin, cold teal eyes, silver-white locks, distinct slender face with restrained makeup, silver-black low thornlike coronet with centered turquoise jewel, same exact hair part and silhouette with long silver locks reaching upper back and rear clasp. Show full hair length and neck with no shoulders; reference scalp/neck attachment, no new hair ornaments.",
+  "generated_original": "Actual returned built-in ImageGen PNG bytes unchanged; exact generation model/version receipt unavailable.",
+  "view_order": [
+    "front",
+    "right-facing side profile",
+    "rear"
+  ],
+  "pixel_verification": {
+    "id": "head_mortia",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "format": "PNG",
+    "sha256": "35b2352dcea2eb909d3fa92452a207b496f6f145a556249b2ebbe3f0c8531f6a",
+    "bytes": 1982823,
+    "corner_bg_rgb": [
+      177,
+      177,
+      177
+    ],
+    "corner_max_delta": 6,
+    "thresholds": {
+      "12": {
+        "major_components": [
+          [
+            68,
+            64,
+            464,
+            926,
+            175739
+          ],
+          [
+            519,
+            64,
+            987,
+            939,
+            175998
+          ],
+          [
+            1059,
+            59,
+            1480,
+            964,
+            196294
+          ]
+        ],
+        "gaps_x": [
+          55,
+          72
+        ],
+        "margins_LTRB": [
+          68,
+          59,
+          56,
+          60
+        ],
+        "baseline_span": 38,
+        "secondary_components_ge100px": 13
+      },
+      "18": {
+        "major_components": [
+          [
+            68,
+            65,
+            464,
+            907,
+            142373
+          ],
+          [
+            520,
+            65,
+            962,
+            938,
+            133557
+          ],
+          [
+            1060,
+            65,
+            1477,
+            964,
+            129438
+          ]
+        ],
+        "gaps_x": [
+          56,
+          98
+        ],
+        "margins_LTRB": [
+          68,
+          65,
+          59,
+          60
+        ],
+        "baseline_span": 57,
+        "secondary_components_ge100px": 13
+      },
+      "24": {
+        "major_components": [
+          [
+            72,
+            65,
+            462,
+            901,
+            127014
+          ],
+          [
+            527,
+            67,
+            958,
+            938,
+            105019
+          ],
+          [
+            1065,
+            72,
+            1467,
+            963,
+            106849
+          ]
+        ],
+        "gaps_x": [
+          65,
+          107
+        ],
+        "margins_LTRB": [
+          72,
+          65,
+          69,
+          61
+        ],
+        "baseline_span": 62,
+        "secondary_components_ge100px": 13
+      }
+    }
+  },
+  "visual_review": "Silver hair and dark silver coronet, adult pale face and turquoise eyes matched to body. Pale gray hair has detached threshold edge islands; threshold12/18 primary3 components, hair tips vary38/57px (not ground baseline); preserve body's exact relative hair length and design. Detail sheet is visual supplement, not exact geometry/neck cut."
+}

@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "source_id": "karmoth",
+  "display_name_ko": "망령룡 카르모스",
+  "design_effect_ko": "영혼 흡수",
+  "type": "wing",
+  "status": "SOURCE_ART_REVIEW_ONLY",
+  "path": "karmoth/wings_spread.png",
+  "git_blob_sha": "bf538732a6cc6d3b00c1d217431a1de933dec866",
+  "source_plan_blob": "5f1e3f5de5962b6683240f51d33f5746f1ed234e",
+  "base_commit": "8263f46e57ce57b14bb2e22f510d5adb93895aa5",
+  "original_reference": {
+    "path": "karmoth/body.png",
+    "git_blob_sha": "bd1f2a79d6e65ff77c807a07aeeac0ac4e0c94a5",
+    "note": "Matching body turnaround reference used during ImageGen; not pixel-exact geometry reconstruction."
+  },
+  "source_prompt": "Use case: stylized-concept. Asset type: technical wing-extension supplement for original ghost dragon game character Karmoth, derived precisely from the supplied actual three-view model-source turnaround. Produce ONE direct FRONT orthographic view of the SAME full dragon with both bat-like membranous wings fully spread symmetrically outward, wing planes angled enough to reveal all structural finger struts, continuous membrane panels and root attachments. Preserve exact prior dragon identity: identical dark slate-scale quadruped, narrow bony horned snout, two long ridged backward horns, turquoise eyes, rows of pale bone chest/spine plates, same face spikes, four feet and existing body proportions. Existing neutral standing base pose, fully planted four feet; only wings unfold from original shoulders, do not add legs, horns, wing pairs, extra membranes or armor. One wide 1536×1024 image, orthographic frontal view, all two fully extended wings, all tips, horns, torso, limbs and visible tail region within canvas (minimum 45px margin each edge); enough empty margin, do not crop, no scene/ground shadow/floor line, no flares, particles, external glow, flames, background structures, text, panels, labels or watermark. Flat uniform neutral medium-gray background #B8B8B8. Same premium semi-realistic cartoon model-making style and matching materials. Show functional wing anatomy: paired articulated wing elbows, long finger struts clearly join continuous dark slate/teal membranes; match original folded wing colors and rib count as closely as possible. This is only wing geometry supplement for maker, not new card or creature.",
+  "generated_original": "Actual returned built-in ImageGen PNG bytes unchanged; exact generation model/version receipt unavailable.",
+  "view_order": [
+    "front wings fully extended"
+  ],
+  "pixel_verification": {
+    "id": "wing_karmoth",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "format": "PNG",
+    "sha256": "c1834e2a688d9c1c30daea9fe5286e96ca17d3d2355bf41981d0c1a9233cad35",
+    "bytes": 1684719,
+    "background": [
+      179,
+      178,
+      178
+    ],
+    "thresholds": {
+      "12": {
+        "major_components": [
+          [
+            48,
+            137,
+            1488,
+            862,
+            398545
+          ]
+        ],
+        "margins_LTRB": [
+          48,
+          137,
+          48,
+          162
+        ],
+        "secondary_components_ge100px": 0
+      },
+      "18": {
+        "major_components": [
+          [
+            48,
+            137,
+            1488,
+            862,
+            391999
+          ]
+        ],
+        "margins_LTRB": [
+          48,
+          137,
+          48,
+          162
+        ],
+        "secondary_components_ge100px": 0
+      },
+      "24": {
+        "major_components": [
+          [
+            48,
+            138,
+            1488,
+            862,
+            386182
+          ]
+        ],
+        "margins_LTRB": [
+          48,
+          138,
+          48,
+          162
+        ],
+        "secondary_components_ge100px": 1
+      }
+    }
+  },
+  "visual_review": "One true front view with wings spread, same dark slate-scale dragon identity and paired horns, four grounded feet, teal membranes and structural paired wings. Actual full image one major component at thresholds12/18/24; x margin48px each. This is required wing geometry supplement, not new unit or effects."
+}

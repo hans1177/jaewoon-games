@@ -1,0 +1,151 @@
+{
+  "schema_version": 1,
+  "source_id": "arden",
+  "display_name_ko": "대마법사 아르덴",
+  "design_effect_ko": "복합마법",
+  "type": "body",
+  "status": "SOURCE_ART_REVIEW_ONLY",
+  "path": "arden/body.png",
+  "git_blob_sha": "846f1f839e5d885793c9925fb86911633cf32852",
+  "source_plan_blob": "5f1e3f5de5962b6683240f51d33f5746f1ed234e",
+  "base_commit": "8263f46e57ce57b14bb2e22f510d5adb93895aa5",
+  "original_reference": null,
+  "source_prompt": "Use case: stylized-concept. Asset type: source art for an original commercial-quality indie fantasy game 3D model maker, NOT card illustration. Technical orthographic full-body turnaround on 1536×1024 wide 3:2 canvas, exactly THREE equally scaled full figures of the SAME character in FRONT view at LEFT, strict 90° RIGHT-FACING side profile at CENTER (face toward screen right), direct BACK view at RIGHT. All views identical neutral empty-handed relaxed A-pose, arms extend diagonally away from torso by about 25–30 degrees at shoulders, palms inward, visible continuous anatomically correct wrists and separated articulated fingers, feet shoulder width and both soles flat. Side view front/back limbs naturally occlude if needed; no twisted stance. Adult human anatomy, realistic natural proportions with small enough head and normal neck (not chibi, toy or cartoon caricature), anatomy clear enough to model. Exactly same identity, face/haircut, armor, fabrics, materials, garment cut, colors and details in all applicable views. In front and back maintain distinct arm silhouettes detached from torso except shoulders, clear hand/forearm separation; no part clipping. Each figure fits completely within its column with at least 30px space from other figures and canvas edges, at least 40px empty gray above head and below feet, soles exactly same baseline, no perspective distortion, no posing. Solid uniform medium-light neutral gray #B8B8B8 background with absolutely no floor, ground shadow, ground line, horizon or other elements. High-quality semi-real stylized cartoon game character design, crisp, sculptable shapes, textured metal/cloth/leather materials, restrained lighting, no external effects, no text, no letters, no title, no watermark, no panel borders. Full body and hands properly visible. Character concept: Distinct adult male human archmage hero, intelligent composed angular face, mid-adult (not elderly), straight shoulder-length black hair neatly tied in low short ponytail, subtle short dark beard and teal eyes. Tall naturally lean muscular human build 7.5-head proportions. Fitted deep navy and indigo caster coat with tailored structured sleeves, modest bronze-gold seam edging, square shoulder caps, muted burgundy inner fabric and tiny three jewel clasps warm amber/blue/emerald on chest to suggest mixed elements. Split coat falls around knees, navy practical trousers, soft articulated leather gloves, sturdy fitted low brown-navy boots. Collar open to reveal normal neck and face, no huge hat, no wings, no staff or handheld props.",
+  "generated_original": "Actual returned built-in ImageGen PNG bytes unchanged; exact generation model/version receipt unavailable.",
+  "view_order": [
+    "front",
+    "right-facing side profile",
+    "rear"
+  ],
+  "pixel_verification": {
+    "id": "body_arden",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "format": "PNG",
+    "sha256": "1d61e121883c9e720bf1ba67cd820aad564c7b682583006751c39067a257f27a",
+    "bytes": 1772758,
+    "corner_bg_rgb": [
+      177,
+      176,
+      177
+    ],
+    "corner_max_delta": 6,
+    "thresholds": {
+      "12": {
+        "major_components": [
+          [
+            51,
+            13,
+            521,
+            991,
+            191568
+          ],
+          [
+            656,
+            15,
+            855,
+            992,
+            115214
+          ],
+          [
+            1014,
+            13,
+            1488,
+            991,
+            194362
+          ]
+        ],
+        "gaps_x": [
+          135,
+          159
+        ],
+        "margins_LTRB": [
+          51,
+          13,
+          48,
+          32
+        ],
+        "baseline_span": 1,
+        "secondary_components_ge100px": 0
+      },
+      "18": {
+        "major_components": [
+          [
+            51,
+            13,
+            521,
+            991,
+            190886
+          ],
+          [
+            657,
+            15,
+            855,
+            992,
+            114906
+          ],
+          [
+            1014,
+            13,
+            1488,
+            991,
+            193782
+          ]
+        ],
+        "gaps_x": [
+          136,
+          159
+        ],
+        "margins_LTRB": [
+          51,
+          13,
+          48,
+          32
+        ],
+        "baseline_span": 1,
+        "secondary_components_ge100px": 0
+      },
+      "24": {
+        "major_components": [
+          [
+            51,
+            13,
+            521,
+            991,
+            190534
+          ],
+          [
+            657,
+            15,
+            855,
+            992,
+            114670
+          ],
+          [
+            1015,
+            13,
+            1487,
+            991,
+            193486
+          ]
+        ],
+        "gaps_x": [
+          136,
+          160
+        ],
+        "margins_LTRB": [
+          51,
+          13,
+          49,
+          32
+        ],
+        "baseline_span": 1,
+        "secondary_components_ge100px": 0
+      }
+    }
+  },
+  "visual_review": "Unarmed adult male caster with three jewel clasps, dark ponytail, navy/indigo/burgundy coat. Top margin 13px and heel margin 32px, no clipping. Full body silhouette governs head-to-body proportions."
+}

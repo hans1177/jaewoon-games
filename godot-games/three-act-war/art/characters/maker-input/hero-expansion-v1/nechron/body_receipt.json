@@ -1,0 +1,151 @@
+{
+  "schema_version": 1,
+  "source_id": "nechron",
+  "display_name_ko": "대리치 네크론",
+  "design_effect_ko": "정예 소환",
+  "type": "body",
+  "status": "SOURCE_ART_REVIEW_ONLY",
+  "path": "nechron/body.png",
+  "git_blob_sha": "0064d8dbea5c792d503ec8852048e67853368d74",
+  "source_plan_blob": "5f1e3f5de5962b6683240f51d33f5746f1ed234e",
+  "base_commit": "8263f46e57ce57b14bb2e22f510d5adb93895aa5",
+  "original_reference": null,
+  "source_prompt": "Use case: stylized-concept. Asset type: source art for an original commercial-quality indie fantasy game 3D model maker, NOT card illustration. Technical orthographic full-body turnaround on 1536×1024 wide 3:2 canvas, exactly THREE equally scaled full figures of the SAME character in FRONT view at LEFT, strict 90° RIGHT-FACING side profile at CENTER (face toward screen right), direct BACK view at RIGHT. All views identical neutral empty-handed relaxed A-pose, arms extend diagonally away from torso by about 25–30 degrees at shoulders, palms inward, visible continuous anatomically correct wrists and separated articulated fingers, feet shoulder width and both soles flat. Side view front/back limbs naturally occlude if needed; no twisted stance. Adult humanoid anatomy with undead-specific face and materials, realistic natural proportions with small enough head and normal neck (not chibi, toy or cartoon caricature), anatomy clear enough to model. Exactly same identity, face/haircut, armor, fabrics, materials, garment cut, colors and details in all applicable views. In front and back maintain distinct arm silhouettes detached from torso except shoulders, clear hand/forearm separation; no part clipping. Each figure fits completely within its column with at least 30px space from other figures and canvas edges, at least 40px empty gray above head and below feet, soles exactly same baseline, no perspective distortion, no posing. Solid uniform medium-light neutral gray #B8B8B8 background with absolutely no floor, ground shadow, ground line, horizon or other elements. High-quality semi-real stylized cartoon game character design, crisp, sculptable shapes, textured metal/cloth/leather materials, restrained lighting, no external effects, no text, no letters, no title, no watermark, no panel borders. Full body and hands properly visible. Character concept: An unmistakable ancient undead skeletal arch-lich hero, tall 7.5-head equivalent humanlike skeletal anatomy. Bare bone skull with darkened weathered ivory bone, hollow black sockets with subtle luminous cyan eyes, no human skin, no beard, a visible realistic bony cervical neck. Distinct low jagged dark iron circlet with central small turquoise gem; no enormous crown. Deep charcoal and desaturated teal robe coat over exposed rib-like front chest (controlled no gore), aged bronze trim, segmented angular armored shoulder plates and fitted gauntlets over bony hands, tattered but controlled split long coat hem above ankles, belt with three dark stone talisman containers. Sturdy fitted dark metal boots, all limb anatomy readable in A-pose. No staff or held equipment, no ghost flames or outside particles. Distinct from Morden by visible teal skeletal mage robes and slim frame, no king's full armor.",
+  "generated_original": "Actual returned built-in ImageGen PNG bytes unchanged; exact generation model/version receipt unavailable.",
+  "view_order": [
+    "front",
+    "right-facing side profile",
+    "rear"
+  ],
+  "pixel_verification": {
+    "id": "body_nechron",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "format": "PNG",
+    "sha256": "448ad3f2c6aef82e8e2d9d653a196ea7c3a3e04c1b9c12dc307e60641e513376",
+    "bytes": 1977885,
+    "corner_bg_rgb": [
+      176,
+      175,
+      175
+    ],
+    "corner_max_delta": 5,
+    "thresholds": {
+      "12": {
+        "major_components": [
+          [
+            37,
+            21,
+            533,
+            981,
+            190081
+          ],
+          [
+            639,
+            22,
+            849,
+            981,
+            119826
+          ],
+          [
+            1003,
+            22,
+            1500,
+            982,
+            190826
+          ]
+        ],
+        "gaps_x": [
+          106,
+          154
+        ],
+        "margins_LTRB": [
+          37,
+          21,
+          36,
+          42
+        ],
+        "baseline_span": 1,
+        "secondary_components_ge100px": 0
+      },
+      "18": {
+        "major_components": [
+          [
+            37,
+            22,
+            533,
+            980,
+            188722
+          ],
+          [
+            639,
+            22,
+            848,
+            980,
+            118997
+          ],
+          [
+            1003,
+            22,
+            1500,
+            981,
+            189451
+          ]
+        ],
+        "gaps_x": [
+          106,
+          155
+        ],
+        "margins_LTRB": [
+          37,
+          22,
+          36,
+          43
+        ],
+        "baseline_span": 1,
+        "secondary_components_ge100px": 0
+      },
+      "24": {
+        "major_components": [
+          [
+            37,
+            22,
+            533,
+            980,
+            187502
+          ],
+          [
+            639,
+            23,
+            848,
+            980,
+            117995
+          ],
+          [
+            1003,
+            22,
+            1499,
+            981,
+            188569
+          ]
+        ],
+        "gaps_x": [
+          106,
+          155
+        ],
+        "margins_LTRB": [
+          37,
+          22,
+          37,
+          43
+        ],
+        "baseline_span": 1,
+        "secondary_components_ge100px": 0
+      }
+    }
+  },
+  "visual_review": "Exposed skeletal skull, bony neck/rib anatomy, teal-and-charcoal mage cloth and bronze trim; normal humanoid rig candidate with skeletal neck, no flesh rebuilding or king's armor alias. 22px top margin."
+}

@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "source_id": "arden",
+  "display_name_ko": "대마법사 아르덴",
+  "design_effect_ko": "복합마법",
+  "type": "gear",
+  "status": "SOURCE_ART_REVIEW_ONLY",
+  "path": "arden/elemental_staff.png",
+  "git_blob_sha": "1d458420738d65b5c50b81ccb05be0a178fe610e",
+  "source_plan_blob": "5f1e3f5de5962b6683240f51d33f5746f1ed234e",
+  "base_commit": "8263f46e57ce57b14bb2e22f510d5adb93895aa5",
+  "original_reference": {
+    "path": "arden/body.png",
+    "git_blob_sha": "846f1f839e5d885793c9925fb86911633cf32852",
+    "note": "Matching body turnaround reference used during ImageGen; not pixel-exact geometry reconstruction."
+  },
+  "source_prompt": "Use case: stylized-concept. Asset type: original 3D-model-maker prop turnaround supplement for Three Act War matching the indicated one existing hero body visual reference, not concept portrait. Make ONLY one physical prop, depicted in exactly specified orthographic views on 1536×1024 landscape neutral uniform gray #B8B8B8 background. Same exact geometry, color, texture, dimensions and all attachments in both or all views, without perspective or pose changes. Isolated complete silhouettes, ample blank gaps, absolutely no floor/cast shadow, no labels, no text, no borders, no watermark. Premium semi-realistic stylized cartoon sculptural shapes and precise material shading. Preserve obvious grip/sling attachment where applicable, no invented additional equipment. Subject: Image 1 body design reference only. New dedicated composite magic caster staff of the adult male navy-indigo burgundy armored mage. A human-height slim smooth dark navy polished shaft with comfortable clearly visible brown leather grip midshaft, old brass-gold seam bands matching the coat, small bronze pointed bottom, top open angular three-pronged geometric cage holding three distinct fixed faceted gemstones amber (fire), sapphire blue (frost), emerald green (nature) arranged vertically as on his chest; all physically secured and readable from side, not floating. No external glow, effects or extra accessory. Exactly two orthographic views LEFT broad front, RIGHT true 90-degree side, same full shaft length and base point, 50px minimum clear margins.",
+  "generated_original": "Actual returned built-in ImageGen PNG bytes unchanged; exact generation model/version receipt unavailable.",
+  "view_order": [
+    "front",
+    "side profile"
+  ],
+  "pixel_verification": {
+    "id": "gear_arden",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "format": "PNG",
+    "sha256": "f2d66d67c8742a33ee18480001f69314578aef7be4c7f7f185af6379ce393334",
+    "bytes": 840864,
+    "background": [
+      181,
+      181,
+      181
+    ],
+    "thresholds": {
+      "12": {
+        "major_components": [
+          [
+            450,
+            15,
+            638,
+            997,
+            38055
+          ],
+          [
+            974,
+            15,
+            1032,
+            998,
+            29176
+          ]
+        ],
+        "gaps_x": [
+          336
+        ],
+        "margins_LTRB": [
+          450,
+          15,
+          504,
+          26
+        ],
+        "baseline_span": 1,
+        "secondary_components_ge100px": 0
+      },
+      "18": {
+        "major_components": [
+          [
+            450,
+            15,
+            638,
+            997,
+            37611
+          ],
+          [
+            974,
+            15,
+            1032,
+            998,
+            28873
+          ]
+        ],
+        "gaps_x": [
+          336
+        ],
+        "margins_LTRB": [
+          450,
+          15,
+          504,
+          26
+        ],
+        "baseline_span": 1,
+        "secondary_components_ge100px": 0
+      },
+      "24": {
+        "major_components": [
+          [
+            450,
+            15,
+            638,
+            997,
+            37442
+          ],
+          [
+            975,
+            15,
+            1032,
+            997,
+            28740
+          ]
+        ],
+        "gaps_x": [
+          337
+        ],
+        "margins_LTRB": [
+          450,
+          15,
+          504,
+          27
+        ],
+        "baseline_span": 0,
+        "secondary_components_ge100px": 0
+      }
+    }
+  },
+  "visual_review": "Two orthographic front/side views show visible fixed three gems matching chest and midshaft leather grip. Top margin15px; complete tip/base. Provisional dedicated prop, no runtime support asserted."
+}

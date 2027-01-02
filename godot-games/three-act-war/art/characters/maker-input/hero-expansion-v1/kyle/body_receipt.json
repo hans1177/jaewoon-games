@@ -1,0 +1,151 @@
+{
+  "schema_version": 1,
+  "source_id": "kyle",
+  "display_name_ko": "왕국수호자 카일",
+  "design_effect_ko": "치명타 생존·반격",
+  "type": "body",
+  "status": "SOURCE_ART_REVIEW_ONLY",
+  "path": "kyle/body.png",
+  "git_blob_sha": "7d0f89bd38263c10e1275647022eaa213a0885b0",
+  "source_plan_blob": "5f1e3f5de5962b6683240f51d33f5746f1ed234e",
+  "base_commit": "8263f46e57ce57b14bb2e22f510d5adb93895aa5",
+  "original_reference": null,
+  "source_prompt": "Use case: stylized-concept. Asset type: source art for an original commercial-quality indie fantasy game 3D model maker, NOT card illustration. Technical orthographic full-body turnaround on 1536×1024 wide 3:2 canvas, exactly THREE equally scaled full figures of the SAME character in FRONT view at LEFT, strict 90° RIGHT-FACING side profile at CENTER (face toward screen right), direct BACK view at RIGHT. All views identical neutral empty-handed relaxed A-pose, arms extend diagonally away from torso by about 25–30 degrees at shoulders, palms inward, visible continuous anatomically correct wrists and separated articulated fingers, feet shoulder width and both soles flat. Side view front/back limbs naturally occlude if needed; no twisted stance. Adult human anatomy, realistic natural proportions with small enough head and normal neck (not chibi, toy or cartoon caricature), anatomy clear enough to model. Exactly same identity, face/haircut, armor, fabrics, materials, garment cut, colors and details in all applicable views. In front and back maintain distinct arm silhouettes detached from torso except shoulders, clear hand/forearm separation; no part clipping. Each figure fits completely within its column with at least 30px space from other figures and canvas edges, at least 40px empty gray above head and below feet, soles exactly same baseline, no perspective distortion, no posing. Solid uniform medium-light neutral gray #B8B8B8 background with absolutely no floor, ground shadow, ground line, horizon or other elements. High-quality semi-real stylized cartoon game character design, crisp, sculptable shapes, textured metal/cloth/leather materials, restrained lighting, no external effects, no text, no letters, no title, no watermark, no panel borders. Full body and hands properly visible. Character concept: Distinct young adult male human kingdom protector hero, clean-shaven warm serious face, short swept dark chestnut hair and dark eyes, athletic medium broad 7.5 head build. Refined medium-weight silver and navy plate armor with high-contrast polished pale steel breastplate (raised narrow golden lion-like abstract heraldic knot on chest, not a portrait), compact shoulder plates shaped around anatomical shoulders, fitted cobalt quilted underarmor, gold edged forearm and calf plates, one short asymmetrical blue hip sash, practical articulated silver gloves and fitted dark leather-steel boots. Lighter, more agile silhouette than a heavy general, no enormous plates, no crown, no cape hiding rear, no sword or shield in hands.",
+  "generated_original": "Actual returned built-in ImageGen PNG bytes unchanged; exact generation model/version receipt unavailable.",
+  "view_order": [
+    "front",
+    "right-facing side profile",
+    "rear"
+  ],
+  "pixel_verification": {
+    "id": "body_kyle",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "format": "PNG",
+    "sha256": "dd0b338274e29ba9d195194f3243359f288e01893c5573a02b576ae13d106e11",
+    "bytes": 1825797,
+    "corner_bg_rgb": [
+      175,
+      174,
+      174
+    ],
+    "corner_max_delta": 5,
+    "thresholds": {
+      "12": {
+        "major_components": [
+          [
+            50,
+            19,
+            535,
+            950,
+            162161
+          ],
+          [
+            667,
+            19,
+            839,
+            950,
+            98228
+          ],
+          [
+            1001,
+            19,
+            1483,
+            949,
+            163000
+          ]
+        ],
+        "gaps_x": [
+          132,
+          162
+        ],
+        "margins_LTRB": [
+          50,
+          19,
+          53,
+          74
+        ],
+        "baseline_span": 1,
+        "secondary_components_ge100px": 0
+      },
+      "18": {
+        "major_components": [
+          [
+            50,
+            19,
+            535,
+            949,
+            159092
+          ],
+          [
+            667,
+            19,
+            838,
+            949,
+            96045
+          ],
+          [
+            1001,
+            19,
+            1483,
+            949,
+            160177
+          ]
+        ],
+        "gaps_x": [
+          132,
+          163
+        ],
+        "margins_LTRB": [
+          50,
+          19,
+          53,
+          75
+        ],
+        "baseline_span": 0,
+        "secondary_components_ge100px": 0
+      },
+      "24": {
+        "major_components": [
+          [
+            50,
+            19,
+            534,
+            949,
+            156173
+          ],
+          [
+            668,
+            19,
+            838,
+            949,
+            93858
+          ],
+          [
+            1001,
+            19,
+            1483,
+            949,
+            157553
+          ]
+        ],
+        "gaps_x": [
+          134,
+          163
+        ],
+        "margins_LTRB": [
+          50,
+          19,
+          53,
+          75
+        ],
+        "baseline_span": 0,
+        "secondary_components_ge100px": 0
+      }
+    }
+  },
+  "visual_review": "Unarmed adult agile defender, compact silver armor and navy quilted cloth; high top margin tight 19px, no crop. Body lighter than Valen, young face clean shaven."
+}

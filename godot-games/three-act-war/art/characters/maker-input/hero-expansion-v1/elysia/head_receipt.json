@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "source_id": "elysia",
+  "display_name_ko": "성녀 엘리시아",
+  "design_effect_ko": "광역 치유·정화",
+  "type": "head",
+  "status": "SOURCE_ART_REVIEW_ONLY",
+  "path": "elysia/head.png",
+  "git_blob_sha": "f766b338597f8ce1e9892dfa9ed8c24e57bc93cb",
+  "source_plan_blob": "5f1e3f5de5962b6683240f51d33f5746f1ed234e",
+  "base_commit": "8263f46e57ce57b14bb2e22f510d5adb93895aa5",
+  "original_reference": {
+    "path": "elysia/body.png",
+    "git_blob_sha": "b6cdf5b6daeeca31b1ede4f67472791754aaf1ec",
+    "note": "Matching body turnaround reference used during ImageGen; not pixel-exact geometry reconstruction."
+  },
+  "source_prompt": "Create a new production HEAD DETAIL three-view source sheet derived from the indicated one character in the supplied four exact body turnaround reference images. Use only that character, do not mix them or redesign. Same face proportions, eye/jaw/ears/hair/headgear identity and colors as its actual reference. Neutral expression and same posture. Technical orthographic layout 1536×1024 landscape, LEFT front head, CENTER strict right-facing side head, RIGHT direct back of same head, all same scale/height/neck baseline, every hair/horn/headgear tip fully inside canvas and within separate silhouette columns with >=35px blank gray; no other characters, no shoulders or clothing except minimal neck attachment at lower edge where needed, no floor, cast shadow, text, labels, borders, glyphs, captions, effects or backgrounds other than uniform medium gray #B8B8B8. High detail model-ready semireal stylized cartoon matching actual reference. Subject: Image 1 of these four turnaround references; ONLY the adult blond female healer with warm neutral expression, pale gold hair swept in soft waves around face, blue-gold small star hairpin at same side, short braided knot loop low at nape; warm skin and blue eyes, no additional crown or accessories. Crop head and short natural neck only, preserve entire braided knot.",
+  "generated_original": "Actual returned built-in ImageGen PNG bytes unchanged; exact generation model/version receipt unavailable.",
+  "view_order": [
+    "front",
+    "right-facing side profile",
+    "rear"
+  ],
+  "pixel_verification": {
+    "id": "head_elysia",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "format": "PNG",
+    "sha256": "809e4139958969d71e63b50c52cbb9daa22f7fa6835ff44b390cf1f1a63ddd2f",
+    "bytes": 1903726,
+    "corner_bg_rgb": [
+      178,
+      178,
+      178
+    ],
+    "corner_max_delta": 5,
+    "thresholds": {
+      "12": {
+        "major_components": [
+          [
+            53,
+            192,
+            474,
+            763,
+            169983
+          ],
+          [
+            493,
+            196,
+            1021,
+            764,
+            217085
+          ],
+          [
+            1074,
+            195,
+            1486,
+            764,
+            168544
+          ]
+        ],
+        "gaps_x": [
+          19,
+          53
+        ],
+        "margins_LTRB": [
+          53,
+          192,
+          50,
+          260
+        ],
+        "baseline_span": 1,
+        "secondary_components_ge100px": 0
+      },
+      "18": {
+        "major_components": [
+          [
+            53,
+            193,
+            474,
+            763,
+            169579
+          ],
+          [
+            494,
+            196,
+            1021,
+            764,
+            216743
+          ],
+          [
+            1074,
+            195,
+            1486,
+            764,
+            168158
+          ]
+        ],
+        "gaps_x": [
+          20,
+          53
+        ],
+        "margins_LTRB": [
+          53,
+          193,
+          50,
+          260
+        ],
+        "baseline_span": 1,
+        "secondary_components_ge100px": 0
+      },
+      "24": {
+        "major_components": [
+          [
+            53,
+            193,
+            474,
+            763,
+            169231
+          ],
+          [
+            494,
+            196,
+            1021,
+            764,
+            216445
+          ],
+          [
+            1074,
+            195,
+            1486,
+            764,
+            167824
+          ]
+        ],
+        "gaps_x": [
+          20,
+          53
+        ],
+        "margins_LTRB": [
+          53,
+          193,
+          50,
+          260
+        ],
+        "baseline_span": 1,
+        "secondary_components_ge100px": 0
+      }
+    }
+  },
+  "visual_review": "Blue-eyed healer identity and single star hairclip, braided loop, facial strands preserved from body; narrow first gap20px, use actual bounds. Head-only neck cutoff is reference, do not extend body neck."
+}

@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "source_id": "vermos",
+  "display_name_ko": "역병군주 베르모스",
+  "design_effect_ko": "역병 확산",
+  "type": "head",
+  "status": "SOURCE_ART_REVIEW_ONLY",
+  "path": "vermos/head.png",
+  "git_blob_sha": "c538ae17de05345d8dbe85ea494bb05039c956b0",
+  "source_plan_blob": "5f1e3f5de5962b6683240f51d33f5746f1ed234e",
+  "base_commit": "8263f46e57ce57b14bb2e22f510d5adb93895aa5",
+  "original_reference": {
+    "path": "vermos/body.png",
+    "git_blob_sha": "11476715e905319474d593ab17812fd65aa29951",
+    "note": "Matching body turnaround reference used during ImageGen; not pixel-exact geometry reconstruction."
+  },
+  "source_prompt": "Create a new production HEAD DETAIL three-view source sheet derived from the indicated one character in the supplied four exact body turnaround reference images. Use only that character, do not mix them or redesign. Same face proportions, eye/jaw/ears/hair/headgear identity and colors as its actual reference. Neutral expression and same posture. Technical orthographic layout 1536×1024 landscape, LEFT front head, CENTER strict right-facing side head, RIGHT direct back of same head, all same scale/height/neck baseline, every hair/horn/headgear tip fully inside canvas and within separate silhouette columns with >=35px blank gray; no other characters, no shoulders or clothing except minimal neck attachment at lower edge where needed, no floor, cast shadow, text, labels, borders, glyphs, captions, effects or backgrounds other than uniform medium gray #B8B8B8. High detail model-ready semireal stylized cartoon matching actual reference. Subject: Image 2 of these four turnaround references; ONLY the enclosed weathered plague helmet with long downward-curved beak, dark tarnished iron perforated face plate and paired lime lenses, top crest seam, leather horizontal rear straps and central rivets. Show helmet's full shape and short neck seal exactly as reference; no hidden face invented, no body, no shoulders.",
+  "generated_original": "Actual returned built-in ImageGen PNG bytes unchanged; exact generation model/version receipt unavailable.",
+  "view_order": [
+    "front",
+    "right-facing side profile",
+    "rear"
+  ],
+  "pixel_verification": {
+    "id": "head_vermos",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "format": "PNG",
+    "sha256": "cecb06c450b47a0b29babee3efcda78c93a7ab9d8fa3ec0f8c5451459c5078dc",
+    "bytes": 1891896,
+    "corner_bg_rgb": [
+      180,
+      179,
+      179
+    ],
+    "corner_max_delta": 5,
+    "thresholds": {
+      "12": {
+        "major_components": [
+          [
+            61,
+            208,
+            440,
+            776,
+            161291
+          ],
+          [
+            499,
+            218,
+            1084,
+            776,
+            212718
+          ],
+          [
+            1109,
+            209,
+            1490,
+            750,
+            157681
+          ]
+        ],
+        "gaps_x": [
+          59,
+          25
+        ],
+        "margins_LTRB": [
+          61,
+          208,
+          46,
+          248
+        ],
+        "baseline_span": 26,
+        "secondary_components_ge100px": 0
+      },
+      "18": {
+        "major_components": [
+          [
+            61,
+            209,
+            439,
+            775,
+            160607
+          ],
+          [
+            499,
+            218,
+            1084,
+            776,
+            212025
+          ],
+          [
+            1109,
+            209,
+            1490,
+            750,
+            157308
+          ]
+        ],
+        "gaps_x": [
+          60,
+          25
+        ],
+        "margins_LTRB": [
+          61,
+          209,
+          46,
+          248
+        ],
+        "baseline_span": 26,
+        "secondary_components_ge100px": 0
+      },
+      "24": {
+        "major_components": [
+          [
+            61,
+            209,
+            439,
+            775,
+            159873
+          ],
+          [
+            499,
+            218,
+            1084,
+            775,
+            211258
+          ],
+          [
+            1109,
+            209,
+            1490,
+            750,
+            156928
+          ]
+        ],
+        "gaps_x": [
+          60,
+          25
+        ],
+        "margins_LTRB": [
+          61,
+          209,
+          46,
+          249
+        ],
+        "baseline_span": 25,
+        "secondary_components_ge100px": 0
+      }
+    }
+  },
+  "visual_review": "Closed iron beak/green lenses with same back straps/closure as body. Neck lower cutoff differs26px, side/back gap25px. Use body helmet proportions; no hidden face."
+}

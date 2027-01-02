@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "source_id": "vermos",
+  "display_name_ko": "역병군주 베르모스",
+  "design_effect_ko": "역병 확산",
+  "type": "gear",
+  "status": "SOURCE_ART_REVIEW_ONLY",
+  "path": "vermos/belt_vial.png",
+  "git_blob_sha": "bb832cf3ed8048c004800e4dd7bf28d883fead5c",
+  "source_plan_blob": "5f1e3f5de5962b6683240f51d33f5746f1ed234e",
+  "base_commit": "8263f46e57ce57b14bb2e22f510d5adb93895aa5",
+  "original_reference": {
+    "path": "vermos/body.png",
+    "git_blob_sha": "11476715e905319474d593ab17812fd65aa29951",
+    "note": "Matching body turnaround reference used during ImageGen; not pixel-exact geometry reconstruction."
+  },
+  "source_prompt": "Use case: stylized-concept. Asset type: original 3D-model-maker prop turnaround supplement for Three Act War matching the indicated one existing hero body visual reference, not concept portrait. Make ONLY one physical prop, depicted in exactly specified orthographic views on 1536×1024 landscape neutral uniform gray #B8B8B8 background. Same exact geometry, color, texture, dimensions and all attachments in both or all views, without perspective or pose changes. Isolated complete silhouettes, ample blank gaps, absolutely no floor/cast shadow, no labels, no text, no borders, no watermark. Premium semi-realistic stylized cartoon sculptural shapes and precise material shading. Preserve obvious grip/sling attachment where applicable, no invented additional equipment. Subject: Image 3 body design reference only. Extract the exact same single compact bottle-shaped olive green sealed potion container already fitted to both hips in the given undead plague lord turnaround, not a new weapon. Match bulbous cylindrical green glass, dark aged metal cap ring with short narrow neck, horizontal worn brown leather belt cradle midway around bottle and metal base ring, visibly secure mounting belt loop. Show full object in TWO independent true orthographic views LEFT front, RIGHT side, same scale and orientation, no hands, person, or extra canisters. No fumes, magic or leaking material; just the closed fictional game prop.",
+  "generated_original": "Actual returned built-in ImageGen PNG bytes unchanged; exact generation model/version receipt unavailable.",
+  "view_order": [
+    "front",
+    "side profile"
+  ],
+  "pixel_verification": {
+    "id": "gear_vermos",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "format": "PNG",
+    "sha256": "aa4eda830a50ac9b6acfa9552536fec354ba4921c1595731b075c96decbe6ad6",
+    "bytes": 1579464,
+    "background": [
+      180,
+      180,
+      180
+    ],
+    "thresholds": {
+      "12": {
+        "major_components": [
+          [
+            240,
+            122,
+            599,
+            853,
+            191900
+          ],
+          [
+            947,
+            124,
+            1322,
+            853,
+            194174
+          ]
+        ],
+        "gaps_x": [
+          348
+        ],
+        "margins_LTRB": [
+          240,
+          122,
+          214,
+          171
+        ],
+        "baseline_span": 0,
+        "secondary_components_ge100px": 0
+      },
+      "18": {
+        "major_components": [
+          [
+            240,
+            123,
+            598,
+            853,
+            191660
+          ],
+          [
+            947,
+            124,
+            1322,
+            853,
+            193871
+          ]
+        ],
+        "gaps_x": [
+          349
+        ],
+        "margins_LTRB": [
+          240,
+          123,
+          214,
+          171
+        ],
+        "baseline_span": 0,
+        "secondary_components_ge100px": 0
+      },
+      "24": {
+        "major_components": [
+          [
+            240,
+            123,
+            598,
+            853,
+            191349
+          ],
+          [
+            947,
+            124,
+            1322,
+            853,
+            193480
+          ]
+        ],
+        "gaps_x": [
+          349
+        ],
+        "margins_LTRB": [
+          240,
+          123,
+          214,
+          171
+        ],
+        "baseline_span": 0,
+        "secondary_components_ge100px": 0
+      }
+    }
+  },
+  "visual_review": "Two views of same body-mounted olive glass sealed vial with belt cradle and rear mounting loop. Body already has these shapes, use one exact prop instance duplicated at two hips (no new weapon)."
+}

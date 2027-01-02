@@ -1,0 +1,151 @@
+{
+  "schema_version": 1,
+  "source_id": "vermos",
+  "display_name_ko": "역병군주 베르모스",
+  "design_effect_ko": "역병 확산",
+  "type": "body",
+  "status": "SOURCE_ART_REVIEW_ONLY",
+  "path": "vermos/body.png",
+  "git_blob_sha": "11476715e905319474d593ab17812fd65aa29951",
+  "source_plan_blob": "5f1e3f5de5962b6683240f51d33f5746f1ed234e",
+  "base_commit": "8263f46e57ce57b14bb2e22f510d5adb93895aa5",
+  "original_reference": null,
+  "source_prompt": "Use case: stylized-concept. Asset type: source art for an original commercial-quality indie fantasy game 3D model maker, NOT card illustration. Technical orthographic full-body turnaround on 1536×1024 wide 3:2 canvas, exactly THREE equally scaled full figures of the SAME character in FRONT view at LEFT, strict 90° RIGHT-FACING side profile at CENTER (face toward screen right), direct BACK view at RIGHT. All views identical neutral empty-handed relaxed A-pose, arms extend diagonally away from torso by about 25–30 degrees at shoulders, palms inward, visible continuous anatomically correct wrists and separated articulated fingers, feet shoulder width and both soles flat. Side view front/back limbs naturally occlude if needed; no twisted stance. Adult humanoid anatomy with undead-specific face and materials, realistic natural proportions with small enough head and normal neck (not chibi, toy or cartoon caricature), anatomy clear enough to model. Exactly same identity, face/haircut, armor, fabrics, materials, garment cut, colors and details in all applicable views. In front and back maintain distinct arm silhouettes detached from torso except shoulders, clear hand/forearm separation; no part clipping. Each figure fits completely within its column with at least 30px space from other figures and canvas edges, at least 40px empty gray above head and below feet, soles exactly same baseline, no perspective distortion, no posing. Solid uniform medium-light neutral gray #B8B8B8 background with absolutely no floor, ground shadow, ground line, horizon or other elements. High-quality semi-real stylized cartoon game character design, crisp, sculptable shapes, textured metal/cloth/leather materials, restrained lighting, no external effects, no text, no letters, no title, no watermark, no panel borders. Full body and hands properly visible. Character concept: A formidable broad undead plague lord hero with large but natural adult humanoid body proportions, completely enclosed ominous tarnished iron half-beaked plague respirator helmet with two small dull lime-green eye lenses, narrow perforated cheek plate, securely bound back straps, no tall hat or crown. Robust charcoal corroded plate torso with weathered greenish patina, stained muted olive and black-teal layered cloth, ragged but controlled knee-length split apron coat, distinct sealed bottle-shaped green canisters attached across upper belt at both hips (not mass clutter), compact segmented shoulder plates, sculptable gloves and heavy boots. No bare flesh or gore; horns excluded. Normal neck/shoulder transition. Empty open hands, no weapon, no censer, no aura/poison fumes. Distinct armored alchemical plague lord rather than robe lich; readable restrained lime accents.",
+  "generated_original": "Actual returned built-in ImageGen PNG bytes unchanged; exact generation model/version receipt unavailable.",
+  "view_order": [
+    "front",
+    "right-facing side profile",
+    "rear"
+  ],
+  "pixel_verification": {
+    "id": "body_vermos",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "format": "PNG",
+    "sha256": "070e092cf6b577a8176341fdd19c0c2a6a9299fadfe4588ad2ab1f3bab3cc54a",
+    "bytes": 2004523,
+    "corner_bg_rgb": [
+      178,
+      177,
+      177
+    ],
+    "corner_max_delta": 5,
+    "thresholds": {
+      "12": {
+        "major_components": [
+          [
+            29,
+            32,
+            552,
+            983,
+            236085
+          ],
+          [
+            651,
+            34,
+            865,
+            984,
+            146664
+          ],
+          [
+            985,
+            33,
+            1509,
+            984,
+            236462
+          ]
+        ],
+        "gaps_x": [
+          99,
+          120
+        ],
+        "margins_LTRB": [
+          29,
+          32,
+          27,
+          40
+        ],
+        "baseline_span": 1,
+        "secondary_components_ge100px": 0
+      },
+      "18": {
+        "major_components": [
+          [
+            29,
+            32,
+            552,
+            983,
+            235223
+          ],
+          [
+            651,
+            34,
+            865,
+            984,
+            146168
+          ],
+          [
+            985,
+            33,
+            1509,
+            984,
+            235721
+          ]
+        ],
+        "gaps_x": [
+          99,
+          120
+        ],
+        "margins_LTRB": [
+          29,
+          32,
+          27,
+          40
+        ],
+        "baseline_span": 1,
+        "secondary_components_ge100px": 0
+      },
+      "24": {
+        "major_components": [
+          [
+            29,
+            33,
+            552,
+            983,
+            234582
+          ],
+          [
+            651,
+            34,
+            865,
+            983,
+            145753
+          ],
+          [
+            985,
+            33,
+            1509,
+            983,
+            235252
+          ]
+        ],
+        "gaps_x": [
+          99,
+          120
+        ],
+        "margins_LTRB": [
+          29,
+          33,
+          27,
+          41
+        ],
+        "baseline_span": 0,
+        "secondary_components_ge100px": 0
+      }
+    }
+  },
+  "visual_review": "Enclosed weathered plague mask, olive cloth and two sealed belt vials; preserve face equipment without inventing hidden face. 27px right/29px left margins, fully visible body. Head beak shape on body remains canonical."
+}

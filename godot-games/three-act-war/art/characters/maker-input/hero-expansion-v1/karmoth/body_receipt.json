@@ -1,0 +1,151 @@
+{
+  "schema_version": 1,
+  "source_id": "karmoth",
+  "display_name_ko": "망령룡 카르모스",
+  "design_effect_ko": "영혼 흡수",
+  "type": "body",
+  "status": "SOURCE_ART_REVIEW_ONLY",
+  "path": "karmoth/body.png",
+  "git_blob_sha": "bd1f2a79d6e65ff77c807a07aeeac0ac4e0c94a5",
+  "source_plan_blob": "5f1e3f5de5962b6683240f51d33f5746f1ed234e",
+  "base_commit": "8263f46e57ce57b14bb2e22f510d5adb93895aa5",
+  "original_reference": null,
+  "source_prompt": "Use case: stylized-concept. Asset type: technical source for original commercial-quality 3D model maker, not card painting. 1536×1024 wide exactly three independent fully visible orthographic turnaround views: left FRONT, center right-facing side profile (snout points to screen right), right direct REAR, same identical neutral four-legged standing pose with compact folded wings, no flight. Same exact scale, anatomy, materials, tail and head shape. Use actual natural fore/hind limb articulated joints and folded wing geometry, no human limbs. Each view fully inside its panel, at least 30px gap and blank outer margins, all four grounded feet aligned to a common lower baseline. No whole-art scene, floor, cast shadow or ground line, solid uniform neutral gray #B8B8B8 background, no perspective, no labels, text, border, logo, watermark, no external VFX. Premium semi-real stylized cartoon distinct design, highly readable sculptable shapes. Concept: A substantial sculptable nonhuman ghost dragon, original quadrupedal spectral dragon with a clear physical core rather than transparent smoke. Four legs, two compact wings folded along the back symmetrically and lowered (not extended), a single long sinuous tail bent to stay within panel, long-neck reptilian head with two swept-back horns, compact narrow elongated muzzle. Dark slate-scaled solid body and weathered bone plates along chest and spine, muted teal light visible only in eyes and between dark plates, wispy spectral character via semi-transparent-looking inner surface but crisp solid shape for model-making. Body and wing membranes clear; no floating debris, aura, smoke, flames or giant wings. Front shows paired horns, chest, wing shoulders and foot stance, right profile shows four limbs, folded wings, tail, neck and head, direct rear shows folded wings, back spine and tail. Same anatomy count and pose in all views. Do not force humanoid structure. Grounded four feet on same invisible baseline.",
+  "generated_original": "Actual returned built-in ImageGen PNG bytes unchanged; exact generation model/version receipt unavailable.",
+  "view_order": [
+    "front",
+    "right-facing side profile",
+    "rear"
+  ],
+  "pixel_verification": {
+    "id": "body_karmoth",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "format": "PNG",
+    "sha256": "82f92cd5e553478c0e2d736ed5884bd6168ff07dcbdce1c02456922946423ba9",
+    "bytes": 1763224,
+    "corner_bg_rgb": [
+      174,
+      174,
+      174
+    ],
+    "corner_max_delta": 5,
+    "thresholds": {
+      "12": {
+        "major_components": [
+          [
+            30,
+            165,
+            332,
+            800,
+            103070
+          ],
+          [
+            342,
+            154,
+            1176,
+            799,
+            178220
+          ],
+          [
+            1213,
+            166,
+            1506,
+            799,
+            104411
+          ]
+        ],
+        "gaps_x": [
+          10,
+          37
+        ],
+        "margins_LTRB": [
+          30,
+          154,
+          30,
+          224
+        ],
+        "baseline_span": 1,
+        "secondary_components_ge100px": 0
+      },
+      "18": {
+        "major_components": [
+          [
+            30,
+            166,
+            332,
+            799,
+            101048
+          ],
+          [
+            343,
+            154,
+            1176,
+            799,
+            173675
+          ],
+          [
+            1213,
+            167,
+            1506,
+            799,
+            102935
+          ]
+        ],
+        "gaps_x": [
+          11,
+          37
+        ],
+        "margins_LTRB": [
+          30,
+          154,
+          30,
+          225
+        ],
+        "baseline_span": 0,
+        "secondary_components_ge100px": 1
+      },
+      "24": {
+        "major_components": [
+          [
+            30,
+            166,
+            331,
+            799,
+            99092
+          ],
+          [
+            343,
+            154,
+            1176,
+            799,
+            169584
+          ],
+          [
+            1213,
+            167,
+            1505,
+            798,
+            101381
+          ]
+        ],
+        "gaps_x": [
+          12,
+          37
+        ],
+        "margins_LTRB": [
+          30,
+          154,
+          31,
+          225
+        ],
+        "baseline_span": 1,
+        "secondary_components_ge100px": 1
+      }
+    }
+  },
+  "visual_review": "One non-human solid slate-scale spectral dragon: 4 articulated legs, two folded connected wings, paired swept horns, long tail. Distinct three views; front-vs-side narrow gap 11px at threshold18 (10px at 12). Never fixed 512 crop. Reference actual bounds and use dedicated wings-spread supplement. No humanoid rig."
+}

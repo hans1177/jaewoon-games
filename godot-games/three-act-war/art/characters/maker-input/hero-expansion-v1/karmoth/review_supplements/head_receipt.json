@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "source_id": "karmoth",
+  "display_name_ko": "망령룡 카르모스",
+  "design_effect_ko": "영혼 흡수",
+  "type": "head",
+  "status": "OPTIONAL_VISUAL_REVIEW_ONLY",
+  "path": "karmoth/review_supplements/head.png",
+  "git_blob_sha": "8357383d67fbafd856a4b1a072a2952ca4dfd777",
+  "source_plan_blob": "5f1e3f5de5962b6683240f51d33f5746f1ed234e",
+  "base_commit": "8263f46e57ce57b14bb2e22f510d5adb93895aa5",
+  "original_reference": {
+    "path": "karmoth/body.png",
+    "git_blob_sha": "bd1f2a79d6e65ff77c807a07aeeac0ac4e0c94a5",
+    "note": "Matching body turnaround reference used during ImageGen; not pixel-exact geometry reconstruction."
+  },
+  "source_prompt": "Create a new production HEAD DETAIL three-view source sheet derived from the indicated one character in the supplied four exact body turnaround reference images. Use only that character, do not mix them or redesign. Same face proportions, eye/jaw/ears/hair/headgear identity and colors as its actual reference. Neutral expression and same posture. Technical orthographic layout 1536×1024 landscape, LEFT front head, CENTER strict right-facing side head, RIGHT direct back of same head, all same scale/height/neck baseline, every hair/horn/headgear tip fully inside canvas and within separate silhouette columns with >=35px blank gray; no other characters, no shoulders or clothing except minimal neck attachment at lower edge where needed, no floor, cast shadow, text, labels, borders, glyphs, captions, effects or backgrounds other than uniform medium gray #B8B8B8. High detail model-ready semireal stylized cartoon matching actual reference. Subject: Image 4 of these four turnaround references; ONLY the nonhuman ghost dragon skull and upper neck from exact reference, matching dark slate scale texture, bone-colored angular facial plates, compact tapered snout, cyan eyes, two long curved backward swept horns, small face spikes; front/right profile/back same exact horn count and orientation, no body, legs, wings or tail. Include short neck cylinder below head at same common cut height, fully contain horns.",
+  "generated_original": "Actual returned built-in ImageGen PNG bytes unchanged; exact generation model/version receipt unavailable.",
+  "view_order": [
+    "front",
+    "right-facing side profile",
+    "rear"
+  ],
+  "pixel_verification": {
+    "id": "head_karmoth",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "format": "PNG",
+    "sha256": "681bc5742da6e399099d094f87f8ac4db471e6300bf64176e9b000c5bb0c425a",
+    "bytes": 1835036,
+    "corner_bg_rgb": [
+      179,
+      178,
+      178
+    ],
+    "corner_max_delta": 5,
+    "thresholds": {
+      "12": {
+        "major_components": [
+          [
+            76,
+            127,
+            430,
+            811,
+            127420
+          ],
+          [
+            498,
+            143,
+            1053,
+            811,
+            171108
+          ],
+          [
+            1107,
+            127,
+            1467,
+            811,
+            129460
+          ]
+        ],
+        "gaps_x": [
+          68,
+          54
+        ],
+        "margins_LTRB": [
+          76,
+          127,
+          69,
+          213
+        ],
+        "baseline_span": 0,
+        "secondary_components_ge100px": 0
+      },
+      "18": {
+        "major_components": [
+          [
+            76,
+            127,
+            430,
+            811,
+            121200
+          ],
+          [
+            498,
+            143,
+            1053,
+            811,
+            163539
+          ],
+          [
+            1107,
+            128,
+            1467,
+            811,
+            126850
+          ]
+        ],
+        "gaps_x": [
+          68,
+          54
+        ],
+        "margins_LTRB": [
+          76,
+          127,
+          69,
+          213
+        ],
+        "baseline_span": 0,
+        "secondary_components_ge100px": 1
+      },
+      "24": {
+        "major_components": [
+          [
+            76,
+            127,
+            430,
+            811,
+            115051
+          ],
+          [
+            498,
+            143,
+            1053,
+            811,
+            156300
+          ],
+          [
+            1108,
+            128,
+            1467,
+            811,
+            123933
+          ]
+        ],
+        "gaps_x": [
+          68,
+          55
+        ],
+        "margins_LTRB": [
+          76,
+          127,
+          69,
+          213
+        ],
+        "baseline_span": 0,
+        "secondary_components_ge100px": 1
+      }
+    }
+  },
+  "visual_review": "Optional review-only head detail (director did not require separate dragon head); same skull plating, pair of horns, cyan eyes. Use actual body+wing sheet for primary geometry. Short neck cut is illustrative only."
+}
