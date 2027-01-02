@@ -30,6 +30,25 @@ def set_motion(motion,frac):
  a=next(x for x in bpy.data.actions if x.name==motion or x.name.startswith(motion+'_'));ad.action=a
  start,end=a.frame_range;frame=start+(end-start)*frac;scene.frame_set(int(frame),subframe=frame-int(frame));bpy.context.view_layer.update()
  return frame
+if '--repair-closeups' in args:
+ def pos(key):return rig.matrix_world@rig.pose.bones[key].head
+ # All proof cameras use the same source animation phase, optics and light for V6/V7.
+ jobs=[
+  ('neck_walk','walk',.35,['head','neck_01'],Vector((.707,-.707,.04)),.56,Vector((0,-.025,.011))),
+  ('neck_attack','attack',.36,['head','neck_01'],Vector((1.,-.12,-.03)),.56,Vector((0,-.025,.011))),
+  ('forearm_walk','walk',.35,['upperarm_r','lowerarm_r','hand_r'],Vector((-.6,-.8,.04)),.66,Vector((0,0,0))),
+  ('thigh_walk','walk',.35,['thigh_l','calf_l','thigh_r','calf_r'],Vector((.707,-.707,.04)),.80,Vector((0,0,0))),
+  ('shoulder_attack','attack',.36,['upperarm_l'],Vector((.75,.6,-.24)),.62,Vector((0,0,.015))),
+  ('shoulder_walk','walk',.35,['upperarm_r'],Vector((-.75,-.6,-.22)),.62,Vector((0,0,.015))),
+ ]
+ scene.render.resolution_x=600;scene.render.resolution_y=600;scene.cycles.samples=24
+ for label,motion,frac,keys,dv,scale,offset in jobs:
+  frame=set_motion(motion,frac);target=sum((pos(k) for k in keys),Vector())/len(keys)+offset
+  cam.location=target+dv.normalized()*4;cam.data.ortho_scale=scale;look(cam,target)
+  scene.render.filepath=str(out/('repair_'+label+'.png'));bpy.ops.render.render(write_still=True)
+  reports['frames'][label]={'frame':frame,'animation':motion,'camera_target':list(target),'view_direction':list(dv),'ortho_scale':scale}
+ (out/'repair_render_receipt.json').write_text(json.dumps(reports,indent=2))
+ raise SystemExit
 for motion in (['idle'] if '--test' in args or '--idle-only' in args else ['idle','walk','attack']):
  frame=set_motion(motion,{'idle':.12,'walk':.35,'attack':.36}[motion]);head=rig.matrix_world@rig.pose.bones['head'].head
  reports['frames'][motion]={'frame':frame,'head_world':list(head)}

@@ -1,0 +1,969 @@
+{
+  "baseline_v6": {
+    "diameters": {
+      "upperarm_l": {
+        "median_midshaft_diameter_m": 0.03752000232637614,
+        "target_art_estimate_m": 0.06838919945282512,
+        "error_m": 0.030869197126448984,
+        "samples": 9
+      },
+      "upperarm_r": {
+        "median_midshaft_diameter_m": 0.03752000232637615,
+        "target_art_estimate_m": 0.06838919945282512,
+        "error_m": 0.03086919712644897,
+        "samples": 9
+      },
+      "lowerarm_l": {
+        "median_midshaft_diameter_m": 0.0321599948349115,
+        "target_art_estimate_m": 0.06838919945282512,
+        "error_m": 0.036229204617913624,
+        "samples": 9
+      },
+      "lowerarm_r": {
+        "median_midshaft_diameter_m": 0.0321599948349115,
+        "target_art_estimate_m": 0.06838919945282512,
+        "error_m": 0.036229204617913624,
+        "samples": 9
+      },
+      "thigh_l": {
+        "median_midshaft_diameter_m": 0.04958000306794986,
+        "target_art_estimate_m": 0.09625146589656867,
+        "error_m": 0.046671462828618816,
+        "samples": 9
+      },
+      "thigh_r": {
+        "median_midshaft_diameter_m": 0.04958000306794986,
+        "target_art_estimate_m": 0.09625146589656867,
+        "error_m": 0.046671462828618816,
+        "samples": 9
+      },
+      "neck_width_m": 0.10751999914646149
+    },
+    "bone_atlas_rgb_mean": [
+      237.90700328707086,
+      216.61153214024836,
+      188.45265704894084
+    ],
+    "cap_topology": {},
+    "mesh_topology": {
+      "triangles": 12896,
+      "boundary_edges": 160,
+      "nonmanifold_edges": 0,
+      "duplicate_triangles": 0
+    },
+    "pose_diagnostics": {
+      "idle": {
+        "neck_to_skull_mm": {
+          "min": 0.8311662963865346,
+          "max": 4.78733814921118,
+          "median": 3.411416568160257,
+          "frames": 31,
+          "samples_under_2mm": 6
+        },
+        "collar_to_neck_mm": {
+          "min": 8.745376600293365,
+          "max": 12.812980125916882,
+          "median": 9.894758049314484,
+          "frames": 31,
+          "samples_under_2mm": 0
+        },
+        "collar_to_skull_mm": {
+          "min": 40.331114452392356,
+          "max": 46.77647687658823,
+          "median": 42.00340221003202,
+          "frames": 31,
+          "samples_under_2mm": 0
+        },
+        "collar_skull_inside": {
+          "max_count": 0,
+          "frames_with_any": 0,
+          "frames": 31,
+          "sum_count": 0
+        },
+        "shoulder_to_chest_l_mm": {
+          "min": 27.313742012017297,
+          "max": 29.195580168085304,
+          "median": 28.522657955387498,
+          "frames": 31,
+          "samples_under_2mm": 0
+        },
+        "shoulder_to_chest_r_mm": {
+          "min": 7.4927491092397425,
+          "max": 11.766298086472615,
+          "median": 8.895948517628206,
+          "frames": 31,
+          "samples_under_2mm": 0
+        },
+        "shoulder_to_forearm_l_mm": {
+          "min": 122.86952244452958,
+          "max": 127.74221562838211,
+          "median": 125.35344617122982,
+          "frames": 31,
+          "samples_under_2mm": 0
+        },
+        "shoulder_to_forearm_r_mm": {
+          "min": 165.7221448223971,
+          "max": 167.04930647022996,
+          "median": 166.01392642330782,
+          "frames": 31,
+          "samples_under_2mm": 0
+        },
+        "shoulder_chest_cross_l": {
+          "max_count": 141,
+          "frames_with_any": 11,
+          "frames": 11,
+          "sum_count": 1480
+        },
+        "shoulder_chest_cross_r": {
+          "max_count": 150,
+          "frames_with_any": 11,
+          "frames": 11,
+          "sum_count": 1630
+        },
+        "shoulder_forearm_cross_l": {
+          "max_count": 26,
+          "frames_with_any": 11,
+          "frames": 11,
+          "sum_count": 286
+        },
+        "shoulder_forearm_cross_r": {
+          "max_count": 0,
+          "frames_with_any": 0,
+          "frames": 11,
+          "sum_count": 0
+        },
+        "medial_chest_cross_l": {
+          "max_count": 44,
+          "frames_with_any": 11,
+          "frames": 11,
+          "sum_count": 467
+        },
+        "medial_chest_cross_r": {
+          "max_count": 60,
+          "frames_with_any": 11,
+          "frames": 11,
+          "sum_count": 635
+        },
+        "medial_forearm_cross_l": {
+          "max_count": 0,
+          "frames_with_any": 0,
+          "frames": 11,
+          "sum_count": 0
+        },
+        "medial_forearm_cross_r": {
+          "max_count": 0,
+          "frames_with_any": 0,
+          "frames": 11,
+          "sum_count": 0
+        }
+      },
+      "walk": {
+        "neck_to_skull_mm": {
+          "min": 1.5967769736363147,
+          "max": 2.7056418733357313,
+          "median": 1.9569761312103005,
+          "frames": 31,
+          "samples_under_2mm": 18
+        },
+        "collar_to_neck_mm": {
+          "min": 15.397472819369238,
+          "max": 17.402232345198236,
+          "median": 16.96456221128703,
+          "frames": 31,
+          "samples_under_2mm": 0
+        },
+        "collar_to_skull_mm": {
+          "min": 50.30197591818749,
+          "max": 52.84445572399535,
+          "median": 51.962221940815056,
+          "frames": 31,
+          "samples_under_2mm": 0
+        },
+        "collar_skull_inside": {
+          "max_count": 0,
+          "frames_with_any": 0,
+          "frames": 31,
+          "sum_count": 0
+        },
+        "shoulder_to_chest_l_mm": {
+          "min": 4.966729289586532,
+          "max": 15.139318336181663,
+          "median": 8.417111872654418,
+          "frames": 31,
+          "samples_under_2mm": 0
+        },
+        "shoulder_to_chest_r_mm": {
+          "min": 7.844482647857939,
+          "max": 17.2156246406542,
+          "median": 13.63465504748627,
+          "frames": 31,
+          "samples_under_2mm": 0
+        },
+        "shoulder_to_forearm_l_mm": {
+          "min": 166.06839161252884,
+          "max": 166.46648859326456,
+          "median": 166.10549665418083,
+          "frames": 31,
+          "samples_under_2mm": 0
+        },
+        "shoulder_to_forearm_r_mm": {
+          "min": 165.70311718557937,
+          "max": 167.4099450177265,
+          "median": 166.4589723326948,
+          "frames": 31,
+          "samples_under_2mm": 0
+        },
+        "shoulder_chest_cross_l": {
+          "max_count": 173,
+          "frames_with_any": 11,
+          "frames": 11,
+          "sum_count": 1761
+        },
+        "shoulder_chest_cross_r": {
+          "max_count": 143,
+          "frames_with_any": 11,
+          "frames": 11,
+          "sum_count": 1510
+        },
+        "shoulder_forearm_cross_l": {
+          "max_count": 0,
+          "frames_with_any": 0,
+          "frames": 11,
+          "sum_count": 0
+        },
+        "shoulder_forearm_cross_r": {
+          "max_count": 0,
+          "frames_with_any": 0,
+          "frames": 11,
+          "sum_count": 0
+        },
+        "medial_chest_cross_l": {
+          "max_count": 99,
+          "frames_with_any": 11,
+          "frames": 11,
+          "sum_count": 844
+        },
+        "medial_chest_cross_r": {
+          "max_count": 70,
+          "frames_with_any": 11,
+          "frames": 11,
+          "sum_count": 684
+        },
+        "medial_forearm_cross_l": {
+          "max_count": 0,
+          "frames_with_any": 0,
+          "frames": 11,
+          "sum_count": 0
+        },
+        "medial_forearm_cross_r": {
+          "max_count": 0,
+          "frames_with_any": 0,
+          "frames": 11,
+          "sum_count": 0
+        }
+      },
+      "run": {
+        "neck_to_skull_mm": {
+          "min": 0.9882742525254505,
+          "max": 2.573876892745316,
+          "median": 1.8175577093900661,
+          "frames": 31,
+          "samples_under_2mm": 16
+        },
+        "collar_to_neck_mm": {
+          "min": 19.975846145244397,
+          "max": 21.338227974407584,
+          "median": 20.687688472280307,
+          "frames": 31,
+          "samples_under_2mm": 0
+        },
+        "collar_to_skull_mm": {
+          "min": 58.24925054792761,
+          "max": 62.14929408358359,
+          "median": 60.426164537245185,
+          "frames": 31,
+          "samples_under_2mm": 0
+        },
+        "collar_skull_inside": {
+          "max_count": 0,
+          "frames_with_any": 0,
+          "frames": 31,
+          "sum_count": 0
+        },
+        "shoulder_to_chest_l_mm": {
+          "min": 6.183846879849995,
+          "max": 19.996710950170485,
+          "median": 13.527211433692475,
+          "frames": 31,
+          "samples_under_2mm": 0
+        },
+        "shoulder_to_chest_r_mm": {
+          "min": 9.402217276995843,
+          "max": 13.070148984772377,
+          "median": 10.903674166353989,
+          "frames": 31,
+          "samples_under_2mm": 0
+        },
+        "shoulder_to_forearm_l_mm": {
+          "min": 86.88139696706935,
+          "max": 90.81219206920912,
+          "median": 88.59349852139395,
+          "frames": 31,
+          "samples_under_2mm": 0
+        },
+        "shoulder_to_forearm_r_mm": {
+          "min": 142.7665060423829,
+          "max": 165.93162907029534,
+          "median": 155.32688935837808,
+          "frames": 31,
+          "samples_under_2mm": 0
+        },
+        "shoulder_chest_cross_l": {
+          "max_count": 173,
+          "frames_with_any": 11,
+          "frames": 11,
+          "sum_count": 1630
+        },
+        "shoulder_chest_cross_r": {
+          "max_count": 143,
+          "frames_with_any": 11,
+          "frames": 11,
+          "sum_count": 1515
+        },
+        "shoulder_forearm_cross_l": {
+          "max_count": 58,
+          "frames_with_any": 11,
+          "frames": 11,
+          "sum_count": 567
+        },
+        "shoulder_forearm_cross_r": {
+          "max_count": 0,
+          "frames_with_any": 0,
+          "frames": 11,
+          "sum_count": 0
+        },
+        "medial_chest_cross_l": {
+          "max_count": 127,
+          "frames_with_any": 11,
+          "frames": 11,
+          "sum_count": 1029
+        },
+        "medial_chest_cross_r": {
+          "max_count": 74,
+          "frames_with_any": 11,
+          "frames": 11,
+          "sum_count": 769
+        },
+        "medial_forearm_cross_l": {
+          "max_count": 4,
+          "frames_with_any": 11,
+          "frames": 11,
+          "sum_count": 27
+        },
+        "medial_forearm_cross_r": {
+          "max_count": 0,
+          "frames_with_any": 0,
+          "frames": 11,
+          "sum_count": 0
+        }
+      },
+      "attack": {
+        "neck_to_skull_mm": {
+          "min": 1.5429544304224447,
+          "max": 3.6785547750670466,
+          "median": 2.527874537766532,
+          "frames": 31,
+          "samples_under_2mm": 8
+        },
+        "collar_to_neck_mm": {
+          "min": 17.946327193834254,
+          "max": 21.63638076804595,
+          "median": 19.689061628916814,
+          "frames": 31,
+          "samples_under_2mm": 0
+        },
+        "collar_to_skull_mm": {
+          "min": 46.24076699119805,
+          "max": 56.17667271573555,
+          "median": 51.68365019067284,
+          "frames": 31,
+          "samples_under_2mm": 0
+        },
+        "collar_skull_inside": {
+          "max_count": 0,
+          "frames_with_any": 0,
+          "frames": 31,
+          "sum_count": 0
+        },
+        "shoulder_to_chest_l_mm": {
+          "min": 2.2776779127280333,
+          "max": 18.894722182873256,
+          "median": 11.094200498766659,
+          "frames": 31,
+          "samples_under_2mm": 0
+        },
+        "shoulder_to_chest_r_mm": {
+          "min": 9.13766059335459,
+          "max": 31.80548184841823,
+          "median": 23.8334342142875,
+          "frames": 31,
+          "samples_under_2mm": 0
+        },
+        "shoulder_to_forearm_l_mm": {
+          "min": 135.0585521461467,
+          "max": 157.53781396756432,
+          "median": 150.5565410841196,
+          "frames": 31,
+          "samples_under_2mm": 0
+        },
+        "shoulder_to_forearm_r_mm": {
+          "min": 166.38310319666468,
+          "max": 168.04185023372222,
+          "median": 166.8872348807352,
+          "frames": 31,
+          "samples_under_2mm": 0
+        },
+        "shoulder_chest_cross_l": {
+          "max_count": 133,
+          "frames_with_any": 11,
+          "frames": 11,
+          "sum_count": 1090
+        },
+        "shoulder_chest_cross_r": {
+          "max_count": 89,
+          "frames_with_any": 11,
+          "frames": 11,
+          "sum_count": 514
+        },
+        "shoulder_forearm_cross_l": {
+          "max_count": 43,
+          "frames_with_any": 11,
+          "frames": 11,
+          "sum_count": 298
+        },
+        "shoulder_forearm_cross_r": {
+          "max_count": 0,
+          "frames_with_any": 0,
+          "frames": 11,
+          "sum_count": 0
+        },
+        "medial_chest_cross_l": {
+          "max_count": 76,
+          "frames_with_any": 11,
+          "frames": 11,
+          "sum_count": 687
+        },
+        "medial_chest_cross_r": {
+          "max_count": 52,
+          "frames_with_any": 11,
+          "frames": 11,
+          "sum_count": 275
+        },
+        "medial_forearm_cross_l": {
+          "max_count": 0,
+          "frames_with_any": 0,
+          "frames": 11,
+          "sum_count": 0
+        },
+        "medial_forearm_cross_r": {
+          "max_count": 0,
+          "frames_with_any": 0,
+          "frames": 11,
+          "sum_count": 0
+        }
+      }
+    },
+    "samples_per_clip": 31,
+    "note": "Nearest vertex and ray parity of closed head shell, plus actual non-coplanar segment/triangle crossings on sampled shoulder/chest/forearm meshes. Coplanar or fully contained intersections may evade crossing count. No exhaustive continuous collision guarantee."
+  },
+  "repair_v7": {
+    "diameters": {
+      "upperarm_l": {
+        "median_midshaft_diameter_m": 0.06731999135593603,
+        "target_art_estimate_m": 0.06838919945282512,
+        "error_m": 0.001069208096889096,
+        "samples": 9
+      },
+      "upperarm_r": {
+        "median_midshaft_diameter_m": 0.06731999135593603,
+        "target_art_estimate_m": 0.06838919945282512,
+        "error_m": 0.001069208096889096,
+        "samples": 9
+      },
+      "lowerarm_l": {
+        "median_midshaft_diameter_m": 0.06783997749842281,
+        "target_art_estimate_m": 0.06838919945282512,
+        "error_m": 0.0005492219544023097,
+        "samples": 9
+      },
+      "lowerarm_r": {
+        "median_midshaft_diameter_m": 0.06783997749842281,
+        "target_art_estimate_m": 0.06838919945282512,
+        "error_m": 0.0005492219544023097,
+        "samples": 9
+      },
+      "thigh_l": {
+        "median_midshaft_diameter_m": 0.09599999890770398,
+        "target_art_estimate_m": 0.09625146589656867,
+        "error_m": 0.0002514669888646903,
+        "samples": 9
+      },
+      "thigh_r": {
+        "median_midshaft_diameter_m": 0.09599999890770398,
+        "target_art_estimate_m": 0.09625146589656867,
+        "error_m": 0.0002514669888646903,
+        "samples": 9
+      },
+      "neck_width_m": 0.12544000148773193
+    },
+    "bone_atlas_rgb_mean": [
+      216.57427867056245,
+      190.93224981738496,
+      160.061449963477
+    ],
+    "cap_topology": {
+      "l": {
+        "triangles": 48,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "duplicate_triangles": 0
+      },
+      "r": {
+        "triangles": 48,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "duplicate_triangles": 0
+      }
+    },
+    "mesh_topology": {
+      "triangles": 13176,
+      "boundary_edges": 136,
+      "nonmanifold_edges": 0,
+      "duplicate_triangles": 0
+    },
+    "pose_diagnostics": {
+      "idle": {
+        "neck_to_skull_mm": {
+          "min": 0.8613347751600422,
+          "max": 3.8996325836382275,
+          "median": 2.024795699644999,
+          "frames": 31,
+          "samples_under_2mm": 15
+        },
+        "collar_to_neck_mm": {
+          "min": 2.220091568217585,
+          "max": 3.9799087812016443,
+          "median": 3.058319688819028,
+          "frames": 31,
+          "samples_under_2mm": 0
+        },
+        "collar_to_skull_mm": {
+          "min": 38.06961920985049,
+          "max": 39.88347600967553,
+          "median": 38.92352034309286,
+          "frames": 31,
+          "samples_under_2mm": 0
+        },
+        "collar_skull_inside": {
+          "max_count": 0,
+          "frames_with_any": 0,
+          "frames": 31,
+          "sum_count": 0
+        },
+        "shoulder_to_chest_l_mm": {
+          "min": 38.22634735546668,
+          "max": 39.161582700218744,
+          "median": 38.44161354558009,
+          "frames": 31,
+          "samples_under_2mm": 0
+        },
+        "shoulder_to_chest_r_mm": {
+          "min": 22.8303255007846,
+          "max": 32.66683945560402,
+          "median": 26.82713987786602,
+          "frames": 31,
+          "samples_under_2mm": 0
+        },
+        "shoulder_to_forearm_l_mm": {
+          "min": 170.06723137725834,
+          "max": 174.04624158548094,
+          "median": 171.64029319685832,
+          "frames": 31,
+          "samples_under_2mm": 0
+        },
+        "shoulder_to_forearm_r_mm": {
+          "min": 207.86363307292746,
+          "max": 209.45045866640785,
+          "median": 209.10054952716737,
+          "frames": 31,
+          "samples_under_2mm": 0
+        },
+        "shoulder_chest_cross_l": {
+          "max_count": 121,
+          "frames_with_any": 11,
+          "frames": 11,
+          "sum_count": 1283
+        },
+        "shoulder_chest_cross_r": {
+          "max_count": 136,
+          "frames_with_any": 11,
+          "frames": 11,
+          "sum_count": 1470
+        },
+        "shoulder_forearm_cross_l": {
+          "max_count": 26,
+          "frames_with_any": 11,
+          "frames": 11,
+          "sum_count": 286
+        },
+        "shoulder_forearm_cross_r": {
+          "max_count": 0,
+          "frames_with_any": 0,
+          "frames": 11,
+          "sum_count": 0
+        },
+        "medial_chest_cross_l": {
+          "max_count": 15,
+          "frames_with_any": 11,
+          "frames": 11,
+          "sum_count": 165
+        },
+        "medial_chest_cross_r": {
+          "max_count": 21,
+          "frames_with_any": 11,
+          "frames": 11,
+          "sum_count": 209
+        },
+        "medial_forearm_cross_l": {
+          "max_count": 0,
+          "frames_with_any": 0,
+          "frames": 11,
+          "sum_count": 0
+        },
+        "medial_forearm_cross_r": {
+          "max_count": 0,
+          "frames_with_any": 0,
+          "frames": 11,
+          "sum_count": 0
+        }
+      },
+      "walk": {
+        "neck_to_skull_mm": {
+          "min": 1.1197112340448871,
+          "max": 2.7273791137568626,
+          "median": 2.140208498830719,
+          "frames": 31,
+          "samples_under_2mm": 14
+        },
+        "collar_to_neck_mm": {
+          "min": 3.334876365458077,
+          "max": 4.3755572510743015,
+          "median": 3.8378788569265425,
+          "frames": 31,
+          "samples_under_2mm": 0
+        },
+        "collar_to_skull_mm": {
+          "min": 40.75917280786641,
+          "max": 41.98691354558592,
+          "median": 40.907465296378966,
+          "frames": 31,
+          "samples_under_2mm": 0
+        },
+        "collar_skull_inside": {
+          "max_count": 0,
+          "frames_with_any": 0,
+          "frames": 31,
+          "sum_count": 0
+        },
+        "shoulder_to_chest_l_mm": {
+          "min": 5.466596898825471,
+          "max": 27.730755911645726,
+          "median": 13.002376618729706,
+          "frames": 31,
+          "samples_under_2mm": 0
+        },
+        "shoulder_to_chest_r_mm": {
+          "min": 15.903070040636177,
+          "max": 28.551867233425412,
+          "median": 25.11328464962275,
+          "frames": 31,
+          "samples_under_2mm": 0
+        },
+        "shoulder_to_forearm_l_mm": {
+          "min": 206.97413789538845,
+          "max": 209.72826437689974,
+          "median": 209.5369291817295,
+          "frames": 31,
+          "samples_under_2mm": 0
+        },
+        "shoulder_to_forearm_r_mm": {
+          "min": 207.43229495591427,
+          "max": 209.25356951037352,
+          "median": 208.57890331467544,
+          "frames": 31,
+          "samples_under_2mm": 0
+        },
+        "shoulder_chest_cross_l": {
+          "max_count": 167,
+          "frames_with_any": 11,
+          "frames": 11,
+          "sum_count": 1494
+        },
+        "shoulder_chest_cross_r": {
+          "max_count": 140,
+          "frames_with_any": 11,
+          "frames": 11,
+          "sum_count": 1320
+        },
+        "shoulder_forearm_cross_l": {
+          "max_count": 0,
+          "frames_with_any": 0,
+          "frames": 11,
+          "sum_count": 0
+        },
+        "shoulder_forearm_cross_r": {
+          "max_count": 0,
+          "frames_with_any": 0,
+          "frames": 11,
+          "sum_count": 0
+        },
+        "medial_chest_cross_l": {
+          "max_count": 32,
+          "frames_with_any": 11,
+          "frames": 11,
+          "sum_count": 209
+        },
+        "medial_chest_cross_r": {
+          "max_count": 19,
+          "frames_with_any": 11,
+          "frames": 11,
+          "sum_count": 205
+        },
+        "medial_forearm_cross_l": {
+          "max_count": 0,
+          "frames_with_any": 0,
+          "frames": 11,
+          "sum_count": 0
+        },
+        "medial_forearm_cross_r": {
+          "max_count": 0,
+          "frames_with_any": 0,
+          "frames": 11,
+          "sum_count": 0
+        }
+      },
+      "run": {
+        "neck_to_skull_mm": {
+          "min": 2.084097364895076,
+          "max": 2.880897739519638,
+          "median": 2.351968062888428,
+          "frames": 31,
+          "samples_under_2mm": 0
+        },
+        "collar_to_neck_mm": {
+          "min": 5.848316035013763,
+          "max": 6.369678838892982,
+          "median": 6.144793688743296,
+          "frames": 31,
+          "samples_under_2mm": 0
+        },
+        "collar_to_skull_mm": {
+          "min": 42.554589123047954,
+          "max": 45.25109495634204,
+          "median": 43.32622956790569,
+          "frames": 31,
+          "samples_under_2mm": 0
+        },
+        "collar_skull_inside": {
+          "max_count": 0,
+          "frames_with_any": 0,
+          "frames": 31,
+          "sum_count": 0
+        },
+        "shoulder_to_chest_l_mm": {
+          "min": 1.4413459296773998,
+          "max": 30.643357764301037,
+          "median": 14.773976425252446,
+          "frames": 31,
+          "samples_under_2mm": 2
+        },
+        "shoulder_to_chest_r_mm": {
+          "min": 7.139358092784556,
+          "max": 8.608079622893317,
+          "median": 7.792323407994831,
+          "frames": 31,
+          "samples_under_2mm": 0
+        },
+        "shoulder_to_forearm_l_mm": {
+          "min": 111.0048737735443,
+          "max": 120.57605915684641,
+          "median": 113.80971131293315,
+          "frames": 31,
+          "samples_under_2mm": 0
+        },
+        "shoulder_to_forearm_r_mm": {
+          "min": 170.3398006058172,
+          "max": 209.44865972281454,
+          "median": 195.0861329124052,
+          "frames": 31,
+          "samples_under_2mm": 0
+        },
+        "shoulder_chest_cross_l": {
+          "max_count": 197,
+          "frames_with_any": 11,
+          "frames": 11,
+          "sum_count": 1671
+        },
+        "shoulder_chest_cross_r": {
+          "max_count": 133,
+          "frames_with_any": 11,
+          "frames": 11,
+          "sum_count": 1353
+        },
+        "shoulder_forearm_cross_l": {
+          "max_count": 58,
+          "frames_with_any": 11,
+          "frames": 11,
+          "sum_count": 571
+        },
+        "shoulder_forearm_cross_r": {
+          "max_count": 0,
+          "frames_with_any": 0,
+          "frames": 11,
+          "sum_count": 0
+        },
+        "medial_chest_cross_l": {
+          "max_count": 69,
+          "frames_with_any": 11,
+          "frames": 11,
+          "sum_count": 611
+        },
+        "medial_chest_cross_r": {
+          "max_count": 32,
+          "frames_with_any": 11,
+          "frames": 11,
+          "sum_count": 252
+        },
+        "medial_forearm_cross_l": {
+          "max_count": 0,
+          "frames_with_any": 0,
+          "frames": 11,
+          "sum_count": 0
+        },
+        "medial_forearm_cross_r": {
+          "max_count": 0,
+          "frames_with_any": 0,
+          "frames": 11,
+          "sum_count": 0
+        }
+      },
+      "attack": {
+        "neck_to_skull_mm": {
+          "min": 3.029018930810111,
+          "max": 5.308756548933048,
+          "median": 4.2090152039739355,
+          "frames": 31,
+          "samples_under_2mm": 0
+        },
+        "collar_to_neck_mm": {
+          "min": 2.9175984448023202,
+          "max": 4.8234564006735114,
+          "median": 4.0107228214491695,
+          "frames": 31,
+          "samples_under_2mm": 0
+        },
+        "collar_to_skull_mm": {
+          "min": 37.385180986156946,
+          "max": 42.26507893006175,
+          "median": 39.99413506605854,
+          "frames": 31,
+          "samples_under_2mm": 0
+        },
+        "collar_skull_inside": {
+          "max_count": 0,
+          "frames_with_any": 0,
+          "frames": 31,
+          "sum_count": 0
+        },
+        "shoulder_to_chest_l_mm": {
+          "min": 4.341151584022157,
+          "max": 23.86267909141193,
+          "median": 14.038429293164539,
+          "frames": 31,
+          "samples_under_2mm": 0
+        },
+        "shoulder_to_chest_r_mm": {
+          "min": 16.134453974411112,
+          "max": 49.34493994530624,
+          "median": 33.97246732745434,
+          "frames": 31,
+          "samples_under_2mm": 0
+        },
+        "shoulder_to_forearm_l_mm": {
+          "min": 141.32048111429972,
+          "max": 183.64249790654404,
+          "median": 168.33675696542437,
+          "frames": 31,
+          "samples_under_2mm": 0
+        },
+        "shoulder_to_forearm_r_mm": {
+          "min": 206.18947697866741,
+          "max": 207.89858786540984,
+          "median": 207.20567654271977,
+          "frames": 31,
+          "samples_under_2mm": 0
+        },
+        "shoulder_chest_cross_l": {
+          "max_count": 110,
+          "frames_with_any": 11,
+          "frames": 11,
+          "sum_count": 852
+        },
+        "shoulder_chest_cross_r": {
+          "max_count": 86,
+          "frames_with_any": 11,
+          "frames": 11,
+          "sum_count": 565
+        },
+        "shoulder_forearm_cross_l": {
+          "max_count": 53,
+          "frames_with_any": 11,
+          "frames": 11,
+          "sum_count": 324
+        },
+        "shoulder_forearm_cross_r": {
+          "max_count": 0,
+          "frames_with_any": 0,
+          "frames": 11,
+          "sum_count": 0
+        },
+        "medial_chest_cross_l": {
+          "max_count": 27,
+          "frames_with_any": 11,
+          "frames": 11,
+          "sum_count": 182
+        },
+        "medial_chest_cross_r": {
+          "max_count": 27,
+          "frames_with_any": 8,
+          "frames": 11,
+          "sum_count": 110
+        },
+        "medial_forearm_cross_l": {
+          "max_count": 0,
+          "frames_with_any": 0,
+          "frames": 11,
+          "sum_count": 0
+        },
+        "medial_forearm_cross_r": {
+          "max_count": 0,
+          "frames_with_any": 0,
+          "frames": 11,
+          "sum_count": 0
+        }
+      }
+    },
+    "samples_per_clip": 31,
+    "note": "Nearest vertex and ray parity of closed head shell, plus actual non-coplanar segment/triangle crossings on sampled shoulder/chest/forearm meshes. Coplanar or fully contained intersections may evade crossing count. No exhaustive continuous collision guarantee."
+  }
+}

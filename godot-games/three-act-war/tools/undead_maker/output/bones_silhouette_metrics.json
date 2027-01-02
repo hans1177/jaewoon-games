@@ -1,6 +1,6 @@
 {
   "source_height_px": 808,
-  "baseline_git_blob": "12da0e0b62452ebb9bc709b39d1b5961c9a8f698",
+  "baseline_git_blob": "4da33ede77fbb3ef5c2d992f1d583ac9ad8adf7c",
   "metric": "manual art regional bounds vs geometric rest mesh dominant-joint region; approximate, pose/view differences",
   "rows": {
     "helmet_width": {
@@ -10,11 +10,11 @@
         383
       ],
       "source_normalized": 0.2042079207920792,
-      "v5_normalized": 0.18853425979614258,
       "v6_normalized": 0.19153623282909393,
-      "v5_abs_err": 0.015673660995936617,
+      "v7_normalized": 0.19153623282909393,
       "v6_abs_err": 0.012671687962985262,
-      "closer_to_source": true
+      "v7_abs_err": 0.012671687962985262,
+      "closer_to_source": false
     },
     "shoulder_span": {
       "source_px": 355,
@@ -23,10 +23,10 @@
         479
       ],
       "source_normalized": 0.43935643564356436,
-      "v5_normalized": 0.41663652658462524,
       "v6_normalized": 0.40918365120887756,
-      "v5_abs_err": 0.022719909058939114,
+      "v7_normalized": 0.40918365120887756,
       "v6_abs_err": 0.030172784434686795,
+      "v7_abs_err": 0.030172784434686795,
       "closer_to_source": false
     },
     "chest_width": {
@@ -36,10 +36,10 @@
         402
       ],
       "source_normalized": 0.2376237623762376,
-      "v5_normalized": 0.2149253785610199,
       "v6_normalized": 0.21108075976371765,
-      "v5_abs_err": 0.022698383815217715,
+      "v7_normalized": 0.21108075976371765,
       "v6_abs_err": 0.02654300261251996,
+      "v7_abs_err": 0.02654300261251996,
       "closer_to_source": false
     },
     "belt_width": {
@@ -49,11 +49,11 @@
         379
       ],
       "source_normalized": 0.18193069306930693,
-      "v5_normalized": 0.1840796023607254,
       "v6_normalized": 0.18176397681236267,
-      "v5_abs_err": 0.002148909291418477,
+      "v7_normalized": 0.18176397681236267,
       "v6_abs_err": 0.00016671625694425485,
-      "closer_to_source": true
+      "v7_abs_err": 0.00016671625694425485,
+      "closer_to_source": false
     },
     "tasset_span": {
       "source_px": 252,
@@ -62,10 +62,10 @@
         430
       ],
       "source_normalized": 0.3118811881188119,
-      "v5_normalized": 0.28855225443840027,
       "v6_normalized": 0.27753210067749023,
-      "v5_abs_err": 0.023328933680411612,
+      "v7_normalized": 0.27753210067749023,
       "v6_abs_err": 0.034349087441321646,
+      "v7_abs_err": 0.034349087441321646,
       "closer_to_source": false
     },
     "boot_width": {
@@ -75,10 +75,10 @@
         252
       ],
       "source_normalized": 0.12747524752475248,
-      "v5_normalized": 0.11741293966770172,
       "v6_normalized": 0.11140372604131699,
-      "v5_abs_err": 0.010062307857050756,
+      "v7_normalized": 0.11140372604131699,
       "v6_abs_err": 0.01607152148343549,
+      "v7_abs_err": 0.01607152148343549,
       "closer_to_source": false
     },
     "cloth_length": {
@@ -88,10 +88,10 @@
         674
       ],
       "source_normalized": 0.2896039603960396,
-      "v5_normalized": 0.24378107488155365,
       "v6_normalized": 0.23942026495933533,
-      "v5_abs_err": 0.045822885514485934,
+      "v7_normalized": 0.23942026495933533,
       "v6_abs_err": 0.050183695436704256,
+      "v7_abs_err": 0.050183695436704256,
       "closer_to_source": false
     },
     "helmet_depth": {
@@ -101,11 +101,11 @@
         875
       ],
       "source_normalized": 0.23638613861386137,
-      "v5_normalized": 0.1983383148908615,
       "v6_normalized": 0.21187043190002441,
-      "v5_abs_err": 0.03804782372299986,
+      "v7_normalized": 0.21187043190002441,
       "v6_abs_err": 0.02451570671383696,
-      "closer_to_source": true
+      "v7_abs_err": 0.02451570671383696,
+      "closer_to_source": false
     },
     "upper_torso_depth": {
       "source_px": 180,
@@ -114,10 +114,10 @@
         850
       ],
       "source_normalized": 0.22277227722772278,
-      "v5_normalized": 0.1913333237171173,
       "v6_normalized": 0.18791072070598602,
-      "v5_abs_err": 0.031438953510605466,
+      "v7_normalized": 0.18791072070598602,
       "v6_abs_err": 0.03486155652173675,
+      "v7_abs_err": 0.03486155652173675,
       "closer_to_source": false
     },
     "boot_depth": {
@@ -127,14 +127,14 @@
         870
       ],
       "source_normalized": 0.2141089108910891,
-      "v5_normalized": 0.15522389113903046,
       "v6_normalized": 0.15195858478546143,
-      "v5_abs_err": 0.05888501975205865,
+      "v7_normalized": 0.15195858478546143,
       "v6_abs_err": 0.06215032610562768,
+      "v7_abs_err": 0.06215032610562768,
       "closer_to_source": false
     }
   },
-  "improved_count": 3,
-  "mean_abs_error_v5": 0.027082678719912424,
-  "mean_abs_error_v6": 0.029168608496979907
+  "improved_count": 0,
+  "mean_abs_error_v6": 0.029168608496979907,
+  "mean_abs_error_v7": 0.029168608496979907
 }

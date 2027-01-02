@@ -20,14 +20,22 @@ for v,box in zip(views[:3],[(0,0,580,826),(595,0,935,826),(960,0,1536,826)]):
  p=p.resize((round(p.width*500/p.height),500),Image.Resampling.LANCZOS)
  items += [(f'ART | {v.upper()}',art),(f'3D IDLE | {v.upper()}',p)]
 sheet(items,2,'bones_vs_art.jpg',w=420,h=500)
-# Same bright native camera, same two 3D candidates; use existing source unchanged.
-prior=root/'baseline'/'bright';items=[]
-if (prior/'bones_idle_front.png').is_file():
+# Compare same bright source camera V6 original model contact sheet with V7.
+prior=root/'baseline'/'bones_views.jpg';items=[]
+if prior.is_file():
+ old=Image.open(prior).convert('RGB')
  for i,(v,box) in enumerate(zip(views[:3],[(0,0,580,826),(595,0,935,826),(960,0,1536,826)])):
   art=a.crop(box);art=art.resize((round(art.width*500/art.height),500),Image.Resampling.LANCZOS)
-  v5=Image.open(prior/f'bones_idle_{v}.png').convert('RGB').crop((80,67,460,570));v5=v5.resize((round(v5.width*500/v5.height),500),Image.Resampling.LANCZOS)
-  v6=Image.open(o/f'bones_idle_{v}.png').convert('RGB').crop((80,67,460,570));v6=v6.resize((round(v6.width*500/v6.height),500),Image.Resampling.LANCZOS)
-  items.extend([(f'ART | {v.upper()}',art),(f'V5 | {v.upper()}',v5),(f'V6 | {v.upper()}',v6)])
+  x=12+i*552;y=42
+  v6=old.crop((x+80,y+67,x+460,y+570));v6=v6.resize((round(v6.width*500/v6.height),500),Image.Resampling.LANCZOS)
+  v7=Image.open(o/f'bones_idle_{v}.png').convert('RGB').crop((80,67,460,570));v7=v7.resize((round(v7.width*500/v7.height),500),Image.Resampling.LANCZOS)
+  items.extend([(f'ART | {v.upper()}',art),(f'V6 | {v.upper()}',v6),(f'V7 | {v.upper()}',v7)])
  sheet(items,3,'bones_before_after.jpg',w=420,h=500)
-if (o/'supplied_head_front.png').is_file():
- sheet([(f'SUPPLIED 480F | {v.upper()}',Image.open(o/f'supplied_head_{v}.png')) for v in ['front','threequarter','side']],3,'bones_supplied_head_review.jpg',420,420)
+# Closeups come from actual Blender source-motion camera poses, not illustrative composites.
+for label,pairs in [('neck',['neck_walk','neck_attack']),('limbs',['forearm_walk','thigh_walk']),('shoulder',['shoulder_walk','shoulder_attack'])]:
+ items=[]
+ for q in pairs:
+  prev=root/'baseline'/'closeups'/f'repair_{q}.png';now=root/'final-closeups'/f'repair_{q}.png'
+  if prev.is_file() and now.is_file():
+   items.extend([(f'V6 | {q.upper()}',Image.open(prev)),(f'V7 | {q.upper()}',Image.open(now))])
+ if len(items)==4:sheet(items,2,'bones_repair_'+label+'.jpg',w=600,h=600)

@@ -30,7 +30,7 @@ godot --headless --script native_test.gd --path .
 Native proof records exact 4 clip names. Rotations and timestamps are exact original data; pelvis motion alone is height-scaled and vertically corrected. Run airborne periods are kept. No authored finger animation is available; fingers are statically fitted in rest and travel with source bones.
 
 ## Outputs
-- bones.glb (12,896 triangles, 69 joints, 1 material, 1 embedded 2048 square atlas).
+- bones.glb (13,176 triangles, 69 joints, 1 material, 1 embedded 2048 square atlas).
 - bones_views.jpg: 12 actual Blender renders, idle/walk/attack × front/side/rear/45.
 - bones_face_views.jpg: 3 actual face closeups.
 - bones_vs_art.jpg: original concept crops and actual rendered model at comparable displayed character scale (pose differs).
@@ -76,3 +76,38 @@ For optional supplied-head inspection place exact bone_head_lite.glb and bone_he
 python audit_native_lods.py --mesh isolated/output/bones_native_probe.tres --import-config isolated/output/bones.glb.import --import-log output/bones_native_import.log --glb output/bones.glb --output output/bones_native_lods.json
 ```
 This is a draft proof, not game registration. Total 12,896 faces, armor 5,070 above 4,000 soft allocation but total below15k. Current final visual HOLD. No change outside undead_maker; no new undead units.
+
+## V7 — three conditional-PASS repairs from board comment 8303756799
+Exact V6 predecessor PR head f4ec7ff01dd5e4fb0a39096e8c0515721fd0c82c, GLB Git 4da33ede77fbb3ef5c2d992f1d583ac9ad8adf7c. Only this undead maker. Three requested fixes implemented: thicker connected cervical shaft with closed neck-weighted raised teal collar, source-estimated forearm/thigh/upperarm diameters with slightly darker local original art albedo, closed medial shoulder caps and bounded medial taper. Source-aware repeatable parameters in repair_config.py; no new original art, same 16-region / 80 semantic source crop projector. Skull/boots/hand source and rig/animations remain unchanged. 13,176 total triangles, 5,350 armor, 3,532 body, 2,688 head, 1,456 hands, 150 prop, one 2048-material atlas. All 69 source joint names/rest/inverse binds and 9,234 rotation keys exact. Geometry/maker rerun deterministic. The historical V5/V6 silhouette result is retained at prior commit; current bones_silhouette_metrics.json compares V6/V7, but the acceptance metrics are the targeted repairs.
+
+### Final QA
+```
+python undead_maker.py
+python validate_bones.py
+python maker_qa.py --rerun
+python audit_repairs.py
+python audit_pose_clearance.py
+```
+audit_repairs.py measures actual source-target shaft diameters and pose skinning at 31 time samples/clip, checks collar vertices inside skull shell via ray parity, verifies watertight medial caps after positional seam welding, and tests non-coplanar edge/triangle crossing at 11 samples/clip. It records residuals; not a continuous collision solver. 
+Repeat the bounded medial-face search without touching source or default output:
+```
+python undead_maker.py --diagnostic-unshifted --output /tmp/bones-unshifted
+python optimize_shoulder_clearance.py --model /tmp/bones-unshifted/bones.glb --receipt /tmp/bones-unshifted/bones_receipt.json --output /tmp/bones-search.json
+python audit_medial_invariance.py --unshifted /tmp/bones-unshifted/bones.glb
+```
+Selected 65mm taper on both sides, fading to zero at outer +70mm. The search includes 5 original pose time samples each motion; full 11-frame crossing audit separate. Exact final geometry 12,184 non-shoulder faces unchanged from unshifted candidate; 1,790 outer vertex occurrences fixed, 1,186 medial occurrences changed only. 
+- bones_repair_audit.json: before/after local geometry, meaningful pose and collision metrics; shoulder/chest cross-pairs reduced 11,130→10,008, residual shoulder/forearm overlap persists (1,151→1,181 total; new caps themselves 0).
+- bones_shoulder_search.json and bones_medial_invariance.json: bounded search and exact exterior preservation.
+- bones_repair_neck.jpg, bones_repair_limbs.jpg, bones_repair_shoulder.jpg: 6 actual same-camera V6/V7 closeup pairs.
+- bones_repair_render_v6.json / bones_repair_render_v7.json: real source-motion frame/camera proof.
+- bones_before_after.jpg: original source and exact native V6/V7 bright three-view comparisons; bones_views.jpg and bones_face_views.jpg are actual V7 12+3 renders.
+- Godot 4.3 native default LOD generation true, 3 actual levels 5,472 / 2,734 / 1,368 triangles, non-finite-normal warning0, invalid/degenerate triangle indices0. Base model and 4 motions pass. LOD visual approval separately HOLD.
+
+Optional closeups reproduce:
+```
+blender -b --python render_bones.py -- --model baseline/bones.glb --output baseline/closeups --repair-closeups
+blender -b --python render_bones.py -- --model output/bones.glb --output final-closeups --repair-closeups
+blender -b --python render_bones.py
+python make_contact_sheets.py
+```
+baseline/bones.glb and baseline/bones_views.jpg from exact V6 PR source. Review condition repaired, but residual source motion armor contact means human/Claude review required; no commercial-ready approval. No new horse/archer/ghoul and no live activation or merge.

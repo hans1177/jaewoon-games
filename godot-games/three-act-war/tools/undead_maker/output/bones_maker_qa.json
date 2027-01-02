@@ -1,5 +1,30 @@
 {
   "output": {
+    "triangle_count": 13176,
+    "vertices": 8864,
+    "tiny_double_area_counts": {
+      "1e-06": 1,
+      "5e-06": 5,
+      "1e-05": 9,
+      "2e-05": 32
+    },
+    "min_double_area": 4.860590365751705e-07,
+    "normal_range": [
+      0.9999999403953552,
+      1.0
+    ],
+    "hypothetical_positional_quantization_collapses": {
+      "1e-05": 0,
+      "5e-05": 0,
+      "0.0001": 0,
+      "0.0002": 0,
+      "0.0005": 4,
+      "0.001": 6
+    },
+    "sha256": "176da39611e8b09cb86dbe3426fe16d32559bedb51e5a099cfe1372817713dd6",
+    "git_blob": "12f763b641b0d9d56e46a0520729f049c26d8adc"
+  },
+  "baseline": {
     "triangle_count": 12896,
     "vertices": 8636,
     "tiny_double_area_counts": {
@@ -24,42 +49,17 @@
     "sha256": "50d9a49eded471d4f7953e1a6d8cbe9cee62e62471321027b4fa6dc2f15b669a",
     "git_blob": "4da33ede77fbb3ef5c2d992f1d583ac9ad8adf7c"
   },
-  "baseline": {
-    "triangle_count": 12732,
-    "vertices": 7441,
-    "tiny_double_area_counts": {
-      "1e-06": 3,
-      "5e-06": 7,
-      "1e-05": 15,
-      "2e-05": 36
-    },
-    "min_double_area": 4.860590365751705e-07,
-    "normal_range": [
-      0.9999999403953552,
-      1.0
-    ],
-    "hypothetical_positional_quantization_collapses": {
-      "1e-05": 0,
-      "5e-05": 0,
-      "0.0001": 0,
-      "0.0002": 0,
-      "0.0005": 2,
-      "0.001": 4
-    },
-    "sha256": "da409eb2e4e5c699db376e0e8440228b9415f02c50fd8741a52872138694b027",
-    "git_blob": "12da0e0b62452ebb9bc709b39d1b5961c9a8f698"
-  },
-  "projected_triangles": 5070,
+  "projected_triangles": 5350,
   "projected_regions": 16,
   "projection_view_counts": {
-    "front": 1642,
-    "side": 2017,
-    "rear": 1411
+    "front": 1675,
+    "side": 2229,
+    "rear": 1446
   },
   "semantic_patches": 80,
   "deterministic_rerun": {
     "identical_glb_bytes": true,
-    "sha256": "50d9a49eded471d4f7953e1a6d8cbe9cee62e62471321027b4fa6dc2f15b669a",
+    "sha256": "176da39611e8b09cb86dbe3426fe16d32559bedb51e5a099cfe1372817713dd6",
     "identical_receipt_bytes": true
   }
 }

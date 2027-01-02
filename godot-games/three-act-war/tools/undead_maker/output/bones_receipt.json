@@ -78,10 +78,10 @@
     "upperarm_tw_r"
   ],
   "joint_count": 69,
-  "triangle_count": 12896,
+  "triangle_count": 13176,
   "triangles_before_degenerate_drop": {
     "head": 2688,
-    "armor": 5070,
+    "armor": 5350,
     "body": 3532,
     "hands": 1456,
     "prop": 150
@@ -191,8 +191,98 @@
       ]
     }
   },
-  "sha256": "50d9a49eded471d4f7953e1a6d8cbe9cee62e62471321027b4fa6dc2f15b669a",
-  "git_blob": "4da33ede77fbb3ef5c2d992f1d583ac9ad8adf7c",
+  "sha256": "176da39611e8b09cb86dbe3426fe16d32559bedb51e5a099cfe1372817713dd6",
+  "git_blob": "12f763b641b0d9d56e46a0520729f049c26d8adc",
+  "repair_regions_face_ranges": {
+    "cervical_bone": [
+      3820,
+      4232
+    ],
+    "shaft_upperarm_r": [
+      5236,
+      5326
+    ],
+    "joint_upperarm_r": [
+      5326,
+      5398
+    ],
+    "shaft_lowerarm_r": [
+      5398,
+      5488
+    ],
+    "joint_lowerarm_r": [
+      5488,
+      5560
+    ],
+    "shaft_thigh_r": [
+      5560,
+      5650
+    ],
+    "joint_thigh_r": [
+      5650,
+      5722
+    ],
+    "shaft_calf_r": [
+      5722,
+      5812
+    ],
+    "joint_calf_r": [
+      5812,
+      5884
+    ],
+    "shaft_upperarm_l": [
+      6096,
+      6186
+    ],
+    "joint_upperarm_l": [
+      6186,
+      6258
+    ],
+    "shaft_lowerarm_l": [
+      6258,
+      6348
+    ],
+    "joint_lowerarm_l": [
+      6348,
+      6420
+    ],
+    "shaft_thigh_l": [
+      6420,
+      6510
+    ],
+    "joint_thigh_l": [
+      6510,
+      6582
+    ],
+    "shaft_calf_l": [
+      6582,
+      6672
+    ],
+    "joint_calf_l": [
+      6672,
+      6744
+    ],
+    "scarf_collar": [
+      7320,
+      7576
+    ],
+    "shoulder_medial_r": [
+      8578,
+      8626
+    ],
+    "shoulder_r": [
+      8130,
+      8626
+    ],
+    "shoulder_medial_l": [
+      10402,
+      10450
+    ],
+    "shoulder_l": [
+      9954,
+      10450
+    ]
+  },
   "projection_faces": {
     "helmet": {
       "front": 69,
@@ -220,9 +310,9 @@
       "rear": 182
     },
     "scarf": {
-      "front": 60,
-      "side": 45,
-      "rear": 45
+      "front": 104,
+      "side": 141,
+      "rear": 89
     },
     "belt": {
       "front": 35,
@@ -240,9 +330,9 @@
       "rear": 192
     },
     "shoulder": {
-      "front": 272,
-      "side": 354,
-      "rear": 270
+      "front": 261,
+      "side": 470,
+      "rear": 261
     },
     "bracer": {
       "front": 112,

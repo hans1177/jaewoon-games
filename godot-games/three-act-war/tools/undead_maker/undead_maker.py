@@ -9,6 +9,7 @@ from PIL import Image
 from scipy.ndimage import distance_transform_edt
 from scipy.spatial.transform import Rotation, Slerp
 from art_projection import VIEW_BOX, REGION_BOX, SurfaceProjector, remove_backdrop
+from repair_config import LIMB_PROFILE, CERVICAL_RADII, CERVICAL_RINGS, COLLAR_RINGS, COLLAR_THICKNESS, SHOULDER_BRIDGE_THICKNESS, SHOULDER_INNER_CROWN, SHOULDER_MEDIAL_SHIFT, SHOULDER_MEDIAL_FADE
 ROOT=Path(__file__).resolve().parent
 TAU=2*math.pi
 GIT={'skeleton_pirate.glb':'2837b320023fc9c7a2a93c872f311fd4d0f5e010','human_m.glb':'8c4c5315a13498b591b8ce2ca5f348bae2566304','bones.png':'e8a4186e60679aa345d52f0bcb34b31f04e7cd8e','bones_face.png':'d650ca76b72927e4ffcea22917fa50f3fd694bef','skeleton_pirate_skin.jpg':'1710c638eada4a2d00cbd5f2f13ac77ee8b0e99c'}
@@ -61,6 +62,7 @@ class Atlas:
    ('leather',self.art,(267,391,286,407),(632,844,148,148)),('bone',self.face,(245,220,295,271),(788,844,148,148)),
    ('joint',self.face,(259,674,286,703),(944,844,148,148)),('dark',self.face,(275,468,285,483),(1100,844,148,148)),
    ('eye',self.face,(184,401,214,435),(1256,844,148,148)),('teeth',self.face,(242,535,261,557),(1412,844,148,148)),
+   ('limb_bone',self.art,(431,322,439,333),(1568,844,148,148)),('limb_joint',self.art,(136,368,146,380),(1724,844,148,148)),
    ('pirate',np.array(self.pirate),(0,0,1024,1024),(8,1004,1024,1024)),('sword',self.art,(121,850,650,1010),(1040,1004,1000,308))]:
    x0,y0,x1,y1=box;X,Y,W,H=rect;v=src[y0:y1,x0:x1];self.img.paste(Image.fromarray(v).resize((W,H),Image.Resampling.LANCZOS),(X,Y));self.patches[name]=rect
   self.projector=SurfaceProjector(self)
@@ -73,9 +75,10 @@ class Atlas:
   out=io.BytesIO();self.img.save(out,format='PNG',optimize=True);return out.getvalue()
 class Mesh:
  def __init__(self,a):
-  self.a=a;self.p=[];self.n=[];self.uv=[];self.j=[];self.w=[];self.f=[];self.groups={};self.category='body'
+  self.a=a;self.p=[];self.n=[];self.uv=[];self.j=[];self.w=[];self.f=[];self.groups={};self.category='body';self.repair_regions={}
  def mark(self,cat):self.category=cat
  def proj(self,start,region):self.a.projector.apply(self,start,region)
+ def region(self,name,start):self.repair_regions[name]=[int(start),int(len(self.f))]
  def vert(self,p,n,bone,mat='bone',uv=None):
   i=len(self.p);self.p.append(np.array(p));self.n.append(unit(n));self.uv.append(self.a.sample(mat,p) if uv is None else uv)
   if isinstance(bone,tuple):self.j.append(bone[0]);self.w.append(bone[1])
@@ -123,6 +126,38 @@ class Mesh:
    for k in (0,-1):
     y,x,z,rx,rz=rings[k];ct=self.vert((x,y,z),(0,-1 if k==0 else 1,0),bone,mat)
     for q in range(segments):self.tri(ct,idx[k][q],idx[k][(q+1)%segments])
+ def weighted_collar(self,rings,spine,neck,mat='cloth',segments=16,thick=.009):
+  outer=[];inner=[]
+  for y,x,z,rx,rz,nw,slope in rings:
+   b=((spine,neck,0,0),(1-nw,nw,0.,0.));rr=[];qq=[]
+   for i in range(segments):
+    ang=TAU*i/segments;nx=math.cos(ang);nz=math.sin(ang);ny=-slope*nz
+    q=np.array([x+rx*nx,y+ny,z+rz*nz]);n=unit((nx,.06,nz))
+    rr.append(self.vert(q,n,b,mat));qq.append(self.vert(q-n*thick,-n,b,mat))
+   outer.append(rr);inner.append(qq)
+  for k in range(len(rings)-1):
+   for i in range(segments):
+    q=(i+1)%segments;self.quad(outer[k][i],outer[k][q],outer[k+1][q],outer[k+1][i]);self.quad(inner[k][q],inner[k][i],inner[k+1][i],inner[k+1][q])
+  for k in (0,-1):
+   for i in range(segments):
+    q=(i+1)%segments;self.quad(outer[k][i],inner[k][i],inner[k][q],outer[k][q])
+ def compress_medial_shoulder(self,start,anchor,sign,side):
+  # Bounded linear fade chosen by actual source-motion crossing search.
+  # All outer silhouette vertices at d>=+fade are unchanged.
+  delta=SHOULDER_MEDIAL_SHIFT[side];fade=SHOULDER_MEDIAL_FADE
+  if delta==0:return
+  ids=np.unique(np.asarray(self.f[start:],dtype=np.int64).ravel())
+  for i in ids:
+   p=self.p[i].copy();d=(p[0]-anchor[0])*sign;w=float(np.clip((fade-d)/(2*fade),0,1));p[0]+=sign*w*delta;self.p[i]=p
+   if -fade<d<fade:
+    n=self.n[i].copy();n[0]/=(1-delta/(2*fade));self.n[i]=unit(n)
+ def shoulder_medial_bridge(self,c,sign,bone,mat='metal2'):
+  # Closed bevel cap joins front/back flared pauldron edges' medial side while
+  # remaining outside the upper-arm aperture. No duplicate copies of plate polygons.
+  x,y,z=c
+  rim=[(x-sign*.069,y+.079,z+.078),(x-sign*.059,y+.084,z),(x-sign*.069,y+.079,z-.078),
+       (x-sign*.045,y-.041,z-.120),(x-sign*.038,y-.028,z),(x-sign*.045,y-.041,z+.120)]
+  self.sculpt_plate(rim,bone,mat,'trim',SHOULDER_BRIDGE_THICKNESS,(-sign,.15,0),SHOULDER_INNER_CROWN,.11)
  def panel(self,outer,bone,mat='metal',border='trim',thick=.015,normal=(0,0,1),bevel=.08,uv_override=None):
   # Solid low-poly beveled plate. Center fan + narrow bevel band; no opaque body fill.
   o=np.asarray(outer,float);c=o.mean(0);n=unit(normal);inner=c+(o-c)*(1-bevel)+n*thick*.52;back=o-n*thick*.72
@@ -269,11 +304,12 @@ def skeleton_model(m,j,b,atlas):
  # The old separated spherical vertebra created an obvious silhouette gap in side/45 views.
  def neckblend(neck,head):
   return ((B['spine_03'],B['neck_01'],B['head'],0),(max(0.,1-neck-head),neck,head,0))
- m.tube([(0,1.475,-.028),(0,1.525,-.016),(0,1.565,.002),(0,1.602,.022),(0,1.638,.043),(0,1.675,.063),(0,1.70,.073)],
- [ .044,.043,.039,.038,.044,.049,.035],
+ neck_start=len(m.f)
+ m.tube(CERVICAL_RINGS,CERVICAL_RADII,
  [neckblend(.1,0),neckblend(.55,0),neckblend(.9,0),neckblend(1,0),neckblend(.78,.22),neckblend(.35,.65),neckblend(0,1)],'bone',14)
  for yy,zz in [(1.54,-.002),(1.583,.015),(1.621,.034)]:
-  m.tube([(0,yy-.013,zz),(0,yy,zz),(0,yy+.013,zz+.006)],[.039,.048,.039],neckblend(.85,.08),'bone',12,1.12)
+  m.tube([(0,yy-.013,zz),(0,yy,zz),(0,yy+.013,zz+.006)],[.050,.056,.050],neckblend(.85,.08),'bone',12,1.12)
+ m.region('cervical_bone',neck_start)
  # Open paired ribs; these are discrete bones, not a solid torso.
  for k,(yy,width) in enumerate([(1.24,.147),(1.29,.167),(1.34,.179),(1.39,.170),(1.44,.153)]):
   for s in (-1,1):
@@ -285,10 +321,13 @@ def skeleton_model(m,j,b,atlas):
   m.tube([(s*.049,.974,-.046),(s*.096,.927,-.032),(s*.082,.900,.033),(s*.025,.927,.058)],[.025,.025,.022,.021],B['pelvis'],'bone',8)
   side='l' if s==1 else 'r'
   # anatomical limbs follow existing joint locations; enlarged joint caps on exposed ends.
-  for start,end,r1,r2,bone in [('upperarm','lowerarm',.039,.028,'upperarm'),('lowerarm','hand',.031,.024,'lowerarm'),('thigh','calf',.050,.037,'thigh'),('calf','foot',.037,.026,'calf')]:
+  for start,end,bone in [('upperarm','lowerarm','upperarm'),('lowerarm','hand','lowerarm'),('thigh','calf','thigh'),('calf','foot','calf')]:
+   r1,r2,mid=LIMB_PROFILE[bone];limb_start=len(m.f)
    a=pos[start+'_'+side];e=pos[end+'_'+side];axis=e-a; k=B[bone+'_'+side]
-   m.tube([a,a+axis*.16,a+axis*.50,a+axis*.84,e],[r1,r1*.82,min(r1,r2)*.67,r2*.9,r2],k,'bone',9)
-   m.ellipsoid(a,(r1*1.17,r1*1.02,r1*1.02),k,'joint',9,5)
+   m.tube([a,a+axis*.16,a+axis*.50,a+axis*.84,e],[r1,r1*.82,min(r1,r2)*mid,r2*.9,r2],k,'limb_bone' if bone!='calf' else 'bone',9)
+   m.region('shaft_'+bone+'_'+side,limb_start);joint_start=len(m.f)
+   m.ellipsoid(a,(r1*1.10,r1*1.00,r1*1.00),k,'limb_joint' if bone!='calf' else 'joint',9,5)
+   m.region('joint_'+bone+'_'+side,joint_start)
   # clavicle, small paired forearm bones and joints.
   shoulder=pos['upperarm_'+side];m.tube([(s*.026,1.513,.034),(s*.105,1.515,.032),shoulder], [.028,.022,.028],B['spine_03'],'bone',8)
  # Main chest/neck armor: shaped with source pointed front and back, open lower sides.
@@ -306,7 +345,8 @@ def skeleton_model(m,j,b,atlas):
  m.proj(chest_start,'chest')
  # teal scarf from original characteristic; ring avoids covering entire neck.
  scarf_start=len(m.f)
- m.loft([(1.475,0,.012,.157,.119),(1.508,0,.012,.149,.117),(1.548,0,.012,.102,.079),(1.565,0,.012,.078,.066)],B['spine_03'],'cloth',12,False)
+ m.weighted_collar(COLLAR_RINGS,B['spine_03'],B['neck_01'],'cloth',16,COLLAR_THICKNESS)
+ m.region('scarf_collar',scarf_start)
  m.sculpt_plate([(-.144,1.537,.113),(0,1.495,.183),(.144,1.537,.113),(.063,1.455,.193),(0,1.415,.193),(-.047,1.464,.187)],B['spine_03'],'cloth','cloth',.009,(0,0,1),.019,.06,'cloth_art')
  m.panel([(-.114,1.535,-.099),(.114,1.535,-.099),(.10,1.467,-.111),(0,1.438,-.123),(-.078,1.48,-.111)],B['spine_03'],'cloth','cloth',.012,(0,0,-1))
  m.proj(scarf_start,'scarf')
@@ -340,6 +380,9 @@ def skeleton_model(m,j,b,atlas):
   m.sculpt_plate([(x+s*.092,y+.083,z-.091),(x+s*.117,y+.082,z+.087),(x+s*.165,y-.075,z+.115),(x+s*.170,y-.104,z-.108)],sidebone,'metal2','trim',.020,(s,.1,0),.014,.12)
   for q in (.03,.118):
    c=A+axis*q;m.ellipsoid((c[0]+s*.073,c[1]+.013,c[2]+.105),(.013,.013,.009),sidebone,'trim',8,5)
+  cap_start=len(m.f);m.shoulder_medial_bridge(A+axis*.018,s,sidebone);m.region('shoulder_medial_'+side,cap_start)
+  m.region('shoulder_'+side,shoulder_start)
+  m.compress_medial_shoulder(shoulder_start,A,s,side)
   m.proj(shoulder_start,'shoulder');bracer_start=len(m.f)
   # arm wraps around existing forearm direction. Dark bracer beneath angular raised plate.
   E=pos['lowerarm_'+side];H=pos['hand_'+side];q=H-E;lb=B['lowerarm_'+side]
@@ -479,7 +522,8 @@ def do_motion(writer,src,sraw,base,pos,mesh_arrays):
   allreports[name]={'source_clip':want,'source_channels':len(data),'rotation_keys_unchanged':sum(len(d[2]) for d in data if d[1]=='rotation'),'duration':float(max(pt)),'pelvis_height_ratio':float(ratio),'pelvis_ground_delta_min_max':list(map(float,[delta.min(),delta.max()])),'source_scaled_floor_min_max':list(map(float,[before.min(),before.max()])),'final_key_floor_min_max':list(map(float,[after.min(),after.max()])),'dense_floor_min_max':list(map(float,[fine.min(),fine.max()]))}
  target['animations']=animations;return allreports
 def main():
- parser=argparse.ArgumentParser();parser.add_argument('--input',default=str(ROOT/'input'));parser.add_argument('--output',default=str(ROOT/'output'));args=parser.parse_args();inp=Path(args.input);out=Path(args.output);out.mkdir(parents=True,exist_ok=True)
+ parser=argparse.ArgumentParser();parser.add_argument('--input',default=str(ROOT/'input'));parser.add_argument('--output',default=str(ROOT/'output'));parser.add_argument('--diagnostic-unshifted',action='store_true');args=parser.parse_args();inp=Path(args.input);out=Path(args.output);out.mkdir(parents=True,exist_ok=True)
+ if args.diagnostic_unshifted:SHOULDER_MEDIAL_SHIFT.update({'l':0.,'r':0.})
  raw=exact(inp/'skeleton_pirate.glb');base,b=read_glb(raw);src,sraw=read_glb(exact(inp/'human_m.glb'))
  atlas=Atlas(Image.open(io.BytesIO(exact(inp/'bones.png'))),Image.open(io.BytesIO(exact(inp/'bones_face.png'))),Image.open(io.BytesIO(exact(inp/'skeleton_pirate_skin.jpg'))))
  m=Mesh(atlas);names,pos,head,headtri,handtri=skeleton_model(m,base,b,atlas);arrays=m.arrays();p,n,uv,J,W,f,zero=arrays
@@ -489,6 +533,6 @@ def main():
  w.j['meshes']=[{'name':'bones_mesh','primitives':[{'attributes':attrs,'indices':w.arr(f.reshape(-1),'SCALAR',5125,34963),'material':0,'mode':4}]}]
  w.j['nodes'][70]['name']='bones_mesh';w.j['nodes'][70]['mesh']=0;w.j['nodes'][0]['children']=[1,70];w.j['nodes']=w.j['nodes'][:71]
  image=w.view(atlas.bytes());w.j['images']=[{'bufferView':image,'mimeType':'image/png','name':'bones_atlas_2048'}];w.j['samplers']=[{'magFilter':9729,'minFilter':9987,'wrapS':33071,'wrapT':33071}];w.j['textures']=[{'sampler':0,'source':0}];w.j['materials']=[{'name':'bones_single_atlas','pbrMetallicRoughness':{'baseColorTexture':{'index':0},'roughnessFactor':.74,'metallicFactor':.18}}]
- report=do_motion(w,src,sraw,base,pos,arrays);w.save(out/'bones.glb');d={'source_git':GIT,'source_joint_names':list(names),'joint_count':len(names),'triangle_count':len(f),'triangles_before_degenerate_drop':m.groups,'removed_degenerate':zero,'source_head_triangles_retained':headtri,'head_method':'exact bones_face artwork projected to recessed curved shell; source pirate hat/skull overlap removed; skeleton rest transforms retained','source_hand_triangles_retained':handtri,'texture_count':1,'texture_size':[2048,2048],'material_count':1,'weight_max_error':float(np.max(np.abs(W.sum(1)-1))),'motion':report,'sha256':hashlib.sha256((out/'bones.glb').read_bytes()).hexdigest(),'git_blob':sha_git((out/'bones.glb').read_bytes()),'projection_faces':atlas.projector.counts,'projection_crop_stats':atlas.projector.crop_stats,'head_lite_evaluation':'exact Git34733201f25ffec970df262211544ddd104edc93 480f source hull inspected; duplicate eye textures and planar jaw rejected; helmet source silhouette rebuilt on retained sculpted skull','review_status':'TECHNICAL_CANDIDATE_VISUAL_HOLD'}
+ report=do_motion(w,src,sraw,base,pos,arrays);w.save(out/'bones.glb');d={'source_git':GIT,'source_joint_names':list(names),'joint_count':len(names),'triangle_count':len(f),'triangles_before_degenerate_drop':m.groups,'removed_degenerate':zero,'source_head_triangles_retained':headtri,'head_method':'exact bones_face artwork projected to recessed curved shell; source pirate hat/skull overlap removed; skeleton rest transforms retained','source_hand_triangles_retained':handtri,'texture_count':1,'texture_size':[2048,2048],'material_count':1,'weight_max_error':float(np.max(np.abs(W.sum(1)-1))),'motion':report,'sha256':hashlib.sha256((out/'bones.glb').read_bytes()).hexdigest(),'git_blob':sha_git((out/'bones.glb').read_bytes()),'repair_regions_face_ranges':m.repair_regions,'projection_faces':atlas.projector.counts,'projection_crop_stats':atlas.projector.crop_stats,'head_lite_evaluation':'exact Git34733201f25ffec970df262211544ddd104edc93 480f source hull inspected; duplicate eye textures and planar jaw rejected; helmet source silhouette rebuilt on retained sculpted skull','review_status':'TECHNICAL_CANDIDATE_VISUAL_HOLD'}
  (out/'bones_receipt.json').write_text(json.dumps(d,indent=2));print(json.dumps(d,indent=2))
 if __name__=='__main__':main()
