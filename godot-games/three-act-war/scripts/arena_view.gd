@@ -171,9 +171,11 @@ func _spawn_actor(u:Dictionary,p:Vector3)->Dictionary:
 	var meshes:=node.find_children("*","MeshInstance3D",true,false)
 	var facing:float=PI*0.5 if int(u.side)==0 else -PI*0.5
 	node.rotation.y=facing
-	var actor:={"node":node,"anim":anim,"goal":node.position,"step":0.0,"facing":facing,"cool":float(u.cool),"hp":float(u.hp),"busy":0.0,"state":"","id":int(u.id),"card":str(u.card),"side":int(u.side),"role":str(u.role),"at":node.position,"dir":Vector3.ZERO,"push":Vector3.ZERO,"shove":Vector3.ZERO,"combo":int(u.id)%3,"rate":1.0,"wait":-1.0,"clock":0.0,"strike":-1.0,"target":-1,"stop":0.0,"flash":0.0,"interval":float(u.interval),"ranged":float(u.range)>3.0,"meshes":meshes,"dust":0.0,"dead":false,"speed":0.0,"calm":0.0,"rise":1.0 if bool(u.get("resurrected",false)) else 0.0}
+	var actor:={"node":node,"anim":anim,"goal":node.position,"step":0.0,"facing":facing,"cool":float(u.cool),"hp":float(u.hp),"busy":0.0,"state":"","id":int(u.id),"card":str(u.card),"side":int(u.side),"role":str(u.role),"at":node.position,"dir":Vector3.ZERO,"push":Vector3.ZERO,"shove":Vector3.ZERO,"combo":int(u.id)%3,"rate":1.0,"wait":-1.0,"clock":0.0,"strike":-1.0,"target":-1,"stop":0.0,"flash":0.0,"interval":float(u.interval),"ranged":float(u.range)>3.0,"meshes":meshes,"dust":0.0,"dead":false,"speed":0.0,"calm":0.0,"rise":1.0 if bool(u.get("resurrected",false)) else 0.0,"soul":int(u.side)==1 and not bool(u.get("resurrected",false))}
 	if actor.rise>0.0: # 되살아난 병사는 땅에서 일어난다
 		fx.ring(node.position,Color(0.3,1.0,0.86,0.9),2.6,1.1);fx.beam(node.position,Color(0.3,1.0,0.86,0.45),1.3,1.2);fx.dust(node.position,1.4)
+	elif int(u.side)==1:fx.mist(node.position,Color(0.30,0.62,0.55,0.38),2.4,2.2) # 언데드는 안개 속에서 나온다
+	else:fx.dust(node.position,1.5) # 인간은 먼지를 일으키며 달려 나온다
 	_measure_weapon(actor)
 	_play(actor,"idle",randf()) # 같은 병사끼리 박자가 겹치지 않게
 	return actor
@@ -213,6 +215,7 @@ func _sync_actors(units:Array)->void:
 			a.target=foe
 			if a.ranged and a.side==0:a.wait=fposmod(-beat,1.6) # 궁수는 박자를 맞춰 일제히 쏜다
 			else:a.wait=fmod(float(id)*0.37,1.0)*0.30*float(a.interval) # 같은 병사끼리 동시에 휘두르지 않게
+		if float(u.hp)>float(a.hp)+4.0:fx.heal(a.at) # 체력이 실제로 회복된 병사에게만
 		a.cool=float(u.cool);a.hp=float(u.hp)
 	for id in actors.keys():
 		if seen.has(id):continue
@@ -457,6 +460,7 @@ func _animate_one(a:Dictionary,d:float,alive:bool)->void:
 			if alive:_begin_swing(a)
 			else:
 				a.busy=0.0;_play(a,"death",0.0,1.15);a.busy+=0.9
+				if a.soul:fx.soul(a.at,Vector3(clampf(float(lines[1])+4.5,4.0,12.0),0,a.at.z*0.4)) # 규칙상 영혼이 쌓이는 죽음에만
 				fx.dust(a.at,1.1)
 	var moving:=false
 	if alive: # 부드럽게 출발하고 부드럽게 선다
@@ -524,6 +528,8 @@ func show_events(events:Array,units:Array)->void:
 	for i in range(seen_events,events.size()):
 		var e:Dictionary=events[i]
 		if e.kind=="spell":_cast(str(e.card),int(e.side),units)
+		elif e.kind=="deploy" and _scene_for(str(e.card))!=null: # 새 부대가 나오는 자리에 진영 문양
+			fx.sigil(Vector3(-11.2 if int(e.side)==0 else 11.2,0,0),int(e.side),5.6,1.9)
 	seen_events=events.size()
 
 func _spots(side:int,units:Array,limit:int)->Array[Vector3]:
@@ -542,9 +548,10 @@ func _cast(card:String,side:int,units:Array)->void:
 	for p in own:mid+=p/maxf(1.0,own.size())
 	match card:
 		"order": # 총공격: 금빛 물결이 퍼지고 모두 앞으로 몰아친다
-			fx.ring(mid,gold,13.0,1.0);rally[side]=1.6;shake=maxf(shake,0.7)
+			fx.sigil(mid,0,8.5,1.8);fx.ring(mid,gold,13.0,1.0);rally[side]=1.6;shake=maxf(shake,0.7)
 			for p in own:fx.ring(p,gold,1.9,1.5)
 		"bless": # 신성축복: 병사마다 빛이 내려온다
+			fx.sigil(mid,0,8.5,2.0)
 			for p in own:fx.beam(p,Color(1.0,0.90,0.62,0.62),1.25,1.5);fx.ring(p,Color(0.7,0.85,1.0,0.8),1.7,1.5)
 		"cleanse":
 			for p in own:fx.beam(p,Color(0.75,1.0,0.95,0.5),0.9,1.0)
@@ -559,7 +566,7 @@ func _cast(card:String,side:int,units:Array)->void:
 			for p in foes:
 				for k in range(2):fx.mist(p+Vector3(randf_range(-0.8,0.8),0,randf_range(-0.8,0.8)),Color(0.45,0.85,0.45,0.42),3.0,4.5)
 		"revive":
-			fx.ring(mid,Color(0.3,1.0,0.86,0.9),9.0,1.3)
+			fx.sigil(mid,1,9.0,2.4);fx.ring(mid,Color(0.3,1.0,0.86,0.9),9.0,1.3)
 
 func set_act(act:int)->void:
 	court.set_act(act)
