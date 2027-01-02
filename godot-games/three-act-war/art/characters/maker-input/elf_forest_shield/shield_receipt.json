@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "status": "PROVISIONAL_GEAR_SOURCE_REVIEW_ONLY",
+  "director_comments": [
+    8314213474,
+    8314261947
+  ],
+  "related_body": {
+    "path": "godot-games/three-act-war/art/characters/maker-input/elf-v1/revision-candidates/forest_shield_guard_body_v3.png",
+    "git_blob": "a79b85f2db59d58563aa637911a6ec8a00801887",
+    "ref": "a9235ff689420f8ab93ab4745239047032c09330",
+    "source_pr": 23695
+  },
+  "output": {
+    "path": "godot-games/three-act-war/art/characters/maker-input/elf_forest_shield/shield.png",
+    "git_blob": "00d675e15823cf9da807356463e81525a9032df9",
+    "id": "shield_shield",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "bytes": 2140305,
+    "sha256": "7ba321fc1c5e2b4027dc4b4826d64b48a9994bcdb15e9ebdd21d1c6cd81d2dce",
+    "bg": [
+      139,
+      138,
+      137
+    ],
+    "tests": [
+      {
+        "threshold": 30,
+        "boxes": [
+          [
+            96,
+            38,
+            622,
+            974
+          ],
+          [
+            700,
+            38,
+            808,
+            973
+          ],
+          [
+            908,
+            38,
+            1434,
+            974
+          ]
+        ],
+        "gaps": [
+          78,
+          100
+        ],
+        "baseline": 1
+      },
+      {
+        "threshold": 42,
+        "boxes": [
+          [
+            96,
+            38,
+            621,
+            973
+          ],
+          [
+            701,
+            38,
+            808,
+            973
+          ],
+          [
+            908,
+            38,
+            1433,
+            973
+          ]
+        ],
+        "gaps": [
+          80,
+          100
+        ],
+        "baseline": 0
+      }
+    ]
+  },
+  "imagegen_prompt": "Generate one original stylized semi-realistic fantasy game prop source sheet, matching the existing elf faction and referenced costume identity. Broad rounded oval kite shield for exact female oak-leaf bark plate guard. Distinct dark laminated brown oak bark body with beveled muted silver rim and large layered olive-green oak leaf motif across front; back shows plain dark wood, two simple practical straps and grip; no gold or human lion icon. Three views front, exact narrow right side, rear. Front and back same overall outline. Orthographic front, right-side profile, and rear three views of the exact same object, aligned baseline and top, full silhouette, no cropped edges, generous margins, identical scale, flat mid-gray RGB145 background, no shadows, no text, no icons, no hand/human, no extra item or stand. Realistic material shading, readable mobile silhouette. 1536×1024 landscape. Concept prop reference only, not a technical manufacture diagram.",
+  "visual_review": "Front/right profile/rear, wide oak-leaf oval kite, rear strap and grip depicted, no other object.",
+  "limitations": "Concept source original design matching role; body unarmed and thus prop design is inferred, not exact historical item. No technical construction, model, gameplay, or native parser claims. Existing sources preserved."
+}

@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "status": "PROVISIONAL_GEAR_SOURCE_REVIEW_ONLY",
+  "director_comments": [
+    8314213474,
+    8314261947
+  ],
+  "related_body": {
+    "path": "godot-games/three-act-war/art/characters/maker-input/elf-v1/revision-candidates/forest_shield_guard_body_v3.png",
+    "git_blob": "a79b85f2db59d58563aa637911a6ec8a00801887",
+    "ref": "a9235ff689420f8ab93ab4745239047032c09330",
+    "source_pr": 23695
+  },
+  "output": {
+    "path": "godot-games/three-act-war/art/characters/maker-input/elf_forest_shield/sword.png",
+    "git_blob": "f47ea04c96793b348dd3a71249b7aaf81685223c",
+    "id": "shield_sword",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "bytes": 917928,
+    "sha256": "f3a419527cd9404d75dc4786c4332097c7d81e28c21f9396f2a8c555e69b0be4",
+    "bg": [
+      138,
+      138,
+      137
+    ],
+    "tests": [
+      {
+        "threshold": 30,
+        "boxes": [
+          [
+            445,
+            27,
+            723,
+            985
+          ],
+          [
+            660,
+            275,
+            706,
+            339
+          ],
+          [
+            927,
+            28,
+            1021,
+            985
+          ]
+        ],
+        "gaps": [
+          -63,
+          221
+        ],
+        "baseline": 646
+      },
+      {
+        "threshold": 42,
+        "boxes": [
+          [
+            445,
+            27,
+            722,
+            985
+          ],
+          [
+            598,
+            46,
+            681,
+            228
+          ],
+          [
+            927,
+            28,
+            1021,
+            985
+          ]
+        ],
+        "gaps": [
+          -124,
+          246
+        ],
+        "baseline": 757
+      }
+    ]
+  },
+  "imagegen_prompt": "Generate one original stylized semi-realistic fantasy game prop source sheet, matching the existing elf faction and referenced costume identity. Short, sturdy one-handed forest defense sword for the female oak-leaf armored shield guard reference. Brown dark bark carved grip, simple muted bronze/silver rim hilt and broad but compact leaf-shaped matte silver blade. Big olive oak motif on pommel only, no gold, no ornament overload. A broad short silhouette not the existing forest swordsman's narrow leaf blade, not magical glow. Orthographic front view left and exact right side profile right, same vertical orientation of the exact same object, aligned baseline and top, full silhouette, no cropped edges, generous margins, identical scale, flat mid-gray RGB145 background, no shadows, no text, no icons, no hand/human, no extra item or stand. Realistic material shading, readable mobile silhouette. 1536×1024 landscape. Concept prop reference only, not a technical manufacture diagram.",
+  "visual_review": "Two views, broad short leaf-shaped sword, matte silver/brown bark grip, oak motif pommel; distinct from prior narrow swordsman blade. Bright silver near backdrop splits mask at both thresholds, but two whole visuals intact; maker grouping/material fit required.",
+  "limitations": "Concept source original design matching role; body unarmed and thus prop design is inferred, not exact historical item. No technical construction, model, gameplay, or native parser claims. Existing sources preserved."
+}
