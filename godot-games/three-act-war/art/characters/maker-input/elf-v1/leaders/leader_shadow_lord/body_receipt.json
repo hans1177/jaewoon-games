@@ -1,0 +1,106 @@
+{
+  "source_key": "leader_shadow_lord",
+  "official_name": "그림자 군주",
+  "category": "deck external leader (not unit card)",
+  "kind": "new original leader 3-view body maker source",
+  "owner_authorization": "2027-01-03 01:36 KST owner original unavailable, requests new elf designs",
+  "parent_archive_status": "historical image metadata only, read access unavailable; NOT claimed archive match",
+  "source": "Original built-in ChatGPT ImageGen, exact authenticated model receipt unavailable, no third party game assets",
+  "prompt": "Use case: stylized-concept. Original Three Act War elf faction LEADER character, production-ready 3D maker orthographic reference only, not card illustration and not a character from an existing franchise. Landscape 1536×1024 exactly three isolated full-body views of ONE same mature adult elf, left full front facing camera, center right-facing true side profile (nose points right; nearer arm down), right full rear view. Front/back arms relaxed A-pose 35 degrees apart from torso, separate fingers unobscured, legs shoulder-width, boots flat on identical horizontal baseline. No weapons, no staff, no held objects, no capes crossing arm gaps (clothing clearly segmented), no flags, no text, no labels, no frames, no floor, no floor shadows. Uniform solid light gray #dedede canvas, three physically disconnected silhouettes with blank gray gutters, generous edge margins; preserve full head/feet; same scale and exact outfit construction/hair/skin/face from all angles, no foreshortening, no perspective. Original elegant semi-real stylized cartoon 3D character with practical clear armor/cloth boundaries, natural adult 7–7.5-head proportions, detailed but clean materials, visible pointed ears. Elf faction core forest green and silver; this leader is unmistakably distinct in silhouette, material and class accent. Character: Tall lean adult male stealth commander, dark umber skin, striking short silver-black asymmetrical swept hair under no hood (ears exposed), sharp silver-gray eyes, lean narrow face with scar below LEFT brow only. Distinct sleek night silhouette: long fitted charcoal-black and deep pine leather coat with tapered calf-length split tails kept away from legs, narrow angular high collar, one slim crescent-shaped silver shoulder clip, subtle silver moon-leaf trim and dark green woven sash, one smooth overlapping shoulder layer integrated into coat not broad armor, sleek forearm wraps and high black boots. No cape, no fabric overlapping arms, no dagger or sword, no flashy effects. Strong mysterious yet restrained original design.",
+  "corrective_prompt": "Edit ONLY the head appearance of this exact same shadow lord elf leader three-view body sheet to distinguish this leader from ordinary short-swept-haired spear soldier. Keep exact full-body charcoal long split coat, green sash, moon brooch, shoulder cloth, A-pose, rear/side/front view scale, dark umber skin and height unchanged. Change his adult facial morphology to a somewhat longer/angular face with high cheekbones, slightly wider nose bridge, narrow silver-gray almond eyes, small scar at left eyebrow, clean-shaven, no makeup. Change hair completely: tight silver-black braids distributed neatly along scalp, pulled into a SMALL compact braided ridge/top knot at rear crown, short shaved sides reveal both pointed ears, NO swept bangs/temple streak. Elegant dark stealth commander, mature natural proportions, same head size not oversized. All three angles must depict exact same face, skin, braid geometry/scalp pattern and collar. Keep original uniform light gray background, no shadows or floor, full hair/feet inside frame, no props or weapons or text. 1536×1024 three orthographic front/right/rear maker reference.",
+  "raw_png": {
+    "id": "leader_shadow_lord",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "bytes": 1418634,
+    "sha256": "7e44e4d4dfe6c4a9b57f5c02ece8a943aadb8c787b34051d44f32bbb19c10a90",
+    "git_blob_calculated": "c038ff94fcdbd47d5159057f5816197955b794b5",
+    "bg": [
+      224,
+      224,
+      224
+    ],
+    "masks": {
+      "30": {
+        "components": [
+          {
+            "bounds": [
+              92,
+              6,
+              534,
+              1006
+            ],
+            "area": 195797
+          },
+          {
+            "bounds": [
+              660,
+              8,
+              850,
+              1007
+            ],
+            "area": 120173
+          },
+          {
+            "bounds": [
+              1000,
+              5,
+              1441,
+              1006
+            ],
+            "area": 195443
+          }
+        ],
+        "gaps": [
+          126,
+          150
+        ],
+        "baseline_spread": 1,
+        "head_top_spread": 3
+      },
+      "42": {
+        "components": [
+          {
+            "bounds": [
+              92,
+              6,
+              534,
+              1006
+            ],
+            "area": 194994
+          },
+          {
+            "bounds": [
+              661,
+              8,
+              850,
+              1006
+            ],
+            "area": 119512
+          },
+          {
+            "bounds": [
+              1001,
+              5,
+              1440,
+              1006
+            ],
+            "area": 194561
+          }
+        ],
+        "gaps": [
+          127,
+          151
+        ],
+        "baseline_spread": 0,
+        "head_top_spread": 3
+      }
+    }
+  },
+  "visual": "Final choice unique braided crown hair (discarded earlier swept hair similar to spearman), deep skin and charcoal long coat with moon brooch vs regular units; no held objects. Same costume three views.",
+  "qa": "Independent visual and PIL/SciPy 3 components RGB threshold30/42. Narrow top 5–17px warning; actual maker parsing/model not verified.",
+  "activation": false
+}

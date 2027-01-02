@@ -14,11 +14,12 @@
       "leader": 3,
       "total": 38
     },
-    "generated_body": 4,
+    "generated_body": 7,
     "generated_head": 2,
     "generated_props": 4,
     "game_activation": 0,
-    "revision_candidates": 2
+    "revision_candidates": 2,
+    "generated_leader_body": 3
   },
   "priority_candidate_note": "Prior ten human-like candidate order documented for traceability, superseded by director comment 8311545604; first four only, second batch after approval. No runtime card registrations or final roster approval.",
   "source_inventory_check": {
@@ -986,7 +987,11 @@
       "gear_candidate": "leader bow arrow quiver and flag",
       "priority_candidate": null,
       "body": {
-        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+        "status": "LEADER_BODY_SOURCE_QA_CANDIDATE",
+        "path": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_forest_hunter/body.png",
+        "receipt": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_forest_hunter/body_receipt.json",
+        "git_blob": "27144d66bbcf92c85b3d99db927948dc849ed0fc",
+        "sha256": "a5fca056dbffe84e2341f725fe7e0c3eb9cf71c0959064851b149b6bff606faf"
       },
       "head": {
         "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
@@ -995,7 +1000,8 @@
         "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
       },
       "activation": false,
-      "notes": "DECK_EXTERNAL; new original design authorized by owner after archival source unavailable. Not a card ID."
+      "notes": "DECK_EXTERNAL; new original design authorized by owner after archival source unavailable. Not a card ID.",
+      "proposed_source_id": "elf_leader_forest_hunter"
     },
     {
       "source_key": "leader_shadow_lord",
@@ -1006,7 +1012,11 @@
       "gear_candidate": "leader blade and flag",
       "priority_candidate": null,
       "body": {
-        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+        "status": "LEADER_BODY_SOURCE_QA_CANDIDATE",
+        "path": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_shadow_lord/body.png",
+        "receipt": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_shadow_lord/body_receipt.json",
+        "git_blob": "c038ff94fcdbd47d5159057f5816197955b794b5",
+        "sha256": "7e44e4d4dfe6c4a9b57f5c02ece8a943aadb8c787b34051d44f32bbb19c10a90"
       },
       "head": {
         "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
@@ -1015,7 +1025,8 @@
         "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
       },
       "activation": false,
-      "notes": "DECK_EXTERNAL; new original design authorized by owner after archival source unavailable. Not a card ID."
+      "notes": "DECK_EXTERNAL; new original design authorized by owner after archival source unavailable. Not a card ID.",
+      "proposed_source_id": "elf_leader_shadow_lord"
     },
     {
       "source_key": "leader_spirit_queen",
@@ -1026,7 +1037,11 @@
       "gear_candidate": "leader ceremonial staff and flag",
       "priority_candidate": null,
       "body": {
-        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+        "status": "LEADER_BODY_SOURCE_QA_CANDIDATE",
+        "path": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_spirit_queen/body.png",
+        "receipt": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_spirit_queen/body_receipt.json",
+        "git_blob": "fecb793b304eb021dd5f13fefbed93ef3381c901",
+        "sha256": "fe250d564164de7bbb35c9e8f7e4d94c9ad262fd7609b88d81bfc95f3f05f31b"
       },
       "head": {
         "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
@@ -1035,7 +1050,8 @@
         "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
       },
       "activation": false,
-      "notes": "DECK_EXTERNAL; new original design authorized by owner after archival source unavailable. Not a card ID."
+      "notes": "DECK_EXTERNAL; new original design authorized by owner after archival source unavailable. Not a card ID.",
+      "proposed_source_id": "elf_leader_spirit_queen"
     }
   ],
   "director_spec": {
@@ -1055,5 +1071,6 @@
     "gate": "Only first 4 original body sheets pending director visual confirmation, first 4 matching heads and equipment as appropriate; no second/new unit batch before review. Remaining 35 roster inventory retained, priority candidate superseded by this sequence.",
     "file_format": "art/characters/<id>.png, <id>_face.png, maker-input/<id>/ gear front/side, same identity and costume collar. Source ids not runtime IDs."
   },
-  "revision_note": "Owner questioned role similarity at 01:41. V1 top-level exact sources preserved, v2 candidates in review subfolder only; no duplicate identical pixels and no activation. Sword V2 vs shield V2 roles differ in silhouette and armor type; supervisor review before top-level choice."
+  "revision_note": "Owner questioned role similarity at 01:41. V1 top-level exact sources preserved, v2 candidates in review subfolder only; no duplicate identical pixels and no activation. Sword V2 vs shield V2 roles differ in silhouette and armor type; supervisor review before top-level choice.",
+  "leader_note": "New 3 leader source originals (not historical replica) with separate draft body, heads/gear/flags pending. Distinct silhouettes and adult woman queen; hero Aria remains ungenerated and separate."
 }
