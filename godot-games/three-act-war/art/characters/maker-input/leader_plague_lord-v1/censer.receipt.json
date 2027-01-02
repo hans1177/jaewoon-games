@@ -1,0 +1,45 @@
+{
+  "slot": "censer",
+  "role": "plague_lord",
+  "status": "SOURCE_REVIEW_ONLY",
+  "image": {
+    "git_blob": "9604a9b46f931d025d0cc4461be7721d16bab352",
+    "sha256": "c9a3aa2c971862884162cd1d6b6d2b05ddddea0d10406f9ac00bb37bbdf3325f",
+    "bytes": 1677761,
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB"
+  },
+  "parent_concept_git_blob": "21d75fd91aabbff9029ac4bc0796af23ce82486b",
+  "generation": "ImageGen reference-conditioned, fictional game art",
+  "views": [
+    "front",
+    "right_side",
+    "rear"
+  ],
+  "segmentation": {
+    "method": "three largest 4-connected foreground components border median threshold20",
+    "bounds_xyxy_inclusive": [
+      [
+        117,
+        33,
+        479,
+        958
+      ],
+      [
+        627,
+        32,
+        907,
+        958
+      ],
+      [
+        1053,
+        33,
+        1416,
+        958
+      ]
+    ],
+    "notes": "all visibly complete; some margins below40 and different column widths; use exact bounds; maker parser not certified"
+  },
+  "notes": "Actual prop scaling, contact and motion verification separate, not functional design."
+}
