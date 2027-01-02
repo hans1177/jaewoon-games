@@ -1,0 +1,3972 @@
+{
+  "sources": {
+    "vermos.png": "11476715e905319474d593ab17812fd65aa29951",
+    "vermos_face.png": "c538ae17de05345d8dbe85ea494bb05039c956b0",
+    "belt_vial.png": "bb832cf3ed8048c004800e4dd7bf28d883fead5c",
+    "human_m.glb": "8c4c5315a13498b591b8ce2ca5f348bae2566304",
+    "necromancer_glb_source.glb": "07479010139e654e4c0de14a7410c7858c1fe7c3"
+  },
+  "git_blob": "ad2eaaf2e660ce9ca5c8acb5d85c7d6985bb0b78",
+  "sha256": "1fdf269950f5a91c71e9bde0c36ecf202146447fcf1c324dd9ce6b322a233c0c",
+  "triangles": 15914,
+  "groups": {
+    "hip_layer": 144,
+    "inner_robe": 768,
+    "olive_split": 944,
+    "straps": 112,
+    "head_placeholder": 224,
+    "bracers": 416,
+    "sleeves": 392,
+    "source_hands": 6498,
+    "boots": 864,
+    "belt": 496,
+    "neck_anchor": 84,
+    "collar": 264,
+    "scarf": 768,
+    "shoulder_layers": 1008,
+    "legs": 192,
+    "body": 336,
+    "shoulder_edges": 660,
+    "chest": 848,
+    "sealed_vial": 672,
+    "vial_holster": 104,
+    "wrist_join": 120
+  },
+  "bones": 69,
+  "atlas": [
+    2048,
+    2048
+  ],
+  "head_placeholder": "closed unfeatured neutral head anchor only, director owns plague helmet and eyes",
+  "source_hand_triangles": 6498,
+  "source_rig_skin_IB_exact": true,
+  "degenerate_removed": 0,
+  "uv_cross_chart_isolated": 448,
+  "source_masks": {
+    "metal": {
+      "crop": [
+        241,
+        243,
+        342,
+        286
+      ],
+      "semantic": "metal",
+      "accepted": 1302,
+      "total": 4343,
+      "input_rgb_mean": [
+        76.34,
+        75.05,
+        72.67
+      ],
+      "packed_rgb_mean": [
+        80.91,
+        82.66,
+        77.43
+      ]
+    },
+    "metal2": {
+      "crop": [
+        265,
+        309,
+        320,
+        343
+      ],
+      "semantic": "dark",
+      "accepted": 1325,
+      "total": 1870,
+      "input_rgb_mean": [
+        75.32,
+        71.36,
+        67.28
+      ],
+      "packed_rgb_mean": [
+        77.11,
+        72.93,
+        68.53
+      ]
+    },
+    "trim": {
+      "crop": [
+        266,
+        374,
+        310,
+        408
+      ],
+      "semantic": "bronze",
+      "accepted": 333,
+      "total": 1496,
+      "input_rgb_mean": [
+        93.77,
+        81.41,
+        70.65
+      ],
+      "packed_rgb_mean": [
+        100.23,
+        87.73,
+        76.75
+      ]
+    },
+    "leather": {
+      "crop": [
+        220,
+        381,
+        249,
+        405
+      ],
+      "semantic": "dark",
+      "accepted": 415,
+      "total": 696,
+      "input_rgb_mean": [
+        56.18,
+        48.72,
+        43.76
+      ],
+      "packed_rgb_mean": [
+        57.91,
+        50.24,
+        44.87
+      ]
+    },
+    "cloth": {
+      "crop": [
+        263,
+        488,
+        307,
+        593
+      ],
+      "semantic": "dark",
+      "accepted": 4036,
+      "total": 4620,
+      "input_rgb_mean": [
+        57.0,
+        60.63,
+        58.43
+      ],
+      "packed_rgb_mean": [
+        56.8,
+        60.42,
+        58.23
+      ]
+    },
+    "olive": {
+      "crop": [
+        164,
+        629,
+        203,
+        686
+      ],
+      "semantic": "olive",
+      "accepted": 764,
+      "total": 2223,
+      "input_rgb_mean": [
+        82.23,
+        80.98,
+        60.33
+      ],
+      "packed_rgb_mean": [
+        81.85,
+        80.51,
+        60.47
+      ]
+    },
+    "dark": {
+      "crop": [
+        263,
+        680,
+        282,
+        718
+      ],
+      "semantic": "dark",
+      "accepted": 492,
+      "total": 722,
+      "input_rgb_mean": [
+        29.7,
+        29.61,
+        28.01
+      ],
+      "packed_rgb_mean": [
+        33.11,
+        33.18,
+        31.38
+      ]
+    },
+    "boot": {
+      "crop": [
+        178,
+        934,
+        211,
+        961
+      ],
+      "semantic": "dark",
+      "accepted": 204,
+      "total": 891,
+      "input_rgb_mean": [
+        76.61,
+        74.37,
+        73.04
+      ],
+      "packed_rgb_mean": [
+        84.32,
+        81.97,
+        79.21
+      ]
+    },
+    "scarf": {
+      "crop": [
+        253,
+        186,
+        332,
+        211
+      ],
+      "semantic": "olive",
+      "accepted": 179,
+      "total": 1975,
+      "input_rgb_mean": [
+        76.4,
+        74.87,
+        46.84
+      ],
+      "packed_rgb_mean": [
+        79.07,
+        77.26,
+        47.65
+      ]
+    },
+    "glove": {
+      "crop": [
+        44,
+        487,
+        67,
+        514
+      ],
+      "semantic": "dark",
+      "accepted": 294,
+      "total": 621,
+      "input_rgb_mean": [
+        60.12,
+        55.42,
+        52.09
+      ],
+      "packed_rgb_mean": [
+        64.41,
+        59.62,
+        56.08
+      ]
+    },
+    "glass": {
+      "crop": [
+        329,
+        354,
+        508,
+        478
+      ],
+      "semantic": "green",
+      "accepted": 20018,
+      "total": 22196,
+      "input_rgb_mean": [
+        102.28,
+        110.17,
+        34.27
+      ],
+      "packed_rgb_mean": [
+        103.38,
+        110.98,
+        37.18
+      ]
+    },
+    "vialmetal": {
+      "crop": [
+        357,
+        136,
+        474,
+        175
+      ],
+      "semantic": "bronze",
+      "accepted": 2721,
+      "total": 4563,
+      "input_rgb_mean": [
+        103.32,
+        90.41,
+        76.14
+      ],
+      "packed_rgb_mean": [
+        105.29,
+        92.9,
+        79.76
+      ]
+    },
+    "vialstrap": {
+      "crop": [
+        288,
+        529,
+        493,
+        592
+      ],
+      "semantic": "dark",
+      "accepted": 10246,
+      "total": 12915,
+      "input_rgb_mean": [
+        77.57,
+        67.49,
+        59.87
+      ],
+      "packed_rgb_mean": [
+        78.53,
+        68.18,
+        60.19
+      ]
+    },
+    "head": {
+      "crop": [
+        273,
+        49,
+        300,
+        79
+      ],
+      "semantic": "dark",
+      "accepted": 157,
+      "total": 810,
+      "input_rgb_mean": [
+        88.08,
+        86.04,
+        84.96
+      ],
+      "packed_rgb_mean": [
+        86.61,
+        84.57,
+        82.39
+      ]
+    },
+    "steel": {
+      "crop": [
+        155,
+        201,
+        181,
+        222
+      ],
+      "semantic": "metal",
+      "accepted": 348,
+      "total": 546,
+      "input_rgb_mean": [
+        75.41,
+        74.84,
+        71.89
+      ],
+      "packed_rgb_mean": [
+        77.36,
+        77.2,
+        73.26
+      ]
+    },
+    "pants": {
+      "crop": [
+        202,
+        777,
+        231,
+        795
+      ],
+      "semantic": "dark",
+      "accepted": 335,
+      "total": 522,
+      "input_rgb_mean": [
+        40.88,
+        38.71,
+        35.89
+      ],
+      "packed_rgb_mean": [
+        41.14,
+        38.81,
+        35.82
+      ]
+    },
+    "robe_0": {
+      "crop": [
+        130,
+        423,
+        454,
+        784
+      ],
+      "semantic": "cloth",
+      "accepted": 70902,
+      "total": 116964,
+      "input_rgb_mean": [
+        64.02,
+        63.64,
+        52.26
+      ],
+      "packed_rgb_mean": [
+        65.17,
+        64.75,
+        50.91
+      ]
+    },
+    "robe_1": {
+      "crop": [
+        653,
+        421,
+        862,
+        793
+      ],
+      "semantic": "cloth",
+      "accepted": 51194,
+      "total": 77748,
+      "input_rgb_mean": [
+        65.97,
+        65.41,
+        52.22
+      ],
+      "packed_rgb_mean": [
+        67.01,
+        66.38,
+        51.82
+      ]
+    },
+    "robe_2": {
+      "crop": [
+        1087,
+        419,
+        1408,
+        786
+      ],
+      "semantic": "cloth",
+      "accepted": 74718,
+      "total": 117807,
+      "input_rgb_mean": [
+        74.12,
+        73.23,
+        54.29
+      ],
+      "packed_rgb_mean": [
+        72.65,
+        71.71,
+        52.91
+      ]
+    },
+    "torso_0": {
+      "crop": [
+        221,
+        218,
+        359,
+        357
+      ],
+      "semantic": "metal",
+      "accepted": 11106,
+      "total": 19182,
+      "input_rgb_mean": [
+        65.86,
+        63.59,
+        60.03
+      ],
+      "packed_rgb_mean": [
+        71.29,
+        68.98,
+        64.62
+      ]
+    },
+    "torso_1": {
+      "crop": [
+        704,
+        191,
+        838,
+        352
+      ],
+      "semantic": "metal",
+      "accepted": 9984,
+      "total": 21574,
+      "input_rgb_mean": [
+        69.31,
+        67.51,
+        57.08
+      ],
+      "packed_rgb_mean": [
+        72.51,
+        70.59,
+        60.79
+      ]
+    },
+    "torso_2": {
+      "crop": [
+        1188,
+        211,
+        1311,
+        355
+      ],
+      "semantic": "metal",
+      "accepted": 13039,
+      "total": 17712,
+      "input_rgb_mean": [
+        65.32,
+        63.17,
+        59.43
+      ],
+      "packed_rgb_mean": [
+        67.29,
+        64.58,
+        60.28
+      ]
+    },
+    "shoulder_0": {
+      "crop": [
+        139,
+        181,
+        214,
+        239
+      ],
+      "semantic": "metal",
+      "accepted": 1405,
+      "total": 4350,
+      "input_rgb_mean": [
+        80.23,
+        80.43,
+        74.42
+      ],
+      "packed_rgb_mean": [
+        84.05,
+        84.15,
+        77.2
+      ]
+    },
+    "shoulder_1": {
+      "crop": [
+        679,
+        183,
+        773,
+        259
+      ],
+      "semantic": "metal",
+      "accepted": 2308,
+      "total": 7144,
+      "input_rgb_mean": [
+        76.65,
+        75.37,
+        70.89
+      ],
+      "packed_rgb_mean": [
+        79.43,
+        78.52,
+        73.96
+      ]
+    },
+    "shoulder_2": {
+      "crop": [
+        1135,
+        181,
+        1204,
+        238
+      ],
+      "semantic": "metal",
+      "accepted": 1236,
+      "total": 3933,
+      "input_rgb_mean": [
+        84.08,
+        79.75,
+        69.28
+      ],
+      "packed_rgb_mean": [
+        82.51,
+        80.7,
+        70.45
+      ]
+    }
+  },
+  "motion_origin": "human_m exact unarmed idle walk run taunt hit die_back; no handheld weapon, taunt not plague power",
+  "motion": {
+    "idle": {
+      "source_clip": "idle",
+      "duration": 5.191646099090576,
+      "rotation_arrays_exact": true,
+      "source_rotation_channel_count": 38,
+      "pelvis_y_delta_minmax_mm": [
+        -1.0000318846224223,
+        -0.9999668091590754
+      ],
+      "rows": [
+        {
+          "time": 0.0,
+          "sole_floor_mm": 3.9999850514258593,
+          "robe_floor_mm": 351.2011384766552,
+          "vial_floor_mm": 770.6020905750374,
+          "body_floor_mm": 3.9999850514258593,
+          "wrist_l_deg": 7.438047359658079,
+          "wrist_r_deg": 7.588450952176879
+        },
+        {
+          "time": 0.08652743498484293,
+          "sole_floor_mm": 3.999964407136499,
+          "robe_floor_mm": 351.20989040928794,
+          "vial_floor_mm": 769.8581281937173,
+          "body_floor_mm": 3.999964407136499,
+          "wrist_l_deg": 7.454390048748962,
+          "wrist_r_deg": 7.588450789356019
+        },
+        {
+          "time": 0.17305486996968586,
+          "sole_floor_mm": 3.9998517481550957,
+          "robe_floor_mm": 351.20904643992156,
+          "vial_floor_mm": 769.6948580523713,
+          "body_floor_mm": 3.9998517481550957,
+          "wrist_l_deg": 7.781716525248731,
+          "wrist_r_deg": 7.5884509806436515
+        },
+        {
+          "time": 0.2595823049545288,
+          "sole_floor_mm": 3.99959328857885,
+          "robe_floor_mm": 351.13566012023864,
+          "vial_floor_mm": 768.698101787523,
+          "body_floor_mm": 3.99959328857885,
+          "wrist_l_deg": 7.732362202376819,
+          "wrist_r_deg": 7.588450841727181
+        },
+        {
+          "time": 0.3461097399393717,
+          "sole_floor_mm": 3.9999804369643406,
+          "robe_floor_mm": 351.1375448488701,
+          "vial_floor_mm": 767.9846322733428,
+          "body_floor_mm": 3.9999804369643406,
+          "wrist_l_deg": 7.646566605648647,
+          "wrist_r_deg": 7.588450954842198
+        },
+        {
+          "time": 0.43263717492421466,
+          "sole_floor_mm": 4.000005855267457,
+          "robe_floor_mm": 350.9721916341099,
+          "vial_floor_mm": 768.6279353795135,
+          "body_floor_mm": 4.000005855267457,
+          "wrist_l_deg": 7.573729563792742,
+          "wrist_r_deg": 7.588450813322595
+        },
+        {
+          "time": 0.5191646099090576,
+          "sole_floor_mm": 3.999819141595154,
+          "robe_floor_mm": 351.0445758351686,
+          "vial_floor_mm": 768.2933003315418,
+          "body_floor_mm": 3.999819141595154,
+          "wrist_l_deg": 7.5302780398321465,
+          "wrist_r_deg": 7.588450814423368
+        },
+        {
+          "time": 0.6056920448939005,
+          "sole_floor_mm": 3.99939924377407,
+          "robe_floor_mm": 350.9718297082969,
+          "vial_floor_mm": 768.5433386220351,
+          "body_floor_mm": 3.99939924377407,
+          "wrist_l_deg": 7.504296946218017,
+          "wrist_r_deg": 7.588451154490667
+        },
+        {
+          "time": 0.6922194798787434,
+          "sole_floor_mm": 3.999710458456887,
+          "robe_floor_mm": 351.316948651903,
+          "vial_floor_mm": 769.3218976923362,
+          "body_floor_mm": 3.999710458456887,
+          "wrist_l_deg": 7.481120382141877,
+          "wrist_r_deg": 7.58845108590009
+        },
+        {
+          "time": 0.7787469148635864,
+          "sole_floor_mm": 3.999822996043659,
+          "robe_floor_mm": 351.61104883108254,
+          "vial_floor_mm": 769.3326209389713,
+          "body_floor_mm": 3.999822996043659,
+          "wrist_l_deg": 7.430862406377163,
+          "wrist_r_deg": 7.58845092486873
+        },
+        {
+          "time": 0.8652743498484293,
+          "sole_floor_mm": 4.000009164030718,
+          "robe_floor_mm": 351.55292492335235,
+          "vial_floor_mm": 768.244344709989,
+          "body_floor_mm": 4.000009164030718,
+          "wrist_l_deg": 7.551963367178923,
+          "wrist_r_deg": 7.588450634096428
+        },
+        {
+          "time": 0.9518017848332723,
+          "sole_floor_mm": 3.9957019654078985,
+          "robe_floor_mm": 351.2017661166323,
+          "vial_floor_mm": 769.4371651083864,
+          "body_floor_mm": 3.9957019654078985,
+          "wrist_l_deg": 7.400850484582839,
+          "wrist_r_deg": 7.5884508336901355
+        },
+        {
+          "time": 1.038329219818115,
+          "sole_floor_mm": 3.9998620031080163,
+          "robe_floor_mm": 351.5338956689212,
+          "vial_floor_mm": 769.7130645590491,
+          "body_floor_mm": 3.9998620031080163,
+          "wrist_l_deg": 7.377282014236401,
+          "wrist_r_deg": 7.588450814023849
+        },
+        {
+          "time": 1.1248566548029582,
+          "sole_floor_mm": 3.999687095362466,
+          "robe_floor_mm": 351.4251799429354,
+          "vial_floor_mm": 769.991072291466,
+          "body_floor_mm": 3.999687095362466,
+          "wrist_l_deg": 7.383930638548462,
+          "wrist_r_deg": 7.588450771927399
+        },
+        {
+          "time": 1.211384089787801,
+          "sole_floor_mm": 3.9998137397280016,
+          "robe_floor_mm": 351.39857507488574,
+          "vial_floor_mm": 769.3568756005549,
+          "body_floor_mm": 3.9998137397280016,
+          "wrist_l_deg": 7.395214232786239,
+          "wrist_r_deg": 7.5884508313959635
+        },
+        {
+          "time": 1.297911524772644,
+          "sole_floor_mm": 3.999987206053857,
+          "robe_floor_mm": 351.43827219829393,
+          "vial_floor_mm": 769.9048421721084,
+          "body_floor_mm": 3.999987206053857,
+          "wrist_l_deg": 7.3333536349205755,
+          "wrist_r_deg": 7.588450837070917
+        },
+        {
+          "time": 1.3844389597574869,
+          "sole_floor_mm": 3.9998737960748927,
+          "robe_floor_mm": 351.2905878519062,
+          "vial_floor_mm": 769.8656161093155,
+          "body_floor_mm": 3.9998737960748927,
+          "wrist_l_deg": 7.320708086399006,
+          "wrist_r_deg": 7.588450737756385
+        },
+        {
+          "time": 1.4709663947423297,
+          "sole_floor_mm": 3.999670192686158,
+          "robe_floor_mm": 351.03581278045664,
+          "vial_floor_mm": 769.5987666379349,
+          "body_floor_mm": 3.999670192686158,
+          "wrist_l_deg": 7.304370991720083,
+          "wrist_r_deg": 7.588451081450715
+        },
+        {
+          "time": 1.5574938297271728,
+          "sole_floor_mm": 3.9998345381189027,
+          "robe_floor_mm": 351.13173547377795,
+          "vial_floor_mm": 770.2941199160687,
+          "body_floor_mm": 3.9998345381189027,
+          "wrist_l_deg": 7.315563879144654,
+          "wrist_r_deg": 7.588450801827409
+        },
+        {
+          "time": 1.6440212647120156,
+          "sole_floor_mm": 3.999663526530529,
+          "robe_floor_mm": 351.29552152506653,
+          "vial_floor_mm": 770.6460628772207,
+          "body_floor_mm": 3.999663526530529,
+          "wrist_l_deg": 7.263931328169713,
+          "wrist_r_deg": 7.588450762415305
+        },
+        {
+          "time": 1.7305486996968586,
+          "sole_floor_mm": 3.9999930432095057,
+          "robe_floor_mm": 351.241856107607,
+          "vial_floor_mm": 770.6648646696545,
+          "body_floor_mm": 3.9999930432095057,
+          "wrist_l_deg": 7.2613442834244335,
+          "wrist_r_deg": 7.588450852623957
+        },
+        {
+          "time": 1.8170761346817015,
+          "sole_floor_mm": 3.999955761614262,
+          "robe_floor_mm": 351.1408101538005,
+          "vial_floor_mm": 770.8638218423915,
+          "body_floor_mm": 3.999955761614262,
+          "wrist_l_deg": 7.246212563700755,
+          "wrist_r_deg": 7.588450936165025
+        },
+        {
+          "time": 1.9036035696665445,
+          "sole_floor_mm": 3.9992815600869642,
+          "robe_floor_mm": 350.9310533023638,
+          "vial_floor_mm": 770.6427374155398,
+          "body_floor_mm": 3.9992815600869642,
+          "wrist_l_deg": 7.250999261788136,
+          "wrist_r_deg": 7.588450890650799
+        },
+        {
+          "time": 1.9901310046513874,
+          "sole_floor_mm": 3.9997522752736185,
+          "robe_floor_mm": 351.0101427068949,
+          "vial_floor_mm": 770.5669570917613,
+          "body_floor_mm": 3.9997522752736185,
+          "wrist_l_deg": 7.293496437213524,
+          "wrist_r_deg": 7.588450702393368
+        },
+        {
+          "time": 2.07665843963623,
+          "sole_floor_mm": 3.9992018353776957,
+          "robe_floor_mm": 350.9589641232249,
+          "vial_floor_mm": 770.9668606909654,
+          "body_floor_mm": 3.9992018353776957,
+          "wrist_l_deg": 7.367893795907681,
+          "wrist_r_deg": 7.588450678222744
+        },
+        {
+          "time": 2.1631858746210733,
+          "sole_floor_mm": 4.000022431615259,
+          "robe_floor_mm": 350.7833793715689,
+          "vial_floor_mm": 770.6597693618612,
+          "body_floor_mm": 4.000022431615259,
+          "wrist_l_deg": 7.370527690822068,
+          "wrist_r_deg": 7.588450846243608
+        },
+        {
+          "time": 2.2497133096059163,
+          "sole_floor_mm": 3.999113477345136,
+          "robe_floor_mm": 350.5236712988431,
+          "vial_floor_mm": 770.5167768015801,
+          "body_floor_mm": 3.999113477345136,
+          "wrist_l_deg": 7.42565566302128,
+          "wrist_r_deg": 7.588450905423638
+        },
+        {
+          "time": 2.336240744590759,
+          "sole_floor_mm": 3.9998979120236204,
+          "robe_floor_mm": 350.78658665952787,
+          "vial_floor_mm": 771.0940143917171,
+          "body_floor_mm": 3.9998979120236204,
+          "wrist_l_deg": 7.422719770421813,
+          "wrist_r_deg": 7.588450927259242
+        },
+        {
+          "time": 2.422768179575602,
+          "sole_floor_mm": 3.999936496309479,
+          "robe_floor_mm": 350.55688705085277,
+          "vial_floor_mm": 771.4137292365184,
+          "body_floor_mm": 3.999936496309479,
+          "wrist_l_deg": 7.47881545892893,
+          "wrist_r_deg": 7.588450999035276
+        },
+        {
+          "time": 2.509295614560445,
+          "sole_floor_mm": 3.9997751032620568,
+          "robe_floor_mm": 350.6643943254155,
+          "vial_floor_mm": 771.611511698002,
+          "body_floor_mm": 3.9997751032620568,
+          "wrist_l_deg": 7.498606089999751,
+          "wrist_r_deg": 7.588450853883544
+        },
+        {
+          "time": 2.595823049545288,
+          "sole_floor_mm": 4.000004376996488,
+          "robe_floor_mm": 350.6716872983068,
+          "vial_floor_mm": 771.3517596641153,
+          "body_floor_mm": 4.000004376996488,
+          "wrist_l_deg": 7.512419177384834,
+          "wrist_r_deg": 7.58845093243376
+        },
+        {
+          "time": 2.6823504845301307,
+          "sole_floor_mm": 3.9994799987729976,
+          "robe_floor_mm": 350.7153815366838,
+          "vial_floor_mm": 772.0216846485341,
+          "body_floor_mm": 3.9994799987729976,
+          "wrist_l_deg": 7.542221596160131,
+          "wrist_r_deg": 7.5884508446263155
+        },
+        {
+          "time": 2.7688779195149738,
+          "sole_floor_mm": 3.9996087360509067,
+          "robe_floor_mm": 350.3567701060963,
+          "vial_floor_mm": 771.7283288326631,
+          "body_floor_mm": 3.9996087360509067,
+          "wrist_l_deg": 7.622914509540156,
+          "wrist_r_deg": 7.588450950048314
+        },
+        {
+          "time": 2.855405354499817,
+          "sole_floor_mm": 3.999882530710875,
+          "robe_floor_mm": 350.3327339715859,
+          "vial_floor_mm": 771.8958885635856,
+          "body_floor_mm": 3.999882530710875,
+          "wrist_l_deg": 7.6202063732466705,
+          "wrist_r_deg": 7.588450690599096
+        },
+        {
+          "time": 2.9419327894846594,
+          "sole_floor_mm": 3.9997391436429237,
+          "robe_floor_mm": 350.39942167613714,
+          "vial_floor_mm": 771.9358695167456,
+          "body_floor_mm": 3.9997391436429237,
+          "wrist_l_deg": 7.646401647240009,
+          "wrist_r_deg": 7.58845107877504
+        },
+        {
+          "time": 3.0284602244695025,
+          "sole_floor_mm": 3.999971525637025,
+          "robe_floor_mm": 350.3386884971832,
+          "vial_floor_mm": 772.1619341422172,
+          "body_floor_mm": 3.999971525637025,
+          "wrist_l_deg": 7.676139530075963,
+          "wrist_r_deg": 7.588451047290684
+        },
+        {
+          "time": 3.1149876594543455,
+          "sole_floor_mm": 3.9995755760606047,
+          "robe_floor_mm": 350.28916151055245,
+          "vial_floor_mm": 771.381162146701,
+          "body_floor_mm": 3.9995755760606047,
+          "wrist_l_deg": 7.616365765148816,
+          "wrist_r_deg": 7.588451005683977
+        },
+        {
+          "time": 3.2015150944391886,
+          "sole_floor_mm": 3.9994907475961115,
+          "robe_floor_mm": 350.332584442666,
+          "vial_floor_mm": 771.4795425121139,
+          "body_floor_mm": 3.9994907475961115,
+          "wrist_l_deg": 7.691966032076429,
+          "wrist_r_deg": 7.588450744557013
+        },
+        {
+          "time": 3.288042529424031,
+          "sole_floor_mm": 3.999820294832825,
+          "robe_floor_mm": 350.0962121659531,
+          "vial_floor_mm": 771.4134394536186,
+          "body_floor_mm": 3.999820294832825,
+          "wrist_l_deg": 7.7983282742301645,
+          "wrist_r_deg": 7.588450980446541
+        },
+        {
+          "time": 3.3745699644088742,
+          "sole_floor_mm": 3.9998397356822886,
+          "robe_floor_mm": 350.05639496032165,
+          "vial_floor_mm": 771.2938467332542,
+          "body_floor_mm": 3.9998397356822886,
+          "wrist_l_deg": 7.759189532935879,
+          "wrist_r_deg": 7.588450717464134
+        },
+        {
+          "time": 3.4610973993937173,
+          "sole_floor_mm": 4.000017186734554,
+          "robe_floor_mm": 350.1504449206998,
+          "vial_floor_mm": 771.6327807198094,
+          "body_floor_mm": 4.000017186734554,
+          "wrist_l_deg": 7.734601987144743,
+          "wrist_r_deg": 7.588450868308453
+        },
+        {
+          "time": 3.54762483437856,
+          "sole_floor_mm": 3.994177098653564,
+          "robe_floor_mm": 350.23288884427353,
+          "vial_floor_mm": 772.4195263638542,
+          "body_floor_mm": 3.994177098653564,
+          "wrist_l_deg": 7.789842394201817,
+          "wrist_r_deg": 7.588450891086253
+        },
+        {
+          "time": 3.634152269363403,
+          "sole_floor_mm": 3.999668970522223,
+          "robe_floor_mm": 349.8888401065916,
+          "vial_floor_mm": 772.1119887456097,
+          "body_floor_mm": 3.999668970522223,
+          "wrist_l_deg": 7.776428199066959,
+          "wrist_r_deg": 7.5884510351915475
+        },
+        {
+          "time": 3.720679704348246,
+          "sole_floor_mm": 3.999484447683327,
+          "robe_floor_mm": 350.0688918901007,
+          "vial_floor_mm": 772.7025803009122,
+          "body_floor_mm": 3.999484447683327,
+          "wrist_l_deg": 7.775154883562142,
+          "wrist_r_deg": 7.588450837147507
+        },
+        {
+          "time": 3.807207139333089,
+          "sole_floor_mm": 3.9994669197585906,
+          "robe_floor_mm": 350.36164804441466,
+          "vial_floor_mm": 773.3304898913326,
+          "body_floor_mm": 3.9994669197585906,
+          "wrist_l_deg": 7.740596017435256,
+          "wrist_r_deg": 7.588450929735447
+        },
+        {
+          "time": 3.8937345743179317,
+          "sole_floor_mm": 3.9999890041321278,
+          "robe_floor_mm": 350.43426149669887,
+          "vial_floor_mm": 773.2610904728379,
+          "body_floor_mm": 3.9999890041321278,
+          "wrist_l_deg": 7.630085599604663,
+          "wrist_r_deg": 7.588450930827787
+        },
+        {
+          "time": 3.9802620093027747,
+          "sole_floor_mm": 3.999901047305401,
+          "robe_floor_mm": 350.2296491427478,
+          "vial_floor_mm": 773.09722615695,
+          "body_floor_mm": 3.999901047305401,
+          "wrist_l_deg": 7.674554341907434,
+          "wrist_r_deg": 7.588450705667454
+        },
+        {
+          "time": 4.066789444287617,
+          "sole_floor_mm": 3.999050321102238,
+          "robe_floor_mm": 350.3125352730444,
+          "vial_floor_mm": 772.9061323791805,
+          "body_floor_mm": 3.999050321102238,
+          "wrist_l_deg": 7.40519223548674,
+          "wrist_r_deg": 7.588450728572519
+        },
+        {
+          "time": 4.15331687927246,
+          "sole_floor_mm": 3.9988410831346504,
+          "robe_floor_mm": 350.0462282244786,
+          "vial_floor_mm": 772.29181315651,
+          "body_floor_mm": 3.9988410831346504,
+          "wrist_l_deg": 7.446235700223283,
+          "wrist_r_deg": 7.5884505377536176
+        },
+        {
+          "time": 4.2398443142573035,
+          "sole_floor_mm": 3.999882514354631,
+          "robe_floor_mm": 350.3579957187799,
+          "vial_floor_mm": 772.5644574551213,
+          "body_floor_mm": 3.999882514354631,
+          "wrist_l_deg": 7.404679132603591,
+          "wrist_r_deg": 7.588450699142934
+        },
+        {
+          "time": 4.3263717492421465,
+          "sole_floor_mm": 4.000022364040405,
+          "robe_floor_mm": 350.5933661975716,
+          "vial_floor_mm": 772.8998249256597,
+          "body_floor_mm": 4.000022364040405,
+          "wrist_l_deg": 7.143449229653944,
+          "wrist_r_deg": 7.588450969190324
+        },
+        {
+          "time": 4.41289918422699,
+          "sole_floor_mm": 3.9997578375446285,
+          "robe_floor_mm": 350.8882489792927,
+          "vial_floor_mm": 773.2493011711894,
+          "body_floor_mm": 3.9997578375446285,
+          "wrist_l_deg": 7.241498242126327,
+          "wrist_r_deg": 7.588450903198973
+        },
+        {
+          "time": 4.499426619211833,
+          "sole_floor_mm": 3.999938766490933,
+          "robe_floor_mm": 350.891897278564,
+          "vial_floor_mm": 772.5551579294332,
+          "body_floor_mm": 3.999938766490933,
+          "wrist_l_deg": 7.3418370966514885,
+          "wrist_r_deg": 7.588450908714871
+        },
+        {
+          "time": 4.585954054196676,
+          "sole_floor_mm": 3.9993949640179034,
+          "robe_floor_mm": 350.98519183683413,
+          "vial_floor_mm": 772.948950729955,
+          "body_floor_mm": 3.9993949640179034,
+          "wrist_l_deg": 7.362616510559123,
+          "wrist_r_deg": 7.588450606753835
+        },
+        {
+          "time": 4.672481489181518,
+          "sole_floor_mm": 3.999672739299196,
+          "robe_floor_mm": 350.9288017943843,
+          "vial_floor_mm": 772.9718149573222,
+          "body_floor_mm": 3.999672739299196,
+          "wrist_l_deg": 7.440642371352156,
+          "wrist_r_deg": 7.588450767309624
+        },
+        {
+          "time": 4.759008924166361,
+          "sole_floor_mm": 3.9999722751115603,
+          "robe_floor_mm": 350.8918943374719,
+          "vial_floor_mm": 772.7164732346612,
+          "body_floor_mm": 3.9999722751115603,
+          "wrist_l_deg": 7.240545270167636,
+          "wrist_r_deg": 7.588450703041731
+        },
+        {
+          "time": 4.845536359151204,
+          "sole_floor_mm": 3.999563955691743,
+          "robe_floor_mm": 350.7177885895364,
+          "vial_floor_mm": 772.4572841962394,
+          "body_floor_mm": 3.999563955691743,
+          "wrist_l_deg": 7.259819858157572,
+          "wrist_r_deg": 7.5884507744922844
+        },
+        {
+          "time": 4.932063794136047,
+          "sole_floor_mm": 3.9993911090572074,
+          "robe_floor_mm": 350.99856459881573,
+          "vial_floor_mm": 772.39482376281,
+          "body_floor_mm": 3.9993911090572074,
+          "wrist_l_deg": 7.207299726800788,
+          "wrist_r_deg": 7.588450637657844
+        },
+        {
+          "time": 5.01859122912089,
+          "sole_floor_mm": 3.9998385198321404,
+          "robe_floor_mm": 351.2048246171086,
+          "vial_floor_mm": 772.1061291954949,
+          "body_floor_mm": 3.9998385198321404,
+          "wrist_l_deg": 7.1281583231082815,
+          "wrist_r_deg": 7.588450884754265
+        },
+        {
+          "time": 5.105118664105733,
+          "sole_floor_mm": 3.9999161485353265,
+          "robe_floor_mm": 351.2378103689481,
+          "vial_floor_mm": 771.7620536931732,
+          "body_floor_mm": 3.9999161485353265,
+          "wrist_l_deg": 7.452153710536383,
+          "wrist_r_deg": 7.588450894208267
+        },
+        {
+          "time": 5.191646099090576,
+          "sole_floor_mm": 3.999986084451849,
+          "robe_floor_mm": 351.1960354050378,
+          "vial_floor_mm": 770.6020905750373,
+          "body_floor_mm": 3.999986084451849,
+          "wrist_l_deg": 7.43074228621256,
+          "wrist_r_deg": 7.588450780559771
+        }
+      ],
+      "min_sole_floor_mm": 3.994177098653564,
+      "min_robe_floor_mm": 349.8888401065916,
+      "min_vial_floor_mm": 767.9846322733428,
+      "max_wrist_l_deg": 7.7983282742301645,
+      "max_wrist_r_deg": 7.588451154490667
+    },
+    "walk": {
+      "source_clip": "walk",
+      "duration": 1.0833289623260498,
+      "rotation_arrays_exact": true,
+      "source_rotation_channel_count": 38,
+      "pelvis_y_delta_minmax_mm": [
+        -19.7909335468805,
+        14.986302544807966
+      ],
+      "rows": [
+        {
+          "time": 0.0,
+          "sole_floor_mm": 4.000012380343781,
+          "robe_floor_mm": 373.4104250721452,
+          "vial_floor_mm": 793.8336963508517,
+          "body_floor_mm": 4.000012380343781,
+          "wrist_l_deg": 21.697527938502564,
+          "wrist_r_deg": 23.256961369432265
+        },
+        {
+          "time": 0.018055482705434164,
+          "sole_floor_mm": 3.6370614137542363,
+          "robe_floor_mm": 375.40773052750984,
+          "vial_floor_mm": 795.8240270241155,
+          "body_floor_mm": 3.6370614137542363,
+          "wrist_l_deg": 22.603855509097944,
+          "wrist_r_deg": 22.573741197494606
+        },
+        {
+          "time": 0.03611096541086833,
+          "sole_floor_mm": 3.94135651884546,
+          "robe_floor_mm": 377.8095328248863,
+          "vial_floor_mm": 797.4064934322787,
+          "body_floor_mm": 3.94135651884546,
+          "wrist_l_deg": 23.540124266893482,
+          "wrist_r_deg": 21.930429004244296
+        },
+        {
+          "time": 0.05416644811630249,
+          "sole_floor_mm": 3.7739653672507063,
+          "robe_floor_mm": 377.996208318379,
+          "vial_floor_mm": 796.1071312396236,
+          "body_floor_mm": 3.7739653672507063,
+          "wrist_l_deg": 24.69433156155845,
+          "wrist_r_deg": 21.57201008743438
+        },
+        {
+          "time": 0.07222193082173665,
+          "sole_floor_mm": 3.8818562323105628,
+          "robe_floor_mm": 378.14548835734297,
+          "vial_floor_mm": 794.4602081909693,
+          "body_floor_mm": 3.8818562323105628,
+          "wrist_l_deg": 25.802741540234635,
+          "wrist_r_deg": 21.258379553113812
+        },
+        {
+          "time": 0.09027741352717082,
+          "sole_floor_mm": 3.773413204632675,
+          "robe_floor_mm": 377.63772512407195,
+          "vial_floor_mm": 791.7467860803399,
+          "body_floor_mm": 3.773413204632675,
+          "wrist_l_deg": 26.77708194893081,
+          "wrist_r_deg": 21.079758606156318
+        },
+        {
+          "time": 0.10833289623260497,
+          "sole_floor_mm": 3.8284531148132657,
+          "robe_floor_mm": 377.3512056417473,
+          "vial_floor_mm": 787.7398513323695,
+          "body_floor_mm": 3.8284531148132657,
+          "wrist_l_deg": 27.604588969963796,
+          "wrist_r_deg": 20.959440595018293
+        },
+        {
+          "time": 0.12638837893803914,
+          "sole_floor_mm": 3.790945484469552,
+          "robe_floor_mm": 376.48384577446006,
+          "vial_floor_mm": 783.0257645512168,
+          "body_floor_mm": 3.790945484469552,
+          "wrist_l_deg": 28.187981257400484,
+          "wrist_r_deg": 20.93642878521544
+        },
+        {
+          "time": 0.1444438616434733,
+          "sole_floor_mm": 3.7117780489678287,
+          "robe_floor_mm": 371.9670850716343,
+          "vial_floor_mm": 778.5617622889255,
+          "body_floor_mm": 3.7117780489678287,
+          "wrist_l_deg": 28.612136974818657,
+          "wrist_r_deg": 21.22792430798243
+        },
+        {
+          "time": 0.16249934434890748,
+          "sole_floor_mm": 3.7647814635076022,
+          "robe_floor_mm": 368.080875214959,
+          "vial_floor_mm": 774.3443141540494,
+          "body_floor_mm": 3.7647814635076022,
+          "wrist_l_deg": 28.877151978962676,
+          "wrist_r_deg": 21.835953734668312
+        },
+        {
+          "time": 0.18055482705434164,
+          "sole_floor_mm": 3.917855365803677,
+          "robe_floor_mm": 363.9770240904627,
+          "vial_floor_mm": 769.1275156840704,
+          "body_floor_mm": 3.917855365803677,
+          "wrist_l_deg": 29.04085776538173,
+          "wrist_r_deg": 23.038346154601008
+        },
+        {
+          "time": 0.1986103097597758,
+          "sole_floor_mm": 3.91864907624738,
+          "robe_floor_mm": 359.94211528286337,
+          "vial_floor_mm": 763.300773613949,
+          "body_floor_mm": 3.91864907624738,
+          "wrist_l_deg": 29.143799338473972,
+          "wrist_r_deg": 24.60423156793524
+        },
+        {
+          "time": 0.21666579246520995,
+          "sole_floor_mm": 4.665531961527372,
+          "robe_floor_mm": 357.3406882740211,
+          "vial_floor_mm": 757.9948992984592,
+          "body_floor_mm": 4.665531961527372,
+          "wrist_l_deg": 29.196236535425324,
+          "wrist_r_deg": 26.4810779874629
+        },
+        {
+          "time": 0.23472127517064412,
+          "sole_floor_mm": 3.7932728851958197,
+          "robe_floor_mm": 347.5610633728759,
+          "vial_floor_mm": 752.9006325575974,
+          "body_floor_mm": 3.7932728851958197,
+          "wrist_l_deg": 29.23186233442134,
+          "wrist_r_deg": 28.46827787865593
+        },
+        {
+          "time": 0.2527767578760783,
+          "sole_floor_mm": 2.9730544498065976,
+          "robe_floor_mm": 338.029272823276,
+          "vial_floor_mm": 745.3803457873861,
+          "body_floor_mm": 2.9730544498065976,
+          "wrist_l_deg": 29.235939204545694,
+          "wrist_r_deg": 30.34726907153279
+        },
+        {
+          "time": 0.27083224058151245,
+          "sole_floor_mm": 3.9999861095941225,
+          "robe_floor_mm": 328.77969816934404,
+          "vial_floor_mm": 737.5248380036361,
+          "body_floor_mm": 3.9999861095941225,
+          "wrist_l_deg": 29.235533473486132,
+          "wrist_r_deg": 32.21558185101685
+        },
+        {
+          "time": 0.2888877232869466,
+          "sole_floor_mm": 3.8227005269320937,
+          "robe_floor_mm": 328.1034792828973,
+          "vial_floor_mm": 736.9835877283198,
+          "body_floor_mm": 3.8227005269320937,
+          "wrist_l_deg": 29.219606593450973,
+          "wrist_r_deg": 33.79239278284865
+        },
+        {
+          "time": 0.3069432059923808,
+          "sole_floor_mm": 3.8913583295751284,
+          "robe_floor_mm": 328.11981708843626,
+          "vial_floor_mm": 737.1227933084557,
+          "body_floor_mm": 3.8913583295751284,
+          "wrist_l_deg": 29.20368991229285,
+          "wrist_r_deg": 35.29970482792751
+        },
+        {
+          "time": 0.32499868869781495,
+          "sole_floor_mm": 3.580037492414409,
+          "robe_floor_mm": 331.58518176563257,
+          "vial_floor_mm": 741.9879034302505,
+          "body_floor_mm": 3.580037492414409,
+          "wrist_l_deg": 29.187797731194213,
+          "wrist_r_deg": 36.3007674733604
+        },
+        {
+          "time": 0.3430541714032491,
+          "sole_floor_mm": 3.873051774406236,
+          "robe_floor_mm": 335.7467550494247,
+          "vial_floor_mm": 747.3828361319739,
+          "body_floor_mm": 3.873051774406236,
+          "wrist_l_deg": 29.169308057964983,
+          "wrist_r_deg": 37.03537134492056
+        },
+        {
+          "time": 0.3611096541086833,
+          "sole_floor_mm": 4.141539558463775,
+          "robe_floor_mm": 341.1885627662502,
+          "vial_floor_mm": 754.3712887461083,
+          "body_floor_mm": 4.141539558463775,
+          "wrist_l_deg": 29.14303438358763,
+          "wrist_r_deg": 36.9679396306019
+        },
+        {
+          "time": 0.37916513681411745,
+          "sole_floor_mm": 2.172434041291832,
+          "robe_floor_mm": 345.9562832459618,
+          "vial_floor_mm": 758.021138181894,
+          "body_floor_mm": 2.172434041291832,
+          "wrist_l_deg": 29.086086244078558,
+          "wrist_r_deg": 36.37136107251754
+        },
+        {
+          "time": 0.3972206195195516,
+          "sole_floor_mm": 1.759884663598374,
+          "robe_floor_mm": 349.88937845439193,
+          "vial_floor_mm": 756.111026281735,
+          "body_floor_mm": 1.759884663598374,
+          "wrist_l_deg": 28.978021942652305,
+          "wrist_r_deg": 34.89440144502606
+        },
+        {
+          "time": 0.4152761022249858,
+          "sole_floor_mm": 3.6397241823532545,
+          "robe_floor_mm": 353.600366184864,
+          "vial_floor_mm": 756.7331260475972,
+          "body_floor_mm": 3.6397241823532545,
+          "wrist_l_deg": 28.74846776037131,
+          "wrist_r_deg": 32.84727533041218
+        },
+        {
+          "time": 0.4333315849304199,
+          "sole_floor_mm": 3.942031577559818,
+          "robe_floor_mm": 356.20289876369526,
+          "vial_floor_mm": 759.8916794384636,
+          "body_floor_mm": 3.942031577559818,
+          "wrist_l_deg": 28.397385139353258,
+          "wrist_r_deg": 30.235238366873716
+        },
+        {
+          "time": 0.45138706763585407,
+          "sole_floor_mm": 3.662896474041583,
+          "robe_floor_mm": 359.35584043014376,
+          "vial_floor_mm": 764.9052215600507,
+          "body_floor_mm": 3.662896474041583,
+          "wrist_l_deg": 27.815816310346715,
+          "wrist_r_deg": 27.585720311190812
+        },
+        {
+          "time": 0.46944255034128823,
+          "sole_floor_mm": 3.82425638095088,
+          "robe_floor_mm": 363.2680004432377,
+          "vial_floor_mm": 771.0350710725518,
+          "body_floor_mm": 3.82425638095088,
+          "wrist_l_deg": 27.095768933883484,
+          "wrist_r_deg": 24.923230950294847
+        },
+        {
+          "time": 0.4874980330467224,
+          "sole_floor_mm": 3.6019285482618013,
+          "robe_floor_mm": 366.7423001729352,
+          "vial_floor_mm": 777.3571443262404,
+          "body_floor_mm": 3.6019285482618013,
+          "wrist_l_deg": 26.175913117386614,
+          "wrist_r_deg": 23.18577775554723
+        },
+        {
+          "time": 0.5055535157521566,
+          "sole_floor_mm": 3.8962120129611004,
+          "robe_floor_mm": 369.8334576509915,
+          "vial_floor_mm": 783.7186953851235,
+          "body_floor_mm": 3.8962120129611004,
+          "wrist_l_deg": 25.18899998807788,
+          "wrist_r_deg": 21.76176357748452
+        },
+        {
+          "time": 0.5236089984575908,
+          "sole_floor_mm": 3.5382184009233737,
+          "robe_floor_mm": 375.0980575281358,
+          "vial_floor_mm": 788.8625099867916,
+          "body_floor_mm": 3.5382184009233737,
+          "wrist_l_deg": 24.222009898549313,
+          "wrist_r_deg": 21.636930450767622
+        },
+        {
+          "time": 0.5416644811630249,
+          "sole_floor_mm": 4.0000123803437955,
+          "robe_floor_mm": 380.4186196825406,
+          "vial_floor_mm": 793.8336963508517,
+          "body_floor_mm": 4.0000123803437955,
+          "wrist_l_deg": 23.256961507415756,
+          "wrist_r_deg": 21.6975283464748
+        },
+        {
+          "time": 0.5597199638684591,
+          "sole_floor_mm": 3.6370613577344777,
+          "robe_floor_mm": 384.2313393865268,
+          "vial_floor_mm": 795.824024830999,
+          "body_floor_mm": 3.6370613577344777,
+          "wrist_l_deg": 22.573742090165705,
+          "wrist_r_deg": 22.603854629907676
+        },
+        {
+          "time": 0.5777754465738932,
+          "sole_floor_mm": 3.94135738185164,
+          "robe_floor_mm": 386.7570900027102,
+          "vial_floor_mm": 797.4064960209047,
+          "body_floor_mm": 3.94135738185164,
+          "wrist_l_deg": 21.930429819713005,
+          "wrist_r_deg": 23.54012183891511
+        },
+        {
+          "time": 0.5958309292793273,
+          "sole_floor_mm": 3.773965234294421,
+          "robe_floor_mm": 384.3582408002161,
+          "vial_floor_mm": 796.1071329454687,
+          "body_floor_mm": 3.773965234294421,
+          "wrist_l_deg": 21.57201037376585,
+          "wrist_r_deg": 24.694329874156253
+        },
+        {
+          "time": 0.6138864119847616,
+          "sole_floor_mm": 3.8818566720007635,
+          "robe_floor_mm": 381.93269172369435,
+          "vial_floor_mm": 794.4602111905006,
+          "body_floor_mm": 3.8818566720007635,
+          "wrist_l_deg": 21.258379416515936,
+          "wrist_r_deg": 25.802740289837978
+        },
+        {
+          "time": 0.6319418946901957,
+          "sole_floor_mm": 3.773412804280202,
+          "robe_floor_mm": 378.8972865567101,
+          "vial_floor_mm": 791.7467920247731,
+          "body_floor_mm": 3.773412804280202,
+          "wrist_l_deg": 21.079758960209812,
+          "wrist_r_deg": 26.777079644383647
+        },
+        {
+          "time": 0.6499973773956299,
+          "sole_floor_mm": 3.8284540196443784,
+          "robe_floor_mm": 375.94361298748646,
+          "vial_floor_mm": 787.7398638065536,
+          "body_floor_mm": 3.8284540196443784,
+          "wrist_l_deg": 20.959440790186388,
+          "wrist_r_deg": 27.604587274230088
+        },
+        {
+          "time": 0.668052860101064,
+          "sole_floor_mm": 3.790944956235248,
+          "robe_floor_mm": 373.04731526317556,
+          "vial_floor_mm": 783.0257738699471,
+          "body_floor_mm": 3.790944956235248,
+          "wrist_l_deg": 20.93642893782753,
+          "wrist_r_deg": 28.18797993429277
+        },
+        {
+          "time": 0.6861083428064982,
+          "sole_floor_mm": 3.7117784921368995,
+          "robe_floor_mm": 370.8218259808352,
+          "vial_floor_mm": 778.5617674024825,
+          "body_floor_mm": 3.7117784921368995,
+          "wrist_l_deg": 21.2279236788713,
+          "wrist_r_deg": 28.61213647979397
+        },
+        {
+          "time": 0.7041638255119324,
+          "sole_floor_mm": 3.764781307993986,
+          "robe_floor_mm": 369.5827563545384,
+          "vial_floor_mm": 774.344315543939,
+          "body_floor_mm": 3.764781307993986,
+          "wrist_l_deg": 21.83595365881558,
+          "wrist_r_deg": 28.87715171716117
+        },
+        {
+          "time": 0.7222193082173666,
+          "sole_floor_mm": 3.9178552725570026,
+          "robe_floor_mm": 367.6093168143542,
+          "vial_floor_mm": 769.127520486431,
+          "body_floor_mm": 3.9178552725570026,
+          "wrist_l_deg": 23.03834477198537,
+          "wrist_r_deg": 29.040857505738618
+        },
+        {
+          "time": 0.7402747909228007,
+          "sole_floor_mm": 3.9186485831571165,
+          "robe_floor_mm": 362.52468592915665,
+          "vial_floor_mm": 763.3007862974222,
+          "body_floor_mm": 3.9186485831571165,
+          "wrist_l_deg": 24.60422774976801,
+          "wrist_r_deg": 29.143798942313772
+        },
+        {
+          "time": 0.7583302736282349,
+          "sole_floor_mm": 4.665529611826161,
+          "robe_floor_mm": 358.7059648702334,
+          "vial_floor_mm": 757.9949085587318,
+          "body_floor_mm": 4.665529611826161,
+          "wrist_l_deg": 26.481074118241214,
+          "wrist_r_deg": 29.196236815039978
+        },
+        {
+          "time": 0.776385756333669,
+          "sole_floor_mm": 3.793271850980648,
+          "robe_floor_mm": 356.05103957746667,
+          "vial_floor_mm": 752.9006373168153,
+          "body_floor_mm": 3.793271850980648,
+          "wrist_l_deg": 28.468276091576097,
+          "wrist_r_deg": 29.231863338670223
+        },
+        {
+          "time": 0.7944412390391032,
+          "sole_floor_mm": 2.973054513640605,
+          "robe_floor_mm": 351.47090420150084,
+          "vial_floor_mm": 745.3803492479734,
+          "body_floor_mm": 2.973054513640605,
+          "wrist_l_deg": 30.34726835940338,
+          "wrist_r_deg": 29.23593924812108
+        },
+        {
+          "time": 0.8124967217445374,
+          "sole_floor_mm": 3.9999861095941225,
+          "robe_floor_mm": 344.2655882420708,
+          "vial_floor_mm": 737.5248380036361,
+          "body_floor_mm": 3.9999861095941225,
+          "wrist_l_deg": 32.21558195118124,
+          "wrist_r_deg": 29.235532282034985
+        },
+        {
+          "time": 0.8305522044499716,
+          "sole_floor_mm": 3.822700504481982,
+          "robe_floor_mm": 341.91627130724544,
+          "vial_floor_mm": 736.9835882023215,
+          "body_floor_mm": 3.822700504481982,
+          "wrist_l_deg": 33.79239149195533,
+          "wrist_r_deg": 29.21960594139607
+        },
+        {
+          "time": 0.8486076871554057,
+          "sole_floor_mm": 3.891359573295297,
+          "robe_floor_mm": 340.11912948008035,
+          "vial_floor_mm": 737.1227858129448,
+          "body_floor_mm": 3.891359573295297,
+          "wrist_l_deg": 35.29970338154625,
+          "wrist_r_deg": 29.203689731806776
+        },
+        {
+          "time": 0.8666631698608398,
+          "sole_floor_mm": 3.580037369723621,
+          "robe_floor_mm": 340.90684989113976,
+          "vial_floor_mm": 741.9879002183332,
+          "body_floor_mm": 3.580037369723621,
+          "wrist_l_deg": 36.30076690224687,
+          "wrist_r_deg": 29.18779755163815
+        },
+        {
+          "time": 0.884718652566274,
+          "sole_floor_mm": 3.8730518519672072,
+          "robe_floor_mm": 342.4341511003336,
+          "vial_floor_mm": 747.3828345943671,
+          "body_floor_mm": 3.8730518519672072,
+          "wrist_l_deg": 37.035371446614285,
+          "wrist_r_deg": 29.169307885011904
+        },
+        {
+          "time": 0.9027741352717081,
+          "sole_floor_mm": 4.141538580362564,
+          "robe_floor_mm": 345.4092910990772,
+          "vial_floor_mm": 754.3712810540426,
+          "body_floor_mm": 4.141538580362564,
+          "wrist_l_deg": 36.967939791967375,
+          "wrist_r_deg": 29.14303423431059
+        },
+        {
+          "time": 0.9208296179771424,
+          "sole_floor_mm": 2.1724400858256083,
+          "robe_floor_mm": 348.92600648392073,
+          "vial_floor_mm": 758.0211413458708,
+          "body_floor_mm": 2.1724400858256083,
+          "wrist_l_deg": 36.371363601138654,
+          "wrist_r_deg": 29.086086244971817
+        },
+        {
+          "time": 0.9388851006825765,
+          "sole_floor_mm": 1.7598799649244656,
+          "robe_floor_mm": 353.56593267713464,
+          "vial_floor_mm": 756.1110294234945,
+          "body_floor_mm": 1.7598799649244656,
+          "wrist_l_deg": 34.89440397265007,
+          "wrist_r_deg": 28.97802194432158
+        },
+        {
+          "time": 0.9569405833880107,
+          "sole_floor_mm": 3.639724641122555,
+          "robe_floor_mm": 357.0106778530652,
+          "vial_floor_mm": 756.7331222358131,
+          "body_floor_mm": 3.639724641122555,
+          "wrist_l_deg": 32.84727859558432,
+          "wrist_r_deg": 28.748468016451397
+        },
+        {
+          "time": 0.9749960660934448,
+          "sole_floor_mm": 3.942031253296438,
+          "robe_floor_mm": 358.42291618221066,
+          "vial_floor_mm": 759.8916783926686,
+          "body_floor_mm": 3.942031253296438,
+          "wrist_l_deg": 30.23523933695545,
+          "wrist_r_deg": 28.39738510090508
+        },
+        {
+          "time": 0.993051548798879,
+          "sole_floor_mm": 3.662896622921963,
+          "robe_floor_mm": 360.05721977917506,
+          "vial_floor_mm": 764.9052181911283,
+          "body_floor_mm": 3.662896622921963,
+          "wrist_l_deg": 27.585721898456683,
+          "wrist_r_deg": 27.81581623347255
+        },
+        {
+          "time": 1.0111070315043131,
+          "sole_floor_mm": 3.824255530689241,
+          "robe_floor_mm": 362.2414873864892,
+          "vial_floor_mm": 771.0350622941568,
+          "body_floor_mm": 3.824255530689241,
+          "wrist_l_deg": 24.923234862754775,
+          "wrist_r_deg": 27.095768972659634
+        },
+        {
+          "time": 1.0291625142097474,
+          "sole_floor_mm": 3.6019287257148953,
+          "robe_floor_mm": 364.38756406125987,
+          "vial_floor_mm": 777.3571380288915,
+          "body_floor_mm": 3.6019287257148953,
+          "wrist_l_deg": 23.185779072606135,
+          "wrist_r_deg": 26.17591337008399
+        },
+        {
+          "time": 1.0472179969151816,
+          "sole_floor_mm": 3.896211928197932,
+          "robe_floor_mm": 367.2833494251567,
+          "vial_floor_mm": 783.7186946847756,
+          "body_floor_mm": 3.896211928197932,
+          "wrist_l_deg": 21.761763352531773,
+          "wrist_r_deg": 25.188999899585355
+        },
+        {
+          "time": 1.0652734796206156,
+          "sole_floor_mm": 3.53821840092329,
+          "robe_floor_mm": 369.8687718463176,
+          "vial_floor_mm": 788.8625099867916,
+          "body_floor_mm": 3.53821840092329,
+          "wrist_l_deg": 21.63693003870851,
+          "wrist_r_deg": 24.222009764108943
+        },
+        {
+          "time": 1.0833289623260498,
+          "sole_floor_mm": 4.0000123803437955,
+          "robe_floor_mm": 373.4104250721452,
+          "vial_floor_mm": 793.8336963508517,
+          "body_floor_mm": 4.0000123803437955,
+          "wrist_l_deg": 21.697527938502564,
+          "wrist_r_deg": 23.2569613694322
+        }
+      ],
+      "min_sole_floor_mm": 1.7598799649244656,
+      "min_robe_floor_mm": 328.1034792828973,
+      "min_vial_floor_mm": 736.9835877283198,
+      "max_wrist_l_deg": 37.035371446614285,
+      "max_wrist_r_deg": 37.03537134492056
+    },
+    "run": {
+      "source_clip": "run",
+      "duration": 0.7499970197677612,
+      "rotation_arrays_exact": true,
+      "source_rotation_channel_count": 38,
+      "pelvis_y_delta_minmax_mm": [
+        0.0,
+        18.47372407072335
+      ],
+      "rows": [
+        {
+          "time": 0.0,
+          "sole_floor_mm": 4.721889063627193,
+          "robe_floor_mm": 327.820003097217,
+          "vial_floor_mm": 708.9359618455919,
+          "body_floor_mm": 4.721889063627193,
+          "wrist_l_deg": 11.063908910770435,
+          "wrist_r_deg": 18.747653886811634
+        },
+        {
+          "time": 0.012499950329462687,
+          "sole_floor_mm": 1.7427984251379702,
+          "robe_floor_mm": 330.5760816380664,
+          "vial_floor_mm": 717.6184623757678,
+          "body_floor_mm": 1.7427984251379702,
+          "wrist_l_deg": 12.606642703276677,
+          "wrist_r_deg": 20.39661711961982
+        },
+        {
+          "time": 0.024999900658925375,
+          "sole_floor_mm": 2.081310749952492,
+          "robe_floor_mm": 336.10089869160794,
+          "vial_floor_mm": 726.3067087252632,
+          "body_floor_mm": 2.081310749952492,
+          "wrist_l_deg": 14.284143883354812,
+          "wrist_r_deg": 22.070112698410696
+        },
+        {
+          "time": 0.03749985098838806,
+          "sole_floor_mm": 3.370029094131033,
+          "robe_floor_mm": 344.68609041378306,
+          "vial_floor_mm": 735.3144289353542,
+          "body_floor_mm": 3.370029094131033,
+          "wrist_l_deg": 15.722002039940179,
+          "wrist_r_deg": 23.568750405822794
+        },
+        {
+          "time": 0.04999980131785075,
+          "sole_floor_mm": 4.240299090102845,
+          "robe_floor_mm": 357.3984838059612,
+          "vial_floor_mm": 745.1629080076264,
+          "body_floor_mm": 4.240299090102845,
+          "wrist_l_deg": 16.305505773404647,
+          "wrist_r_deg": 24.5593667814136
+        },
+        {
+          "time": 0.06249975164731344,
+          "sole_floor_mm": 10.137651669130138,
+          "robe_floor_mm": 372.9858032063901,
+          "vial_floor_mm": 755.0147999331473,
+          "body_floor_mm": 10.137651669130138,
+          "wrist_l_deg": 16.89538539031599,
+          "wrist_r_deg": 25.555242228547964
+        },
+        {
+          "time": 0.07499970197677612,
+          "sole_floor_mm": 20.320552276790778,
+          "robe_floor_mm": 386.16773334789485,
+          "vial_floor_mm": 763.7066822064616,
+          "body_floor_mm": 20.320552276790778,
+          "wrist_l_deg": 16.980856669266494,
+          "wrist_r_deg": 26.226682620793373
+        },
+        {
+          "time": 0.08749965230623881,
+          "sole_floor_mm": 32.360683530151455,
+          "robe_floor_mm": 396.15232708988816,
+          "vial_floor_mm": 771.4296535065226,
+          "body_floor_mm": 32.360683530151455,
+          "wrist_l_deg": 16.643857689260365,
+          "wrist_r_deg": 26.625597399266663
+        },
+        {
+          "time": 0.0999996026357015,
+          "sole_floor_mm": 46.17149107783292,
+          "robe_floor_mm": 406.44109300511457,
+          "vial_floor_mm": 779.1523343949895,
+          "body_floor_mm": 46.17149107783292,
+          "wrist_l_deg": 16.3087770896565,
+          "wrist_r_deg": 27.025406333405734
+        },
+        {
+          "time": 0.11249955296516419,
+          "sole_floor_mm": 57.4394545599336,
+          "robe_floor_mm": 409.3199182824728,
+          "vial_floor_mm": 784.3184006386849,
+          "body_floor_mm": 57.4394545599336,
+          "wrist_l_deg": 15.656646776313139,
+          "wrist_r_deg": 27.177857875137484
+        },
+        {
+          "time": 0.12499950329462688,
+          "sole_floor_mm": 52.72042475772978,
+          "robe_floor_mm": 401.12352618640085,
+          "vial_floor_mm": 787.2178906231313,
+          "body_floor_mm": 52.72042475772978,
+          "wrist_l_deg": 14.943901804026188,
+          "wrist_r_deg": 27.27529369507248
+        },
+        {
+          "time": 0.13749945362408955,
+          "sole_floor_mm": 57.286986611537294,
+          "robe_floor_mm": 396.1186386791384,
+          "vial_floor_mm": 789.7171943333041,
+          "body_floor_mm": 57.286986611537294,
+          "wrist_l_deg": 14.244336647384483,
+          "wrist_r_deg": 27.36198991088469
+        },
+        {
+          "time": 0.14999940395355224,
+          "sole_floor_mm": 58.191487401340446,
+          "robe_floor_mm": 394.9049701179455,
+          "vial_floor_mm": 788.5453423892154,
+          "body_floor_mm": 58.191487401340446,
+          "wrist_l_deg": 13.56428836209492,
+          "wrist_r_deg": 27.34061751450815
+        },
+        {
+          "time": 0.16249935428301493,
+          "sole_floor_mm": 59.20571305917266,
+          "robe_floor_mm": 393.88440691625135,
+          "vial_floor_mm": 787.3709985724397,
+          "body_floor_mm": 59.20571305917266,
+          "wrist_l_deg": 12.900965774022257,
+          "wrist_r_deg": 27.319265641378053
+        },
+        {
+          "time": 0.17499930461247762,
+          "sole_floor_mm": 55.13763964420319,
+          "robe_floor_mm": 390.24415005279087,
+          "vial_floor_mm": 784.0674987833606,
+          "body_floor_mm": 55.13763964420319,
+          "wrist_l_deg": 12.290437502653369,
+          "wrist_r_deg": 27.2178061485068
+        },
+        {
+          "time": 0.1874992549419403,
+          "sole_floor_mm": 42.23117540608501,
+          "robe_floor_mm": 382.0075867210393,
+          "vial_floor_mm": 777.0369622104905,
+          "body_floor_mm": 42.23117540608501,
+          "wrist_l_deg": 11.756533673860126,
+          "wrist_r_deg": 26.976419757879274
+        },
+        {
+          "time": 0.199999205271403,
+          "sole_floor_mm": 29.702054707693783,
+          "robe_floor_mm": 374.1645751272637,
+          "vial_floor_mm": 769.9998262581955,
+          "body_floor_mm": 29.702054707693783,
+          "wrist_l_deg": 11.241452371518438,
+          "wrist_r_deg": 26.735469200649224
+        },
+        {
+          "time": 0.21249915560086569,
+          "sole_floor_mm": 19.233484899834618,
+          "robe_floor_mm": 370.0911286412845,
+          "vial_floor_mm": 765.9103934603772,
+          "body_floor_mm": 19.233484899834618,
+          "wrist_l_deg": 10.702259879182643,
+          "wrist_r_deg": 26.155734555126656
+        },
+        {
+          "time": 0.22499910593032837,
+          "sole_floor_mm": 11.041088044264082,
+          "robe_floor_mm": 368.2048627559338,
+          "vial_floor_mm": 763.5057462262449,
+          "body_floor_mm": 11.041088044264082,
+          "wrist_l_deg": 10.168803581653568,
+          "wrist_r_deg": 25.384521202095975
+        },
+        {
+          "time": 0.23749905625979106,
+          "sole_floor_mm": 4.511001142015511,
+          "robe_floor_mm": 366.5436968460704,
+          "vial_floor_mm": 761.0983806163154,
+          "body_floor_mm": 4.511001142015511,
+          "wrist_l_deg": 9.674040843204944,
+          "wrist_r_deg": 24.616338922588017
+        },
+        {
+          "time": 0.24999900658925375,
+          "sole_floor_mm": -0.5205040179206977,
+          "robe_floor_mm": 360.68175972127415,
+          "vial_floor_mm": 751.9872700060613,
+          "body_floor_mm": -0.5205040179206977,
+          "wrist_l_deg": 9.000749876366601,
+          "wrist_r_deg": 23.061267736596776
+        },
+        {
+          "time": 0.26249895691871644,
+          "sole_floor_mm": -0.25181465314134954,
+          "robe_floor_mm": 355.0165600059257,
+          "vial_floor_mm": 742.21336908184,
+          "body_floor_mm": -0.25181465314134954,
+          "wrist_l_deg": 8.447491849901331,
+          "wrist_r_deg": 21.442492925589377
+        },
+        {
+          "time": 0.2749989072481791,
+          "sole_floor_mm": 3.6342247730150183,
+          "robe_floor_mm": 349.6958737151547,
+          "vial_floor_mm": 732.7442459087217,
+          "body_floor_mm": 3.6342247730150183,
+          "wrist_l_deg": 8.046790129407492,
+          "wrist_r_deg": 19.661453061106172
+        },
+        {
+          "time": 0.2874988575776418,
+          "sole_floor_mm": 2.5183072396045696,
+          "robe_floor_mm": 343.49526175067706,
+          "vial_floor_mm": 724.6224837634894,
+          "body_floor_mm": 2.5183072396045696,
+          "wrist_l_deg": 7.918498255561636,
+          "wrist_r_deg": 17.11427692655828
+        },
+        {
+          "time": 0.2999988079071045,
+          "sole_floor_mm": 2.9500289178759074,
+          "robe_floor_mm": 337.49545501939457,
+          "vial_floor_mm": 716.5128220418464,
+          "body_floor_mm": 2.9500289178759074,
+          "wrist_l_deg": 8.300017120074676,
+          "wrist_r_deg": 14.668200868355237
+        },
+        {
+          "time": 0.3124987582365672,
+          "sole_floor_mm": 3.2192094700275176,
+          "robe_floor_mm": 333.1837499619835,
+          "vial_floor_mm": 710.5426198686653,
+          "body_floor_mm": 3.2192094700275176,
+          "wrist_l_deg": 9.243470237604825,
+          "wrist_r_deg": 12.144801889441545
+        },
+        {
+          "time": 0.32499870856602986,
+          "sole_floor_mm": 2.6012776101207864,
+          "robe_floor_mm": 331.34051515496685,
+          "vial_floor_mm": 707.1361250886101,
+          "body_floor_mm": 2.6012776101207864,
+          "wrist_l_deg": 10.76394994850375,
+          "wrist_r_deg": 9.755151656993867
+        },
+        {
+          "time": 0.3374986588954926,
+          "sole_floor_mm": 3.494550105327912,
+          "robe_floor_mm": 328.78502526463194,
+          "vial_floor_mm": 703.7400791089495,
+          "body_floor_mm": 3.494550105327912,
+          "wrist_l_deg": 12.599761414392628,
+          "wrist_r_deg": 8.220927838171647
+        },
+        {
+          "time": 0.34999860922495524,
+          "sole_floor_mm": 3.034730952142364,
+          "robe_floor_mm": 324.8547712913166,
+          "vial_floor_mm": 704.4420507815161,
+          "body_floor_mm": 3.034730952142364,
+          "wrist_l_deg": 14.562436323695398,
+          "wrist_r_deg": 8.038445253039757
+        },
+        {
+          "time": 0.36249855955441795,
+          "sole_floor_mm": 3.2157035666244145,
+          "robe_floor_mm": 323.38199868817736,
+          "vial_floor_mm": 706.6850400543551,
+          "body_floor_mm": 3.2157035666244145,
+          "wrist_l_deg": 16.616256044457874,
+          "wrist_r_deg": 9.113076792428343
+        },
+        {
+          "time": 0.3749985098838806,
+          "sole_floor_mm": 4.721889063627193,
+          "robe_floor_mm": 323.42819038904304,
+          "vial_floor_mm": 708.9359618455919,
+          "body_floor_mm": 4.721889063627193,
+          "wrist_l_deg": 18.747653364126926,
+          "wrist_r_deg": 11.063909123669095
+        },
+        {
+          "time": 0.38749846021334333,
+          "sole_floor_mm": 1.7427978426781676,
+          "robe_floor_mm": 330.7065765206546,
+          "vial_floor_mm": 717.6184661721637,
+          "body_floor_mm": 1.7427978426781676,
+          "wrist_l_deg": 20.396617451216855,
+          "wrist_r_deg": 12.606643634552388
+        },
+        {
+          "time": 0.399998410542806,
+          "sole_floor_mm": 2.081312515886169,
+          "robe_floor_mm": 340.77395948956155,
+          "vial_floor_mm": 726.306716323102,
+          "body_floor_mm": 2.081312515886169,
+          "wrist_l_deg": 22.070113921849998,
+          "wrist_r_deg": 14.284145625828362
+        },
+        {
+          "time": 0.41249836087226865,
+          "sole_floor_mm": 3.3700273441147344,
+          "robe_floor_mm": 347.8048511083355,
+          "vial_floor_mm": 735.3144394998284,
+          "body_floor_mm": 3.3700273441147344,
+          "wrist_l_deg": 23.568751290339623,
+          "wrist_r_deg": 15.72200288665266
+        },
+        {
+          "time": 0.42499831120173137,
+          "sole_floor_mm": 4.240301238765315,
+          "robe_floor_mm": 358.5880013345487,
+          "vial_floor_mm": 745.162914270228,
+          "body_floor_mm": 4.240301238765315,
+          "wrist_l_deg": 24.55936707849404,
+          "wrist_r_deg": 16.30550633617236
+        },
+        {
+          "time": 0.43749826153119403,
+          "sole_floor_mm": 10.137653341206947,
+          "robe_floor_mm": 373.1504482978094,
+          "vial_floor_mm": 755.0148018908865,
+          "body_floor_mm": 10.137653341206947,
+          "wrist_l_deg": 25.5552419265744,
+          "wrist_r_deg": 16.895385665233196
+        },
+        {
+          "time": 0.44999821186065675,
+          "sole_floor_mm": 20.32055493991064,
+          "robe_floor_mm": 386.3292448350097,
+          "vial_floor_mm": 763.7066840477988,
+          "body_floor_mm": 20.32055493991064,
+          "wrist_l_deg": 26.22668240995568,
+          "wrist_r_deg": 16.980856733066258
+        },
+        {
+          "time": 0.4624981621901194,
+          "sole_floor_mm": 32.36069225683805,
+          "robe_floor_mm": 396.3118200535559,
+          "vial_floor_mm": 771.4296587234735,
+          "body_floor_mm": 32.36069225683805,
+          "wrist_l_deg": 26.62559785963366,
+          "wrist_r_deg": 16.643857609215907
+        },
+        {
+          "time": 0.4749981125195821,
+          "sole_floor_mm": 46.17150744368173,
+          "robe_floor_mm": 406.5984714705129,
+          "vial_floor_mm": 779.1523429872477,
+          "body_floor_mm": 46.17150744368173,
+          "wrist_l_deg": 27.02540746329223,
+          "wrist_r_deg": 16.308776867611613
+        },
+        {
+          "time": 0.4874980628490448,
+          "sole_floor_mm": 57.43946367335651,
+          "robe_floor_mm": 413.5308385296277,
+          "vial_floor_mm": 784.3184044753431,
+          "body_floor_mm": 57.43946367335651,
+          "wrist_l_deg": 27.177858323614753,
+          "wrist_r_deg": 15.656646331985828
+        },
+        {
+          "time": 0.4999980131785075,
+          "sole_floor_mm": 52.720424596098155,
+          "robe_floor_mm": 408.07352707753563,
+          "vial_floor_mm": 787.217891761987,
+          "body_floor_mm": 52.720424596098155,
+          "wrist_l_deg": 27.275293604347123,
+          "wrist_r_deg": 14.94390168509245
+        },
+        {
+          "time": 0.5124979635079702,
+          "sole_floor_mm": 57.286986641152424,
+          "robe_floor_mm": 400.1707869780405,
+          "vial_floor_mm": 789.7171942867889,
+          "body_floor_mm": 57.286986641152424,
+          "wrist_l_deg": 27.36198932974428,
+          "wrist_r_deg": 14.24433679545944
+        },
+        {
+          "time": 0.5249979138374329,
+          "sole_floor_mm": 58.1914879085277,
+          "robe_floor_mm": 398.1844736886952,
+          "vial_floor_mm": 788.5453418298321,
+          "body_floor_mm": 58.1914879085277,
+          "wrist_l_deg": 27.340616924200134,
+          "wrist_r_deg": 13.564288291475634
+        },
+        {
+          "time": 0.5374978641668956,
+          "sole_floor_mm": 59.205713977587905,
+          "robe_floor_mm": 396.37721890955254,
+          "vial_floor_mm": 787.3709974980341,
+          "body_floor_mm": 59.205713977587905,
+          "wrist_l_deg": 27.319265041921103,
+          "wrist_r_deg": 12.900965494205982
+        },
+        {
+          "time": 0.5499978144963582,
+          "sole_floor_mm": 55.137622071240486,
+          "robe_floor_mm": 391.6398134642052,
+          "vial_floor_mm": 784.0674892892714,
+          "body_floor_mm": 55.137622071240486,
+          "wrist_l_deg": 27.217805423060884,
+          "wrist_r_deg": 12.29043710465692
+        },
+        {
+          "time": 0.5624977648258209,
+          "sole_floor_mm": 42.231152422236434,
+          "robe_floor_mm": 381.76271552740207,
+          "vial_floor_mm": 777.036949632939,
+          "body_floor_mm": 42.231152422236434,
+          "wrist_l_deg": 26.976419426034074,
+          "wrist_r_deg": 11.756533013046264
+        },
+        {
+          "time": 0.5749977151552836,
+          "sole_floor_mm": 29.702027550974687,
+          "robe_floor_mm": 372.2482428066538,
+          "vial_floor_mm": 769.9998105915026,
+          "body_floor_mm": 29.702027550974687,
+          "wrist_l_deg": 26.735469264597317,
+          "wrist_r_deg": 11.241451476574927
+        },
+        {
+          "time": 0.5874976654847464,
+          "sole_floor_mm": 19.23347092085975,
+          "robe_floor_mm": 366.86113382748533,
+          "vial_floor_mm": 765.9103897359033,
+          "body_floor_mm": 19.23347092085975,
+          "wrist_l_deg": 26.15573382624344,
+          "wrist_r_deg": 10.702259272186478
+        },
+        {
+          "time": 0.599997615814209,
+          "sole_floor_mm": 11.041086288880273,
+          "robe_floor_mm": 363.85305563793514,
+          "vial_floor_mm": 763.5057456526122,
+          "body_floor_mm": 11.041086288880273,
+          "wrist_l_deg": 25.384520991215542,
+          "wrist_r_deg": 10.168803756170227
+        },
+        {
+          "time": 0.6124975661436717,
+          "sole_floor_mm": 4.5110072538943475,
+          "robe_floor_mm": 361.04180551677007,
+          "vial_floor_mm": 761.098383200634,
+          "body_floor_mm": 4.5110072538943475,
+          "wrist_l_deg": 24.616339217724423,
+          "wrist_r_deg": 9.674041693867196
+        },
+        {
+          "time": 0.6249975164731344,
+          "sole_floor_mm": -0.5205020558219503,
+          "robe_floor_mm": 355.4716796426547,
+          "vial_floor_mm": 751.9872777767649,
+          "body_floor_mm": -0.5205020558219503,
+          "wrist_l_deg": 23.061268767791244,
+          "wrist_r_deg": 9.000750456927248
+        },
+        {
+          "time": 0.637497466802597,
+          "sole_floor_mm": -0.25181572359392335,
+          "robe_floor_mm": 350.25726583877054,
+          "vial_floor_mm": 742.2133725758966,
+          "body_floor_mm": -0.25181572359392335,
+          "wrist_l_deg": 21.442493580900965,
+          "wrist_r_deg": 8.447491820242014
+        },
+        {
+          "time": 0.6499974171320597,
+          "sole_floor_mm": 3.6342244818785145,
+          "robe_floor_mm": 345.125214829763,
+          "vial_floor_mm": 732.7442446168275,
+          "body_floor_mm": 3.6342244818785145,
+          "wrist_l_deg": 19.661453006732074,
+          "wrist_r_deg": 8.046789716420683
+        },
+        {
+          "time": 0.6624973674615224,
+          "sole_floor_mm": 2.518306676617538,
+          "robe_floor_mm": 337.811171737621,
+          "vial_floor_mm": 724.6224753787253,
+          "body_floor_mm": 2.518306676617538,
+          "wrist_l_deg": 17.11427468893581,
+          "wrist_r_deg": 7.91849827434682
+        },
+        {
+          "time": 0.6749973177909852,
+          "sole_floor_mm": 2.9500315916334285,
+          "robe_floor_mm": 330.66417823536165,
+          "vial_floor_mm": 716.512806585342,
+          "body_floor_mm": 2.9500315916334285,
+          "wrist_l_deg": 14.668196679402339,
+          "wrist_r_deg": 8.30001838045742
+        },
+        {
+          "time": 0.6874972681204478,
+          "sole_floor_mm": 3.2192061939883274,
+          "robe_floor_mm": 324.7476038133008,
+          "vial_floor_mm": 710.5426117345222,
+          "body_floor_mm": 3.2192061939883274,
+          "wrist_l_deg": 12.144795837169243,
+          "wrist_r_deg": 9.243473420416917
+        },
+        {
+          "time": 0.6999972184499105,
+          "sole_floor_mm": 2.6012779393250614,
+          "robe_floor_mm": 320.7344746937743,
+          "vial_floor_mm": 707.1361169792867,
+          "body_floor_mm": 2.6012779393250614,
+          "wrist_l_deg": 9.755146966866374,
+          "wrist_r_deg": 10.76395386493567
+        },
+        {
+          "time": 0.7124971687793732,
+          "sole_floor_mm": 3.494554033974917,
+          "robe_floor_mm": 317.5220737534219,
+          "vial_floor_mm": 703.7400710246297,
+          "body_floor_mm": 3.494554033974917,
+          "wrist_l_deg": 8.220925739188324,
+          "wrist_r_deg": 12.599765716151927
+        },
+        {
+          "time": 0.7249971191088359,
+          "sole_floor_mm": 3.0347296106657122,
+          "robe_floor_mm": 318.7433507852851,
+          "vial_floor_mm": 704.4420546962958,
+          "body_floor_mm": 3.0347296106657122,
+          "wrist_l_deg": 8.038446127034419,
+          "wrist_r_deg": 14.562439669560707
+        },
+        {
+          "time": 0.7374970694382985,
+          "sole_floor_mm": 3.2157045583043056,
+          "robe_floor_mm": 322.7846285872086,
+          "vial_floor_mm": 706.6850420186383,
+          "body_floor_mm": 3.2157045583043056,
+          "wrist_l_deg": 9.11307806475155,
+          "wrist_r_deg": 16.616258059855248
+        },
+        {
+          "time": 0.7499970197677612,
+          "sole_floor_mm": 4.721889063627193,
+          "robe_floor_mm": 327.82000309721695,
+          "vial_floor_mm": 708.9359618455919,
+          "body_floor_mm": 4.721889063627193,
+          "wrist_l_deg": 11.063908910770301,
+          "wrist_r_deg": 18.747653886811655
+        }
+      ],
+      "min_sole_floor_mm": -0.5205040179206977,
+      "min_robe_floor_mm": 317.5220737534219,
+      "min_vial_floor_mm": 703.7400710246297,
+      "max_wrist_l_deg": 27.36198932974428,
+      "max_wrist_r_deg": 27.36198991088469
+    },
+    "attack": {
+      "source_clip": "taunt",
+      "duration": 1.25,
+      "rotation_arrays_exact": true,
+      "source_rotation_channel_count": 38,
+      "pelvis_y_delta_minmax_mm": [
+        -1.0000174885791413,
+        -0.9882858820101786
+      ],
+      "rows": [
+        {
+          "time": 0.0,
+          "sole_floor_mm": 4.000022069818515,
+          "robe_floor_mm": 334.756598557312,
+          "vial_floor_mm": 750.6454418508615,
+          "body_floor_mm": 4.000022069818515,
+          "wrist_l_deg": 18.853938886915916,
+          "wrist_r_deg": 30.90901881157559
+        },
+        {
+          "time": 0.020833333333333332,
+          "sole_floor_mm": 3.995834243112263,
+          "robe_floor_mm": 334.5262606783229,
+          "vial_floor_mm": 752.4227031285709,
+          "body_floor_mm": 3.995834243112263,
+          "wrist_l_deg": 25.133443143379512,
+          "wrist_r_deg": 32.15691884152524
+        },
+        {
+          "time": 0.041666666666666664,
+          "sole_floor_mm": 3.99514025874949,
+          "robe_floor_mm": 334.29109184916814,
+          "vial_floor_mm": 754.1342079539061,
+          "body_floor_mm": 3.99514025874949,
+          "wrist_l_deg": 29.445667591554052,
+          "wrist_r_deg": 32.402069189191614
+        },
+        {
+          "time": 0.0625,
+          "sole_floor_mm": 3.9969360627744344,
+          "robe_floor_mm": 334.06303864684855,
+          "vial_floor_mm": 755.7440571629223,
+          "body_floor_mm": 3.9969360627744344,
+          "wrist_l_deg": 30.48246239307583,
+          "wrist_r_deg": 32.01912323649469
+        },
+        {
+          "time": 0.08333333333333333,
+          "sole_floor_mm": 4.000008149640937,
+          "robe_floor_mm": 333.84675703726253,
+          "vial_floor_mm": 757.2160186393986,
+          "body_floor_mm": 4.000008149640937,
+          "wrist_l_deg": 28.212809516513364,
+          "wrist_r_deg": 31.773095202459043
+        },
+        {
+          "time": 0.10416666666666666,
+          "sole_floor_mm": 3.9983091222688003,
+          "robe_floor_mm": 333.64955942318966,
+          "vial_floor_mm": 758.317940525555,
+          "body_floor_mm": 3.9983091222688003,
+          "wrist_l_deg": 22.36424286860992,
+          "wrist_r_deg": 32.12291453687723
+        },
+        {
+          "time": 0.125,
+          "sole_floor_mm": 3.9984412877001696,
+          "robe_floor_mm": 333.4792577058799,
+          "vial_floor_mm": 758.8651859204583,
+          "body_floor_mm": 3.9984412877001696,
+          "wrist_l_deg": 14.64886081475653,
+          "wrist_r_deg": 32.94371738853286
+        },
+        {
+          "time": 0.14583333333333331,
+          "sole_floor_mm": 3.9993223831903464,
+          "robe_floor_mm": 333.3432744772032,
+          "vial_floor_mm": 759.2813080177476,
+          "body_floor_mm": 3.9993223831903464,
+          "wrist_l_deg": 7.622983770151059,
+          "wrist_r_deg": 34.04267262589373
+        },
+        {
+          "time": 0.16666666666666666,
+          "sole_floor_mm": 3.9999779673023927,
+          "robe_floor_mm": 333.2494458801746,
+          "vial_floor_mm": 759.547414425157,
+          "body_floor_mm": 3.9999779673023927,
+          "wrist_l_deg": 3.738913429829974,
+          "wrist_r_deg": 35.173350529235215
+        },
+        {
+          "time": 0.1875,
+          "sole_floor_mm": 3.999984314361273,
+          "robe_floor_mm": 333.21046661388954,
+          "vial_floor_mm": 759.6549642409769,
+          "body_floor_mm": 3.999984314361273,
+          "wrist_l_deg": 3.222703246813914,
+          "wrist_r_deg": 36.021339508407735
+        },
+        {
+          "time": 0.20833333333333331,
+          "sole_floor_mm": 4.000000514785496,
+          "robe_floor_mm": 333.2021302471866,
+          "vial_floor_mm": 759.6863212012926,
+          "body_floor_mm": 4.000000514785496,
+          "wrist_l_deg": 3.879645160968515,
+          "wrist_r_deg": 36.46770258810807
+        },
+        {
+          "time": 0.22916666666666666,
+          "sole_floor_mm": 4.000027496709795,
+          "robe_floor_mm": 333.201749691738,
+          "vial_floor_mm": 759.6902944287274,
+          "body_floor_mm": 4.000027496709795,
+          "wrist_l_deg": 5.087002229563627,
+          "wrist_r_deg": 36.57496924689792
+        },
+        {
+          "time": 0.25,
+          "sole_floor_mm": 4.000027496709795,
+          "robe_floor_mm": 333.201749691738,
+          "vial_floor_mm": 759.6903169863267,
+          "body_floor_mm": 4.000027496709795,
+          "wrist_l_deg": 6.66992702052609,
+          "wrist_r_deg": 36.54357669626567
+        },
+        {
+          "time": 0.2708333333333333,
+          "sole_floor_mm": 4.000027496709795,
+          "robe_floor_mm": 333.201749691738,
+          "vial_floor_mm": 759.6903169863267,
+          "body_floor_mm": 4.000027496709795,
+          "wrist_l_deg": 8.436883181962042,
+          "wrist_r_deg": 36.52334624824037
+        },
+        {
+          "time": 0.29166666666666663,
+          "sole_floor_mm": 4.000027496709795,
+          "robe_floor_mm": 333.201749691738,
+          "vial_floor_mm": 759.6903169863267,
+          "body_floor_mm": 4.000027496709795,
+          "wrist_l_deg": 10.381623974562961,
+          "wrist_r_deg": 36.5212163344969
+        },
+        {
+          "time": 0.3125,
+          "sole_floor_mm": 4.000027496709795,
+          "robe_floor_mm": 333.201749691738,
+          "vial_floor_mm": 759.6903169863267,
+          "body_floor_mm": 4.000027496709795,
+          "wrist_l_deg": 13.270759935514972,
+          "wrist_r_deg": 36.521563974519104
+        },
+        {
+          "time": 0.3333333333333333,
+          "sole_floor_mm": 4.000027496709795,
+          "robe_floor_mm": 333.201749691738,
+          "vial_floor_mm": 759.6903169863267,
+          "body_floor_mm": 4.000027496709795,
+          "wrist_l_deg": 18.29903919634953,
+          "wrist_r_deg": 36.52163228143093
+        },
+        {
+          "time": 0.35416666666666663,
+          "sole_floor_mm": 4.000027496709795,
+          "robe_floor_mm": 333.201749691738,
+          "vial_floor_mm": 759.6903169863267,
+          "body_floor_mm": 4.000027496709795,
+          "wrist_l_deg": 25.341394480994026,
+          "wrist_r_deg": 36.5216374995392
+        },
+        {
+          "time": 0.375,
+          "sole_floor_mm": 4.000027496709795,
+          "robe_floor_mm": 333.201749691738,
+          "vial_floor_mm": 759.6903169863267,
+          "body_floor_mm": 4.000027496709795,
+          "wrist_l_deg": 31.810746427941226,
+          "wrist_r_deg": 36.5216378616722
+        },
+        {
+          "time": 0.3958333333333333,
+          "sole_floor_mm": 4.000027496709795,
+          "robe_floor_mm": 333.201749691738,
+          "vial_floor_mm": 759.6903169863267,
+          "body_floor_mm": 4.000027496709795,
+          "wrist_l_deg": 36.497670901669785,
+          "wrist_r_deg": 36.5216378616722
+        },
+        {
+          "time": 0.41666666666666663,
+          "sole_floor_mm": 4.000027496709795,
+          "robe_floor_mm": 333.201749691738,
+          "vial_floor_mm": 759.6903169863267,
+          "body_floor_mm": 4.000027496709795,
+          "wrist_l_deg": 39.25396355009891,
+          "wrist_r_deg": 36.52163834451627
+        },
+        {
+          "time": 0.4375,
+          "sole_floor_mm": 4.000027496709795,
+          "robe_floor_mm": 333.201749691738,
+          "vial_floor_mm": 759.6903169863267,
+          "body_floor_mm": 4.000027496709795,
+          "wrist_l_deg": 39.41990292504246,
+          "wrist_r_deg": 36.52163834451627
+        },
+        {
+          "time": 0.4583333333333333,
+          "sole_floor_mm": 4.000027496709795,
+          "robe_floor_mm": 333.201749691738,
+          "vial_floor_mm": 759.6903169863267,
+          "body_floor_mm": 4.000027496709795,
+          "wrist_l_deg": 36.71899711767027,
+          "wrist_r_deg": 36.52163834451627
+        },
+        {
+          "time": 0.47916666666666663,
+          "sole_floor_mm": 4.000027496709795,
+          "robe_floor_mm": 333.201749691738,
+          "vial_floor_mm": 759.6903169863267,
+          "body_floor_mm": 4.000027496709795,
+          "wrist_l_deg": 30.857561186563807,
+          "wrist_r_deg": 36.52163834451627
+        },
+        {
+          "time": 0.5,
+          "sole_floor_mm": 4.000027496709795,
+          "robe_floor_mm": 333.201749691738,
+          "vial_floor_mm": 759.6903169863267,
+          "body_floor_mm": 4.000027496709795,
+          "wrist_l_deg": 22.937422490301767,
+          "wrist_r_deg": 36.52163834451627
+        },
+        {
+          "time": 0.5208333333333333,
+          "sole_floor_mm": 4.000027496709795,
+          "robe_floor_mm": 333.201749691738,
+          "vial_floor_mm": 759.6903169863267,
+          "body_floor_mm": 4.000027496709795,
+          "wrist_l_deg": 16.0271983288894,
+          "wrist_r_deg": 36.52163834451627
+        },
+        {
+          "time": 0.5416666666666666,
+          "sole_floor_mm": 4.000027496709795,
+          "robe_floor_mm": 333.201749691738,
+          "vial_floor_mm": 759.6903169863267,
+          "body_floor_mm": 4.000027496709795,
+          "wrist_l_deg": 11.458108975570099,
+          "wrist_r_deg": 36.52163834451627
+        },
+        {
+          "time": 0.5625,
+          "sole_floor_mm": 4.000027496709795,
+          "robe_floor_mm": 333.201749691738,
+          "vial_floor_mm": 759.6903169863267,
+          "body_floor_mm": 4.000027496709795,
+          "wrist_l_deg": 8.450699781835215,
+          "wrist_r_deg": 36.52163834451627
+        },
+        {
+          "time": 0.5833333333333333,
+          "sole_floor_mm": 4.000027496709795,
+          "robe_floor_mm": 333.201749691738,
+          "vial_floor_mm": 759.6903169863267,
+          "body_floor_mm": 4.000027496709795,
+          "wrist_l_deg": 6.241135278494453,
+          "wrist_r_deg": 36.52163834451627
+        },
+        {
+          "time": 0.6041666666666666,
+          "sole_floor_mm": 4.000027496709795,
+          "robe_floor_mm": 333.201749691738,
+          "vial_floor_mm": 759.6903169863267,
+          "body_floor_mm": 4.000027496709795,
+          "wrist_l_deg": 4.894097183074519,
+          "wrist_r_deg": 36.52163834451627
+        },
+        {
+          "time": 0.625,
+          "sole_floor_mm": 4.000027496709795,
+          "robe_floor_mm": 333.201749691738,
+          "vial_floor_mm": 759.6903169863267,
+          "body_floor_mm": 4.000027496709795,
+          "wrist_l_deg": 4.4508718291924385,
+          "wrist_r_deg": 36.52163834451627
+        },
+        {
+          "time": 0.6458333333333333,
+          "sole_floor_mm": 4.000027496709795,
+          "robe_floor_mm": 333.201749691738,
+          "vial_floor_mm": 759.6903169863267,
+          "body_floor_mm": 4.000027496709795,
+          "wrist_l_deg": 4.967329485040015,
+          "wrist_r_deg": 36.52163834451627
+        },
+        {
+          "time": 0.6666666666666666,
+          "sole_floor_mm": 4.000027496709795,
+          "robe_floor_mm": 333.201749691738,
+          "vial_floor_mm": 759.6903169863267,
+          "body_floor_mm": 4.000027496709795,
+          "wrist_l_deg": 6.378340227299645,
+          "wrist_r_deg": 36.52163834451627
+        },
+        {
+          "time": 0.6875,
+          "sole_floor_mm": 4.000027496709795,
+          "robe_floor_mm": 333.201749691738,
+          "vial_floor_mm": 759.6903169863267,
+          "body_floor_mm": 4.000027496709795,
+          "wrist_l_deg": 8.860215106330498,
+          "wrist_r_deg": 36.52163834451627
+        },
+        {
+          "time": 0.7083333333333333,
+          "sole_floor_mm": 4.000027496709795,
+          "robe_floor_mm": 333.201749691738,
+          "vial_floor_mm": 759.6903169863267,
+          "body_floor_mm": 4.000027496709795,
+          "wrist_l_deg": 12.976700043873743,
+          "wrist_r_deg": 36.52164192768349
+        },
+        {
+          "time": 0.7291666666666666,
+          "sole_floor_mm": 4.000027496709795,
+          "robe_floor_mm": 333.201749691738,
+          "vial_floor_mm": 759.6903169863267,
+          "body_floor_mm": 4.000027496709795,
+          "wrist_l_deg": 19.370356433216312,
+          "wrist_r_deg": 36.52173481801813
+        },
+        {
+          "time": 0.75,
+          "sole_floor_mm": 4.00002645406861,
+          "robe_floor_mm": 333.2017270693871,
+          "vial_floor_mm": 759.6891767391005,
+          "body_floor_mm": 4.00002645406861,
+          "wrist_l_deg": 27.07175513643698,
+          "wrist_r_deg": 36.52263711908214
+        },
+        {
+          "time": 0.7708333333333333,
+          "sole_floor_mm": 4.000020810824953,
+          "robe_floor_mm": 333.2034271062857,
+          "vial_floor_mm": 759.6754367376592,
+          "body_floor_mm": 4.000020810824953,
+          "wrist_l_deg": 33.776238163003114,
+          "wrist_r_deg": 36.524181919602185
+        },
+        {
+          "time": 0.7916666666666666,
+          "sole_floor_mm": 3.999974839698006,
+          "robe_floor_mm": 333.21250209304816,
+          "vial_floor_mm": 759.6338697106202,
+          "body_floor_mm": 3.999974839698006,
+          "wrist_l_deg": 38.90879593058804,
+          "wrist_r_deg": 36.50670577048614
+        },
+        {
+          "time": 0.8125,
+          "sole_floor_mm": 3.9999688701676024,
+          "robe_floor_mm": 333.2338988342516,
+          "vial_floor_mm": 759.5543682946779,
+          "body_floor_mm": 3.9999688701676024,
+          "wrist_l_deg": 42.96935342694941,
+          "wrist_r_deg": 36.41728075437042
+        },
+        {
+          "time": 0.8333333333333333,
+          "sole_floor_mm": 3.9999787522351355,
+          "robe_floor_mm": 333.2682160126187,
+          "vial_floor_mm": 759.4343382759524,
+          "body_floor_mm": 3.9999787522351355,
+          "wrist_l_deg": 46.47660180263406,
+          "wrist_r_deg": 36.1942791167771
+        },
+        {
+          "time": 0.8541666666666666,
+          "sole_floor_mm": 3.999840514324425,
+          "robe_floor_mm": 333.3165360227809,
+          "vial_floor_mm": 759.269213956019,
+          "body_floor_mm": 3.999840514324425,
+          "wrist_l_deg": 49.69143180462426,
+          "wrist_r_deg": 35.78313432893758
+        },
+        {
+          "time": 0.875,
+          "sole_floor_mm": 3.999737912893925,
+          "robe_floor_mm": 333.3759475817844,
+          "vial_floor_mm": 759.0682474583213,
+          "body_floor_mm": 3.999737912893925,
+          "wrist_l_deg": 52.72830919252452,
+          "wrist_r_deg": 35.21978287297941
+        },
+        {
+          "time": 0.8958333333333333,
+          "sole_floor_mm": 3.9997201135414886,
+          "robe_floor_mm": 333.44552629052583,
+          "vial_floor_mm": 758.8338613328167,
+          "body_floor_mm": 3.9997201135414886,
+          "wrist_l_deg": 55.54021525896934,
+          "wrist_r_deg": 34.517815127425195
+        },
+        {
+          "time": 0.9166666666666666,
+          "sole_floor_mm": 3.9999978387666864,
+          "robe_floor_mm": 333.52451104629296,
+          "vial_floor_mm": 758.568710761831,
+          "body_floor_mm": 3.9999978387666864,
+          "wrist_l_deg": 58.05560323528228,
+          "wrist_r_deg": 33.69174753724372
+        },
+        {
+          "time": 0.9375,
+          "sole_floor_mm": 3.999563924915987,
+          "robe_floor_mm": 333.61273555405427,
+          "vial_floor_mm": 758.2702153462719,
+          "body_floor_mm": 3.999563924915987,
+          "wrist_l_deg": 60.12586883786956,
+          "wrist_r_deg": 32.74617917142776
+        },
+        {
+          "time": 0.9583333333333333,
+          "sole_floor_mm": 3.999321886982917,
+          "robe_floor_mm": 333.70816004928633,
+          "vial_floor_mm": 757.6595801511162,
+          "body_floor_mm": 3.999321886982917,
+          "wrist_l_deg": 61.734909290761166,
+          "wrist_r_deg": 31.728593208006693
+        },
+        {
+          "time": 0.9791666666666666,
+          "sole_floor_mm": 3.9994318526255426,
+          "robe_floor_mm": 333.8099696669382,
+          "vial_floor_mm": 756.9872146906209,
+          "body_floor_mm": 3.9994318526255426,
+          "wrist_l_deg": 62.8323087133573,
+          "wrist_r_deg": 30.672441212809485
+        },
+        {
+          "time": 1.0,
+          "sole_floor_mm": 3.9999773151575093,
+          "robe_floor_mm": 333.91732005388803,
+          "vial_floor_mm": 756.2732848740934,
+          "body_floor_mm": 3.9999773151575093,
+          "wrist_l_deg": 63.38823493981826,
+          "wrist_r_deg": 29.617210941046853
+        },
+        {
+          "time": 1.0208333333333333,
+          "sole_floor_mm": 3.9992716568509907,
+          "robe_floor_mm": 334.02930489663754,
+          "vial_floor_mm": 755.5152636694344,
+          "body_floor_mm": 3.9992716568509907,
+          "wrist_l_deg": 63.29184733537067,
+          "wrist_r_deg": 28.620131942031403
+        },
+        {
+          "time": 1.0416666666666665,
+          "sole_floor_mm": 3.9989654594261,
+          "robe_floor_mm": 334.14497410834633,
+          "vial_floor_mm": 754.725355889158,
+          "body_floor_mm": 3.9989654594261,
+          "wrist_l_deg": 62.60713196118527,
+          "wrist_r_deg": 27.72717420695359
+        },
+        {
+          "time": 1.0625,
+          "sole_floor_mm": 3.9991716937244255,
+          "robe_floor_mm": 334.26371333989124,
+          "vial_floor_mm": 753.9079125738546,
+          "body_floor_mm": 3.9991716937244255,
+          "wrist_l_deg": 61.27426730657978,
+          "wrist_r_deg": 26.98165417263584
+        },
+        {
+          "time": 1.0833333333333333,
+          "sole_floor_mm": 3.999972224926206,
+          "robe_floor_mm": 334.3847703050161,
+          "vial_floor_mm": 753.0670390553953,
+          "body_floor_mm": 3.999972224926206,
+          "wrist_l_deg": 59.18933897733682,
+          "wrist_r_deg": 26.420162491832887
+        },
+        {
+          "time": 1.1041666666666665,
+          "sole_floor_mm": 3.998971271681493,
+          "robe_floor_mm": 334.5067362186077,
+          "vial_floor_mm": 752.2024596466146,
+          "body_floor_mm": 3.998971271681493,
+          "wrist_l_deg": 56.07108186821055,
+          "wrist_r_deg": 26.105714796926026
+        },
+        {
+          "time": 1.125,
+          "sole_floor_mm": 3.9985623885706327,
+          "robe_floor_mm": 334.6296555714287,
+          "vial_floor_mm": 751.3236879346472,
+          "body_floor_mm": 3.9985623885706327,
+          "wrist_l_deg": 52.237581368732094,
+          "wrist_r_deg": 26.012883478181333
+        },
+        {
+          "time": 1.1458333333333333,
+          "sole_floor_mm": 3.998848714063378,
+          "robe_floor_mm": 334.75300851333395,
+          "vial_floor_mm": 750.4346916537444,
+          "body_floor_mm": 3.998848714063378,
+          "wrist_l_deg": 48.31988305200354,
+          "wrist_r_deg": 26.136261773148874
+        },
+        {
+          "time": 1.1666666666666665,
+          "sole_floor_mm": 3.9999753176080564,
+          "robe_floor_mm": 334.8763693159594,
+          "vial_floor_mm": 749.5394060658085,
+          "body_floor_mm": 3.9999753176080564,
+          "wrist_l_deg": 44.485412857222414,
+          "wrist_r_deg": 26.462640652076193
+        },
+        {
+          "time": 1.1875,
+          "sole_floor_mm": 3.998800931094764,
+          "robe_floor_mm": 334.9965012929907,
+          "vial_floor_mm": 748.6605728868859,
+          "body_floor_mm": 3.998800931094764,
+          "wrist_l_deg": 39.52382697404111,
+          "wrist_r_deg": 26.991116803891863
+        },
+        {
+          "time": 1.2083333333333333,
+          "sole_floor_mm": 3.999092180678658,
+          "robe_floor_mm": 335.09595052142873,
+          "vial_floor_mm": 747.9701807799427,
+          "body_floor_mm": 3.999092180678658,
+          "wrist_l_deg": 33.50174305074352,
+          "wrist_r_deg": 27.647677242811987
+        },
+        {
+          "time": 1.2291666666666665,
+          "sole_floor_mm": 3.9998832712099217,
+          "robe_floor_mm": 335.14461685001254,
+          "vial_floor_mm": 747.6010415021203,
+          "body_floor_mm": 3.9998832712099217,
+          "wrist_l_deg": 27.34258950441557,
+          "wrist_r_deg": 28.366916279287288
+        },
+        {
+          "time": 1.25,
+          "sole_floor_mm": 4.000026155679634,
+          "robe_floor_mm": 335.153443685055,
+          "vial_floor_mm": 747.4942133557291,
+          "body_floor_mm": 4.000026155679634,
+          "wrist_l_deg": 21.62474296612333,
+          "wrist_r_deg": 29.091421631755274
+        }
+      ],
+      "min_sole_floor_mm": 3.99514025874949,
+      "min_robe_floor_mm": 333.2017270693871,
+      "min_vial_floor_mm": 747.4942133557291,
+      "max_wrist_l_deg": 63.38823493981826,
+      "max_wrist_r_deg": 36.57496924689792
+    },
+    "hit": {
+      "source_clip": "hit",
+      "duration": 0.7166666388511658,
+      "rotation_arrays_exact": true,
+      "source_rotation_channel_count": 38,
+      "pelvis_y_delta_minmax_mm": [
+        -9.322845712932214,
+        6.268388218486111
+      ],
+      "rows": [
+        {
+          "time": 0.0,
+          "sole_floor_mm": 3.9999847828994812,
+          "robe_floor_mm": 244.7262177285729,
+          "vial_floor_mm": 667.0369070934249,
+          "body_floor_mm": 3.9999847828994812,
+          "wrist_l_deg": 59.66600215438947,
+          "wrist_r_deg": 40.7081034220531
+        },
+        {
+          "time": 0.011944443980852763,
+          "sole_floor_mm": 4.000000964336958,
+          "robe_floor_mm": 244.790729535218,
+          "vial_floor_mm": 667.1827417688769,
+          "body_floor_mm": 4.000000964336958,
+          "wrist_l_deg": 58.547015181519384,
+          "wrist_r_deg": 39.360601279810666
+        },
+        {
+          "time": 0.023888887961705525,
+          "sole_floor_mm": 3.9010059478999883,
+          "robe_floor_mm": 248.4303221501943,
+          "vial_floor_mm": 673.5365551449778,
+          "body_floor_mm": 3.9010059478999883,
+          "wrist_l_deg": 56.19687607655932,
+          "wrist_r_deg": 36.667014233882306
+        },
+        {
+          "time": 0.03583333194255829,
+          "sole_floor_mm": 3.677249103402877,
+          "robe_floor_mm": 256.1248313714408,
+          "vial_floor_mm": 686.6436286630469,
+          "body_floor_mm": 3.677249103402877,
+          "wrist_l_deg": 52.43289594644658,
+          "wrist_r_deg": 32.455532436116854
+        },
+        {
+          "time": 0.04777777592341105,
+          "sole_floor_mm": 3.7038197935828596,
+          "robe_floor_mm": 270.6452146691879,
+          "vial_floor_mm": 709.9260329987942,
+          "body_floor_mm": 3.7038197935828596,
+          "wrist_l_deg": 46.35429100042961,
+          "wrist_r_deg": 25.842305529830526
+        },
+        {
+          "time": 0.05972221990426381,
+          "sole_floor_mm": 3.300721786986139,
+          "robe_floor_mm": 281.9925599293662,
+          "vial_floor_mm": 729.4501164406387,
+          "body_floor_mm": 3.300721786986139,
+          "wrist_l_deg": 38.56476865926349,
+          "wrist_r_deg": 17.602196287295293
+        },
+        {
+          "time": 0.07166666388511658,
+          "sole_floor_mm": 3.13476228716799,
+          "robe_floor_mm": 295.09665893257096,
+          "vial_floor_mm": 748.1144735712521,
+          "body_floor_mm": 3.13476228716799,
+          "wrist_l_deg": 30.768792891136382,
+          "wrist_r_deg": 9.341461651365366
+        },
+        {
+          "time": 0.08361110786596934,
+          "sole_floor_mm": 3.9244644418927246,
+          "robe_floor_mm": 311.3188526254369,
+          "vial_floor_mm": 766.6840734780167,
+          "body_floor_mm": 3.9244644418927246,
+          "wrist_l_deg": 23.753287761457983,
+          "wrist_r_deg": 4.659445442035211
+        },
+        {
+          "time": 0.0955555518468221,
+          "sole_floor_mm": 3.0931485774208043,
+          "robe_floor_mm": 326.7353935330213,
+          "vial_floor_mm": 781.5834208112786,
+          "body_floor_mm": 3.0931485774208043,
+          "wrist_l_deg": 19.171326868795486,
+          "wrist_r_deg": 8.676565647616098
+        },
+        {
+          "time": 0.10749999582767486,
+          "sole_floor_mm": 3.828981605842784,
+          "robe_floor_mm": 336.25428781076744,
+          "vial_floor_mm": 789.4061236809606,
+          "body_floor_mm": 3.828981605842784,
+          "wrist_l_deg": 16.801379345260028,
+          "wrist_r_deg": 12.891363726508418
+        },
+        {
+          "time": 0.11944443980852762,
+          "sole_floor_mm": 3.999625052779704,
+          "robe_floor_mm": 340.36855743591605,
+          "vial_floor_mm": 792.1884664050714,
+          "body_floor_mm": 3.999625052779704,
+          "wrist_l_deg": 15.740220250992413,
+          "wrist_r_deg": 15.692813341520113
+        },
+        {
+          "time": 0.13138888378938038,
+          "sole_floor_mm": 3.999755107961788,
+          "robe_floor_mm": 340.6316357127233,
+          "vial_floor_mm": 792.1612709854367,
+          "body_floor_mm": 3.999755107961788,
+          "wrist_l_deg": 15.38753918856021,
+          "wrist_r_deg": 16.77865734812833
+        },
+        {
+          "time": 0.14333332777023317,
+          "sole_floor_mm": 3.9991252154561123,
+          "robe_floor_mm": 340.9331111447608,
+          "vial_floor_mm": 792.1396684679378,
+          "body_floor_mm": 3.9991252154561123,
+          "wrist_l_deg": 15.290582083524422,
+          "wrist_r_deg": 17.10845980584963
+        },
+        {
+          "time": 0.15527777175108592,
+          "sole_floor_mm": 3.9990372906883382,
+          "robe_floor_mm": 341.25530878617,
+          "vial_floor_mm": 792.1231654666374,
+          "body_floor_mm": 3.9990372906883382,
+          "wrist_l_deg": 15.25981779086771,
+          "wrist_r_deg": 17.222904568638942
+        },
+        {
+          "time": 0.16722221573193868,
+          "sole_floor_mm": 3.9998159334827066,
+          "robe_floor_mm": 341.5957995779504,
+          "vial_floor_mm": 792.1125282399195,
+          "body_floor_mm": 3.9998159334827066,
+          "wrist_l_deg": 15.259702418860057,
+          "wrist_r_deg": 17.252767727035113
+        },
+        {
+          "time": 0.17916665971279144,
+          "sole_floor_mm": 3.9989859338705713,
+          "robe_floor_mm": 341.96816076448476,
+          "vial_floor_mm": 792.1184295807731,
+          "body_floor_mm": 3.9989859338705713,
+          "wrist_l_deg": 15.259205457564937,
+          "wrist_r_deg": 17.278927868548635
+        },
+        {
+          "time": 0.1911111036936442,
+          "sole_floor_mm": 3.9983934846455296,
+          "robe_floor_mm": 342.35601436929176,
+          "vial_floor_mm": 792.1354437708197,
+          "body_floor_mm": 3.9983934846455296,
+          "wrist_l_deg": 15.258861678717098,
+          "wrist_r_deg": 17.300884497890586
+        },
+        {
+          "time": 0.20305554767449696,
+          "sole_floor_mm": 3.9989524501506617,
+          "robe_floor_mm": 342.75696663044016,
+          "vial_floor_mm": 792.1634078458475,
+          "body_floor_mm": 3.9989524501506617,
+          "wrist_l_deg": 15.258734893958078,
+          "wrist_r_deg": 17.318411602193844
+        },
+        {
+          "time": 0.21499999165534972,
+          "sole_floor_mm": 3.999362013649898,
+          "robe_floor_mm": 343.16776649680503,
+          "vial_floor_mm": 792.2015900636961,
+          "body_floor_mm": 3.999362013649898,
+          "wrist_l_deg": 15.25907140194976,
+          "wrist_r_deg": 17.32962904480278
+        },
+        {
+          "time": 0.22694443563620248,
+          "sole_floor_mm": 3.998061472851337,
+          "robe_floor_mm": 343.6058741684957,
+          "vial_floor_mm": 792.2654601600317,
+          "body_floor_mm": 3.998061472851337,
+          "wrist_l_deg": 15.260343780337704,
+          "wrist_r_deg": 17.33287323606536
+        },
+        {
+          "time": 0.23888887961705524,
+          "sole_floor_mm": 3.9981571412045382,
+          "robe_floor_mm": 344.0291342103423,
+          "vial_floor_mm": 792.3407007949514,
+          "body_floor_mm": 3.9981571412045382,
+          "wrist_l_deg": 15.262377528459323,
+          "wrist_r_deg": 17.330677724865573
+        },
+        {
+          "time": 0.250833323597908,
+          "sole_floor_mm": 3.9996130566557713,
+          "robe_floor_mm": 344.4474260581881,
+          "vial_floor_mm": 792.4225192644462,
+          "body_floor_mm": 3.9996130566557713,
+          "wrist_l_deg": 15.265257198501416,
+          "wrist_r_deg": 17.323206053852438
+        },
+        {
+          "time": 0.26277776757876076,
+          "sole_floor_mm": 3.9984488792342217,
+          "robe_floor_mm": 344.86940904977496,
+          "vial_floor_mm": 792.4893325030841,
+          "body_floor_mm": 3.9984488792342217,
+          "wrist_l_deg": 15.26946190099144,
+          "wrist_r_deg": 17.308672205602146
+        },
+        {
+          "time": 0.2747222115596135,
+          "sole_floor_mm": 3.9978849476478286,
+          "robe_floor_mm": 345.28390628320545,
+          "vial_floor_mm": 792.5715040319401,
+          "body_floor_mm": 3.9978849476478286,
+          "wrist_l_deg": 15.274685325967177,
+          "wrist_r_deg": 17.290477440600103
+        },
+        {
+          "time": 0.28666665554046633,
+          "sole_floor_mm": 3.9988573844821906,
+          "robe_floor_mm": 345.68565869071847,
+          "vial_floor_mm": 792.6656989022196,
+          "body_floor_mm": 3.9988573844821906,
+          "wrist_l_deg": 15.280836314826253,
+          "wrist_r_deg": 17.26971664921427
+        },
+        {
+          "time": 0.2986110995213191,
+          "sole_floor_mm": 3.9994758307279317,
+          "robe_floor_mm": 346.0598604857924,
+          "vial_floor_mm": 792.7677814176806,
+          "body_floor_mm": 3.9994758307279317,
+          "wrist_l_deg": 15.287975008683011,
+          "wrist_r_deg": 17.246801876008828
+        },
+        {
+          "time": 0.31055554350217185,
+          "sole_floor_mm": 3.998404267205734,
+          "robe_floor_mm": 346.42451238914083,
+          "vial_floor_mm": 792.8874396116782,
+          "body_floor_mm": 3.998404267205734,
+          "wrist_l_deg": 15.29576089308316,
+          "wrist_r_deg": 17.22313305970011
+        },
+        {
+          "time": 0.3224999874830246,
+          "sole_floor_mm": 3.9991424581854296,
+          "robe_floor_mm": 346.74269669250884,
+          "vial_floor_mm": 792.9903034569776,
+          "body_floor_mm": 3.9991424581854296,
+          "wrist_l_deg": 15.303666056177878,
+          "wrist_r_deg": 17.20004340383138
+        },
+        {
+          "time": 0.33444443146387737,
+          "sole_floor_mm": 3.9997623398797186,
+          "robe_floor_mm": 347.0109167138613,
+          "vial_floor_mm": 793.0678766434837,
+          "body_floor_mm": 3.9997623398797186,
+          "wrist_l_deg": 15.311484308228497,
+          "wrist_r_deg": 17.177975151350434
+        },
+        {
+          "time": 0.3463888754447301,
+          "sole_floor_mm": 3.9993528041008375,
+          "robe_floor_mm": 347.27490090205106,
+          "vial_floor_mm": 793.1151673399029,
+          "body_floor_mm": 3.9993528041008375,
+          "wrist_l_deg": 15.31843256365046,
+          "wrist_r_deg": 17.15911046888353
+        },
+        {
+          "time": 0.3583333194255829,
+          "sole_floor_mm": 3.999824018497867,
+          "robe_floor_mm": 347.4374549160488,
+          "vial_floor_mm": 793.172493715252,
+          "body_floor_mm": 3.999824018497867,
+          "wrist_l_deg": 15.324272208644718,
+          "wrist_r_deg": 17.14412633588784
+        },
+        {
+          "time": 0.37027776340643564,
+          "sole_floor_mm": 3.99991997308502,
+          "robe_floor_mm": 347.5508279823116,
+          "vial_floor_mm": 793.2262087048014,
+          "body_floor_mm": 3.99991997308502,
+          "wrist_l_deg": 15.330956568600403,
+          "wrist_r_deg": 17.12773653636666
+        },
+        {
+          "time": 0.3822222073872884,
+          "sole_floor_mm": 3.9999539406922366,
+          "robe_floor_mm": 347.6536556435483,
+          "vial_floor_mm": 793.2626920582694,
+          "body_floor_mm": 3.9999539406922366,
+          "wrist_l_deg": 15.340731423374462,
+          "wrist_r_deg": 17.104201597609446
+        },
+        {
+          "time": 0.39416665136814116,
+          "sole_floor_mm": 3.9999869084946202,
+          "robe_floor_mm": 347.66324540665124,
+          "vial_floor_mm": 793.2661056468618,
+          "body_floor_mm": 3.9999869084946202,
+          "wrist_l_deg": 15.384067135300514,
+          "wrist_r_deg": 16.99960118157932
+        },
+        {
+          "time": 0.4061110953489939,
+          "sole_floor_mm": 3.998715778654141,
+          "robe_floor_mm": 347.48023806116936,
+          "vial_floor_mm": 793.1865086532273,
+          "body_floor_mm": 3.998715778654141,
+          "wrist_l_deg": 15.483903919969498,
+          "wrist_r_deg": 16.764768365509443
+        },
+        {
+          "time": 0.4180555393298467,
+          "sole_floor_mm": 3.9965170339996137,
+          "robe_floor_mm": 347.0432005027719,
+          "vial_floor_mm": 792.9842276667209,
+          "body_floor_mm": 3.9965170339996137,
+          "wrist_l_deg": 15.658783677113439,
+          "wrist_r_deg": 16.373405304601384
+        },
+        {
+          "time": 0.42999998331069944,
+          "sole_floor_mm": 3.9927211406558145,
+          "robe_floor_mm": 345.9992022296838,
+          "vial_floor_mm": 792.473229472507,
+          "body_floor_mm": 3.9927211406558145,
+          "wrist_l_deg": 16.001199705728652,
+          "wrist_r_deg": 15.667992484494327
+        },
+        {
+          "time": 0.4419444272915522,
+          "sole_floor_mm": 3.971261140493239,
+          "robe_floor_mm": 344.45879823919176,
+          "vial_floor_mm": 791.6444806269137,
+          "body_floor_mm": 3.971261140493239,
+          "wrist_l_deg": 16.528122926190782,
+          "wrist_r_deg": 14.644290448628176
+        },
+        {
+          "time": 0.45388887127240496,
+          "sole_floor_mm": 3.963622921921671,
+          "robe_floor_mm": 342.4255640902976,
+          "vial_floor_mm": 790.5097307855702,
+          "body_floor_mm": 3.963622921921671,
+          "wrist_l_deg": 17.243712488046956,
+          "wrist_r_deg": 13.327571198660365
+        },
+        {
+          "time": 0.4658333152532577,
+          "sole_floor_mm": 3.9903277349364834,
+          "robe_floor_mm": 339.93487700404756,
+          "vial_floor_mm": 788.9950522138924,
+          "body_floor_mm": 3.9903277349364834,
+          "wrist_l_deg": 18.189689839593115,
+          "wrist_r_deg": 11.642899344929008
+        },
+        {
+          "time": 0.4777777592341105,
+          "sole_floor_mm": 3.933809459222337,
+          "robe_floor_mm": 336.7409059936165,
+          "vial_floor_mm": 786.8191433489122,
+          "body_floor_mm": 3.933809459222337,
+          "wrist_l_deg": 19.42742714747196,
+          "wrist_r_deg": 9.550675007232934
+        },
+        {
+          "time": 0.4897222032149633,
+          "sole_floor_mm": 3.9091393859923413,
+          "robe_floor_mm": 333.17329166013076,
+          "vial_floor_mm": 784.1661527914716,
+          "body_floor_mm": 3.9091393859923413,
+          "wrist_l_deg": 20.889089060825984,
+          "wrist_r_deg": 7.550260473808278
+        },
+        {
+          "time": 0.501666647195816,
+          "sole_floor_mm": 3.9589037987024582,
+          "robe_floor_mm": 329.2676469044212,
+          "vial_floor_mm": 781.0210749534236,
+          "body_floor_mm": 3.9589037987024582,
+          "wrist_l_deg": 22.572012843048043,
+          "wrist_r_deg": 6.029497159847859
+        },
+        {
+          "time": 0.5136110911766688,
+          "sole_floor_mm": 3.9318355994422,
+          "robe_floor_mm": 324.7804423763802,
+          "vial_floor_mm": 777.1096260301591,
+          "body_floor_mm": 3.9318355994422,
+          "wrist_l_deg": 24.498882651779894,
+          "wrist_r_deg": 5.799296395046763
+        },
+        {
+          "time": 0.5255555351575215,
+          "sole_floor_mm": 3.8751501071700756,
+          "robe_floor_mm": 319.8869083607018,
+          "vial_floor_mm": 772.4918495880626,
+          "body_floor_mm": 3.8751501071700756,
+          "wrist_l_deg": 26.612726761354875,
+          "wrist_r_deg": 6.981653574567072
+        },
+        {
+          "time": 0.5374999791383743,
+          "sole_floor_mm": 3.901973367546581,
+          "robe_floor_mm": 314.7747017471551,
+          "vial_floor_mm": 767.2327982879406,
+          "body_floor_mm": 3.901973367546581,
+          "wrist_l_deg": 28.872303179834066,
+          "wrist_r_deg": 9.09431332160183
+        },
+        {
+          "time": 0.549444423119227,
+          "sole_floor_mm": 3.9832459890115945,
+          "robe_floor_mm": 309.43262337105847,
+          "vial_floor_mm": 761.3871569350556,
+          "body_floor_mm": 3.9832459890115945,
+          "wrist_l_deg": 31.26048462707514,
+          "wrist_r_deg": 11.677628086344527
+        },
+        {
+          "time": 0.5613888671000798,
+          "sole_floor_mm": 3.8885006668885542,
+          "robe_floor_mm": 303.70363693112773,
+          "vial_floor_mm": 754.8071616660474,
+          "body_floor_mm": 3.8885006668885542,
+          "wrist_l_deg": 33.737568939059535,
+          "wrist_r_deg": 14.483354901064546
+        },
+        {
+          "time": 0.5733333110809327,
+          "sole_floor_mm": 3.8841471909056584,
+          "robe_floor_mm": 297.96989715039444,
+          "vial_floor_mm": 747.8820627139806,
+          "body_floor_mm": 3.8841471909056584,
+          "wrist_l_deg": 36.2570465001113,
+          "wrist_r_deg": 17.38589687141824
+        },
+        {
+          "time": 0.5852777550617854,
+          "sole_floor_mm": 3.9553957507319075,
+          "robe_floor_mm": 292.2566798799439,
+          "vial_floor_mm": 740.6592001794395,
+          "body_floor_mm": 3.9553957507319075,
+          "wrist_l_deg": 38.800205084925196,
+          "wrist_r_deg": 20.322509763885545
+        },
+        {
+          "time": 0.5972221990426382,
+          "sole_floor_mm": 3.9401882001217565,
+          "robe_floor_mm": 286.52999481685765,
+          "vial_floor_mm": 733.1677345909297,
+          "body_floor_mm": 3.9401882001217565,
+          "wrist_l_deg": 41.30827598602493,
+          "wrist_r_deg": 23.207309500077965
+        },
+        {
+          "time": 0.6091666430234909,
+          "sole_floor_mm": 3.910388670271084,
+          "robe_floor_mm": 280.9940048645079,
+          "vial_floor_mm": 725.6962749278439,
+          "body_floor_mm": 3.910388670271084,
+          "wrist_l_deg": 43.73276794807489,
+          "wrist_r_deg": 25.983323690253382
+        },
+        {
+          "time": 0.6211110870043437,
+          "sole_floor_mm": 3.9440336432590826,
+          "robe_floor_mm": 275.7286163697736,
+          "vial_floor_mm": 718.3569431818597,
+          "body_floor_mm": 3.9440336432590826,
+          "wrist_l_deg": 46.07319741240967,
+          "wrist_r_deg": 28.64637160297118
+        },
+        {
+          "time": 0.6330555309851964,
+          "sole_floor_mm": 3.995357075363748,
+          "robe_floor_mm": 270.75107793046027,
+          "vial_floor_mm": 711.2328297081493,
+          "body_floor_mm": 3.995357075363748,
+          "wrist_l_deg": 48.303721178205784,
+          "wrist_r_deg": 31.165909413175086
+        },
+        {
+          "time": 0.6449999749660492,
+          "sole_floor_mm": 3.9567344551885846,
+          "robe_floor_mm": 266.31198422814845,
+          "vial_floor_mm": 704.8076764956902,
+          "body_floor_mm": 3.9567344551885846,
+          "wrist_l_deg": 50.27151926139366,
+          "wrist_r_deg": 33.386943009161364
+        },
+        {
+          "time": 0.6569444189469019,
+          "sole_floor_mm": 3.968264346905436,
+          "robe_floor_mm": 262.391061127305,
+          "vial_floor_mm": 699.0311388042556,
+          "body_floor_mm": 3.968264346905436,
+          "wrist_l_deg": 52.048269842857096,
+          "wrist_r_deg": 35.38234459926416
+        },
+        {
+          "time": 0.6688888629277547,
+          "sole_floor_mm": 3.992349202420125,
+          "robe_floor_mm": 258.9945426374882,
+          "vial_floor_mm": 693.9762907242349,
+          "body_floor_mm": 3.992349202420125,
+          "wrist_l_deg": 53.61473755023544,
+          "wrist_r_deg": 37.1334478044871
+        },
+        {
+          "time": 0.6808333069086074,
+          "sole_floor_mm": 3.991564074607438,
+          "robe_floor_mm": 256.3650605029887,
+          "vial_floor_mm": 690.086439667758,
+          "body_floor_mm": 3.991564074607438,
+          "wrist_l_deg": 54.849113915713936,
+          "wrist_r_deg": 38.51387366943651
+        },
+        {
+          "time": 0.6927777508894603,
+          "sole_floor_mm": 3.9949590215433135,
+          "robe_floor_mm": 254.61949247233878,
+          "vial_floor_mm": 687.5757536080968,
+          "body_floor_mm": 3.9949590215433135,
+          "wrist_l_deg": 55.738906543038546,
+          "wrist_r_deg": 39.50909530065513
+        },
+        {
+          "time": 0.704722194870313,
+          "sole_floor_mm": 3.999893165844752,
+          "robe_floor_mm": 253.61221339766809,
+          "vial_floor_mm": 686.2320143164694,
+          "body_floor_mm": 3.999893165844752,
+          "wrist_l_deg": 56.41388305130425,
+          "wrist_r_deg": 40.264558750070115
+        },
+        {
+          "time": 0.7166666388511658,
+          "sole_floor_mm": 3.9999992807885025,
+          "robe_floor_mm": 253.37327467681325,
+          "vial_floor_mm": 686.1151027570615,
+          "body_floor_mm": 3.9999992807885025,
+          "wrist_l_deg": 56.898355035743485,
+          "wrist_r_deg": 40.80976561905055
+        }
+      ],
+      "min_sole_floor_mm": 3.0931485774208043,
+      "min_robe_floor_mm": 244.7262177285729,
+      "min_vial_floor_mm": 667.0369070934249,
+      "max_wrist_l_deg": 59.66600215438947,
+      "max_wrist_r_deg": 40.80976561905055
+    },
+    "death": {
+      "source_clip": "die_back",
+      "duration": 1.9166666269302368,
+      "rotation_arrays_exact": true,
+      "source_rotation_channel_count": 38,
+      "pelvis_y_delta_minmax_mm": [
+        0.0,
+        0.0
+      ],
+      "rows": [
+        {
+          "time": 0.0,
+          "sole_floor_mm": 5.07233360062956,
+          "robe_floor_mm": 247.48754440056507,
+          "vial_floor_mm": 668.1092542895374,
+          "body_floor_mm": 5.07233360062956,
+          "wrist_l_deg": 57.736736101145,
+          "wrist_r_deg": 40.53228244562901
+        },
+        {
+          "time": 0.031944443782170616,
+          "sole_floor_mm": 6.155622369065805,
+          "robe_floor_mm": 255.09693780962485,
+          "vial_floor_mm": 681.7919878475027,
+          "body_floor_mm": 6.155622369065805,
+          "wrist_l_deg": 54.76636686990624,
+          "wrist_r_deg": 37.023306111824965
+        },
+        {
+          "time": 0.06388888756434123,
+          "sole_floor_mm": -8.620479202927058,
+          "robe_floor_mm": 276.08483455261023,
+          "vial_floor_mm": 720.0913364099526,
+          "body_floor_mm": -8.620479202927058,
+          "wrist_l_deg": 35.778109091475365,
+          "wrist_r_deg": 16.09701969439764
+        },
+        {
+          "time": 0.09583333134651184,
+          "sole_floor_mm": 0.47608426973187734,
+          "robe_floor_mm": 301.4956793855516,
+          "vial_floor_mm": 736.2639882501622,
+          "body_floor_mm": 0.47608426973187734,
+          "wrist_l_deg": 16.544227157246137,
+          "wrist_r_deg": 11.303157863111055
+        },
+        {
+          "time": 0.12777777512868246,
+          "sole_floor_mm": 2.397873623427575,
+          "robe_floor_mm": 296.2037051228427,
+          "vial_floor_mm": 710.6714072227828,
+          "body_floor_mm": 2.397873623427575,
+          "wrist_l_deg": 14.368258239564517,
+          "wrist_r_deg": 17.671389486028442
+        },
+        {
+          "time": 0.1597222189108531,
+          "sole_floor_mm": -0.26643689518359226,
+          "robe_floor_mm": 281.264315385237,
+          "vial_floor_mm": 682.4212301272249,
+          "body_floor_mm": -0.26643689518359226,
+          "wrist_l_deg": 12.893184980861022,
+          "wrist_r_deg": 17.310523363881913
+        },
+        {
+          "time": 0.19166666269302368,
+          "sole_floor_mm": -0.7150076118850255,
+          "robe_floor_mm": 270.05138970977583,
+          "vial_floor_mm": 659.3308525903016,
+          "body_floor_mm": -0.7150076118850255,
+          "wrist_l_deg": 11.165102237790464,
+          "wrist_r_deg": 16.65140100990357
+        },
+        {
+          "time": 0.2236111064751943,
+          "sole_floor_mm": -0.8073166821671689,
+          "robe_floor_mm": 260.50971973444837,
+          "vial_floor_mm": 639.2290098109214,
+          "body_floor_mm": -0.8073166821671689,
+          "wrist_l_deg": 10.186469051442327,
+          "wrist_r_deg": 15.827272895765622
+        },
+        {
+          "time": 0.2555555502573649,
+          "sole_floor_mm": -0.9146429593334983,
+          "robe_floor_mm": 252.27297742054688,
+          "vial_floor_mm": 622.1985954265009,
+          "body_floor_mm": -0.9146429593334983,
+          "wrist_l_deg": 10.75409123793769,
+          "wrist_r_deg": 14.929167347520275
+        },
+        {
+          "time": 0.2874999940395355,
+          "sole_floor_mm": -1.037633348310571,
+          "robe_floor_mm": 245.31543958767375,
+          "vial_floor_mm": 608.4682283155116,
+          "body_floor_mm": -1.037633348310571,
+          "wrist_l_deg": 12.635720991638602,
+          "wrist_r_deg": 14.06065577018885
+        },
+        {
+          "time": 0.3194444378217062,
+          "sole_floor_mm": -1.1206588340522092,
+          "robe_floor_mm": 239.56733140595858,
+          "vial_floor_mm": 598.2310387608075,
+          "body_floor_mm": -1.1206588340522092,
+          "wrist_l_deg": 14.843136570864383,
+          "wrist_r_deg": 13.326507038208396
+        },
+        {
+          "time": 0.35138888160387677,
+          "sole_floor_mm": -1.1689116355146947,
+          "robe_floor_mm": 234.9043950713484,
+          "vial_floor_mm": 590.139018309634,
+          "body_floor_mm": -1.1689116355146947,
+          "wrist_l_deg": 16.54824613897017,
+          "wrist_r_deg": 12.80809106382113
+        },
+        {
+          "time": 0.38333332538604736,
+          "sole_floor_mm": -1.4472192443650869,
+          "robe_floor_mm": 231.16469622223428,
+          "vial_floor_mm": 585.1738369721901,
+          "body_floor_mm": -1.4472192443650869,
+          "wrist_l_deg": 17.026878667789592,
+          "wrist_r_deg": 12.624694977468293
+        },
+        {
+          "time": 0.415277769168218,
+          "sole_floor_mm": -2.0064463016210428,
+          "robe_floor_mm": 227.99961064307712,
+          "vial_floor_mm": 583.3711112337196,
+          "body_floor_mm": -2.0064463016210428,
+          "wrist_l_deg": 16.0068278625585,
+          "wrist_r_deg": 12.97198161844724
+        },
+        {
+          "time": 0.4472222129503886,
+          "sole_floor_mm": -2.8560353980213726,
+          "robe_floor_mm": 224.93076143601337,
+          "vial_floor_mm": 582.6557207688305,
+          "body_floor_mm": -2.8560353980213726,
+          "wrist_l_deg": 14.039694504589281,
+          "wrist_r_deg": 13.751304562836928
+        },
+        {
+          "time": 0.47916665673255926,
+          "sole_floor_mm": -3.9104263251072413,
+          "robe_floor_mm": 221.92100079954014,
+          "vial_floor_mm": 581.408996295369,
+          "body_floor_mm": -3.9104263251072413,
+          "wrist_l_deg": 11.400101757207738,
+          "wrist_r_deg": 14.814438159157026
+        },
+        {
+          "time": 0.5111111005147299,
+          "sole_floor_mm": -5.079848571798787,
+          "robe_floor_mm": 218.95916889352569,
+          "vial_floor_mm": 577.5864830002791,
+          "body_floor_mm": -5.079848571798787,
+          "wrist_l_deg": 8.420334174767028,
+          "wrist_r_deg": 15.98170633497329
+        },
+        {
+          "time": 0.5430555442969005,
+          "sole_floor_mm": -6.542798269151155,
+          "robe_floor_mm": 215.74876047331182,
+          "vial_floor_mm": 569.0312202648706,
+          "body_floor_mm": -6.542798269151155,
+          "wrist_l_deg": 5.472868160782554,
+          "wrist_r_deg": 17.06209070997592
+        },
+        {
+          "time": 0.574999988079071,
+          "sole_floor_mm": -8.17577707704751,
+          "robe_floor_mm": 212.17720756100644,
+          "vial_floor_mm": 553.9941679625725,
+          "body_floor_mm": -8.17577707704751,
+          "wrist_l_deg": 2.93460754674374,
+          "wrist_r_deg": 17.90450873904877
+        },
+        {
+          "time": 0.6069444318612417,
+          "sole_floor_mm": -7.964196173299485,
+          "robe_floor_mm": 209.2018914842728,
+          "vial_floor_mm": 530.4948911361823,
+          "body_floor_mm": -7.964196173299485,
+          "wrist_l_deg": 1.4945576902728113,
+          "wrist_r_deg": 18.337290832072945
+        },
+        {
+          "time": 0.6388888756434123,
+          "sole_floor_mm": -1.6136644008447887,
+          "robe_floor_mm": 208.86058388163914,
+          "vial_floor_mm": 498.26080824271156,
+          "body_floor_mm": -1.6136644008447887,
+          "wrist_l_deg": 1.4849289463039603,
+          "wrist_r_deg": 18.21456156353245
+        },
+        {
+          "time": 0.6708333194255829,
+          "sole_floor_mm": 1.699405797816779,
+          "robe_floor_mm": 205.87297769578493,
+          "vial_floor_mm": 441.9324337488934,
+          "body_floor_mm": 1.699405797816779,
+          "wrist_l_deg": 2.2387792077688107,
+          "wrist_r_deg": 16.492045811173192
+        },
+        {
+          "time": 0.7027777632077535,
+          "sole_floor_mm": -4.632719448609969,
+          "robe_floor_mm": 164.32756385383536,
+          "vial_floor_mm": 354.3652451265066,
+          "body_floor_mm": -4.632719448609969,
+          "wrist_l_deg": 5.068069396846685,
+          "wrist_r_deg": 13.567155028279771
+        },
+        {
+          "time": 0.7347222069899242,
+          "sole_floor_mm": -10.908537843121069,
+          "robe_floor_mm": 67.31882928626992,
+          "vial_floor_mm": 246.52542224161974,
+          "body_floor_mm": -10.908537843121069,
+          "wrist_l_deg": 8.677801698548135,
+          "wrist_r_deg": 12.063236731677241
+        },
+        {
+          "time": 0.7666666507720947,
+          "sole_floor_mm": -11.935042842258659,
+          "robe_floor_mm": -59.2249352527798,
+          "vial_floor_mm": 123.62514230768842,
+          "body_floor_mm": -59.2249352527798,
+          "wrist_l_deg": 10.480682458609179,
+          "wrist_r_deg": 12.02338359731294
+        },
+        {
+          "time": 0.7986110945542654,
+          "sole_floor_mm": 1.6460431985781536,
+          "robe_floor_mm": -104.47124540979682,
+          "vial_floor_mm": 83.90148271401095,
+          "body_floor_mm": -104.47124540979682,
+          "wrist_l_deg": 7.609545334900778,
+          "wrist_r_deg": 11.344962845398598
+        },
+        {
+          "time": 0.830555538336436,
+          "sole_floor_mm": 59.58797471594352,
+          "robe_floor_mm": -66.16066637189643,
+          "vial_floor_mm": 127.71550332216073,
+          "body_floor_mm": -66.16066637189643,
+          "wrist_l_deg": 2.5306676959513994,
+          "wrist_r_deg": 12.998491484639343
+        },
+        {
+          "time": 0.8624999821186067,
+          "sole_floor_mm": 117.27785143300834,
+          "robe_floor_mm": -32.10749720787923,
+          "vial_floor_mm": 152.1441993304917,
+          "body_floor_mm": -32.10749720787923,
+          "wrist_l_deg": 9.811952062905053,
+          "wrist_r_deg": 17.386551806031484
+        },
+        {
+          "time": 0.8944444259007772,
+          "sole_floor_mm": 175.8246711720572,
+          "robe_floor_mm": -12.533982045444148,
+          "vial_floor_mm": 166.71428557274416,
+          "body_floor_mm": -38.216768237206324,
+          "wrist_l_deg": 14.347363145038644,
+          "wrist_r_deg": 17.61171399567677
+        },
+        {
+          "time": 0.9263888696829479,
+          "sole_floor_mm": 235.26783162688457,
+          "robe_floor_mm": -0.7114516628577983,
+          "vial_floor_mm": 176.9194139895359,
+          "body_floor_mm": -41.616489671650584,
+          "wrist_l_deg": 16.099226532996028,
+          "wrist_r_deg": 12.162512673426141
+        },
+        {
+          "time": 0.9583333134651185,
+          "sole_floor_mm": 287.0821719506553,
+          "robe_floor_mm": 1.650063295042803,
+          "vial_floor_mm": 179.6143942209339,
+          "body_floor_mm": -39.00326602846594,
+          "wrist_l_deg": 16.376356909861634,
+          "wrist_r_deg": 8.498877372414197
+        },
+        {
+          "time": 0.9902777572472891,
+          "sole_floor_mm": 331.86223270705676,
+          "robe_floor_mm": -2.0648571186356324,
+          "vial_floor_mm": 176.33370911030838,
+          "body_floor_mm": -36.915619578450816,
+          "wrist_l_deg": 16.110457575941275,
+          "wrist_r_deg": 8.563841199324097
+        },
+        {
+          "time": 1.0222222010294597,
+          "sole_floor_mm": 369.18845614778684,
+          "robe_floor_mm": -7.695045493424146,
+          "vial_floor_mm": 168.74175703612067,
+          "body_floor_mm": -33.49259546874976,
+          "wrist_l_deg": 14.311788309070756,
+          "wrist_r_deg": 8.03880400097418
+        },
+        {
+          "time": 1.0541666448116302,
+          "sole_floor_mm": 347.4609250173334,
+          "robe_floor_mm": -17.070977261082717,
+          "vial_floor_mm": 160.15416434012468,
+          "body_floor_mm": -30.820131532092155,
+          "wrist_l_deg": 9.443595781646742,
+          "wrist_r_deg": 7.546989507565526
+        },
+        {
+          "time": 1.086111088593801,
+          "sole_floor_mm": 265.7698349283041,
+          "robe_floor_mm": -24.528391525428585,
+          "vial_floor_mm": 154.62427269348632,
+          "body_floor_mm": -31.91601477635689,
+          "wrist_l_deg": 5.247911710861023,
+          "wrist_r_deg": 7.469352358997516
+        },
+        {
+          "time": 1.1180555323759716,
+          "sole_floor_mm": 110.33623271447581,
+          "robe_floor_mm": -28.530050465378146,
+          "vial_floor_mm": 154.23802196265797,
+          "body_floor_mm": -32.06001384766906,
+          "wrist_l_deg": 7.7483577386220865,
+          "wrist_r_deg": 7.0716249000787865
+        },
+        {
+          "time": 1.149999976158142,
+          "sole_floor_mm": 49.779345008487105,
+          "robe_floor_mm": -35.77657109707304,
+          "vial_floor_mm": 157.5841418294825,
+          "body_floor_mm": -35.77657109707304,
+          "wrist_l_deg": 11.071302597198985,
+          "wrist_r_deg": 9.121891249274134
+        },
+        {
+          "time": 1.1819444199403129,
+          "sole_floor_mm": 47.21536370933634,
+          "robe_floor_mm": -42.18201753866814,
+          "vial_floor_mm": 161.78016549104552,
+          "body_floor_mm": -42.18201753866814,
+          "wrist_l_deg": 13.384481699548733,
+          "wrist_r_deg": 12.261101451002387
+        },
+        {
+          "time": 1.2138888637224834,
+          "sole_floor_mm": 40.91744446979542,
+          "robe_floor_mm": -50.995370678518405,
+          "vial_floor_mm": 163.2717822113543,
+          "body_floor_mm": -50.995370678518405,
+          "wrist_l_deg": 14.778027394709671,
+          "wrist_r_deg": 12.757456959369458
+        },
+        {
+          "time": 1.245833307504654,
+          "sole_floor_mm": 32.577368579591734,
+          "robe_floor_mm": -55.5390616738706,
+          "vial_floor_mm": 162.05247401726433,
+          "body_floor_mm": -55.5390616738706,
+          "wrist_l_deg": 15.558982703952168,
+          "wrist_r_deg": 12.857905705085473
+        },
+        {
+          "time": 1.2777777512868247,
+          "sole_floor_mm": 31.471130979700305,
+          "robe_floor_mm": -55.88626178050633,
+          "vial_floor_mm": 159.74800222277923,
+          "body_floor_mm": -55.88626178050633,
+          "wrist_l_deg": 15.888338686596384,
+          "wrist_r_deg": 12.917005895312867
+        },
+        {
+          "time": 1.3097221950689952,
+          "sole_floor_mm": 30.74402443357166,
+          "robe_floor_mm": -56.40631646677557,
+          "vial_floor_mm": 156.91736894574586,
+          "body_floor_mm": -56.40631646677557,
+          "wrist_l_deg": 15.944279373656538,
+          "wrist_r_deg": 12.863262400665546
+        },
+        {
+          "time": 1.3416666388511658,
+          "sole_floor_mm": 27.370708739773058,
+          "robe_floor_mm": -57.20875112309553,
+          "vial_floor_mm": 154.53459309986007,
+          "body_floor_mm": -57.20875112309553,
+          "wrist_l_deg": 14.959596692632438,
+          "wrist_r_deg": 12.801740825149395
+        },
+        {
+          "time": 1.3736110826333365,
+          "sole_floor_mm": 26.05864182264808,
+          "robe_floor_mm": -58.05425262254567,
+          "vial_floor_mm": 153.59324135623046,
+          "body_floor_mm": -58.05425262254567,
+          "wrist_l_deg": 12.429072964836578,
+          "wrist_r_deg": 12.792732126370217
+        },
+        {
+          "time": 1.405555526415507,
+          "sole_floor_mm": 26.07530269563721,
+          "robe_floor_mm": -58.383990161434596,
+          "vial_floor_mm": 153.76746489281496,
+          "body_floor_mm": -58.383990161434596,
+          "wrist_l_deg": 8.925015282415279,
+          "wrist_r_deg": 12.792730067520889
+        },
+        {
+          "time": 1.4374999701976776,
+          "sole_floor_mm": 26.14909045878863,
+          "robe_floor_mm": -58.380473921919176,
+          "vial_floor_mm": 154.27397318499933,
+          "body_floor_mm": -58.380473921919176,
+          "wrist_l_deg": 5.625862781290089,
+          "wrist_r_deg": 12.792728570091834
+        },
+        {
+          "time": 1.4694444139798484,
+          "sole_floor_mm": 26.219069920017617,
+          "robe_floor_mm": -58.360851170647635,
+          "vial_floor_mm": 154.65552171291725,
+          "body_floor_mm": -58.360851170647635,
+          "wrist_l_deg": 3.881633816635417,
+          "wrist_r_deg": 12.792734307347262
+        },
+        {
+          "time": 1.501388857762019,
+          "sole_floor_mm": 26.280871204674774,
+          "robe_floor_mm": -58.30804543261959,
+          "vial_floor_mm": 154.77391376402193,
+          "body_floor_mm": -58.30804543261959,
+          "wrist_l_deg": 3.8687970046438633,
+          "wrist_r_deg": 12.792730461036175
+        },
+        {
+          "time": 1.5333333015441895,
+          "sole_floor_mm": 26.311909117516173,
+          "robe_floor_mm": -58.27700751954694,
+          "vial_floor_mm": 154.8049516777883,
+          "body_floor_mm": -58.27700751954694,
+          "wrist_l_deg": 4.078760733996014,
+          "wrist_r_deg": 12.792728067275794
+        },
+        {
+          "time": 1.5652777453263602,
+          "sole_floor_mm": 26.321356440070733,
+          "robe_floor_mm": -58.267560196922,
+          "vial_floor_mm": 154.81439900062443,
+          "body_floor_mm": -58.267560196922,
+          "wrist_l_deg": 4.078760733996014,
+          "wrist_r_deg": 12.792735592318177
+        },
+        {
+          "time": 1.5972221891085308,
+          "sole_floor_mm": 26.32266775589813,
+          "robe_floor_mm": -58.26624888108482,
+          "vial_floor_mm": 154.81571031649088,
+          "body_floor_mm": -58.26624888108482,
+          "wrist_l_deg": 4.078760733996014,
+          "wrist_r_deg": 12.792728402499982
+        },
+        {
+          "time": 1.6291666328907015,
+          "sole_floor_mm": 26.32266775589813,
+          "robe_floor_mm": -58.26624888108482,
+          "vial_floor_mm": 154.81571031649088,
+          "body_floor_mm": -58.26624888108482,
+          "wrist_l_deg": 4.078760733996014,
+          "wrist_r_deg": 12.792724508009758
+        },
+        {
+          "time": 1.661111076672872,
+          "sole_floor_mm": 26.32266775589813,
+          "robe_floor_mm": -58.26624888108482,
+          "vial_floor_mm": 154.81571031649088,
+          "body_floor_mm": -58.26624888108482,
+          "wrist_l_deg": 4.078760733996014,
+          "wrist_r_deg": 12.792731376227193
+        },
+        {
+          "time": 1.6930555204550426,
+          "sole_floor_mm": 26.32266775589813,
+          "robe_floor_mm": -58.26624888108482,
+          "vial_floor_mm": 154.81571031649088,
+          "body_floor_mm": -58.26624888108482,
+          "wrist_l_deg": 4.078760733996014,
+          "wrist_r_deg": 12.79273014189319
+        },
+        {
+          "time": 1.7249999642372134,
+          "sole_floor_mm": 26.32266775589813,
+          "robe_floor_mm": -58.26624888108482,
+          "vial_floor_mm": 154.81571031649088,
+          "body_floor_mm": -58.26624888108482,
+          "wrist_l_deg": 4.078760733996014,
+          "wrist_r_deg": 12.792730141893161
+        },
+        {
+          "time": 1.756944408019384,
+          "sole_floor_mm": 26.32266775589813,
+          "robe_floor_mm": -58.26624888108482,
+          "vial_floor_mm": 154.81571031649088,
+          "body_floor_mm": -58.26624888108482,
+          "wrist_l_deg": 4.078760733996014,
+          "wrist_r_deg": 12.792730141893161
+        },
+        {
+          "time": 1.7888888518015544,
+          "sole_floor_mm": 26.32266775589813,
+          "robe_floor_mm": -58.26624888108482,
+          "vial_floor_mm": 154.81571031649088,
+          "body_floor_mm": -58.26624888108482,
+          "wrist_l_deg": 4.078760733996014,
+          "wrist_r_deg": 12.792730141893161
+        },
+        {
+          "time": 1.8208332955837252,
+          "sole_floor_mm": 26.32266775589813,
+          "robe_floor_mm": -58.26624888108482,
+          "vial_floor_mm": 154.81571031649088,
+          "body_floor_mm": -58.26624888108482,
+          "wrist_l_deg": 4.078760733996014,
+          "wrist_r_deg": 12.792730141893161
+        },
+        {
+          "time": 1.8527777393658957,
+          "sole_floor_mm": 26.32266775589813,
+          "robe_floor_mm": -58.26624888108482,
+          "vial_floor_mm": 154.81571031649088,
+          "body_floor_mm": -58.26624888108482,
+          "wrist_l_deg": 4.078760733996014,
+          "wrist_r_deg": 12.792730141893161
+        },
+        {
+          "time": 1.8847221831480663,
+          "sole_floor_mm": 26.32266775589813,
+          "robe_floor_mm": -58.26624888108482,
+          "vial_floor_mm": 154.81571031649088,
+          "body_floor_mm": -58.26624888108482,
+          "wrist_l_deg": 4.078760733996014,
+          "wrist_r_deg": 12.792730141893161
+        },
+        {
+          "time": 1.9166666269302368,
+          "sole_floor_mm": 26.32266775589813,
+          "robe_floor_mm": -58.26624888108482,
+          "vial_floor_mm": 154.81571031649088,
+          "body_floor_mm": -58.26624888108482,
+          "wrist_l_deg": 4.078760733996014,
+          "wrist_r_deg": 12.792730141893161
+        }
+      ],
+      "min_sole_floor_mm": -11.935042842258659,
+      "min_robe_floor_mm": -104.47124540979682,
+      "min_vial_floor_mm": 83.90148271401095,
+      "max_wrist_l_deg": 57.736736101145,
+      "max_wrist_r_deg": 40.53228244562901
+    }
+  },
+  "wrist_metric": "angle between elbow\u2192wrist and wrist\u2192middle_01 global positions, nominal neutral <=20 degrees. No source wrist curve change."
+}

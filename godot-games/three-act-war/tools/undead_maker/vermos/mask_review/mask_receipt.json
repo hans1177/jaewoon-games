@@ -1,0 +1,44 @@
+{
+  "baseline_git": "ad2eaaf2e660ce9ca5c8acb5d85c7d6985bb0b78",
+  "source_head_git": "c538ae17de05345d8dbe85ea494bb05039c956b0",
+  "candidate_git": "2a85e92ac6242d6ae4db9050b110e894066d0dd7",
+  "candidate_sha256": "888665f89da56327b753fd0067d4b5f33e53be68e86576b4627ad5392ac54ecf",
+  "triangles_before": 15914,
+  "triangles_after": 15946,
+  "head_triangles_removed": 224,
+  "head_triangles_added": 256,
+  "nonhead_triangles_exact": 15690,
+  "nonhead_vertices_exact": 9656,
+  "other_buffer_views_exact": 469,
+  "mask_source_foreground_pixels": [
+    157170,
+    208446,
+    155013
+  ],
+  "atlas_changed_pixels": 572218,
+  "atlas_unrelated_changed_pixels": 0,
+  "head_bounds": [
+    [
+      -0.09200000017881393,
+      1.5360000133514404,
+      -0.05700000002980232
+    ],
+    [
+      0.09200000017881393,
+      1.7730000019073486,
+      0.25099998712539673
+    ]
+  ],
+  "head_joint": 44,
+  "note": "Source front/side/rear projected and geometry based on closed crow-mask profile, source-projected green lenses (first dome variant visibly clipped and was rejected); vent holes painted not perforated. No body geometry or animations changed.",
+  "repeat_bit_exact": true,
+  "native_godot4_3_failures": [],
+  "native_import_warning_count": 0,
+  "pose_check_baseline_exact": true,
+  "pose_check_remaining_hold": "vermos       2/6 \ud1b5\uacfc  walk:\uc190\ubaa9(\uc190\ubaa931/33 \ubc1c1 \ubb34\uae30770 \ubab8328) | attack:\uc190\ubaa9(\uc190\ubaa937/65 \ubc1c4 \ubb34\uae30950 \ubab8333) | hit:\uc190\ubaa9(\uc190\ubaa945/52 \ubc1c4 \ubb34\uae30759 \ubab8245) | death:\uc190\ubaa9+\ubab8 \uc7a0\uae40(\uc190\ubaa945/50 \ubc1c-12 \ubb34\uae30139 \ubab8-80)",
+  "visual_hold": "Front source lenses now coherent and helmet recognizable; side shows faceted lower beak lip and broad shape relative to original curved tip, rear strap UV transition, neck collar remains plain; existing body pale studio lighting unchanged. Actual game idle 2 views and head 4 views. No commercial/activation claim.",
+  "rejected_first_attempts": [
+    "physical lens cap penetrations (V1), then angular front eye UV tearing (V2)",
+    "V3 correction selects the eye region consistently from front source chart; no body edits"
+  ]
+}
