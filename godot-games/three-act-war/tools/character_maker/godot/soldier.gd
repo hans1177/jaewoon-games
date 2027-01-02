@@ -53,6 +53,7 @@ static func mesh(p: String, sk: Skeleton3D, M: Dictionary, X := Transform3D()) -
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DIR + p)); var out := ArrayMesh.new()
 	for k0 in d:
 		var k: String = k0
+		if d[k0].v.size() < 9 or d[k0].i.size() < 3: continue   # 빈 조각은 건너뛴다(재질이 한 칸씩 밀리는 것 방지)
 		if k.begins_with("cloth#"): 
 			k = "under_"
 			if not M.has(k): M[k] = lining(M)

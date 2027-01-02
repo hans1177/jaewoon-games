@@ -293,7 +293,10 @@ if not LITE and any(k_=='collar' for k_,_,_ in GROUP):
     lab9=cv2.cvtColor(cv2.GaussianBlur(im,(0,0),1.),cv2.COLOR_RGB2LAB).astype(float);ls9=cv2.cvtColor(np.uint8([[PAL['skin']]]),cv2.COLOR_RGB2LAB)[0,0].astype(float)
     for v9,c9 in (('f',cf),('b',cb)):
         r0=int(rt);r1=int(rt+.13*(y1-y0));W9=int(.20*SC);x0=int(c9-W9);z9=lab9[r0:r1,x0:x0+2*W9];nv=(z9[...,2]<118)&(z9[...,0]<112);sk9=np.hypot(z9[...,1]-ls9[1],z9[...,2]-ls9[2])<16;q9=cv2.morphologyEx((nv|sk9).astype(np.uint8),cv2.MORPH_OPEN,np.ones((3,3)));n9,l9,s9,_=cv2.connectedComponentsWithStats(q9);hw9=int(COL_[2]*FR*SC*1.1);keep9=[k for k in range(1,n9) if s9[k,4]>40 and (l9[2:int(.045*(y1-y0)),W9-hw9:W9+hw9]==k).sum()>25];m9=np.isin(l9,keep9).astype(np.uint8);m9=cv2.morphologyEx(np.pad(m9,20),cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(19,19)))[20:-20,20:-20]>0
-        low=np.where(m9.any(0),m9.shape[0]-1-np.argmax(m9[::-1],axis=0),-1);full9=np.arange(m9.shape[0])[:,None]<=low[None];M9=np.zeros((H,WW),bool);M9[r0:r1,x0:x0+2*W9]=full9;M9[y0:r0,x0:x0+2*W9]=(low>=0)[None];NM[v9]=M9;xs9=np.where(low>=0)[0];NM[v9+'p']=((xs9+x0-c9)/SC/FR*(1 if v9=='f' else -1),(y1-(low[xs9]+r0))/SC+YB)
+        low=np.where(m9.any(0),m9.shape[0]-1-np.argmax(m9[::-1],axis=0),-1);cc9=slice(W9-int(.05*SC),W9+int(.05*SC));deep9=float((low[cc9]>.80*(r1-r0)).mean())
+        if deep9>.30 and C_.get('neck_auto',True):   # 깃 바로 밑부터 같은 색 천(앞자락)이 아래까지 이어진다 → 안감이 아니라 겉옷이다: 목둘레는 깃 아랫단으로 잡는다
+            lim9=int(rb-r0+.010*(y1-y0));xw9=np.abs(np.arange(m9.shape[1])-W9);low=np.where(xw9<=COL_[2]*FR*SC*1.04,np.maximum(lim9-(xw9/(COL_[2]*FR*SC))**2*.018*(y1-y0),4).astype(int),-1);print('목둘레 %s: 깃 밑이 겉옷으로 이어짐(%.0f%%) → 깃 아랫단에 맞춤'%(v9,deep9*100))
+        full9=np.arange(m9.shape[0])[:,None]<=low[None];M9=np.zeros((H,WW),bool);M9[r0:r1,x0:x0+2*W9]=full9;M9[y0:r0,x0:x0+2*W9]=(low>=0)[None];NM[v9]=M9;xs9=np.where(low>=0)[0];NM[v9+'p']=((xs9+x0-c9)/SC/FR*(1 if v9=='f' else -1),(y1-(low[xs9]+r0))/SC+YB)
         print('목둘레 %s: 반폭 %.0fmm, 가장 낮은 곳 %.0f줄'%(v9,np.abs(NM[v9+'p'][0]).max()*1000,low.max()+r0))
     cv2.imwrite(OUT+'neck_mask.png',((NM['f']|NM['b'])*255).astype(np.uint8))
     from scipy.ndimage import gaussian_filter1d as g1_
@@ -661,6 +664,8 @@ if C_.get('sleeve',True):   # 소매를 매끈한 통으로 새로 만든다: �
             else: cf_=cf_[:,::-1]
             w0=np.arange(n_)[ac] if isinstance(ac,slice) else np.asarray(ac);w0=w0 if w0.dtype!=bool else np.where(w0)[0];SLV.append(dict(v=cv_,n=cn,f=cf_,b=np.tile(B[w0[0]].astype(str),(len(cv_),1)),w=np.tile(W[w0[0]],(len(cv_),1)),pv=cv_,pn=cn,pc=cv_,ao=np.repeat([.8,.85,.72,.50,.34],NC_)))
         print('소매 %s: 굵기 %.0f~%.0fmm, 길이 %.0fmm'%(sd,R9[2:].min()*1000,R9.max()*1000,sq9[-1]*1000))
+def okj(x):   # NaN 이 든 설정은 게임 엔진이 못 읽는다 → 빈 값으로
+    return {k:okj(v) for k,v in x.items()} if isinstance(x,dict) else [okj(v) for v in x] if isinstance(x,(list,tuple)) else (None if isinstance(x,float) and not np.isfinite(x) else x)
 def clean_(o):   # 숫자가 아닌 값(NaN)이 섞인 점은 그 면만 버린다: 하나 때문에 통째로 멈추지 않게
     for m_ in o:
         q=o[m_]
@@ -793,10 +798,11 @@ def trim(m,w,h,sm,keep=lambda P:np.ones(len(P),bool)):   # 원화에 금테가 �
         for k_,x in (('v',V9.round(5)),('n',N9.round(4)),('u',np.stack([np.repeat(al_*8,ns),np.tile(an*.05,n)],1).round(4)),('u2',np.zeros((n*ns,2))),('c',np.full((n*ns,3),.96)),('i',fr+k0),('b',b0_[ix]),('w',w0_[ix])): G9[k_]=list(G9[k_])+x.ravel().tolist()
         d=cKDTree(S[kp]).query(P0)[0];uvg=GM[(U0[:,1]*H).astype(int).clip(0,H-1),(U0[:,0]*WW).astype(int).clip(0,WW-1)];C0[:,2]=np.where((d<(.045 if m=='steel@' and np.ptp(P[:,1])<.11 else w*2.2))&uvg,0,C0[:,2]);cnt+=1
     q['v']=P0.round(5).ravel().tolist();q['c']=C0.round(3).ravel().tolist();print('가장자리 금테',m,cnt,'곳')
-if C_.get('trim',True):
+if C_.get('trim',False):   # 기본은 끔: 관을 새로 두르는 것보다 원화 금색을 그대로 쓰는 편이 깨끗하다(2027-01-02 비교)
     yt9=J['pelvis'][1]+.06;yb=[V[i][:,1].min() for kind,i,al in GROUP if kind=='belt'];yt9=min(yb)-.012 if yb else yt9
     if CORSET: yt9=J['pelvis'][1]-.10
-    trim('tabard@',C_.get('trim_cloth',.0105),.0035,.6,lambda P:P[:,1]<yt9);trim('steel@',C_.get('trim_steel',.0085),.0045,.8)
+    kp9=lambda P:(lambda T:(P[:,1]<yt9)&~((P[:,1]>yt9-.07)&(np.abs(T[:,1])<.8*np.linalg.norm(T,axis=1))))(gaussian_filter1d(np.roll(P,-2,0)-np.roll(P,2,0),2,axis=0,mode='wrap'))   # 허리띠에 물린 윗변에는 금테를 두르지 않는다(구불구불한 금줄 방지)
+    trim('tabard@',C_.get('trim_cloth',.0105),.0035,.6,kp9);trim('steel@',C_.get('trim_steel',.0085),.0045,.8)
 def sub(q,keep):   # 면 골라 내고 안 쓰는 점 정리
     f=np.array(q['i'],int).reshape(-1,3)[keep];us,iv=np.unique(f,return_inverse=True);n0=len(q['v'])//3;q['i']=iv.ravel().tolist()
     for k_ in ("v","n","u","u2","c","b","w"):
@@ -1060,6 +1066,194 @@ def neckfix():   # 매끈한 목: 턱 바로 밑에서 잰 단면을 깃 속까�
     if 'braid' in o:   # 땋은 머리는 목덜미 쪽으로 당겨 붙인다
         bz=o['braid'];bv=np.array(bz['v'],float).reshape(-1,3);tb_=np.clip((ey-.030-bv[:,1])/.07,0,1);bv[:,2]+=C_.get('braid_in',.030)*tb_*tb_*(3-2*tb_);bz['v']=bv.round(5).ravel().tolist()
     print('매끈한 목: 턱 밑 %.0fmm 부터 %.0fmm 내림, 반폭 %.0fmm'%((ey-ya)*1000,(ya-yb)*1000,R[na//4]*1000))
+def legloft():   # 다리 갑옷 새로 세우기: 원화 앞·옆 윤곽을 줄마다 재서 매끈한 통으로 만들고 앞·옆·뒤 원화를 그대로 입힌다(금테도 원화 그림). 찢긴 판·처진 금테·신발 위 너덜거림이 사라진다
+    h_=cv2.cvtColor(art,cv2.COLOR_RGB2HSV).astype(float);Hh,Ss,Vv=h_[...,0]*2,h_[...,1]/255,h_[...,2]/255;au=(Hh>28)&(Hh<54)&(Ss>.50)&(Vv>.35);st=(Ss<.24)&(Vv>.25);le=(Hh<32)&(Ss>.28)&(Vv>.10)&(Vv<.56)&~au;HT=y1-y0;l1=float(ph[2]);rowY=lambda r:YB+(y1-r)/SC
+    def runs(a): e=np.where(np.diff(np.r_[0,a.astype(int),0]))[0].reshape(-1,2);return [x for x in e if x[1]-x[0]>6]
+    def pick(m,r,c0,g):   # 한쪽 다리의 좌우 끝
+        q=runs(m[r]);q=[x for x in q if (x[0]+x[1])/2*g>c0*g] or q
+        if not q: return None
+        a,b=max(q,key=lambda x:x[1]-x[0]);
+        if a<c0<b: a,b=(int(c0),b) if g>0 else (a,int(c0))
+        return a,b
+    mid=int(y0+.845*HT);NB=56;made=0;GL=cv2.GaussianBlur(cv2.morphologyEx(au.astype(np.uint8),cv2.MORPH_OPEN,np.ones((3,3))).astype(np.float32),(0,0),1.2)
+    KN={};order=[('l',1),('r',-1)]
+    for sd,g in order:
+        def scan(d,test,lim):
+            n=0
+            for r in range(mid,lim,d):
+                x=pick(masks['f'],r,cf,g)
+                if x is None: return r
+                n=n+1 if test(r,slice(*x)) else 0
+                if n>=7: return r-6*d
+            return None
+        bot=scan(1,lambda r,x:le[r,x].mean()>.55,y1);cw=lambda x:slice(int(x.start*.65+x.stop*.35),int(x.start*.35+x.stop*.65));cl=(Hh>200)&(Hh<290)&(Ss>.33)&(Vv<.62);top=scan(-1,lambda r,x:(cl|le)[r,cw(x)].mean()>.55 or (st|au)[r,cw(x)].mean()<.20,int(y0+.55*HT))   # 위쪽은 천이나 가죽끈이 나올 때까지
+        if g>0 and top is None and len(order)<3: order.append((sd,g));continue   # 반대쪽 다리를 먼저 재고 온다
+        ends_=[bot,top];KN.setdefault('b',[]).append(bot);KN.setdefault('t',[]).append(top)
+        if top is None or (len(KN['t'])>1 and KN['t'][0] and abs(top-KN['t'][0])>.03*HT): top=next((t for t in KN['t'] if t),None)   # 한쪽이 앞자락에 가리면 반대쪽 값을 쓴다
+        if bot is None or top is None or bot-top<.12*HT: print('다리 갑옷 %s: 위아래 끝을 못 찾아 그대로 둠'%sd,bot,top);continue
+        bot=bot+int(C_.get('leg_over',.020)*HT);top=max(top-3,0);R=np.arange(top,bot+1);E=[]   # 신발 목까지 조금 덮어 이음새가 벌어지지 않게
+        for r in R:
+            a=pick(masks['f'],r,cf,g);q=runs(masks['r'][r]);b=pick(masks['b'],r,cb,-g)
+            E.append([*(a or (np.nan,)*2),*((q[0][0],q[-1][1]) if q else (np.nan,)*2),*(b or (np.nan,)*2)])
+        E=np.array(E,float);E=np.stack([gaussian_filter1d(np.interp(R,R[~np.isnan(e)],e[~np.isnan(e)]),1.6,mode='nearest') for e in E.T],1)
+        rr=np.linspace(0,len(R)-1,max(40,int((bot-top)/2.2)));E=np.stack([np.interp(rr,np.arange(len(R)),e) for e in E.T],1);rw=top+rr;NA=len(rr);Y=rowY(rw)
+        xa,xb=(E[:,0]-cf)/FR/SC,(E[:,1]-cf)/FR/SC;za,zb=(E[:,2]-CS)/FR/SC,(E[:,3]-CS)/FR/SC;xc=(xa+xb)/2;zc=gaussian_filter1d(za+(zb-za)*.47,NA/10,mode='nearest')
+        th=np.linspace(0,2*np.pi,NB,endpoint=False);ex=2/2.25;sx,cz=np.sin(th),np.cos(th);ux=np.sign(sx)*np.abs(sx)**ex;uz=np.sign(cz)*np.abs(cz)**ex
+        X=xc[:,None]+ux[None]*((xb-xa)/2)[:,None];Z=zc[:,None]+np.where(uz[None]>0,uz[None]*(zb-zc)[:,None],uz[None]*(zc-za)[:,None]);P=np.stack([X,np.repeat(Y[:,None],NB,1),Z],-1)
+        def nrm(P): a=np.roll(P,-1,1)-np.roll(P,1,1);b=np.gradient(P,axis=0);n=np.cross(a,b);n/=np.linalg.norm(n,axis=2)[...,None]+1e-9;o_=P-np.stack([xc[:,None]+0*X,P[...,1],zc[:,None]+0*X],-1);return n*np.sign((n*o_).sum())
+        N_=nrm(P);ins=lambda x,a,b:(a+b)/2+(x-(a+b)/2)*np.maximum(1-5./((b-a)/2),.5)
+        ry=np.repeat(rw[:,None],NB,1);uf=ins(cf+X*FR*SC,E[:,[0]],E[:,[1]]);ub=ins(cb-X*FR*SC,E[:,[4]],E[:,[5]]);us_=ins(CS+Z*FR*SC,E[:,[2]],E[:,[3]])
+        fr=N_[...,2]>=0;az=np.abs(N_[...,2]);tt=np.clip((az-.50)/.22,0,1);gs=lambda x:smp(GL[...,None],x.ravel(),ry.ravel()).reshape(NA,NB);rel=np.where(fr,gs(uf),gs(ub))*tt+gs(us_)*(1-tt);P=P+N_*(.0040*gaussian_filter1d(rel,.7,axis=1,mode='wrap'))[...,None];N_=nrm(P)
+        # 위아래 끝을 안으로 말아 속이 보이지 않게
+        cap=lambda k,f_:np.stack([xc[k]+(P[k,:,0]-xc[k])*f_,P[k,:,1],zc[k]+(P[k,:,2]-zc[k])*f_],-1)[None];A_=lambda x:np.concatenate([x[:1],x,x[-1:]]);P=np.concatenate([cap(0,.72),P,cap(-1,.72)]);N_=A_(N_);ry,uf,ub,us_,tt,fr=map(A_,(ry,uf,ub,us_,tt,fr));na=NA+2;ao=np.ones((na,NB));ao[0]=ao[-1]=.45
+        v=P.reshape(-1,3);n=N_.reshape(-1,3);f=[]
+        for a in range(na-1):
+            for b in range(NB): p_,q_,r_,s_=a*NB+b,a*NB+(b+1)%NB,(a+1)*NB+b,(a+1)*NB+(b+1)%NB;f+=[[p_,q_,s_],[p_,s_,r_]]
+        f=np.array(f);gg=(np.cross(v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]])*n[f].mean(1)).sum();f=f[:,::-1] if gg>0 else f   # 게임 기준 겉면 방향
+        c=J['thigh_'+sd];an=g*l1;legb=ends(sd,('thigh','calf','knee','ankle','foot','ball'));yT,yB=rowY(top),rowY(bot);kn=rot(J['calf_'+sd][None],c,np.array([an]))[0]
+        for m_ in list(o):   # 옛 판·금테·속바지를 걷어 낸다
+            if m_.startswith('tabard') or m_ in('face','hair','hand','eye','brow','cape','plume','bow','bow_str','bow_arrow','quiver','arrow','braid') or not len(o[m_]['i']): continue
+            q=o[m_];v0=np.array(q['v'],float).reshape(-1,3);b0=np.array(q['b']).reshape(len(v0),-1).astype(str);w0=np.array(q['w'],float).reshape(len(v0),-1);lw=np.clip(np.where(np.isin(b0,legb),w0,0).sum(1),0,1);pv=rot(v0,c,an*lw);f0=np.array(q['i'],int).reshape(-1,3);hard=m_[:5] in('steel','gold','leath');lo_=yB-(.030 if hard else -.004);hi_=yT+(.030 if hard else -.012);inn=(lw>.5)&(pv[:,1]<hi_)&(pv[:,1]>lo_)
+            kl=inn[f0].all(1) if not hard else inn[f0].sum(1)>=2
+            if m_[:4] in('boot','sole'):   # 신발: 정강이받이 아랫단보다 위는 버리고, 윗둘레는 아랫단 안쪽으로 좁힌다
+                kl=inn[f0].any(1)&(pv[f0][:,:,1].min(1)>yB-.002);k=(lw>.5)&(pv[:,1]>yB-.018)
+                if k.any():
+                    t=np.clip((pv[k,1]-(yB-.018))/.018,0,1);d=pv[k][:,[0,2]]-[xc[-1],zc[-1]];a_=np.arctan2(d[:,0],d[:,1]);rg=np.interp(a_%(2*np.pi),np.r_[th,2*np.pi],np.r_[np.hypot(P[-2,:,0]-xc[-1],P[-2,:,2]-zc[-1]),np.hypot(P[-2,0,0]-xc[-1],P[-2,0,2]-zc[-1])]);r0=np.hypot(*d.T);mx=rg*(.99-.06*t)+(1-t)*.12;s_=np.minimum(1,mx/np.maximum(r0,1e-6));pv[k,0]=xc[-1]+d[:,0]*s_;pv[k,2]=zc[-1]+d[:,1]*s_;q['v']=rot(pv,c,-an*lw).round(5).ravel().tolist()
+            if kl.any(): sub(q,~kl)
+        near_=np.where((M=='cloth')&(wt_[sd]>.5))[0];nv=len(v);vr=rot(v,c,np.full(nv,-an));ix=near_[cKDTree(V[near_]).query(vr)[1]];bb=B[ix].astype(object).copy();ww=W[ix].copy();lowk=v[:,1]<kn[1]-.06;bb[lowk]='calf_'+sd;ww[lowk]=[1]+[0]*(W.shape[1]-1)
+        fb=fr.ravel();mj=fb[f].sum(1)>=2;idx=np.where(mj[:,None],f,f+nv);us9,iv=np.unique(idx,return_inverse=True);F_=us9<nv;src=us9%nv;rn=rot(n,np.zeros(3),np.full(nv,-an));u1=np.where(F_[:,None],np.stack([uf.ravel(),ry.ravel()],1)[src],np.stack([ub.ravel(),ry.ravel()],1)[src])/[WW,H];u2=np.stack([us_.ravel(),ry.ravel()],1)[src]/[WW,H];tc=np.where(fb[src]==F_,tt.ravel()[src],0)
+        q=o.setdefault('steel@',dict(v=[],n=[],u=[],u2=[],c=[],i=[],b=[],w=[]));k0=len(q['v'])//3
+        for k_,x in(('v',vr[src].round(5)),('n',rn[src].round(4)),('u',u1.round(5)),('u2',u2.round(5)),('c',np.stack([tc,ao.ravel()[src],np.ones(len(src))],1).round(3)),('i',iv.reshape(-1,3)+k0),('b',bb[src]),('w',ww[src].round(4))): q[k_]=list(q[k_])+np.asarray(x).ravel().tolist()
+        made+=1;print('다리 갑옷 %s 새로 세움: 높이 %.0f~%.0fmm, 점 %d'%(sd,yB*1000,yT*1000,nv))
+    return made
+def armloft():   # 팔 새로 세우기: 팔이 몸에서 떨어지는 줄부터 손목까지 원화 앞 윤곽의 너비로 둥근 통을 만들고 앞·뒤 원화를 입힌다(소매 이음선·처진 보호대 금테가 사라진다)
+    HT=y1-y0;rowY=lambda r:YB+(y1-r)/SC;h_=cv2.cvtColor(art,cv2.COLOR_RGB2HSV).astype(float);Hh,Ss,Vv=h_[...,0]*2,h_[...,1]/255,h_[...,2]/255;au=(Hh>28)&(Hh<54)&(Ss>.50)&(Vv>.35);ls=cv2.cvtColor(np.uint8([[PAL['skin']]]),cv2.COLOR_RGB2LAB)[0,0].astype(float);la=cv2.cvtColor(art,cv2.COLOR_RGB2LAB).astype(float);skn=(np.hypot(la[...,1]-ls[1],la[...,2]-ls[2])<17)&(la[...,0]>120)&~au;GL=cv2.GaussianBlur(cv2.morphologyEx(au.astype(np.uint8),cv2.MORPH_OPEN,np.ones((3,3))).astype(np.float32),(0,0),1.2)
+    def runs(a): e=np.where(np.diff(np.r_[0,a.astype(int),0]))[0].reshape(-1,2);return [x for x in e if x[1]-x[0]>5]
+    PO=pose(V,np.asarray(ph[:4],float));a1,a2,l1,e1=[float(x) for x in ph[:4]];made=0;NB=40
+    for sd,g in(('l',1),('r',-1)):
+        def arm(m,r,c0,g_): q=[x for x in runs(m[r]) if (x[0]-c0)*(x[1]-c0)>0 and ((x[0]+x[1])/2-c0)*g_>.06*HT];return max(q,key=lambda x:abs((x[0]+x[1])/2-c0)) if q else None
+        rows=[];hit=0
+        for r in range(int(y0+.22*HT),int(y0+.62*HT)):
+            a,b=arm(masks['f'],r,cf,g),arm(masks['b'],r,cb,-g)
+            if a is None:
+                if len(rows)>30: break
+                rows=[];continue
+            s_=skn[r,a[0]:a[1]].mean();hit=hit+1 if s_>.55 else 0;rows.append((r,*a,*(b if b is not None else (np.nan,)*2)))
+            if hit>=6 and len(rows)>30: rows=rows[:-5];break
+        if len(rows)<.07*HT: print('팔 %s: 범위를 못 잡아 그대로 둠'%sd,len(rows));continue
+        E=np.array(rows,float);R=E[:,0];E=E[:,1:];wd=E[:,1]-E[:,0];E=E[3:];R=R[3:];E=np.stack([gaussian_filter1d(np.interp(R,R[~np.isnan(e)],e[~np.isnan(e)]),1.8,mode='nearest') if (~np.isnan(e)).sum()>10 else np.full(len(R),np.nan) for e in E.T],1)
+        if np.isnan(E).any(): print('팔 %s: 뒤 그림에서 팔을 못 찾아 그대로 둠'%sd);continue
+        rr=np.linspace(0,len(R)-1,max(28,int(len(R)/2.4)));E=np.stack([np.interp(rr,np.arange(len(R)),e) for e in E.T],1);rw=R[0]+rr;NA=len(rr);Y=rowY(rw);xa,xb=(E[:,0]-cf)/FR/SC,(E[:,1]-cf)/FR/SC;xc=(xa+xb)/2;sl=np.polyfit(Y,xc,1)[0];half=(xb-xa)/2;dp=half/np.sqrt(1+sl**2)*C_.get('arm_deep',1.04)
+        am=(wa[sd]>.6)&np.isin(M,('cloth','cuff','leather','steel','hand'));zc=np.array([np.median(PO[am&(np.abs(PO[:,1]-y)<.02)][:,2]) if (am&(np.abs(PO[:,1]-y)<.02)).sum()>6 else np.nan for y in Y])
+        if np.isnan(zc).mean()>.5: print('팔 %s: 깊이를 못 잡음'%sd);continue
+        zc=gaussian_filter1d(fillp(zc) if not np.isnan(zc).any() or True else zc,NA/9,mode='nearest');th=np.linspace(0,2*np.pi,NB,endpoint=False);X=xc[:,None]+np.sin(th)[None]*half[:,None];Z=zc[:,None]+np.cos(th)[None]*dp[:,None];P=np.stack([X,np.repeat(Y[:,None],NB,1),Z],-1)
+        def nrm(P): a=np.roll(P,-1,1)-np.roll(P,1,1);b=np.gradient(P,axis=0);n=np.cross(a,b);n/=np.linalg.norm(n,axis=2)[...,None]+1e-9;o_=P-np.stack([xc[:,None]+0*X,P[...,1],zc[:,None]+0*X],-1);return n*np.sign((n*o_).sum())
+        N_=nrm(P);ins=lambda x,a,b:(a+b)/2+(x-(a+b)/2)*np.maximum(1-4.5/((b-a)/2),.5);wrap=lambda x,a,b:(a+b)/2+(b-a)/2*np.sin(np.clip(np.arcsin(np.clip((x-(a+b)/2)/((b-a)/2),-1,1))*.86,-1.57,1.57))
+        ry=np.repeat(rw[:,None],NB,1);uf=ins(wrap(cf+X*FR*SC,E[:,[0]],E[:,[1]]),E[:,[0]],E[:,[1]]);ub=ins(wrap(cb-X*FR*SC,E[:,[2]],E[:,[3]]),E[:,[2]],E[:,[3]]);fr=np.repeat((np.cos(th)>=-1e-6)[None],NA,0);gs=lambda x:smp(GL[...,None],x.ravel(),ry.ravel()).reshape(NA,NB);P=P+N_*(.0030*gaussian_filter1d(np.where(fr,gs(uf),gs(ub)),.8,axis=1,mode='wrap'))[...,None];N_=nrm(P)
+        cap=lambda k,f_,d_:np.stack([xc[k]+(P[k,:,0]-xc[k])*f_,P[k,:,1]+d_,zc[k]+(P[k,:,2]-zc[k])*f_],-1)[None];A_=lambda x:np.concatenate([x[:1],x,x[-1:]]);P=np.concatenate([cap(0,.85,.010),P,cap(-1,.72,.006)]);N_=A_(N_);ry,uf,ub,fr=map(A_,(ry,uf,ub,fr));na=NA+2;ao=np.ones((na,NB));ao[-1]=.35
+        v=P.reshape(-1,3);n=N_.reshape(-1,3);nv=len(v);f=[]
+        for a in range(na-1):
+            for b in range(NB): p_,q_,r_,s_=a*NB+b,a*NB+(b+1)%NB,(a+1)*NB+b,(a+1)*NB+(b+1)%NB;f+=[[p_,q_,s_],[p_,s_,r_]]
+        f=np.array(f);gg=(np.cross(v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]])*n[f].mean(1)).sum();f=f[:,::-1] if gg>0 else f
+        src_=np.where((wa[sd]>.5)&np.isin(M,('cloth','hand')))[0];d_,ix=cKDTree(PO[src_]).query(v,k=8);w9=1/(d_+.006);w9/=w9.sum(1)[:,None];wl_=(wl[sd][src_][ix]*w9).sum(1);wa_=(wa[sd][src_][ix]*w9).sum(1);sm=lambda x:gaussian_filter1d(gaussian_filter1d(x.reshape(na,NB,-1),2.,axis=0,mode='nearest'),3.,axis=1,mode='wrap').reshape(nv,-1);wl_=np.clip(sm(wl_)[:,0],0,1);wa_=np.clip(sm(wa_)[:,0],0,1)
+        HB=lambda x:'lowerarm_'+sd if ('hand' in x or 'wrist' in x or any(t in x for t in ('index','middle','ring_','pinky','thumb'))) else x   # 손 뼈 몫은 팔뚝이 맡는다(뼈 없는 점이 생기면 가시처럼 튄다)
+        BH=np.array([[HB(x) for x in r_] for r_ in B[src_]],dtype=object);keys=sorted({x for x in BH.ravel() if x}|{'lowerarm_'+sd});col={k_:j for j,k_ in enumerate(keys)};WM=np.zeros((nv,len(keys)))
+        for t in range(8):
+            for c_ in range(B.shape[1]):
+                nm=BH[ix[:,t],c_];ok=np.array([x in col for x in nm]);i_=np.where(ok)[0];np.add.at(WM,(i_,[col[x] for x in nm[i_]]),W[src_[ix[i_,t]],c_]*w9[i_,t])
+        WM=sm(WM);WM[WM.sum(1)<1e-6,col['lowerarm_'+sd]]=1;k4=np.argsort(-WM,1)[:,:W.shape[1]];ww=np.take_along_axis(WM,k4,1);ww/=ww.sum(1)[:,None]+1e-12;bb=np.array(keys,dtype=object)[k4]
+        def back(Q,vec=False):   # 원화 자세 → 기본 자세
+            z=np.zeros(3);Q=rot(Q,z if vec else J['upperarm_'+sd],-g*a1*wa_);Q=rot(Q,z if vec else J['lowerarm_'+sd],-g*a2*wl_);c=z if vec else J['lowerarm_'+sd];a=-e1*wl_;y,z_=Q[:,1]-c[1],Q[:,2]-c[2];Q=Q.copy();Q[:,1]=c[1]+y*np.cos(a)-z_*np.sin(a);Q[:,2]=c[2]+y*np.sin(a)+z_*np.cos(a);return Q
+        vr,nr=back(v),back(n,True);rmap=cKDTree(vr);yT,yB=Y[0],Y[-1]
+        for m_ in list(o):
+            if m_ in('face','hair','hand','eye','brow','lock','cape','plume','bow','bow_str','bow_arrow','quiver','arrow','braid') or not len(o[m_]['i']): continue
+            q=o[m_];v0=np.array(q['v'],float).reshape(-1,3);b0=np.array(q['b']).reshape(len(v0),-1).astype(str);w0=np.array(q['w'],float).reshape(len(v0),-1);aw=np.where(np.isin(b0,ends(sd,ARM)),w0,0).sum(1);f0=np.array(q['i'],int).reshape(-1,3);o9=np.where(wa[sd]>.3)[0]
+            lw=np.where(np.isin(b0,ends(sd,LOW)),w0,0).sum(1);Q=v0.copy();c=J['lowerarm_'+sd];a=e1*np.clip(lw,0,1);y,z_=Q[:,1]-c[1],Q[:,2]-c[2];Q[:,1]=c[1]+y*np.cos(a)-z_*np.sin(a);Q[:,2]=c[2]+y*np.sin(a)+z_*np.cos(a);Q=rot(Q,c,g*a2*np.clip(lw,0,1));Q=rot(Q,J['upperarm_'+sd],g*a1*np.clip(aw,0,1))
+            inn=(aw>.35)&(Q[:,1]<yT-.004)&(Q[:,1]>yB-.030);hard=m_[:4] in('gold','stee','leat');kl=inn[f0].sum(1)>=(1 if hard and m_!='steel' else 2);
+            if m_=='steel': kl=inn[f0].all(1)&(Q[f0][:,:,1].max(1)<yT-.02)   # 어깨판은 남긴다
+            if kl.any(): sub(q,~kl)
+        fb=fr.ravel();mj=fb[f].sum(1)>=2;idx=np.where(mj[:,None],f,f+nv);us9,iv=np.unique(idx,return_inverse=True);F_=us9<nv;src=us9%nv;u1=np.where(F_[:,None],np.stack([uf.ravel(),ry.ravel()],1)[src],np.stack([ub.ravel(),ry.ravel()],1)[src])/[WW,H];q=o.setdefault('cloth@',dict(v=[],n=[],u=[],u2=[],c=[],i=[],b=[],w=[]));k0=len(q['v'])//3
+        for k_,x in(('v',vr[src].round(5)),('n',nr[src].round(4)),('u',u1.round(5)),('u2',u1.round(5)),('c',np.stack([np.ones(len(src)),ao.ravel()[src],np.ones(len(src))],1).round(3)),('i',iv.reshape(-1,3)+k0),('b',bb[src]),('w',ww[src].round(4))): q[k_]=list(q[k_])+np.asarray(x).ravel().tolist()
+        made+=1;print('팔 %s 새로 세움: 높이 %.0f~%.0fmm, 점 %d'%(sd,yB*1000,yT*1000,nv))
+    return made
+def hiploft():   # 허리·엉덩이 새로 세우기: 팔이 떨어지는 줄부터 가랑이까지 원화 앞·옆 윤곽으로 한 통을 만들고 원화를 입힌다(허리띠·허벅지 판·앞자락이 찢기지 않게)
+    HT=y1-y0;rowY=lambda r:YB+(y1-r)/SC;h_=cv2.cvtColor(art,cv2.COLOR_RGB2HSV).astype(float);au=(h_[...,0]*2>28)&(h_[...,0]*2<54)&(h_[...,1]/255>.50)&(h_[...,2]/255>.35);GL=cv2.GaussianBlur(cv2.morphologyEx(au.astype(np.uint8),cv2.MORPH_OPEN,np.ones((3,3))).astype(np.float32),(0,0),1.2)
+    def runs(a): e=np.where(np.diff(np.r_[0,a.astype(int),0]))[0].reshape(-1,2);return [x for x in e if x[1]-x[0]>6]
+    def mid(m,r,c0):
+        q=runs(m[r]);q=[x for x in q if x[0]<=c0<=x[1]];return q[0] if q else None
+    pr=int(y1-(J['pelvis'][1]+.04-YB)*SC);top=None
+    for r in range(pr,int(y0+.20*HT),-1):   # 위로 올라가며 팔이 몸에 붙는 줄을 찾는다
+        if len(runs(masks['f'][r]))<3 or len(runs(masks['b'][r]))<3: top=r+4;break
+    bot=None
+    for r in range(pr,int(y0+.72*HT)):
+        a=mid(masks['f'],r,cf)
+        if a is None: bot=r-3;break
+    bot=min(bot or 10**6,int(y1-(J['pelvis'][1]-C_.get('hip_low',.165 if 'tasset' in RC['parts'] else .0)-YB)*SC))
+    if 'tasset' not in RC['parts'] and 'hip_low' not in C_:   # 치마가 따로 움직이는 차림: 허리띠 바로 밑에서 끝낸다(뛸 때 층이 지지 않게)
+        yb7=[V[i][:,1].min() for kind,i,al in GROUP if kind=='belt'];bot=min(bot,int(y1-((min(yb7)-.022 if yb7 else J['pelvis'][1]+.045)-YB)*SC))
+    if top is None or bot-top<.08*HT: print('허리 통: 범위를 못 잡아 그대로 둠',top,bot);return 0
+    R=np.arange(top,bot+1);E=[]
+    for r in R:
+        a,b,q=mid(masks['f'],r,cf),mid(masks['b'],r,cb),runs(masks['r'][r]);E.append([*(a if a is not None else (np.nan,)*2),*((q[0][0],q[-1][1]) if q else (np.nan,)*2),*(b if b is not None else (np.nan,)*2)])
+    E=np.array(E,float);wd=E[:,1]-E[:,0];jump=np.r_[False,np.abs(np.diff(wd))>.03*HT]
+    E[jump]=np.nan;E=np.stack([gaussian_filter1d(np.interp(R,R[~np.isnan(e)],e[~np.isnan(e)]),1.8,mode='nearest') for e in E.T],1);rr=np.linspace(0,len(R)-1,max(40,int((bot-top)/2.2)));E=np.stack([np.interp(rr,np.arange(len(R)),e) for e in E.T],1);rw=top+rr;NA=len(rr);Y=rowY(rw);NB=120
+    xa,xb=(E[:,0]-cf)/FR/SC,(E[:,1]-cf)/FR/SC;za,zb=(E[:,2]-CS)/FR/SC,(E[:,3]-CS)/FR/SC;xc=(xa+xb)/2
+    # 옆 그림은 팔·손이 몸 밖으로 나올 수 있다: 지금 모델 몸통 깊이에서 크게 벗어나지 않게
+    bodv=V[np.isin(M,('cuirass','cloth','tabard','leather','blue'))&(wa['l']<.1)&(wa['r']<.1)]
+    for k in range(NA):
+        w_=np.abs(bodv[:,1]-Y[k])<.02
+        if w_.sum()>10: z0,z1=np.percentile(bodv[w_][:,2],[1,99]);za[k]=np.clip(za[k],z0-.02,z0+.03);zb[k]=np.clip(zb[k],z1-.03,z1+.02)
+    za,zb=gaussian_filter1d(za,2.5,mode='nearest'),gaussian_filter1d(zb,2.5,mode='nearest');zc=gaussian_filter1d((za+zb)/2,NA/10,mode='nearest');th=np.linspace(0,2*np.pi,NB,endpoint=False);ex=2/C_.get('hip_square',2.35);sx,cz=np.sin(th),np.cos(th);ux=np.sign(sx)*np.abs(sx)**ex;uz=np.sign(cz)*np.abs(cz)**ex
+    X=xc[:,None]+ux[None]*((xb-xa)/2)[:,None];Z=zc[:,None]+np.where(uz[None]>0,uz[None]*(zb-zc)[:,None],uz[None]*(zc-za)[:,None]);P=np.stack([X,np.repeat(Y[:,None],NB,1),Z],-1)
+    def nrm(P): a=np.roll(P,-1,1)-np.roll(P,1,1);b=np.gradient(P,axis=0);n=np.cross(a,b);n/=np.linalg.norm(n,axis=2)[...,None]+1e-9;o_=P-np.stack([xc[:,None]+0*X,P[...,1],zc[:,None]+0*X],-1);return n*np.sign((n*o_).sum())
+    N_=nrm(P);ins=lambda x,a,b:(a+b)/2+(x-(a+b)/2)*np.maximum(1-6./((b-a)/2),.5);ry=np.repeat(rw[:,None],NB,1);uf=ins(cf+X*FR*SC,E[:,[0]],E[:,[1]]);ub=ins(cb-X*FR*SC,E[:,[4]],E[:,[5]]);us_=CS+Z*FR*SC
+    fr=N_[...,2]>=0;tt=np.clip((np.abs(N_[...,2])-.18)/.12,0,1);hr=HAND[ry.astype(int).clip(0,H-1),us_.astype(int).clip(0,WW-1)]>0;high=(ry<RB9);tt=np.where(hr|high,1.,tt);tt=gaussian_filter1d(tt,1.5,axis=0,mode='nearest')
+    gs=lambda x:smp(GL[...,None],x.ravel(),ry.ravel()).reshape(NA,NB);P=P+N_*(.0045*gaussian_filter1d(np.where(fr,gs(uf),gs(ub))*tt+gs(us_)*(1-tt),.7,axis=1,mode='wrap'))[...,None];N_=nrm(P)
+    cap=lambda k,f_,d_:np.stack([xc[k]+(P[k,:,0]-xc[k])*f_,P[k,:,1]+d_,zc[k]+(P[k,:,2]-zc[k])*f_],-1)[None];A_=lambda x:np.concatenate([x[:1],x,x[-1:]]);P=np.concatenate([cap(0,.90,.012),P,cap(-1,.86,.004)]);N_=A_(N_);ry,uf,ub,us_,tt,fr=map(A_,(ry,uf,ub,us_,tt,fr));na=NA+2;ao=np.ones((na,NB));ao[-1]=.45
+    v=P.reshape(-1,3);n=N_.reshape(-1,3);nv=len(v);f=[]
+    for a in range(na-1):
+        for b in range(NB): p_,q_,r_,s_=a*NB+b,a*NB+(b+1)%NB,(a+1)*NB+b,(a+1)*NB+(b+1)%NB;f+=[[p_,q_,s_],[p_,s_,r_]]
+    f=np.array(f);gg=(np.cross(v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]])*n[f].mean(1)).sum();f=f[:,::-1] if gg>0 else f;yT,yB=rowY(top),rowY(bot);armk=ends('l',ARM)+ends('r',ARM)
+    for m_ in list(o):
+        if m_ in('face','hair','hand','eye','brow','lock','cape','plume','bow','bow_str','bow_arrow','quiver','arrow','braid') or not len(o[m_]['i']): continue
+        q=o[m_];v0=np.array(q['v'],float).reshape(-1,3);b0=np.array(q['b']).reshape(len(v0),-1).astype(str);w0=np.array(q['w'],float).reshape(len(v0),-1);aw=np.where(np.isin(b0,armk),w0,0).sum(1);f0=np.array(q['i'],int).reshape(-1,3);hi_=yT-.006;inn=(aw<.25)&(v0[:,1]<hi_)&(v0[:,1]>yB+.006);cen=v0[f0].mean(1)
+        if m_.startswith('tabard'): kl=inn[f0].all(1)
+        elif m_ in('leather','gold','steel','leather2') or m_.startswith(('steel','leather')): kl=(inn[f0].sum(1)>=1)|((aw[f0].max(1)<.25)&(cen[:,1]>yB-.03)&(cen[:,1]<hi_))
+        else: kl=inn[f0].all(1)
+        if kl.any(): sub(q,~kl)
+    src_=np.where(np.isin(M,('cloth','tabard','cuirass','blue'))&(wa['l']<.1)&(wa['r']<.1))[0];d_,ix=cKDTree(V[src_]).query(v,k=6);w9=1/(d_+.004);keys=sorted({x for a in ix.ravel() for x in B[src_[a]] if x});col={k_:j for j,k_ in enumerate(keys)};WM=np.zeros((nv,len(keys)))
+    for t in range(6):
+        sb=src_[ix[:,t]]
+        for c_ in range(B.shape[1]): np.add.at(WM,(np.arange(nv),[col.get(x,0) for x in B[sb,c_]]),W[sb,c_]*w9[:,t]*(B[sb,c_]!=''))
+    WM=WM.reshape(na,NB,-1);WR=WM.copy();WM=gaussian_filter1d(gaussian_filter1d(WM,2.5,axis=0,mode='nearest'),2.5,axis=1,mode='wrap');eg=np.clip((np.arange(na)-(na-8))/6,0,1)[:,None,None];WM=(WM*(1-eg)+WR*eg).reshape(nv,-1)
+    k4=np.argsort(-WM,1)[:,:W.shape[1]];ww=np.take_along_axis(WM,k4,1);ww/=ww.sum(1)[:,None]+1e-12;bb=np.array(keys,dtype=object)[k4]
+    fb=fr.ravel();mj=fb[f].sum(1)>=2;idx=np.where(mj[:,None],f,f+nv);us9,iv=np.unique(idx,return_inverse=True);F_=us9<nv;src=us9%nv;u1=np.where(F_[:,None],np.stack([uf.ravel(),ry.ravel()],1)[src],np.stack([ub.ravel(),ry.ravel()],1)[src])/[WW,H];u2=np.stack([us_.ravel(),ry.ravel()],1)[src]/[WW,H];tc=np.where(fb[src]==F_,tt.ravel()[src],np.where(tt.ravel()[src]>.9,1,0));q=o.setdefault('cloth@',dict(v=[],n=[],u=[],u2=[],c=[],i=[],b=[],w=[]));k0=len(q['v'])//3
+    for k_,x in(('v',v[src].round(5)),('n',n[src].round(4)),('u',u1.round(5)),('u2',u2.round(5)),('c',np.stack([tc,ao.ravel()[src],np.ones(len(src))],1).round(3)),('i',iv.reshape(-1,3)+k0),('b',bb[src]),('w',ww[src].round(4))): q[k_]=list(q[k_])+np.asarray(x).ravel().tolist()
+    print('허리 통 새로 세움: 높이 %.0f~%.0fmm, 점 %d'%(yB*1000,yT*1000,nv));return 1
+def tuck():   # 튀어나온 살점 당겨 넣기: 원화와 같은 자세로 놓고, 앞·뒤 원화 윤곽 어느 쪽에도 들지 않는 점을 윤곽 안으로 끌어온다(둘레 점은 부드럽게 따라온다)
+    tol=C_.get('tuck_tol',.006)*SC;mf=masks['f'];mb=masks['b'];a1,a2,l1=[float(x) for x in ph[:3]];n_mv=0;far=0.
+    X=[];I=[];names=[m_ for m_ in o if m_ not in('face','hair','brow','eye','lock','hand','cape','plume','bow','bow_str','bow_arrow','quiver','arrow','braid') and len(o[m_]['v'])>8]
+    al=[];bod=[];arw=[]
+    for m_ in names:
+        q=o[m_];v=np.array(q['v'],float).reshape(-1,3);b=np.array(q['b']).reshape(len(v),-1).astype(str);w=np.array(q['w'],float).reshape(len(v),-1);ws=lambda ks:np.clip(np.where(np.isin(b,ks),w,0).sum(1),0,1);P=v.copy();an=np.zeros(len(v))
+        for s_,g in(('l',1),('r',-1)):
+            for c,a,k_ in((J['lowerarm_'+s_],g*a2,ends(s_,LOW)),(J['upperarm_'+s_],g*a1,ends(s_,ARM)),(J['thigh_'+s_],g*l1,ends(s_,('thigh','calf','knee','ankle','foot','ball')))):
+                if m_.startswith('tabard') and k_ and c is J['thigh_'+s_]: continue
+                t=a*ws(k_);P=rot(P,c,t);an+=t
+        X.append(P);al.append(an);I.append(len(v));bod.append(np.maximum(ws(ends('l',LOW)+ends('r',LOW)+['head'])*1.,0));arw.append(ws(ends('l',ARM)+ends('r',ARM)))
+    P=np.concatenate(X);an=np.concatenate(al);fx=np.concatenate(bod);ar_=np.concatenate(arw)>.3;V_=np.concatenate([np.array(o[m_]['v'],float).reshape(-1,3) for m_ in names])
+    D2=np.full(len(P),1e9);dv=np.zeros((len(P),2));near_=[]
+    for mk,c0,sg in((mf,cf,1),(mb,cb,-1)):
+        x=c0+sg*P[:,0]*FR*SC;y=y1-(P[:,1]-YB)*SC;r,c=y.round().astype(int).clip(0,H-1),x.round().astype(int).clip(0,WW-1);ins=cv2.erode(mk.astype(np.uint8),np.ones((3,3)))>0;tor=ins.copy();rp=int(y1-(J['pelvis'][1]-.12-YB)*SC)
+        for r_ in range(0,rp):   # 몸통 점은 몸통 윤곽만 본다(떨어진 팔 쪽으로 끌려가지 않게)
+            e_=np.where(np.diff(np.r_[0,ins[r_].astype(int),0]))[0].reshape(-1,2)
+            if len(e_)>1: k_=int(np.argmin([0 if a_<=c0<b_ else min(abs(a_-c0),abs(b_-c0)) for a_,b_ in e_]));tor[r_]=False;tor[r_,e_[k_][0]:e_[k_][1]]=True
+        (dd,ii),(dt,it)=edt(~ins,return_indices=True),edt(~tor,return_indices=True);d=np.where(ar_,dd[r,c],dt[r,c]);ex=np.where(ar_,ii[1][r,c],it[1][r,c])-c;ey=np.where(ar_,ii[0][r,c],it[0][r,c])-r;u=d<D2;D2=np.where(u,d,D2);dv[u]=np.stack([sg*ex/SC/FR,-ey/SC],1)[u]
+    ok=(fx<.25)&(P[:,1]<J['neck_01'][1]+.02)&(P[:,1]>YB+.03);out=ok&(D2>tol)&(D2<C_.get('tuck_max',.11)*SC)
+    if out.sum()>3:
+        o_=np.where(out)[0];tr=cKDTree(V_[o_]);d,j=tr.query(V_,k=min(12,len(o_)));g=np.exp(-(d/C_.get('tuck_soft',.014))**2);mv=(dv[o_][j]*g[...,None]).sum(1)/np.maximum(g.sum(1),1e-9)[:,None]*np.clip(g.max(1),0,1)[:,None];mv[o_]=.25*mv[o_]+.75*dv[o_];mv[~ok]=0;ca,sa=np.cos(-an),np.sin(-an);V_[:,0]+=ca*mv[:,0]-sa*mv[:,1];V_[:,1]+=sa*mv[:,0]+ca*mv[:,1];k=0
+        for m_,n in zip(names,I): o[m_]['v']=V_[k:k+n].round(5).ravel().tolist();k+=n
+        print('튀어나온 점 당겨 넣음 %d점, 가장 먼 곳 %.0fmm'%(out.sum(),D2[out].max()/SC*1000))
 def extras():   # 테두리 재질·빈 자리 색·땋은 머리·화살통 (변수 이름이 아래 채점과 섞이지 않게 함수로)
     RIM=C_.get('rim_mat',{})   # 깃·팔 보호대 테두리가 금이 아닌 원화: {'collar':'trim','vambrace':'leather2'}
     for kd,mt in RIM.items():
@@ -1088,6 +1282,11 @@ def extras():   # 테두리 재질·빈 자리 색·땋은 머리·화살통 (�
         print('화살통: 골반에서 %.0fmm 바깥'%((rr_+.03)*1000))
 extras()
 if 'face' in o and 'eye' in o and C_.get('neck_loft',RC.get('sex')=='f'): neckfix()
+if not LITE and C_.get('tuck',True): tuck()
+if not LITE and C_.get('hip_loft',True): hiploft()
+if not LITE and C_.get('arm_loft',True): armloft()
+if not LITE and C_.get('leg_loft','greave' in RC['parts']): legloft()
+for m9_ in [k for k in o if len(o[k]['i'])<3 or len(o[k]['v'])<9]: o.pop(m9_)
 json.dump(o,open(OUT+'armor.json','w'))
 info['cast']={}
 for m in SL:
@@ -1100,7 +1299,7 @@ sk9=np.isin(M,('cloth','tabard','blue'))&(lab!=1)&(lab!=2)&~CLEAN;yb9=J['pelvis'
 for k_ in range(18):   # 치마 굵기표: 늘어뜨린 손이 치마 속으로 들어가지 않게 동작 가공이 쓴다
     q9=V[sk9&(np.abs(V[:,1]-(yb9+k_*.05))<.03)];pr9.append([round(float(np.percentile(np.abs(q9[:,0]),98)),4),round(float(np.percentile(q9[:,2],1)),4),round(float(np.percentile(q9[:,2],99)),4)] if len(q9)>8 else [0.,0.,0.])
 info['skirt']=dict(y0=round(float(yb9),4),dy=.05,w=pr9)
-json.dump(info,open(OUT+'info.json','w'),ensure_ascii=False)
+json.dump(okj(info),open(OUT+'info.json','w'),ensure_ascii=False)
 cov=sum(a*b for a,b in ncov)/sum(b for a,b in ncov);print('원화 그림이 덮은 비율 %.0f%%'%(cov*100))
 RC['score']={**RC.get('score',{}),'원화_겹침':[round(float(x),3) for x in hist[-1]],'원화_덮음':round(float(cov),3)}
 if not LITE: json.dump(RC,open(REC,'w'),ensure_ascii=False,indent=1)
@@ -1117,7 +1316,7 @@ if bt:
     if C_.get('eye_height',True) and 'face' in o:   # 키는 눈높이로 맞춘다: 묶은 머리·투구 장식이 높다고 몸이 작아지지 않게
         ye=np.array(o['eye']['v'],float).reshape(-1,3)[:,1].mean()-yl.min() if 'eye' in o else None
         if ye: sc8=RC.get('height',1.84)*hgt*(.922 if RC.get('sex')!='f' else .905)/ye;info['rc']['fit']['scale']=round(float(np.clip(sc8,info['rc']['fit']['scale']*.97,info['rc']['fit']['scale']*1.10)),3);print('키 맞춤: 눈높이 기준 배율 %.3f'%info['rc']['fit']['scale'])
-    json.dump(o,open(OUT+'armor.json','w'));json.dump({k:[float(v[0]),float(v[2]),-float(v[1])] for k,v in J2.items()},open(OUT+'joints.json','w'));json.dump(info,open(OUT+'info.json','w'),ensure_ascii=False);print('체형:',BT)
+    json.dump(o,open(OUT+'armor.json','w'));json.dump({k:[float(v[0]),float(v[2]),-float(v[1])] for k,v in J2.items()},open(OUT+'joints.json','w'));json.dump(okj(info),open(OUT+'info.json','w'),ensure_ascii=False);print('체형:',BT)
 # ── 4. 스스로 채점: 원화와 같은 각도로 그려 부위마다 윤곽과 색을 견준다 ──
 def tex(view,id_,q):   # 입힌 결과를 점마다 계산해 그린다(면 안에서 그림 좌표를 이어 붙임)
     o=np.tile(BGc,(H,WW,1)).astype(float);yy,xx=np.where(id_>=0);f=F[id_[yy,xx]];a,b,c=(q[f[:,i],:2] for i in range(3));P_=np.stack([xx,yy],1);d=(b[:,1]-c[:,1])*(a[:,0]-c[:,0])+(c[:,0]-b[:,0])*(a[:,1]-c[:,1]);d=np.where(np.abs(d)<1e-6,1e-6,d);l1=((b[:,1]-c[:,1])*(P_[:,0]-c[:,0])+(c[:,0]-b[:,0])*(P_[:,1]-c[:,1]))/d;l2=((c[:,1]-a[:,1])*(P_[:,0]-c[:,0])+(a[:,0]-c[:,0])*(P_[:,1]-c[:,1]))/d;L=np.clip(np.stack([l1,l2,1-l1-l2],1),0,1);L/=L.sum(1)[:,None]

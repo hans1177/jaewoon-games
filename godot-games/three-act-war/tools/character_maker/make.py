@@ -485,9 +485,16 @@ if ON('shield'):
     def sil(x0,x1,y0,y1):
         c=A[y0:y1,x0:x1];bg=np.median(np.concatenate([c[:,:3].reshape(-1,3),c[:,-3:].reshape(-1,3)]),0);d=np.abs(c-bg).sum(2)>42
         return d
-    x0,x1,y0,y1=PARAM('shield','front',[208,442,645,990]);d=sil(x0,x1,y0,y1);rows=[i for i in range(d.shape[0]) if d[i].sum()>6];
+    SHART=PARAM('shield','art',None);BOSS=None
+    if SHART:   # 방패만 따로 그린 원화(정면·옆·뒤): 정면 윤곽으로 판을 만들고 앞뒤 그림을 그대로 입힌다
+        import sheets,cv2;si=cv2.cvtColor(cv2.imread(SHART),cv2.COLOR_BGR2RGB);SG,_=sheets.split(si,3,26,True);SF=max((SG[0],SG[-1]),key=lambda g:0) if len(SG)<3 else SG[0];SB=SG[-1];pd=6
+        def cutv(g):
+            q=si[g[1]-pd:g[3]+pd,g[0]-pd:g[2]+pd].copy();mk=g[4][g[1]-pd:g[3]+pd,g[0]-pd:g[2]+pd];from scipy.ndimage import distance_transform_edt as ed;mk=cv2.erode(mk.astype(np.uint8),np.ones((3,3)))>0;ii=ed(~mk,return_distances=False,return_indices=True);return q[ii[0],ii[1]],mk
+        fa,fm=cutv(SF);ba,bm=cutv(SB);hh_=548;ww_=int(fa.shape[1]*hh_/fa.shape[0]);A=cv2.resize(fa,(ww_,hh_),interpolation=cv2.INTER_AREA).astype(float);FM_=cv2.resize(fm.astype(np.uint8),(ww_,hh_),interpolation=cv2.INTER_NEAREST)>0;sil=lambda a,b,c,d:FM_[c:d,a:b]
+        gd=(A[...,0]>A[...,2]*1.5)&(A.sum(2)>190);dt_=cv2.distanceTransform(gd.astype(np.uint8),cv2.DIST_L2,5);dt_[:int(.2*hh_)]=0;dt_[int(.62*hh_):]=0;dt_[:,:int(.3*ww_)]=0;dt_[:,int(.7*ww_):]=0;by_,bx_=np.unravel_index(dt_.argmax(),dt_.shape);BOSS=(by_,bx_,dt_.max()*1.05) if dt_.max()>.07*ww_ else None;print('방패: 정면 %dx%d, 가운데 장식 %s, 보인 방향 %d'%(SF[2]-SF[0],SF[3]-SF[1],BOSS,len(SG)))
+    x0,x1,y0,y1=(0,ww_,0,hh_) if SHART else PARAM('shield','front',[208,442,645,990]);d=sil(x0,x1,y0,y1);rows=[i for i in range(d.shape[0]) if d[i].sum()>6];
     bx=[(np.where(d[i])[0].min(),np.where(d[i])[0].max()) for i in rows];cx=(min(b[0] for b in bx)+max(b[1] for b in bx))/2
-    hw=gaussian_filter1d(np.array([(b[1]-b[0])/2 for b in bx],float),2);H=.76;sc=H/len(rows)
+    hw=gaussian_filter1d(np.array([(b[1]-b[0])/2 for b in bx],float),2);H=PARAM('shield','height',.76);sc=H/len(rows)
     a,b=(12,7) if LITE else (76,50);ri=np.linspace(0,len(rows)-1,a);h=np.interp(ri,range(len(rows)),hw);h[0]=max(h[0],6)
     # 좌표: x=가로(팔뚝 방향은 나중에 돌림), z=위아래, -y=바깥
     Gs=np.zeros((a,b,3));U=np.zeros((a,b,2));W_=max(h)
@@ -496,7 +503,7 @@ if ON('shield'):
             X=u*h[i]*.985;Gs[i,k_]=[X*sc,-.060*(1-(X/W_)**2)-.02*np.sin(np.pi*i/(a-1)),H/2-ri[i]*sc];U[i,k_]=[(cx+X)/(x1-x0),(rows[0]+ri[i])/(y1-y0)]
     if not LITE:
         c_=A[y0:y1,x0:x1];gm=((c_[...,0]>c_[...,2]*1.25)&(c_.sum(2)>190)).astype(float);from scipy.ndimage import gaussian_filter,map_coordinates as mc;gm=gaussian_filter(gm,1.0)*np.clip(gaussian_filter(gm,4.5)*1.9-.55,0,1);gm=gaussian_filter(gm,1.2);lu=gaussian_filter(c_.mean(2),1.2)-gaussian_filter(c_.mean(2),14)
-        w_=mc(gm,[U[...,1]*(y1-y0),U[...,0]*(x1-x0)],order=1)*.0105+np.clip(mc(lu,[U[...,1]*(y1-y0),U[...,0]*(x1-x0)],order=1),-30,40)*.00007;cyy,cxx=(U[...,1]*(y1-y0)-122),(U[...,0]*(x1-x0)-117);w_=w_+.014*np.clip(1-(cyy**2+cxx**2)/26**2,0,1)**.6;ee=np.minimum(np.minimum(np.arange(a),a-1-np.arange(a))[:,None]/2,np.minimum(np.arange(b),b-1-np.arange(b))[None]/2);Gs[...,1]-=w_*np.clip(ee,0,1)
+        w_=mc(gm,[U[...,1]*(y1-y0),U[...,0]*(x1-x0)],order=1)*.0105+np.clip(mc(lu,[U[...,1]*(y1-y0),U[...,0]*(x1-x0)],order=1),-30,40)*.00007;bs_=BOSS if SHART else (122,117,26);cyy,cxx=(U[...,1]*(y1-y0)-(bs_ or (0,0,1))[0]),(U[...,0]*(x1-x0)-(bs_ or (0,0,1))[1]);w_=w_+(.014*np.clip(1-(cyy**2+cxx**2)/bs_[2]**2,0,1)**.6 if bs_ else 0);ee=np.minimum(np.minimum(np.arange(a),a-1-np.arange(a))[:,None]/2,np.minimum(np.arange(b),b-1-np.arange(b))[None]/2);Gs[...,1]-=w_*np.clip(ee,0,1)
     yb_=-.020
     for z_ in (.10,-.10): box([0,yb_+.018,z_-.0],[.040,.010,.020],'steel',R0)
     tt=np.linspace(-1,1,13);tube([[0.,yb_+.022+.034*(1-t_**4),.095*t_] for t_ in tt],R0,.0135,'leather',up=[1,0,0],k=8)
@@ -506,9 +513,12 @@ if ON('shield'):
     loop=np.concatenate([Gs[0],Gs[1:,-1],Gs[-1,::-1],Gs[-2:0:-1,0]])+[0,.011,0];keep=[0]
     for i in range(1,len(loop)):
         if np.linalg.norm(loop[i]-loop[keep[-1]])>.012:keep.append(i)
-    tube(loop[keep],R0,.0165,closed=True,up=[0,1,.01],k=6)
-    art.crop((x0,y0,x1,y1)).resize((936,1380),Image.LANCZOS).filter(ImageFilter.UnsharpMask(3,90,2)).save(OUT+'sh_front.png')
-    qx=PARAM('shield','back_x',614);bx0=art.crop((qx,y0,qx+x1-x0,y1));bx0.resize((936,1380),Image.LANCZOS).save(OUT+'sh_back.png')
+    tube(loop[keep],R0,.0110 if SHART else .0165,closed=True,up=[0,1,.01],k=6)
+    if SHART:
+        for nm_,im_ in(('sh_front',fa),('sh_back',ba)): Image.fromarray(im_).resize((936,1380),Image.LANCZOS).save(OUT+nm_+'.png')
+    else:
+        art.crop((x0,y0,x1,y1)).resize((936,1380),Image.LANCZOS).filter(ImageFilter.UnsharpMask(3,90,2)).save(OUT+'sh_front.png')
+        qx=PARAM('shield','back_x',614);bx0=art.crop((qx,y0,qx+x1-x0,y1));bx0.resize((936,1380),Image.LANCZOS).save(OUT+'sh_back.png')
     dump(P,OUT+'shield.json')
 P={}
 if ON('sword'):
