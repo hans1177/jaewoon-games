@@ -1,0 +1,1776 @@
+{
+  "role": "charge",
+  "source_git": {
+    "leon.png": "db9533b7dc46f9392f6064b6b0fe2d7f88611374",
+    "leon_face.png": "751ef27d75349e7b8dac762ebc37ae8e959a7a41",
+    "leon_prop.png": "06aae46a330616b8301247d626a71cc79d8afd1d",
+    "leon.webp": "fa6cb8b1b2d317f5da79dae9a9c414c0fd6fbfc3",
+    "leon_body_side_clear_v2.png": "1cb4908bb709b9a15d0edeb29fe16ff7e0a9d5ae",
+    "cavalry_horse.png": "8b6a62e4e6b6046d17513d72088f665cb073a1ed",
+    "cavalry_horse_tack.png": "a2a146d24834122a68a1f1512daa75dbb7b7057a",
+    "cavalry_mount.glb": "90cba695e488189bb342a8d9aaaf1d7fad91f208",
+    "human_m.glb": "8c4c5315a13498b591b8ce2ca5f348bae2566304",
+    "cavalry_learned_case.json": "9c9487c34961298ae07d4e7c3abb8af802884441"
+  },
+  "horse_exact_geometry_unchanged": true,
+  "mount_triangles": 11651,
+  "rider_triangles": 3818,
+  "rein_triangles": 64,
+  "triangle_count": 15533,
+  "material_count": 2,
+  "image_count": 2,
+  "horse_bones": 39,
+  "rider_bones": 69,
+  "rider_bone_prefix": "rider_",
+  "rider_scale": 1.2,
+  "saddle_rest_world": [
+    0.0,
+    1.914,
+    0.035
+  ],
+  "rider_hip_offset_relative_saddle": [
+    0.0,
+    -0.035,
+    0.0
+  ],
+  "rider_anchor_local": [
+    0.0,
+    -1.161788,
+    -0.008100000000000001
+  ],
+  "leg_fit": {
+    "r": {
+      "hip_local": [
+        -0.10976500000000003,
+        0.9335200000000001,
+        -0.003830000000000002
+      ],
+      "knee_local": [
+        -0.42446150447524533,
+        0.6972253828372812,
+        0.16854880172308317
+      ],
+      "ankle_local": [
+        -0.30833333333333335,
+        0.30618916666666685,
+        0.011083333333333343
+      ],
+      "stirrup_top_rest_world_m": [
+        -0.37,
+        1.041,
+        0.135
+      ],
+      "ankle_target_rest_world_m": [
+        -0.37,
+        1.119639,
+        0.040200000000000014
+      ],
+      "bone_lengths_m": [
+        0.5155581652248368,
+        0.5247039598135312
+      ]
+    },
+    "l": {
+      "hip_local": [
+        0.10976500000000003,
+        0.9335200000000001,
+        -0.003830000000000002
+      ],
+      "knee_local": [
+        0.42446150447524533,
+        0.6972253828372812,
+        0.16854880172308317
+      ],
+      "ankle_local": [
+        0.30833333333333335,
+        0.30618916666666685,
+        0.011083333333333343
+      ],
+      "stirrup_top_rest_world_m": [
+        0.37,
+        1.041,
+        0.135
+      ],
+      "ankle_target_rest_world_m": [
+        0.37,
+        1.119639,
+        0.040200000000000014
+      ],
+      "bone_lengths_m": [
+        0.5155581652248368,
+        0.5247039598135312
+      ]
+    }
+  },
+  "rein_terminal_rest_world": {
+    "-1": [
+      -0.16,
+      1.86,
+      0.4
+    ],
+    "1": [
+      0.16,
+      1.86,
+      0.4
+    ]
+  },
+  "rider_grip_local": {
+    "l": [
+      0.5199446334860776,
+      1.014359851071755,
+      0.2833197024518755
+    ],
+    "r": [
+      -0.5462866165139224,
+      1.0358513989282452,
+      0.28378154754812457
+    ]
+  },
+  "source_projection_faces": {
+    "source_patch_count": 27,
+    "front_rear_original": true,
+    "side_clear_v2": true,
+    "face_placeholder_only": true
+  },
+  "rider_triangle_groups": {
+    "head_placeholder": 1050,
+    "body": 424,
+    "limbs": 396,
+    "armor": 976,
+    "tabard": 144,
+    "hands": 480,
+    "sword": 348
+  },
+  "animations": {
+    "idle": {
+      "horse_source_clip": "idle",
+      "horse_source_channels": 41,
+      "horse_full_track_data_exact": true,
+      "horse_attack_source_trimmed_prefix": false,
+      "rider_source_upper_relative_clip": "idle_blade",
+      "rider_motion": "source sit pose retargeted to actual saddle and stirrups; relative upper source motion; NOT existing native mounted rider clip",
+      "duration": 6.0,
+      "rider_samples": 182,
+      "total_channels": 66,
+      "rein_length_m_min_max": [
+        0.3123543503868743,
+        0.468823768841928
+      ]
+    },
+    "walk": {
+      "horse_source_clip": "walk",
+      "horse_source_channels": 41,
+      "horse_full_track_data_exact": true,
+      "horse_attack_source_trimmed_prefix": false,
+      "rider_source_upper_relative_clip": "idle_blade",
+      "rider_motion": "source sit pose retargeted to actual saddle and stirrups; relative upper source motion; NOT existing native mounted rider clip",
+      "duration": 1.0399999618530273,
+      "rider_samples": 33,
+      "total_channels": 66,
+      "rein_length_m_min_max": [
+        0.31235370118399586,
+        0.4688237367254812
+      ]
+    },
+    "run": {
+      "horse_source_clip": "run",
+      "horse_source_channels": 41,
+      "horse_full_track_data_exact": true,
+      "horse_attack_source_trimmed_prefix": false,
+      "rider_source_upper_relative_clip": "idle_blade",
+      "rider_motion": "source sit pose retargeted to actual saddle and stirrups; relative upper source motion; NOT existing native mounted rider clip",
+      "duration": 0.4399999976158142,
+      "rider_samples": 15,
+      "total_channels": 66,
+      "rein_length_m_min_max": [
+        0.3123004892498027,
+        0.4688237331319846
+      ]
+    },
+    "attack": {
+      "horse_source_clip": "guard",
+      "horse_source_channels": 41,
+      "horse_full_track_data_exact": true,
+      "horse_attack_source_trimmed_prefix": false,
+      "rider_source_upper_relative_clip": "slash1",
+      "rider_motion": "source sit pose retargeted to actual saddle and stirrups; relative upper source motion; NOT existing native mounted rider clip",
+      "duration": 3.0,
+      "rider_samples": 92,
+      "total_channels": 66,
+      "rein_length_m_min_max": [
+        0.31235448842858626,
+        0.46882374754164063
+      ]
+    },
+    "hit": {
+      "horse_source_clip": "hit",
+      "horse_source_channels": 41,
+      "horse_full_track_data_exact": true,
+      "horse_attack_source_trimmed_prefix": false,
+      "rider_source_upper_relative_clip": "hit",
+      "rider_motion": "source sit pose retargeted to actual saddle and stirrups; relative upper source motion; NOT existing native mounted rider clip",
+      "duration": 0.550000011920929,
+      "rider_samples": 18,
+      "total_channels": 66,
+      "rein_length_m_min_max": [
+        0.3123170736956164,
+        0.46882374791269493
+      ]
+    },
+    "death": {
+      "horse_source_clip": "die",
+      "horse_source_channels": 41,
+      "horse_full_track_data_exact": true,
+      "horse_attack_source_trimmed_prefix": false,
+      "rider_source_upper_relative_clip": "die_back",
+      "rider_motion": "source sit pose retargeted to actual saddle and stirrups; relative upper source motion; NOT existing native mounted rider clip",
+      "duration": 1.899999976158142,
+      "rider_samples": 58,
+      "total_channels": 66,
+      "rein_length_m_min_max": [
+        0.3123544043735878,
+        0.46882375839651763
+      ]
+    }
+  },
+  "git_blob": "82e15671f00070bc88d945fc843bbede06919347",
+  "sha256": "055e6f7e97a5691884b24b73afd09958a5c9b3c3644e6be1cc37d1e7a4227bd8",
+  "review_status": "NEW_COMPOSITE_TECHNICAL_VISUAL_HOLD",
+  "limitations": [
+    "No native mounted rider clip in exact Sea Ledger human_m; custom seated IK + relative upper-body source motion.",
+    "Death is a seated source-derived collapse, native/visual/ground/horse contact must be validated.",
+    "Exact approved horse unchanged; separate new rider and visual rein extensions."
+  ],
+  "previous_composite_sha": "e1e646b584420f98b8b60590f05a3d613519994f2e58becfa31d18d49f165dfa",
+  "death_dismount": {
+    "source_horse_local_curve_unchanged": true,
+    "horse_geometry_unchanged": true,
+    "rider_separate_side": -1,
+    "samples": [
+      {
+        "t": 0.0,
+        "release_fraction": 0.0,
+        "rider_min_y_mm": 1042.3484905551795,
+        "horse_min_y_mm": 3.0,
+        "nearest_rider_horse_vertex_mm": 9.77914420837308,
+        "rider_pelvis_world": [
+          0.0,
+          1.8827485021520127,
+          0.03500000759959221
+        ],
+        "wrapper_lift_m": 0.0037484678197373016
+      },
+      {
+        "t": 0.01666666567325592,
+        "release_fraction": 0.0,
+        "rider_min_y_mm": 1036.25080139927,
+        "horse_min_y_mm": 3.0,
+        "nearest_rider_horse_vertex_mm": 9.779144121334003,
+        "rider_pelvis_world": [
+          0.0067141490935367166,
+          1.8766508129961033,
+          0.017655474864383278
+        ],
+        "wrapper_lift_m": 0.0039844867191032125
+      },
+      {
+        "t": 0.03333333134651184,
+        "release_fraction": 0.0,
+        "rider_min_y_mm": 1029.2232890359658,
+        "horse_min_y_mm": 3.0,
+        "nearest_rider_horse_vertex_mm": 9.779144034294806,
+        "rider_pelvis_world": [
+          0.013428298187073433,
+          1.8696233006327991,
+          0.0003109421291743464
+        ],
+        "wrapper_lift_m": 0.0032906824110745365
+      },
+      {
+        "t": 0.05000000074505806,
+        "release_fraction": 0.0,
+        "rider_min_y_mm": 1020.7542710441364,
+        "horse_min_y_mm": 3.0,
+        "nearest_rider_horse_vertex_mm": 9.779144121333907,
+        "rider_pelvis_world": [
+          0.02009053686683205,
+          1.8611542826409697,
+          -0.01639266525622686
+        ],
+        "wrapper_lift_m": 0.0033510895490602116
+      },
+      {
+        "t": 0.06666666269302368,
+        "release_fraction": 0.0,
+        "rider_min_y_mm": 1011.3715783801827,
+        "horse_min_y_mm": 3.0,
+        "nearest_rider_horse_vertex_mm": 9.779144208373062,
+        "rider_pelvis_world": [
+          0.02675277255673517,
+          1.851771589977016,
+          -0.03309626503127612
+        ],
+        "wrapper_lift_m": 0.0024978186927527585
+      },
+      {
+        "t": 0.0833333358168602,
+        "release_fraction": 0.0,
+        "rider_min_y_mm": 1000.7191609929775,
+        "horse_min_y_mm": 3.0,
+        "nearest_rider_horse_vertex_mm": 9.779144208373047,
+        "rider_pelvis_world": [
+          0.03244283702224493,
+          1.841119172589811,
+          -0.04709063842892647
+        ],
+        "wrapper_lift_m": 0.0022669196296058467
+      },
+      {
+        "t": 0.10000000149011612,
+        "release_fraction": 0.0,
+        "rider_min_y_mm": 989.1735327091274,
+        "horse_min_y_mm": 3.0,
+        "nearest_rider_horse_vertex_mm": 9.779144208373047,
+        "rider_pelvis_world": [
+          0.03813289850950241,
+          1.8295735443059609,
+          -0.06108500435948371
+        ],
+        "wrapper_lift_m": 0.0011428058568640216
+      },
+      {
+        "t": 0.11666666716337204,
+        "release_fraction": 0.0,
+        "rider_min_y_mm": 976.6371461313117,
+        "horse_min_y_mm": 3.0,
+        "nearest_rider_horse_vertex_mm": 9.779143622004138,
+        "rider_pelvis_world": [
+          0.041930518195565064,
+          1.8170371577281452,
+          -0.07030181939524063
+        ],
+        "wrapper_lift_m": 0.0006164544936134732
+      },
+      {
+        "t": 0.13333332538604736,
+        "release_fraction": 0.0,
+        "rider_min_y_mm": 964.0106617920376,
+        "horse_min_y_mm": 3.671359641879245,
+        "nearest_rider_horse_vertex_mm": 9.779143035635812,
+        "rider_pelvis_world": [
+          0.04572813618395932,
+          1.804410673388871,
+          -0.07951863031075992
+        ],
+        "wrapper_lift_m": 0.0
+      },
+      {
+        "t": 0.14999999105930328,
+        "release_fraction": 0.0,
+        "rider_min_y_mm": 950.6171518158678,
+        "horse_min_y_mm": 4.373031343681386,
+        "nearest_rider_horse_vertex_mm": 9.779130524897521,
+        "rider_pelvis_world": [
+          0.04677900801112949,
+          1.7910370017169859,
+          -0.08201603775541036
+        ],
+        "wrapper_lift_m": 0.0
+      },
+      {
+        "t": 0.1666666716337204,
+        "release_fraction": 0.0,
+        "rider_min_y_mm": 937.2236207159731,
+        "horse_min_y_mm": 5.757170108327767,
+        "nearest_rider_horse_vertex_mm": 9.779119177845276,
+        "rider_pelvis_world": [
+          0.047829878322064256,
+          1.777663317011151,
+          -0.08451344142527806
+        ],
+        "wrapper_lift_m": 0.0
+      },
+      {
+        "t": 0.18333333730697632,
+        "release_fraction": 0.0,
+        "rider_min_y_mm": 919.6133129498726,
+        "horse_min_y_mm": 6.758626320208219,
+        "nearest_rider_horse_vertex_mm": 9.778437337507906,
+        "rider_pelvis_world": [
+          0.04761372558215269,
+          1.7607149425267634,
+          -0.08298334828754146
+        ],
+        "wrapper_lift_m": 0.0
+      },
+      {
+        "t": 0.20000000298023224,
+        "release_fraction": 0.0,
+        "rider_min_y_mm": 902.0068935004264,
+        "horse_min_y_mm": 8.859955008351603,
+        "nearest_rider_horse_vertex_mm": 9.779141622170298,
+        "rider_pelvis_world": [
+          0.047397572857387514,
+          1.7437667233405378,
+          -0.08145325478477214
+        ],
+        "wrapper_lift_m": 0.0
+      },
+      {
+        "t": 0.21666666865348816,
+        "release_fraction": 0.0,
+        "rider_min_y_mm": 879.3515326813729,
+        "horse_min_y_mm": 10.203302674219223,
+        "nearest_rider_horse_vertex_mm": 9.775479521933923,
+        "rider_pelvis_world": [
+          0.04688331703027514,
+          1.7225960771173339,
+          -0.0780375877846414
+        ],
+        "wrapper_lift_m": 0.0
+      },
+      {
+        "t": 0.23333333432674408,
+        "release_fraction": 0.0,
+        "rider_min_y_mm": 856.7156449347525,
+        "horse_min_y_mm": 12.875087680005128,
+        "nearest_rider_horse_vertex_mm": 9.779135473638698,
+        "rider_pelvis_world": [
+          0.046369061501613386,
+          1.7014262060998246,
+          -0.0746219133580339
+        ],
+        "wrapper_lift_m": 0.0
+      },
+      {
+        "t": 0.25,
+        "release_fraction": 0.0,
+        "rider_min_y_mm": 829.8329779138635,
+        "horse_min_y_mm": 14.584088680584674,
+        "nearest_rider_horse_vertex_mm": 9.771247980929276,
+        "rider_pelvis_world": [
+          0.04557255146731798,
+          1.676675290956389,
+          -0.06970791905653775
+        ],
+        "wrapper_lift_m": 0.0
+      },
+      {
+        "t": 0.2666666507720947,
+        "release_fraction": 0.0,
+        "rider_min_y_mm": 802.9911184014343,
+        "horse_min_y_mm": 18.22288011077871,
+        "nearest_rider_horse_vertex_mm": 9.779132443910141,
+        "rider_pelvis_world": [
+          0.04477604348414938,
+          1.6519260123187183,
+          -0.06479389373072189
+        ],
+        "wrapper_lift_m": 0.0
+      },
+      {
+        "t": 0.28333333134651184,
+        "release_fraction": 0.0,
+        "rider_min_y_mm": 772.7050309637923,
+        "horse_min_y_mm": 20.896862824683392,
+        "nearest_rider_horse_vertex_mm": 9.766735124956044,
+        "rider_pelvis_world": [
+          0.043714637411737846,
+          1.624236758995662,
+          -0.05876958897181621
+        ],
+        "wrapper_lift_m": 0.0
+      },
+      {
+        "t": 0.29999998211860657,
+        "release_fraction": 0.0,
+        "rider_min_y_mm": 742.4813800901607,
+        "horse_min_y_mm": 23.782067546409785,
+        "nearest_rider_horse_vertex_mm": 9.779123961889315,
+        "rider_pelvis_world": [
+          0.0426532359494576,
+          1.596550000617082,
+          -0.05274519855450554
+        ],
+        "wrapper_lift_m": 0.0
+      },
+      {
+        "t": 0.3166666626930237,
+        "release_fraction": 0.0,
+        "rider_min_y_mm": 709.6130926907746,
+        "horse_min_y_mm": 25.78722353114199,
+        "nearest_rider_horse_vertex_mm": 9.762795488952419,
+        "rider_pelvis_world": [
+          0.041344414919254995,
+          1.5665713481313737,
+          -0.04599156775822852
+        ],
+        "wrapper_lift_m": 0.0
+      },
+      {
+        "t": 0.3333333432674408,
+        "release_fraction": 0.0,
+        "rider_min_y_mm": 676.8250027672599,
+        "horse_min_y_mm": 28.45854116056285,
+        "nearest_rider_horse_vertex_mm": 9.779151601389788,
+        "rider_pelvis_world": [
+          0.0400355983690264,
+          1.5365958128499964,
+          -0.039237752866095876
+        ],
+        "wrapper_lift_m": 0.0
+      },
+      {
+        "t": 0.3499999940395355,
+        "release_fraction": 0.0,
+        "rider_min_y_mm": 642.1854020284635,
+        "horse_min_y_mm": 30.800281602020878,
+        "nearest_rider_horse_vertex_mm": 9.760127641358665,
+        "rider_pelvis_world": [
+          0.03849568656674115,
+          1.5049877239818288,
+          -0.03212338003286158
+        ],
+        "wrapper_lift_m": 0.0
+      },
+      {
+        "t": 0.36666667461395264,
+        "release_fraction": 0.0,
+        "rider_min_y_mm": 607.6372185119671,
+        "horse_min_y_mm": 33.775639557434076,
+        "nearest_rider_horse_vertex_mm": 9.77916739916996,
+        "rider_pelvis_world": [
+          0.03695577648637588,
+          1.4733831019132384,
+          -0.025008708065853577
+        ],
+        "wrapper_lift_m": 0.0
+      },
+      {
+        "t": 0.38333332538604736,
+        "release_fraction": 3.9979019646849236e-05,
+        "rider_min_y_mm": 571.9778202655297,
+        "horse_min_y_mm": 36.46860920207613,
+        "nearest_rider_horse_vertex_mm": 9.793741704170671,
+        "rider_pelvis_world": [
+          0.03513895742527115,
+          1.440766564110302,
+          -0.017884205261047198
+        ],
+        "wrapper_lift_m": 0.0
+      },
+      {
+        "t": 0.4000000059604645,
+        "release_fraction": 0.0014216591765447693,
+        "rider_min_y_mm": 535.0115353038947,
+        "horse_min_y_mm": 39.75279618994825,
+        "nearest_rider_horse_vertex_mm": 10.400754530150992,
+        "rider_pelvis_world": [
+          0.03131852203667093,
+          1.4064813997377188,
+          -0.010705183843601779
+        ],
+        "wrapper_lift_m": 0.0
+      },
+      {
+        "t": 0.4166666567325592,
+        "release_fraction": 0.0047192724941188995,
+        "rider_min_y_mm": 495.87302491633733,
+        "horse_min_y_mm": 37.00779181049718,
+        "nearest_rider_horse_vertex_mm": 5.7590792132465864,
+        "rider_pelvis_world": [
+          0.02443930364760278,
+          1.369681209198215,
+          -0.003807632494872315
+        ],
+        "wrapper_lift_m": 0.0
+      },
+      {
+        "t": 0.4333333373069763,
+        "release_fraction": 0.009859590222896798,
+        "rider_min_y_mm": 455.2042919197584,
+        "horse_min_y_mm": 22.517312826523845,
+        "nearest_rider_horse_vertex_mm": 8.468600834921306,
+        "rider_pelvis_world": [
+          0.014828282311977407,
+          1.3309217786729555,
+          0.0030956335573520677
+        ],
+        "wrapper_lift_m": 0.0
+      },
+      {
+        "t": 0.44999998807907104,
+        "release_fraction": 0.01676934259074797,
+        "rider_min_y_mm": 413.66749814585216,
+        "horse_min_y_mm": 5.866403373850802,
+        "nearest_rider_horse_vertex_mm": 10.943559752539647,
+        "rider_pelvis_world": [
+          0.0024080231358576676,
+          1.290873714145649,
+          0.00932798444013802
+        ],
+        "wrapper_lift_m": 0.0
+      },
+      {
+        "t": 0.46666666865348816,
+        "release_fraction": 0.025375337378030275,
+        "rider_min_y_mm": 383.6404013331583,
+        "horse_min_y_mm": 3.000000000000001,
+        "nearest_rider_horse_vertex_mm": 4.298153737049744,
+        "rider_pelvis_world": [
+          -0.012501606344367117,
+          1.2626580270771084,
+          0.015501086883682208
+        ],
+        "wrapper_lift_m": 0.013623126527033229
+      },
+      {
+        "t": 0.4833333194255829,
+        "release_fraction": 0.03560427726843841,
+        "rider_min_y_mm": 357.6319838881223,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 5.730521124176207,
+        "rider_pelvis_world": [
+          -0.029973830080594933,
+          1.2394614835887205,
+          0.020659780921613594
+        ],
+        "wrapper_lift_m": 0.03287522896171365
+      },
+      {
+        "t": 0.5,
+        "release_fraction": 0.047383013879711416,
+        "rider_min_y_mm": 329.3051295844068,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 8.283049953498246,
+        "rider_pelvis_world": [
+          -0.04969217353810916,
+          1.2146877312333197,
+          0.02571967779114971
+        ],
+        "wrapper_lift_m": 0.0520117553517796
+      },
+      {
+        "t": 0.5166666507720947,
+        "release_fraction": 0.06063821194540865,
+        "rider_min_y_mm": 304.06297674419966,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 6.7000674923228996,
+        "rider_pelvis_world": [
+          -0.07173050174671185,
+          1.1934516182320138,
+          0.029471437028228
+        ],
+        "wrapper_lift_m": 0.07452122621116512
+      },
+      {
+        "t": 0.5333333015441895,
+        "release_fraction": 0.07529661778456745,
+        "rider_min_y_mm": 277.06167115796336,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 5.2686387928554925,
+        "rider_pelvis_world": [
+          -0.09577099563945923,
+          1.1707951929669802,
+          0.03311464360917637
+        ],
+        "wrapper_lift_m": 0.09695121704140676
+      },
+      {
+        "t": 0.550000011920929,
+        "release_fraction": 0.09128514869933758,
+        "rider_min_y_mm": 251.34506901951116,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 5.321790308391586,
+        "rider_pelvis_world": [
+          -0.12209010781149461,
+          1.1522865500640618,
+          0.035291370221765636
+        ],
+        "wrapper_lift_m": 0.12380194291971552
+      },
+      {
+        "t": 0.5666666626930237,
+        "release_fraction": 0.10853040937729538,
+        "rider_min_y_mm": 224.0385356430461,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 5.412135485975307,
+        "rider_pelvis_world": [
+          -0.150160024595401,
+          1.1323254576386403,
+          0.03737979460567965
+        ],
+        "wrapper_lift_m": 0.15051611893561936
+      },
+      {
+        "t": 0.5833333134651184,
+        "release_fraction": 0.12695921291573278,
+        "rider_min_y_mm": 189.70920714357092,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 8.076111809269873,
+        "rider_pelvis_world": [
+          -0.1812028415851061,
+          1.1129013761731827,
+          0.038402661179211525
+        ],
+        "wrapper_lift_m": 0.18323078735393006
+      },
+      {
+        "t": 0.5999999642372131,
+        "release_fraction": 0.14649832030951285,
+        "rider_min_y_mm": 154.35043448070462,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 4.924388934804875,
+        "rider_pelvis_world": [
+          -0.21370405137369877,
+          1.091286055121486,
+          0.039368046467175025
+        ],
+        "wrapper_lift_m": 0.21479704500330937
+      },
+      {
+        "t": 0.6166666746139526,
+        "release_fraction": 0.16707456413910732,
+        "rider_min_y_mm": 112.85906355690669,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 6.495433743376007,
+        "rider_pelvis_world": [
+          -0.24845007245883322,
+          1.0659089448998003,
+          0.039395155260860626
+        ],
+        "wrapper_lift_m": 0.24830877703441767
+      },
+      {
+        "t": 0.6333333253860474,
+        "release_fraction": 0.18861456537831361,
+        "rider_min_y_mm": 71.46951893919373,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 11.932706722329645,
+        "rider_pelvis_world": [
+          -0.28437772434774655,
+          1.0372820405107137,
+          0.03940774509804559
+        ],
+        "wrapper_lift_m": 0.27883324940447196
+      },
+      {
+        "t": 0.6499999761581421,
+        "release_fraction": 0.2110451532086246,
+        "rider_min_y_mm": 25.461320072659998,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 5.051897274377871,
+        "rider_pelvis_world": [
+          -0.32141709667490714,
+          1.0021400258122632,
+          0.03860888428197873
+        ],
+        "wrapper_lift_m": 0.30751903879664566
+      },
+      {
+        "t": 0.6666666865348816,
+        "release_fraction": 0.23429308862490345,
+        "rider_min_y_mm": 6.000000000000116,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 11.874122111728367,
+        "rider_pelvis_world": [
+          -0.3594144156146768,
+          0.9884900508169994,
+          0.03784304467815308
+        ],
+        "wrapper_lift_m": 0.33399305358302106
+      },
+      {
+        "t": 0.6833333373069763,
+        "release_fraction": 0.2582851326220131,
+        "rider_min_y_mm": 6.000000000000005,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 8.495740267036265,
+        "rider_pelvis_world": [
+          -0.3972687509422349,
+          0.9892577703489718,
+          0.036534012912097236
+        ],
+        "wrapper_lift_m": 0.3541126762149909
+      },
+      {
+        "t": 0.699999988079071,
+        "release_fraction": 0.2829480461948166,
+        "rider_min_y_mm": 6.000000000000116,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 22.195138435232952,
+        "rider_pelvis_world": [
+          -0.43593501803092166,
+          0.9839883668843534,
+          0.03529657232051209
+        ],
+        "wrapper_lift_m": 0.36788109369734523
+      },
+      {
+        "t": 0.7166666388511658,
+        "release_fraction": 0.30820859033817705,
+        "rider_min_y_mm": 5.999999999999894,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 14.97444961234419,
+        "rider_pelvis_world": [
+          -0.4733177502083217,
+          0.9722990146008792,
+          0.03388771307915017
+        ],
+        "wrapper_lift_m": 0.3726881319496682
+      },
+      {
+        "t": 0.7333333492279053,
+        "release_fraction": 0.3339936144582658,
+        "rider_min_y_mm": 6.000000000000172,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 11.26908039061475,
+        "rider_pelvis_world": [
+          -0.5114517841640583,
+          0.9545230421379896,
+          0.03256767592861498
+        ],
+        "wrapper_lift_m": 0.3754345144927981
+      },
+      {
+        "t": 0.75,
+        "release_fraction": 0.3602297041356909,
+        "rider_min_y_mm": 6.000000000000394,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 7.506710274486317,
+        "rider_pelvis_world": [
+          -0.5475813497264338,
+          0.930813644326995,
+          0.031437285919320046
+        ],
+        "wrapper_lift_m": 0.37064160018078635
+      },
+      {
+        "t": 0.7666666507720947,
+        "release_fraction": 0.386843707119435,
+        "rider_min_y_mm": 5.999999999999838,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 10.615978531369448,
+        "rider_pelvis_world": [
+          -0.5844668188051321,
+          0.9017872689987332,
+          0.03038630894340022
+        ],
+        "wrapper_lift_m": 0.359366771589774
+      },
+      {
+        "t": 0.7833333015441895,
+        "release_fraction": 0.41376229251444907,
+        "rider_min_y_mm": 6.000000000000005,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 8.244477968648418,
+        "rider_pelvis_world": [
+          -0.6192636096740299,
+          0.8687492460496835,
+          0.029754139785584943
+        ],
+        "wrapper_lift_m": 0.3410151382339977
+      },
+      {
+        "t": 0.800000011920929,
+        "release_fraction": 0.4409124969853324,
+        "rider_min_y_mm": 6.000000000000005,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 16.449567521186047,
+        "rider_pelvis_world": [
+          -0.6548396205582638,
+          0.8316344905874622,
+          0.029170196241882218
+        ],
+        "wrapper_lift_m": 0.3174028020699897
+      },
+      {
+        "t": 0.8166666626930237,
+        "release_fraction": 0.46822080585721176,
+        "rider_min_y_mm": 6.000000000000116,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 14.092322919169172,
+        "rider_pelvis_world": [
+          -0.6888858732176425,
+          0.7931409149172552,
+          0.029041207433109895
+        ],
+        "wrapper_lift_m": 0.29760596335527584
+      },
+      {
+        "t": 0.8333333134651184,
+        "release_fraction": 0.49561407201486235,
+        "rider_min_y_mm": 6.000000000000116,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 9.30042126578608,
+        "rider_pelvis_world": [
+          -0.7236891239049937,
+          0.7518703282233508,
+          0.02892084294272179
+        ],
+        "wrapper_lift_m": 0.2988217774003504
+      },
+      {
+        "t": 0.8499999642372131,
+        "release_fraction": 0.5230190564531473,
+        "rider_min_y_mm": 6.000000000000005,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 10.354220939958557,
+        "rider_pelvis_world": [
+          -0.7579431605815494,
+          0.7118236845377771,
+          0.0291235517428442
+        ],
+        "wrapper_lift_m": 0.29682395433089626
+      },
+      {
+        "t": 0.8666666746139526,
+        "release_fraction": 0.5503626128779718,
+        "rider_min_y_mm": 6.000000000000227,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 22.207413175189934,
+        "rider_pelvis_world": [
+          -0.7928269456033411,
+          0.6700319810787836,
+          0.029302953707968316
+        ],
+        "wrapper_lift_m": 0.2937197835215396
+      },
+      {
+        "t": 0.8833333253860474,
+        "release_fraction": 0.5775713162798588,
+        "rider_min_y_mm": 5.99999999999995,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 17.237048376890066,
+        "rider_pelvis_world": [
+          -0.8282002160683613,
+          0.6333393624872143,
+          0.029593763988334465
+        ],
+        "wrapper_lift_m": 0.28987314213701315
+      },
+      {
+        "t": 0.8999999761581421,
+        "release_fraction": 0.6045719294004377,
+        "rider_min_y_mm": 6.000000000000005,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 7.976072077844676,
+        "rider_pelvis_world": [
+          -0.8639332044014197,
+          0.5960166936457694,
+          0.029849030070276172
+        ],
+        "wrapper_lift_m": 0.2850335665789414
+      },
+      {
+        "t": 0.9166666269302368,
+        "release_fraction": 0.6312913969098898,
+        "rider_min_y_mm": 6.000000000000005,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 2.8227147628075726,
+        "rider_pelvis_world": [
+          -0.9008845508205643,
+          0.5633497471435367,
+          0.030027119953311754
+        ],
+        "wrapper_lift_m": 0.2817951199522041
+      },
+      {
+        "t": 0.9333333373069763,
+        "release_fraction": 0.6576564765633496,
+        "rider_min_y_mm": 6.00000000000006,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 4.055295800009584,
+        "rider_pelvis_world": [
+          -0.9377849636802208,
+          0.529598421312629,
+          0.030180149231744724
+        ],
+        "wrapper_lift_m": 0.27827989365912925
+      },
+      {
+        "t": 0.949999988079071,
+        "release_fraction": 0.68359375,
+        "rider_min_y_mm": 6.000000000000172,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 2.9944449729814093,
+        "rider_pelvis_world": [
+          -0.9758367788600553,
+          0.4999137730702704,
+          0.030187774174869286
+        ],
+        "wrapper_lift_m": 0.27756847256116607
+      },
+      {
+        "t": 0.9666666388511658,
+        "release_fraction": 0.7090299829473955,
+        "rider_min_y_mm": 6.000000000000116,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 13.826860189505254,
+        "rider_pelvis_world": [
+          -1.0133677163114116,
+          0.4690032197742741,
+          0.030192228392751153
+        ],
+        "wrapper_lift_m": 0.2768522789842198
+      },
+      {
+        "t": 0.9833333492279053,
+        "release_fraction": 0.7338921928557095,
+        "rider_min_y_mm": 6.000000000000116,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 22.481346133114375,
+        "rider_pelvis_world": [
+          -1.0505174492126317,
+          0.43783944055479596,
+          0.030175803254864797
+        ],
+        "wrapper_lift_m": 0.27550691033897157
+      },
+      {
+        "t": 1.0,
+        "release_fraction": 0.7581069653503271,
+        "rider_min_y_mm": 6.000000000000005,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 68.4565496096417,
+        "rider_pelvis_world": [
+          -1.0868577760832083,
+          0.4060700485658015,
+          0.03015980584439404
+        ],
+        "wrapper_lift_m": 0.27416154650512414
+      },
+      {
+        "t": 1.0166666507720947,
+        "release_fraction": 0.7816009036537174,
+        "rider_min_y_mm": 6.000000000000005,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 117.00365358972493,
+        "rider_pelvis_world": [
+          -1.1224088900732514,
+          0.374069512462857,
+          0.030144284650680753
+        ],
+        "wrapper_lift_m": 0.2722255354887553
+      },
+      {
+        "t": 1.0333333015441895,
+        "release_fraction": 0.8043010877095008,
+        "rider_min_y_mm": 6.000000000000005,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 162.02978141113582,
+        "rider_pelvis_world": [
+          -1.156879093302221,
+          0.34219630547315877,
+          0.030129287848121855
+        ],
+        "wrapper_lift_m": 0.2702895244723864
+      },
+      {
+        "t": 1.0499999523162842,
+        "release_fraction": 0.826133970352928,
+        "rider_min_y_mm": 5.99999999999995,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 208.564280112369,
+        "rider_pelvis_world": [
+          -1.190321069458477,
+          0.3107883772444402,
+          0.030114864025412746
+        ],
+        "wrapper_lift_m": 0.2685504087184404
+      },
+      {
+        "t": 1.066666603088379,
+        "release_fraction": 0.8470264703512511,
+        "rider_min_y_mm": 6.00000000000006,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 224.980725617246,
+        "rider_pelvis_world": [
+          -1.2223966673529019,
+          0.2801572726461726,
+          0.030101061463431167
+        ],
+        "wrapper_lift_m": 0.26681129296449435
+      },
+      {
+        "t": 1.0833333730697632,
+        "release_fraction": 0.8669056123786298,
+        "rider_min_y_mm": 6.000000000000005,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 243.31138930998145,
+        "rider_pelvis_world": [
+          -1.2531672618232208,
+          0.2509046819231451,
+          0.03008792837308727
+        ],
+        "wrapper_lift_m": 0.2660565665132113
+      },
+      {
+        "t": 1.100000023841858,
+        "release_fraction": 0.8856976170427927,
+        "rider_min_y_mm": 6.000000000000005,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 257.5510727599535,
+        "rider_pelvis_world": [
+          -1.282279304796827,
+          0.23522642568830407,
+          0.03007551349649762
+        ],
+        "wrapper_lift_m": 0.2653018525010653
+      },
+      {
+        "t": 1.1166666746139526,
+        "release_fraction": 0.9033296389912715,
+        "rider_min_y_mm": 6.00000000000006,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 282.6948771451281,
+        "rider_pelvis_world": [
+          -1.309694089313563,
+          0.22621271739569582,
+          0.03006386495870461
+        ],
+        "wrapper_lift_m": 0.2672476833826609
+      },
+      {
+        "t": 1.1333333253860474,
+        "release_fraction": 0.9197281999347199,
+        "rider_min_y_mm": 6.000000000000005,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 312.1618423108655,
+        "rider_pelvis_world": [
+          -1.3351910525071677,
+          0.21765526589063303,
+          0.030053031302902378
+        ],
+        "wrapper_lift_m": 0.26919351426425653
+      },
+      {
+        "t": 1.149999976158142,
+        "release_fraction": 0.9348202833912125,
+        "rider_min_y_mm": 6.000000000000005,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 345.75572521947805,
+        "rider_pelvis_world": [
+          -1.3586566662114448,
+          0.209623697911424,
+          0.030043060767190877
+        ],
+        "wrapper_lift_m": 0.27429155913654046
+      },
+      {
+        "t": 1.1666666269302368,
+        "release_fraction": 0.9485324455887066,
+        "rider_min_y_mm": 6.000000000000116,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 377.91690416705,
+        "rider_pelvis_world": [
+          -1.3799767378969994,
+          0.20354200092511313,
+          0.030034001871957816
+        ],
+        "wrapper_lift_m": 0.2793896040088244
+      },
+      {
+        "t": 1.1833332777023315,
+        "release_fraction": 0.9607915553398851,
+        "rider_min_y_mm": 6.000000000000005,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 408.8923876698278,
+        "rider_pelvis_world": [
+          -1.3990375610503283,
+          0.2005767051097218,
+          0.030025902931084314
+        ],
+        "wrapper_lift_m": 0.28653063959765246
+      },
+      {
+        "t": 1.1999999284744263,
+        "release_fraction": 0.9715244419636577,
+        "rider_min_y_mm": 6.00000000000006,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 436.8232571973213,
+        "rider_pelvis_world": [
+          -1.4157253677518549,
+          0.19759373464374497,
+          0.030018812284542395
+        ],
+        "wrapper_lift_m": 0.2936716751864806
+      },
+      {
+        "t": 1.2166666984558105,
+        "release_fraction": 0.9806577773886105,
+        "rider_min_y_mm": 5.999999999999894,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 461.8682612069569,
+        "rider_pelvis_world": [
+          -1.4299261453669116,
+          0.19461510158169634,
+          0.030012778376282467
+        ],
+        "wrapper_lift_m": 0.3017466319865294
+      },
+      {
+        "t": 1.2333333492279053,
+        "release_fraction": 0.9881183218631231,
+        "rider_min_y_mm": 6.00000000000006,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 483.14793662709286,
+        "rider_pelvis_world": [
+          -1.4415260185830365,
+          0.19194648287919114,
+          0.030007849591908275
+        ],
+        "wrapper_lift_m": 0.30982153770986276
+      },
+      {
+        "t": 1.25,
+        "release_fraction": 0.9938328029038762,
+        "rider_min_y_mm": 6.000000000000005,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 501.00003301779185,
+        "rider_pelvis_world": [
+          -1.4504110611955618,
+          0.18987506599173115,
+          0.030004074338646936
+        ],
+        "wrapper_lift_m": 0.3177210902935572
+      },
+      {
+        "t": 1.2666666507720947,
+        "release_fraction": 0.997728058833251,
+        "rider_min_y_mm": 6.00000000000006,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 514.7572124328509,
+        "rider_pelvis_world": [
+          -1.456467519283771,
+          0.18844963674260998,
+          0.030001500950521676
+        ],
+        "wrapper_lift_m": 0.3256206428772517
+      },
+      {
+        "t": 1.2833333015441895,
+        "release_fraction": 0.9997307980420587,
+        "rider_min_y_mm": 6.000000000000005,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 523.6574789585296,
+        "rider_pelvis_world": [
+          -1.459581436905534,
+          0.1877125409256165,
+          0.030000177847395504
+        ],
+        "wrapper_lift_m": 0.332235659486682
+      },
+      {
+        "t": 1.2999999523162842,
+        "release_fraction": 1.0,
+        "rider_min_y_mm": 6.000000000000005,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 529.0793611776212,
+        "rider_pelvis_world": [
+          -1.4599999999999997,
+          0.18761324551096575,
+          0.030000000000000027
+        ],
+        "wrapper_lift_m": 0.3388506760961123
+      },
+      {
+        "t": 1.316666603088379,
+        "release_fraction": 1.0,
+        "rider_min_y_mm": 5.99999999999995,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 532.5561913076518,
+        "rider_pelvis_world": [
+          -1.4599999999999997,
+          0.1876132455109657,
+          0.030000000000000027
+        ],
+        "wrapper_lift_m": 0.3430719550748785
+      },
+      {
+        "t": 1.3333333730697632,
+        "release_fraction": 1.0,
+        "rider_min_y_mm": 6.000000000000005,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 536.0606268153132,
+        "rider_pelvis_world": [
+          -1.4599999999999997,
+          0.18761324551096575,
+          0.030000000000000027
+        ],
+        "wrapper_lift_m": 0.34729326424661355
+      },
+      {
+        "t": 1.350000023841858,
+        "release_fraction": 1.0,
+        "rider_min_y_mm": 6.000000000000005,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 537.3165131786859,
+        "rider_pelvis_world": [
+          -1.4599999999999997,
+          0.18761324551096575,
+          0.030000000000000027
+        ],
+        "wrapper_lift_m": 0.34853527230683046
+      },
+      {
+        "t": 1.3666666746139526,
+        "release_fraction": 1.0,
+        "rider_min_y_mm": 6.000000000000005,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 538.575800125079,
+        "rider_pelvis_world": [
+          -1.4599999999999997,
+          0.18761324551096575,
+          0.030000000000000027
+        ],
+        "wrapper_lift_m": 0.34977728036704736
+      },
+      {
+        "t": 1.3833333253860474,
+        "release_fraction": 1.0,
+        "rider_min_y_mm": 6.000000000000005,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 538.5758001250795,
+        "rider_pelvis_world": [
+          -1.4599999999999997,
+          0.18761324551096575,
+          0.030000000000000027
+        ],
+        "wrapper_lift_m": 0.3504887959128924
+      },
+      {
+        "t": 1.399999976158142,
+        "release_fraction": 1.0,
+        "rider_min_y_mm": 6.000000000000005,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 538.5758001250795,
+        "rider_pelvis_world": [
+          -1.4599999999999997,
+          0.18761324551096575,
+          0.030000000000000027
+        ],
+        "wrapper_lift_m": 0.3512003114587374
+      },
+      {
+        "t": 1.4166666269302368,
+        "release_fraction": 1.0,
+        "rider_min_y_mm": 6.000000000000005,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 538.5758001250795,
+        "rider_pelvis_world": [
+          -1.4599999999999997,
+          0.18761324551096575,
+          0.030000000000000027
+        ],
+        "wrapper_lift_m": 0.3518595798081465
+      },
+      {
+        "t": 1.4333332777023315,
+        "release_fraction": 1.0,
+        "rider_min_y_mm": 6.000000000000005,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 538.5758001250795,
+        "rider_pelvis_world": [
+          -1.4599999999999997,
+          0.18761324551096575,
+          0.030000000000000027
+        ],
+        "wrapper_lift_m": 0.35251884815755563
+      },
+      {
+        "t": 1.4499999284744263,
+        "release_fraction": 1.0,
+        "rider_min_y_mm": 6.000000000000005,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 538.5758001250794,
+        "rider_pelvis_world": [
+          -1.4599999999999997,
+          0.1876132455109657,
+          0.030000000000000027
+        ],
+        "wrapper_lift_m": 0.35312674257974697
+      },
+      {
+        "t": 1.4666666984558105,
+        "release_fraction": 1.0,
+        "rider_min_y_mm": 6.000000000000005,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 538.5758001250795,
+        "rider_pelvis_world": [
+          -1.4599999999999997,
+          0.18761324551096575,
+          0.030000000000000027
+        ],
+        "wrapper_lift_m": 0.35373464134994226
+      },
+      {
+        "t": 1.4833333492279053,
+        "release_fraction": 1.0,
+        "rider_min_y_mm": 6.000000000000005,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 538.5758001250795,
+        "rider_pelvis_world": [
+          -1.4599999999999997,
+          0.18761324551096575,
+          0.030000000000000027
+        ],
+        "wrapper_lift_m": 0.3542920416361399
+      },
+      {
+        "t": 1.5,
+        "release_fraction": 1.0,
+        "rider_min_y_mm": 6.000000000000005,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 538.5758001250795,
+        "rider_pelvis_world": [
+          -1.4599999999999997,
+          0.18761324551096575,
+          0.030000000000000027
+        ],
+        "wrapper_lift_m": 0.3548494419223376
+      },
+      {
+        "t": 1.5166666507720947,
+        "release_fraction": 1.0,
+        "rider_min_y_mm": 6.000000000000005,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 538.5758001250795,
+        "rider_pelvis_world": [
+          -1.4599999999999997,
+          0.18761324551096575,
+          0.030000000000000027
+        ],
+        "wrapper_lift_m": 0.35535721761646943
+      },
+      {
+        "t": 1.5333333015441895,
+        "release_fraction": 1.0,
+        "rider_min_y_mm": 6.000000000000005,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 538.5758001250795,
+        "rider_pelvis_world": [
+          -1.4599999999999997,
+          0.18761324551096575,
+          0.030000000000000027
+        ],
+        "wrapper_lift_m": 0.3558649933106013
+      },
+      {
+        "t": 1.5499999523162842,
+        "release_fraction": 1.0,
+        "rider_min_y_mm": 6.000000000000005,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 538.5758001250795,
+        "rider_pelvis_world": [
+          -1.4599999999999997,
+          0.18761324551096573,
+          0.030000000000000027
+        ],
+        "wrapper_lift_m": 0.3563240182142849
+      },
+      {
+        "t": 1.566666603088379,
+        "release_fraction": 1.0,
+        "rider_min_y_mm": 5.99999999999995,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 538.5758001250795,
+        "rider_pelvis_world": [
+          -1.4599999999999997,
+          0.1876132455109657,
+          0.030000000000000027
+        ],
+        "wrapper_lift_m": 0.35678304311796855
+      },
+      {
+        "t": 1.5833332538604736,
+        "release_fraction": 1.0,
+        "rider_min_y_mm": 6.000000000000005,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 538.5758001250795,
+        "rider_pelvis_world": [
+          -1.4599999999999997,
+          0.18761324551096573,
+          0.030000000000000027
+        ],
+        "wrapper_lift_m": 0.35719420002530083
+      },
+      {
+        "t": 1.600000023841858,
+        "release_fraction": 1.0,
+        "rider_min_y_mm": 6.000000000000005,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 538.5758001250795,
+        "rider_pelvis_world": [
+          -1.4599999999999997,
+          0.18761324551096575,
+          0.030000000000000027
+        ],
+        "wrapper_lift_m": 0.35760535953107553
+      },
+      {
+        "t": 1.6166666746139526,
+        "release_fraction": 1.0,
+        "rider_min_y_mm": 6.000000000000005,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 538.5758001250795,
+        "rider_pelvis_world": [
+          -1.4599999999999997,
+          0.18761324551096575,
+          0.030000000000000027
+        ],
+        "wrapper_lift_m": 0.3579695215589114
+      },
+      {
+        "t": 1.6333333253860474,
+        "release_fraction": 1.0,
+        "rider_min_y_mm": 6.000000000000005,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 538.5758001250795,
+        "rider_pelvis_world": [
+          -1.4599999999999997,
+          0.18761324551096575,
+          0.030000000000000027
+        ],
+        "wrapper_lift_m": 0.3583336835867472
+      },
+      {
+        "t": 1.649999976158142,
+        "release_fraction": 1.0,
+        "rider_min_y_mm": 6.000000000000005,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 538.5758001250795,
+        "rider_pelvis_world": [
+          -1.4599999999999997,
+          0.18761324551096575,
+          0.030000000000000027
+        ],
+        "wrapper_lift_m": 0.3586517227953978
+      },
+      {
+        "t": 1.6666666269302368,
+        "release_fraction": 1.0,
+        "rider_min_y_mm": 6.000000000000005,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 538.5758001250795,
+        "rider_pelvis_world": [
+          -1.4599999999999997,
+          0.18761324551096575,
+          0.030000000000000027
+        ],
+        "wrapper_lift_m": 0.3589697620040484
+      },
+      {
+        "t": 1.6833332777023315,
+        "release_fraction": 1.0,
+        "rider_min_y_mm": 6.000000000000005,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 538.5758001250795,
+        "rider_pelvis_world": [
+          -1.4599999999999997,
+          0.18761324551096575,
+          0.030000000000000027
+        ],
+        "wrapper_lift_m": 0.3592425565864338
+      },
+      {
+        "t": 1.6999999284744263,
+        "release_fraction": 1.0,
+        "rider_min_y_mm": 6.000000000000005,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 538.5758001250795,
+        "rider_pelvis_world": [
+          -1.4599999999999997,
+          0.18761324551096575,
+          0.030000000000000027
+        ],
+        "wrapper_lift_m": 0.35951535116881916
+      },
+      {
+        "t": 1.7166666984558105,
+        "release_fraction": 1.0,
+        "rider_min_y_mm": 6.000000000000005,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 538.5758001250795,
+        "rider_pelvis_world": [
+          -1.4599999999999997,
+          0.18761324551096575,
+          0.030000000000000027
+        ],
+        "wrapper_lift_m": 0.359743780470521
+      },
+      {
+        "t": 1.7333333492279053,
+        "release_fraction": 1.0,
+        "rider_min_y_mm": 6.000000000000005,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 538.5758001250795,
+        "rider_pelvis_world": [
+          -1.4599999999999997,
+          0.18761324551096575,
+          0.030000000000000027
+        ],
+        "wrapper_lift_m": 0.3599722078210421
+      },
+      {
+        "t": 1.75,
+        "release_fraction": 1.0,
+        "rider_min_y_mm": 6.000000000000005,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 538.5758001250795,
+        "rider_pelvis_world": [
+          -1.4599999999999997,
+          0.18761324551096575,
+          0.030000000000000027
+        ],
+        "wrapper_lift_m": 0.36015713495674806
+      },
+      {
+        "t": 1.7666666507720947,
+        "release_fraction": 1.0,
+        "rider_min_y_mm": 6.000000000000005,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 538.5758001250795,
+        "rider_pelvis_world": [
+          -1.4599999999999997,
+          0.18761324551096575,
+          0.030000000000000027
+        ],
+        "wrapper_lift_m": 0.360342062092454
+      },
+      {
+        "t": 1.7833333015441895,
+        "release_fraction": 1.0,
+        "rider_min_y_mm": 6.000000000000005,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 538.5758001250795,
+        "rider_pelvis_world": [
+          -1.4599999999999997,
+          0.18761324551096575,
+          0.030000000000000027
+        ],
+        "wrapper_lift_m": 0.36048437563243585
+      },
+      {
+        "t": 1.7999999523162842,
+        "release_fraction": 1.0,
+        "rider_min_y_mm": 6.000000000000005,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 538.5758001250795,
+        "rider_pelvis_world": [
+          -1.4599999999999997,
+          0.18761324551096575,
+          0.030000000000000027
+        ],
+        "wrapper_lift_m": 0.3606266891724177
+      },
+      {
+        "t": 1.816666603088379,
+        "release_fraction": 1.0,
+        "rider_min_y_mm": 5.99999999999995,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 538.5758001250795,
+        "rider_pelvis_world": [
+          -1.4599999999999997,
+          0.1876132455109657,
+          0.030000000000000027
+        ],
+        "wrapper_lift_m": 0.36072725302437997
+      },
+      {
+        "t": 1.8333332538604736,
+        "release_fraction": 1.0,
+        "rider_min_y_mm": 6.000000000000005,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 538.5758001250795,
+        "rider_pelvis_world": [
+          -1.4599999999999997,
+          0.18761324551096575,
+          0.030000000000000027
+        ],
+        "wrapper_lift_m": 0.36082781687634224
+      },
+      {
+        "t": 1.850000023841858,
+        "release_fraction": 1.0,
+        "rider_min_y_mm": 6.000000000000005,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 538.5758001250795,
+        "rider_pelvis_world": [
+          -1.4599999999999997,
+          0.18761324551096575,
+          0.030000000000000027
+        ],
+        "wrapper_lift_m": 0.3608875153726645
+      },
+      {
+        "t": 1.8666666746139526,
+        "release_fraction": 1.0,
+        "rider_min_y_mm": 6.000000000000005,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 538.5758001250795,
+        "rider_pelvis_world": [
+          -1.4599999999999997,
+          0.18761324551096575,
+          0.030000000000000027
+        ],
+        "wrapper_lift_m": 0.36094721314969735
+      },
+      {
+        "t": 1.8833333253860474,
+        "release_fraction": 1.0,
+        "rider_min_y_mm": 6.000000000000005,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 538.5758001250795,
+        "rider_pelvis_world": [
+          -1.4599999999999997,
+          0.18761324551096575,
+          0.030000000000000027
+        ],
+        "wrapper_lift_m": 0.3609669199353762
+      },
+      {
+        "t": 1.899999976158142,
+        "release_fraction": 1.0,
+        "rider_min_y_mm": 6.000000000000005,
+        "horse_min_y_mm": 3.0000000000000027,
+        "nearest_rider_horse_vertex_mm": 538.5758001250795,
+        "rider_pelvis_world": [
+          -1.4599999999999997,
+          0.18761324551096575,
+          0.030000000000000027
+        ],
+        "wrapper_lift_m": 0.3609866267210551
+      }
+    ],
+    "final": {
+      "t": 1.899999976158142,
+      "release_fraction": 1.0,
+      "rider_min_y_mm": 6.000000000000005,
+      "horse_min_y_mm": 3.0000000000000027,
+      "nearest_rider_horse_vertex_mm": 538.5758001250795,
+      "rider_pelvis_world": [
+        -1.4599999999999997,
+        0.18761324551096575,
+        0.030000000000000027
+      ],
+      "wrapper_lift_m": 0.3609866267210551
+    },
+    "limitations": "Ground placement wrapper and source-derived rider dismount only; nearest vertex proxy not full signed collision."
+  },
+  "compaction": {
+    "removed_unused_buffer_views": 784,
+    "before_bin_bytes": 13108972,
+    "after_bin_bytes": 6931128,
+    "all_active_accessor_arrays_exact_count": 594,
+    "all_both_texture_bytes_exact": true,
+    "horse_all_mesh_attributes_indices_exact": true,
+    "horse_joint_names_rest_and_inverse_bind_exact": true,
+    "idle_exact_horse_full_source_channel_bytes": true,
+    "walk_exact_horse_full_source_channel_bytes": true,
+    "run_exact_horse_full_source_channel_bytes": true,
+    "attack_exact_horse_full_source_channel_bytes": true,
+    "hit_exact_horse_full_source_channel_bytes": true,
+    "death_exact_horse_full_source_channel_bytes": true
+  }
+}

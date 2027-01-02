@@ -1,0 +1,138 @@
+{
+  "actual_armature_counts": [
+    39,
+    69
+  ],
+  "actual_mesh_triangle_counts": [
+    [
+      "body",
+      8784
+    ],
+    [
+      "ears",
+      638
+    ],
+    [
+      "mouth",
+      224
+    ],
+    [
+      "source_tack",
+      2004
+    ],
+    [
+      "leon_rider_mesh",
+      3818
+    ],
+    [
+      "rider_rein_extension_r",
+      32
+    ],
+    [
+      "rider_rein_extension_l",
+      32
+    ],
+    [
+      "Icosphere",
+      80
+    ],
+    [
+      "Icosphere.001",
+      80
+    ]
+  ],
+  "frames": {
+    "idle": {
+      "frame": 17.28,
+      "actions": {
+        "horse": "idle_horse",
+        "saddle": "idle_saddle",
+        "rider_human": "idle_rider_human",
+        "rider_rein_extension_r": "idle_rider_rein_extension_r",
+        "rider_rein_extension_l": "idle_rider_rein_extension_l"
+      },
+      "views": [
+        "front",
+        "side",
+        "threequarter"
+      ]
+    },
+    "walk": {
+      "frame": 8.73599967956543,
+      "actions": {
+        "horse": "walk_horse",
+        "saddle": "walk_saddle",
+        "rider_human": "walk_rider_human",
+        "rider_rein_extension_r": "walk_rider_rein_extension_r",
+        "rider_rein_extension_l": "walk_rider_rein_extension_l"
+      },
+      "views": [
+        "front",
+        "side",
+        "threequarter"
+      ]
+    },
+    "run": {
+      "frame": 4.751999759674073,
+      "actions": {
+        "horse": "run_horse",
+        "saddle": "run_saddle",
+        "rider_human": "run_rider_human",
+        "rider_rein_extension_r": "run_rider_rein_extension_r",
+        "rider_rein_extension_l": "run_rider_rein_extension_l"
+      },
+      "views": [
+        "front",
+        "side",
+        "threequarter"
+      ]
+    },
+    "attack": {
+      "frame": 32.4,
+      "actions": {
+        "horse": "attack_horse",
+        "saddle": "attack_saddle",
+        "rider_human": "attack_rider_human",
+        "rider_rein_extension_r": "attack_rider_rein_extension_r",
+        "rider_rein_extension_l": "attack_rider_rein_extension_l"
+      },
+      "views": [
+        "front",
+        "side",
+        "threequarter"
+      ]
+    },
+    "hit": {
+      "frame": 6.600000381469727,
+      "actions": {
+        "horse": "hit_horse",
+        "saddle": "hit_saddle",
+        "rider_human": "hit_rider_human",
+        "rider_rein_extension_r": "hit_rider_rein_extension_r",
+        "rider_rein_extension_l": "hit_rider_rein_extension_l"
+      },
+      "views": [
+        "front",
+        "side",
+        "threequarter"
+      ]
+    },
+    "death": {
+      "frame": 38.75999870300293,
+      "actions": {
+        "leon_death_ground_wrapper": "death_leon_death_ground_wrapper",
+        "horse": "death_horse",
+        "saddle": "death_saddle",
+        "rider_anchor": "death_rider_anchor",
+        "rider_human": "death_rider_human",
+        "rider_rein_extension_r": "death_rider_rein_extension_r",
+        "rider_rein_extension_l": "death_rider_rein_extension_l"
+      },
+      "views": [
+        "front",
+        "side",
+        "threequarter"
+      ]
+    }
+  }
+}

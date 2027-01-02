@@ -1,0 +1,176 @@
+{
+  "id": "leon_mounted_body_review_20270103",
+  "source_approval_refs": {
+    "main": "f9671ce05368f02fabf4a192f33b89582d443e8f",
+    "cavalry_review": "c4a8daa99d98c9955c6382c2a8568146834f0c68",
+    "side_clear_v2": "c5867950654b7a817a4adf4962efa5063d89df55",
+    "prop_source": "f88d67c77205d63d83125b14e3ab3b77e6d34dd0"
+  },
+  "source_git": {
+    "leon.png": "db9533b7dc46f9392f6064b6b0fe2d7f88611374",
+    "leon_face.png": "751ef27d75349e7b8dac762ebc37ae8e959a7a41",
+    "leon_prop.png": "06aae46a330616b8301247d626a71cc79d8afd1d",
+    "leon.webp": "fa6cb8b1b2d317f5da79dae9a9c414c0fd6fbfc3",
+    "leon_body_side_clear_v2.png": "1cb4908bb709b9a15d0edeb29fe16ff7e0a9d5ae",
+    "cavalry_horse.png": "8b6a62e4e6b6046d17513d72088f665cb073a1ed",
+    "cavalry_horse_tack.png": "a2a146d24834122a68a1f1512daa75dbb7b7057a",
+    "cavalry_mount.glb": "90cba695e488189bb342a8d9aaaf1d7fad91f208",
+    "human_m.glb": "8c4c5315a13498b591b8ce2ca5f348bae2566304",
+    "cavalry_learned_case.json": "9c9487c34961298ae07d4e7c3abb8af802884441"
+  },
+  "model_git": "82e15671f00070bc88d945fc843bbede06919347",
+  "model_sha256": "055e6f7e97a5691884b24b73afd09958a5c9b3c3644e6be1cc37d1e7a4227bd8",
+  "tris": 15533,
+  "atlas_count": 2,
+  "rig": [
+    39,
+    69
+  ],
+  "motion": {
+    "idle": {
+      "horse_source_clip": "idle",
+      "horse_source_channels": 41,
+      "horse_full_track_data_exact": true,
+      "horse_attack_source_trimmed_prefix": false,
+      "rider_source_upper_relative_clip": "idle_blade",
+      "rider_motion": "source sit pose retargeted to actual saddle and stirrups; relative upper source motion; NOT existing native mounted rider clip",
+      "duration": 6.0,
+      "rider_samples": 182,
+      "total_channels": 66,
+      "rein_length_m_min_max": [
+        0.3123543503868743,
+        0.468823768841928
+      ]
+    },
+    "walk": {
+      "horse_source_clip": "walk",
+      "horse_source_channels": 41,
+      "horse_full_track_data_exact": true,
+      "horse_attack_source_trimmed_prefix": false,
+      "rider_source_upper_relative_clip": "idle_blade",
+      "rider_motion": "source sit pose retargeted to actual saddle and stirrups; relative upper source motion; NOT existing native mounted rider clip",
+      "duration": 1.0399999618530273,
+      "rider_samples": 33,
+      "total_channels": 66,
+      "rein_length_m_min_max": [
+        0.31235370118399586,
+        0.4688237367254812
+      ]
+    },
+    "run": {
+      "horse_source_clip": "run",
+      "horse_source_channels": 41,
+      "horse_full_track_data_exact": true,
+      "horse_attack_source_trimmed_prefix": false,
+      "rider_source_upper_relative_clip": "idle_blade",
+      "rider_motion": "source sit pose retargeted to actual saddle and stirrups; relative upper source motion; NOT existing native mounted rider clip",
+      "duration": 0.4399999976158142,
+      "rider_samples": 15,
+      "total_channels": 66,
+      "rein_length_m_min_max": [
+        0.3123004892498027,
+        0.4688237331319846
+      ]
+    },
+    "attack": {
+      "horse_source_clip": "guard",
+      "horse_source_channels": 41,
+      "horse_full_track_data_exact": true,
+      "horse_attack_source_trimmed_prefix": false,
+      "rider_source_upper_relative_clip": "slash1",
+      "rider_motion": "source sit pose retargeted to actual saddle and stirrups; relative upper source motion; NOT existing native mounted rider clip",
+      "duration": 3.0,
+      "rider_samples": 92,
+      "total_channels": 66,
+      "rein_length_m_min_max": [
+        0.31235448842858626,
+        0.46882374754164063
+      ]
+    },
+    "hit": {
+      "horse_source_clip": "hit",
+      "horse_source_channels": 41,
+      "horse_full_track_data_exact": true,
+      "horse_attack_source_trimmed_prefix": false,
+      "rider_source_upper_relative_clip": "hit",
+      "rider_motion": "source sit pose retargeted to actual saddle and stirrups; relative upper source motion; NOT existing native mounted rider clip",
+      "duration": 0.550000011920929,
+      "rider_samples": 18,
+      "total_channels": 66,
+      "rein_length_m_min_max": [
+        0.3123170736956164,
+        0.46882374791269493
+      ]
+    },
+    "death": {
+      "horse_source_clip": "die",
+      "horse_source_channels": 41,
+      "horse_full_track_data_exact": true,
+      "horse_attack_source_trimmed_prefix": false,
+      "rider_source_upper_relative_clip": "die_back",
+      "rider_motion": "source sit pose retargeted to actual saddle and stirrups; relative upper source motion; NOT existing native mounted rider clip",
+      "duration": 1.899999976158142,
+      "rider_samples": 58,
+      "total_channels": 66,
+      "rein_length_m_min_max": [
+        0.3123544043735878,
+        0.46882375839651763
+      ]
+    }
+  },
+  "shape": "gold lion pauldron/muzzle shell, gold breastplate front/back/clear side texture, gold bracer and greave, separate hip gold plate, navy tabard, gold fingers, solid diamond-section source-derived lion sword; not a re-skinned cavalry lance.",
+  "head": "Temporary decimated neutral human source head only; original neck translation unchanged. Director head swap reserved.",
+  "reuse": "Cavalry exact mount, original horse texture/material/geometry/IBMs and six complete clip local curves preserved (guard mapped attack, die mapped death). Rider source skeleton and IBM preserved; seated IK and upper source-relative idle_blade/slash1/hit/die_back. No native mounted rider clip in original Human_m.",
+  "reproduction": "Run extract_head.py, Blender decimate_head.py, cavalry_maker.py, cavalry_death.py, audit_cavalry.py, compact_cavalry.py, exact_rig.py; build only in isolated folder. Apply helpers exact original main path as temporary refs. Source native import & pose sample proof and actual photographic render scripts retained.",
+  "metrics": {
+    "native_failures": [],
+    "structure_checker_holds": [
+      "떠있는 조각 1 (기준 0 이하)"
+    ],
+    "original_horse_checker_holds": [
+      "떠있는 조각 1 (기준 0 이하)",
+      "늘어난 모서리 퍼센트 2.2 (기준 1.2 이하)"
+    ],
+    "all_pose_samples": 150,
+    "seated_pose_samples": 125,
+    "hip_saddle_max_mm": 2.288783399261119e-13,
+    "sole_nearest_max_mm": 14.96545918836327,
+    "sole_relative_support_mm_min": -2.467658440892251,
+    "rein_cap_to_original_terminal_mm_max": 14.812983277182127,
+    "rein_end_to_grip_center_mm_range": [
+      24.829579789571486,
+      30.019045591409782
+    ],
+    "grip_center_nominal_side_endpoint_mm": 26.4,
+    "horse_hoof_floor_mm_min_by_clip": {
+      "idle": -0.38926708221445633,
+      "walk": -0.8185066808810482,
+      "run": -13.412835209582251,
+      "attack": 13.286341378635893,
+      "hit": 10.593427888112528,
+      "death": 2.343467853148114
+    },
+    "death_final": {
+      "t": 1.899999976158142,
+      "release_fraction": 1.0,
+      "rider_min_y_mm": 6.000000000000005,
+      "horse_min_y_mm": 3.0000000000000027,
+      "nearest_rider_horse_vertex_mm": 538.5758001250795,
+      "rider_pelvis_world": [
+        -1.4599999999999997,
+        0.18761324551096575,
+        0.030000000000000027
+      ],
+      "wrapper_lift_m": 0.3609866267210551
+    }
+  },
+  "review_status": "HOLD_SOURCE_HORSE_MOUTH_AND_VISUAL_SUPERVISOR",
+  "learning": [
+    "Do not regenerate approved mount. Only add rider sibling skin and mount under original animated saddle.",
+    "Original horse detached mouth component 224 triangles: 50mm normalized baseline vs 37mm composite, identical geometry, not improvement and not a newly detached rider part.",
+    "Separate rein start boundary cap (max14.813mm) from intentional side grip-center offset (24.830–30.019mm vs nominal26.4); not claiming zero grip gap or signed collision.",
+    "Death reuses source-preserving wrapper and opposite-side dismount; final arm pose not final, nearest vertex separation not signed collision.",
+    "Cycle upper blade action derived from single source relative clip. Advanced game action and head swap belong to director."
+  ],
+  "scope": "Only tools/undead_maker/leon review. No active model install, maker shared code, game, main, or background modifications."
+}
