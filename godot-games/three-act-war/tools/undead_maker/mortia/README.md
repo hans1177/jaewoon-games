@@ -1,0 +1,12 @@
+# Mortia body/equipment V2 — independent review only
+
+Director handoff #20742 comment 8315196483. Approved body, head-anchor, funerary scepter source from #23707. Face/hair/coronet and advanced role/magic motion remain director work. No game, card, stats, shared maker or main changes.
+
+## Reproduce
+Place exact approved body.png, head.png, funerary_scepter.png and original Sea Ledger human_f.glb in input/ (receipt lists Git blob IDs). Existing undead_maker.py (Git 6d50fd5f01ed387b7787574760ca30be572877d1), art_projection.py and repair_config.py in parent directory are read-only dependencies. Original source head/neck placeholder is reproducible via python extract_head.py then Blender --background --python decimate_head.py; included head_decimated.npz is derived, not original art. Run python mortia_maker.py then python audit_mortia.py. The exact active main glbcheck.py Git ebb0bb488ba6999c9fa3e663bdab3fd605f5c669 was run as python glbcheck.py output/mortia.glb --json output/mortia_glbcheck.json. Copy candidate/project/native script to isolated project (parent .gdignore prevents importing review assets from game); native Godot 4.3 headless editor import then --script native_mortia.gd. Actual Blender render_mortia.py uses candidate and all six actual animation tracks.
+
+V1 local exact backup Git b4b6ad733047729d6ca8cf196973fdefa0708730, V2 Git 6a9d4600338c177d108dc93af7a2355fb565cffc, SHA256 80dba07ad4531209fbedac6a31b1db9d889fc364de455356bdc5b63c78e07641.
+
+Structure/native PASS, 14,639 triangles, one embedded 2048 atlas, original female skeleton 69 nodes/rest/IBM exact. Original source 39 motion channels for each of 6 clips independently verified exact by 670 samples at 60Hz. Static right digit grip + separate body-floor parent are added. Attack is source taunt provisional only; no verified death-effect spell. Source face/hair/coronet intentionally omitted; anatomical placeholder only.
+
+Visual HOLD: original outfit richer/darker and garment surface still flat in this candidate. Coat top nearest vertex distance up to 55.44mm is a proxy, not verified signed collision or attachment. Scepter hand nearest proxy 26.47mm; grip HOLD. Death body floor −24.88 to +23.91mm sampled, HOLD. Walk/run lower foot min +2.28/+0.71mm (max +4.38/+5.91mm). Scepter minimum +122.01mm during death. No commercial or gameplay approval. One bounded source-background mask cleanup/engraved tabard projection; no further changes without director review.
