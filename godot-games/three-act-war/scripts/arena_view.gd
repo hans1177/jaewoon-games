@@ -42,8 +42,8 @@ const FLOORED := ["knockdown","getup","clash"] # 이 동작 중에는 새 공격
 const HEROES := ["leon","morden"] # 영웅: 조금 크고 발밑이 은은하게 빛난다. 화려한 장면은 등장과 기술을 쓸 때만
 const HERO_SCALE := 1.18
 # 체격표: 뼈대마다 머리뼈 자리가 달라 같은 식으로 재면 언데드가 26% 커진다. 서 있는 키(정수리)를 재서 맞춘 값
-const BUILD := {"sword":1.08,"spear":1.08,"shield":1.12,"archer":0.97,"priest":0.98,"royal":1.17,"standard":1.13,"paladin":1.18,"cavalry":0.9,"knight":0.9,
-	"bones":0.91,"bone_shield":0.93,"bone_archer":0.91,"zombie":0.93,"ghoul":0.93,"soul":0.94,"necromancer":0.91,"lich":0.97}
+const BUILD := {"sword":1.08,"spear":1.08,"shield":1.12,"archer":0.97,"priest":0.98,"royal":1.17,"standard":1.13,"paladin":1.18,"cavalry":0.9,"leon":0.9,"knight":0.9,
+	"bones":0.91,"bone_shield":0.93,"bone_archer":0.91,"zombie":0.93,"ghoul":0.93,"soul":0.94,"necromancer":0.91,"lich":0.97,"morden":0.93}
 const MAX_CLASH := 2 # 힘겨루기는 한 화면에 두 쌍까지
 var clashes: Array[Dictionary] = []
 var tempo := 1.0
@@ -181,7 +181,7 @@ func _spawn_actor(u:Dictionary,p:Vector3)->Dictionary:
 			if rh>=0 and rp>=0:
 				var torso:float=sk.get_bone_global_rest(rh).origin.distance_to(sk.get_bone_global_rest(rp).origin)
 				if torso>0.05:model_scales[u.card]=clampf(MODEL_HEIGHT*RIDER_TORSO/torso,0.3,3.0)
-	if first:model_scales[u.card]*=HERO_SCALE if str(u.card) in HEROES else float(BUILD.get(str(u.card),1.0))
+	if first:model_scales[u.card]*=(HERO_SCALE if str(u.card) in HEROES else 1.0)*float(BUILD.get(str(u.card),1.0))
 	if OS.has_feature("mobile"):
 		for m:MeshInstance3D in node.find_children("*","MeshInstance3D",true,false):m.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	node.scale=Vector3.ONE*float(model_scales[u.card])

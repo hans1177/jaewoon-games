@@ -14,7 +14,8 @@ def split(im,n=3,cut=42,fill=False):
 def eyes(a,f):
     hsv=cv2.cvtColor(a.astype(np.uint8),cv2.COLOR_RGB2HSV);H,W=f.shape;r=np.where(f.any(1))[0];y0,y1=r[0],r[-1];hh=y1-y0
     band=f[y0+int(.42*hh):y0+int(.52*hh)];xs=np.where(band.any(0))[0];cx=(xs[0]+xs[-1])/2;half=(xs[-1]-xs[0])/2
-    wh=(hsv[...,1]<88)&(hsv[...,2]>150)&f;wh[:y0+int(.28*hh)]=0;wh[y0+int(.60*hh):]=0;wh[:,:int(cx-half*.62)]=0;wh[:,int(cx+half*.62):]=0
+    sk=float(np.median(hsv[y0+int(.50*hh):y0+int(.66*hh),int(cx-half*.35):int(cx+half*.35),1]));wh=(hsv[...,1]<min(88.,sk*.66))&(hsv[...,2]>130)&f;   # 밝은 피부는 이마도 희어 보인다: 살색 진하기의 2/3 보다 옅어야 흰자
+    wh[:y0+int(.28*hh)]=0;wh[y0+int(.60*hh):]=0;wh[:,:int(cx-half*.62)]=0;wh[:,int(cx+half*.62):]=0
     rs=gaussian_filter1d(wh.sum(1).astype(float),3);e=int(np.argmax(rs));q=wh[e-int(.03*hh):e+int(.03*hh)].sum(0)>0;L=[x for x in np.where(q)[0] if x<cx];R=[x for x in np.where(q)[0] if x>cx]
     ys=np.where(wh[e-int(.03*hh):e+int(.03*hh)])[0];return float(np.mean(ys)+e-int(.03*hh)),(L[0]+L[-1])/2,(R[0]+R[-1])/2,half
 def chin(a,f,e,cx,d):
