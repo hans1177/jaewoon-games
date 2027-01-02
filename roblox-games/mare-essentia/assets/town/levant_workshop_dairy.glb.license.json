@@ -1,0 +1,34 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/levant_workshop_dairy",
+  "generatorVersion": 1,
+  "tuneHash": "",
+  "revisionOf": null,
+  "bytes": 179900,
+  "triangles": 652,
+  "sourceSha256": "d91425223aeec14ab84f930c475cf473fd998fb4ac017e36ccc595f552ba3709",
+  "sha256": "d91425223aeec14ab84f930c475cf473fd998fb4ac017e36ccc595f552ba3709",
+  "sourceGitBlobSha1": "321748acffcf5ead7cf8724d7e71bb0f4ca9a75f",
+  "sourceScript": "tools/vibe_town_building.py",
+  "generatorCommit": "7bd3325876460d80a3a60a85aec4d612b625bb01",
+  "workflowRun": "53271517647",
+  "params": {
+    "port": "levant",
+    "style": "levant",
+    "kind": "workshop_dairy"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=building)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 652,
+    "bytes": 179900
+  }
+}

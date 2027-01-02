@@ -1,0 +1,34 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/south_workshop_dairy",
+  "generatorVersion": 1,
+  "tuneHash": "",
+  "revisionOf": null,
+  "bytes": 175956,
+  "triangles": 608,
+  "sourceSha256": "3ed8b993c655b7d0d318d25c2bbca9520a7f544240f37e7bf4c9a1801eb8492f",
+  "sha256": "3ed8b993c655b7d0d318d25c2bbca9520a7f544240f37e7bf4c9a1801eb8492f",
+  "sourceGitBlobSha1": "e2de416d828133651edbca6b84243a1130ae5c40",
+  "sourceScript": "tools/vibe_town_building.py",
+  "generatorCommit": "7bd3325876460d80a3a60a85aec4d612b625bb01",
+  "workflowRun": "53271517647",
+  "params": {
+    "port": "south",
+    "style": "south",
+    "kind": "workshop_dairy"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=building)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 608,
+    "bytes": 175956
+  }
+}
