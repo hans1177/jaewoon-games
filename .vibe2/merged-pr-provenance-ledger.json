@@ -21,129 +21,6 @@
   "traces": [
     {
       "version": 2,
-      "traceId": "prtrace_8f6014b7a3d3046551685eee",
-      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
-      "source": "MERGED_PULL_REQUEST_PROVENANCE",
-      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
-      "task": {
-        "taskId": "merged-pr-10388",
-        "workKey": null,
-        "gameId": null,
-        "target": null,
-        "roadmapVersion": null,
-        "baseMainSha": "5c895dfc43bf28f109b09330a244347f6b199a9b",
-        "variant": "merged-pr",
-        "goal": null
-      },
-      "provenance": {
-        "pullRequestNumber": 10388,
-        "baseBranch": "main",
-        "headBranch": "owner/baeksu-war-v2-modular-art-20261026",
-        "baseSha": "5c895dfc43bf28f109b09330a244347f6b199a9b",
-        "headSha": "428f7c55dfc8ca115500a4349a81e0c7f28922ae",
-        "mergeCommitSha": "eb7c6dc5ad5bb9b3e4225475ce1ca8514fdb4f92",
-        "mergedAt": "2026-10-26T13:39:48Z",
-        "authorLogin": "hans1177",
-        "titleHash": "d49aaae19b87d3036d2ccfac6ffb409335ca14ec251689d625a4d4d8ee59c12f",
-        "titleHashAlgorithm": "sha256",
-        "titleStored": false,
-        "prBodyStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawPatchStored": false,
-        "rawSourceStored": false,
-        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
-      },
-      "decision": {
-        "strategy": null,
-        "responsibilityConfidence": null,
-        "primaryTargets": [],
-        "primarySystems": [],
-        "dependentSystems": [],
-        "contextMode": null,
-        "contextBytes": 0,
-        "failureFingerprint": null,
-        "patchRecipeMode": null,
-        "architectureDriftStatus": null,
-        "architectureDriftRisk": null
-      },
-      "execution": {
-        "generationAttempts": 0,
-        "generationAttemptBudget": 0,
-        "recoveryUsed": false,
-        "candidateBranch": "owner/baeksu-war-v2-modular-art-20261026",
-        "candidateSha": "428f7c55dfc8ca115500a4349a81e0c7f28922ae"
-      },
-      "changeStats": {
-        "changedFileCount": 5,
-        "codingRelevantFileCount": 4,
-        "addedLineCount": 267,
-        "deletedLineCount": 31,
-        "changedFiles": [
-          ".github/workflows/owner-baeksu-war-private-preview.yml",
-          "roblox-games/baeksu-war/V2-ASSET-PROVENANCE.md",
-          "roblox-games/baeksu-war/client/Game.client.luau",
-          "roblox-games/baeksu-war/server/Game.server.luau",
-          "roblox-games/baeksu-war/shared/VisualKit.luau"
-        ],
-        "codingRelevantFiles": [
-          ".github/workflows/owner-baeksu-war-private-preview.yml",
-          "roblox-games/baeksu-war/client/Game.client.luau",
-          "roblox-games/baeksu-war/server/Game.server.luau",
-          "roblox-games/baeksu-war/shared/VisualKit.luau"
-        ],
-        "rawPatchStored": false,
-        "rawCodeStored": false
-      },
-      "verification": {
-        "workerOutcome": "MERGED_PROVENANCE_ONLY",
-        "blocker": null,
-        "candidateFailureClass": null,
-        "roleResults": {
-          "exploration": "UNKNOWN",
-          "implementation": "UNKNOWN",
-          "test": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "regression": "UNKNOWN",
-          "review": "UNKNOWN"
-        },
-        "incrementalQaPass": false,
-        "performancePass": false,
-        "fullRegressionPass": false,
-        "reviewPass": false,
-        "causalReplayStatus": "NOT_APPLICABLE",
-        "causalReplayExecuted": false,
-        "causalReplayPrepatchReproduced": false,
-        "mergeIsNotCapabilityVerification": true,
-        "freshTaskQaRequiredBeforeReusablePromotion": true
-      },
-      "metrics": {
-        "workerTotalMs": 0,
-        "candidateMs": 0,
-        "qaMs": 0
-      },
-      "evidenceRefs": [
-        "pull-request:10388",
-        "merge-commit:eb7c6dc5ad5bb9b3e4225475ce1ca8514fdb4f92",
-        "base-main:5c895dfc43bf28f109b09330a244347f6b199a9b"
-      ],
-      "capabilityDomains": [],
-      "safety": {
-        "hiddenChainOfThoughtStored": false,
-        "rawModelOutputStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawCodeStored": false,
-        "rawTitleStored": false,
-        "prBodyStored": false,
-        "secretsOrCredentialsStored": false,
-        "reusableBeforeVerification": false,
-        "directProductionAuthority": false,
-        "directMainWriteAuthority": false,
-        "automaticPromotionAuthority": false,
-        "authorityExpanded": false
-      }
-    },
-    {
-      "version": 2,
       "traceId": "prtrace_4ff5c248d288302cf48014aa",
       "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
       "source": "MERGED_PULL_REQUEST_PROVENANCE",
@@ -710723,6 +710600,132 @@
         "pull-request:23619",
         "merge-commit:d95c74610352cb22850cbef0075180f75f95f59c",
         "base-main:6ddbb2cc0aac0c3cc5f359bc362f5543541f28cf"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_dd47fa909ea5d80eab5fc892",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-23622",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "d95c74610352cb22850cbef0075180f75f95f59c",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 23622,
+        "baseBranch": "main",
+        "headBranch": "maker-neck",
+        "baseSha": "d95c74610352cb22850cbef0075180f75f95f59c",
+        "headSha": "d4d1dd39b0f8daa3a3ec14bc25bda0659666616a",
+        "mergeCommitSha": "ef48743237c301306e0353d69c40ad1dd4345993",
+        "mergedAt": "2027-01-02T01:41:07Z",
+        "authorLogin": "hans1177",
+        "titleHash": "489bb86026d632f05608f1ed2c65633a8478d87e87da9627b4c352d67854c40e",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "maker-neck",
+        "candidateSha": "d4d1dd39b0f8daa3a3ec14bc25bda0659666616a"
+      },
+      "changeStats": {
+        "changedFileCount": 9,
+        "codingRelevantFileCount": 3,
+        "addedLineCount": 131,
+        "deletedLineCount": 41,
+        "changedFiles": [
+          "godot-games/three-act-war/art/review/character-maker-20270102/finish_compare.jpg",
+          "godot-games/three-act-war/art/review/character-maker-20270102/finish_views.jpg",
+          "godot-games/three-act-war/art/review/character-maker-20270102/lite/a_spear_cast.glb",
+          "godot-games/three-act-war/art/review/character-maker-20270102/lite/a_sword_cast.glb",
+          "godot-games/three-act-war/art/review/character-maker-20270102/neck_closeup.jpg",
+          "godot-games/three-act-war/tools/character_maker/README.md",
+          "godot-games/three-act-war/tools/character_maker/cast.py",
+          "godot-games/three-act-war/tools/character_maker/recipes/a_spear.json",
+          "godot-games/three-act-war/tools/character_maker/recipes/a_sword.json"
+        ],
+        "codingRelevantFiles": [
+          "godot-games/three-act-war/tools/character_maker/cast.py",
+          "godot-games/three-act-war/tools/character_maker/recipes/a_spear.json",
+          "godot-games/three-act-war/tools/character_maker/recipes/a_sword.json"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:23622",
+        "merge-commit:ef48743237c301306e0353d69c40ad1dd4345993",
+        "base-main:d95c74610352cb22850cbef0075180f75f95f59c"
       ],
       "capabilityDomains": [],
       "safety": {
