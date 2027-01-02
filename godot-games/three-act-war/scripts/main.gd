@@ -205,7 +205,7 @@ func _panel(bg: Color, edge: Color = Color("#8298ae")) -> StyleBoxFlat:
 func _label(parent: Node, value: String, size: int = 20, tint: Color = Color("#e8e3d5")) -> Label:
 	var l := Label.new()
 	l.text = tr(value)
-	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_font_size_override("font_size", mini(17,size+2) if current_locale=="ko" and size<17 else size)
 	if size>=18:l.add_theme_font_override("font",LocaleUI.display_font(current_locale))
 	l.add_theme_color_override("font_color", tint)
 	parent.add_child(l)
@@ -215,7 +215,7 @@ func _button(parent: Node, value: String, callback: Callable) -> Button:
 	var b := Button.new()
 	b.text = tr(value)
 	b.custom_minimum_size = Vector2(0, 44)
-	b.add_theme_font_size_override("font_size", 16)
+	b.add_theme_font_size_override("font_size", 18 if current_locale=="ko" else 16)
 	b.add_theme_font_override("font",LocaleUI.display_font(current_locale))
 	b.add_theme_stylebox_override("normal", _panel(Color("#3c6387"),Color("#7d9cb8")))
 	b.add_theme_stylebox_override("hover", _panel(Color("#4876a0"),GOLD))
@@ -1682,6 +1682,14 @@ func _capture_ui()->void:
 	print("RENDERED_CAPTURES=",ok)
 	get_tree().quit(0 if ok else 1)
 
+func _card_label_fits(tile:Button)->bool:
+	for label in [tile.name_label,tile.role_label]:
+		var sf:Font=label.get_theme_font("font")
+		var sz:int=label.get_theme_font_size("font_size")
+		if sf.get_string_size(label.text,HORIZONTAL_ALIGNMENT_LEFT,-1,sz).x>label.size.x+0.5:return false
+		if sf.get_height(sz)>label.size.y+0.5:return false
+	return true
+
 func _smoke() -> void:
 	await get_tree().process_frame
 	var valid:=title_page.visible and not deck_page.visible and title_background.texture!=null and get_viewport_rect().encloses(title_start.get_global_rect())
@@ -1731,6 +1739,7 @@ func _smoke() -> void:
 	print("DECK_START_BOUNDS=",start_button.get_global_rect()," VIEWPORT=",viewport_rect," FIT=",viewport_rect.encloses(start_button.get_global_rect()))
 	valid = valid and viewport_rect.encloses(selected_tile.get_global_rect()) and viewport_rect.encloses(replace_button.get_global_rect())
 	var card_set_count:=0
+	var font_card_checks:=0
 	for faction in range(2):
 		_switch_side(faction)
 		for i in range(15):
@@ -1738,6 +1747,9 @@ func _smoke() -> void:
 			await get_tree().process_frame
 			valid = valid and viewport_rect.encloses(selected_tile.get_global_rect()) and viewport_rect.encloses(replace_button.get_global_rect()) and viewport_rect.encloses(start_button.get_global_rect())
 			for b in slots: valid = valid and viewport_rect.encloses(b.get_global_rect())
+			if current_locale=="ko":
+				valid=valid and _card_label_fits(slots[i])
+				font_card_checks+=1
 			card_set_count += 1
 	_switch_side(0)
 	var detail_checks:=0
@@ -1758,6 +1770,9 @@ func _smoke() -> void:
 		for i in range(catalog_ids.size()):
 			valid=valid and viewport_rect.encloses(catalog_tiles[i].get_global_rect())
 			var id:String=catalog_ids[i]
+			if current_locale=="ko":
+				valid=valid and _card_label_fits(catalog_tiles[i])
+				font_card_checks+=1
 			_catalog_select(i)
 			await get_tree().process_frame
 			valid=valid and card_detail_page.visible and detail_id==id and (not detail_metrics.visible or viewport_rect.encloses(detail_metrics.get_global_rect())) and detail_title.text==tr(str(Cards.CARDS[id][1])) and detail_portrait.texture!=null and viewport_rect.encloses(detail_portrait.get_global_rect()) and viewport_rect.encloses(detail_model.get_global_rect()) and viewport_rect.encloses(detail_stats.get_global_rect()) and viewport_rect.encloses(detail_replace_button.get_global_rect())
@@ -1766,6 +1781,8 @@ func _smoke() -> void:
 			_close_card_detail()
 			valid=valid and catalog_page.visible and catalog_filter==f
 	_close_catalog()
+	if current_locale=="ko":
+		print("FONT_CARD_LABELS=",font_card_checks,"/56 PASS=",valid)
 	valid=valid and seen.size()==Cards.CARDS.size() and decks==deck_copy and side==before_side and selected==before_slot and deck_page.visible
 	print("CATALOG_DETAIL=", detail_checks," UNIQUE=",seen.size()," VERIFIED=",valid)
 	if current_locale=="ko":
