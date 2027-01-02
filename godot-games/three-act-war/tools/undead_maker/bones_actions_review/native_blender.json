@@ -1,0 +1,154 @@
+{
+  "final_sha256": "243719fd77787d156ed7603ce52698bab93df0f4da8c7876c89c287b7b8a9a96",
+  "initial_other_four_sha256": "451e63a2667dab66bab886986339c632325f820462c9f1e47346f6be735a4f66",
+  "proof_count_main": 20,
+  "proof_count_death_phase": 3,
+  "records": {
+    "attack2": {
+      "actual_armature_counts": [
+        69
+      ],
+      "actual_mesh_triangle_counts": [
+        [
+          "bones_mesh",
+          13176
+        ],
+        [
+          "Icosphere",
+          80
+        ]
+      ],
+      "frames": {
+        "attack2": {
+          "frame": 8.399999691889835,
+          "actions": {
+            "human": "attack2_human"
+          },
+          "views": [
+            "front",
+            "side",
+            "rear",
+            "threequarter"
+          ]
+        }
+      }
+    },
+    "clash": {
+      "actual_armature_counts": [
+        69
+      ],
+      "actual_mesh_triangle_counts": [
+        [
+          "bones_mesh",
+          13176
+        ],
+        [
+          "Icosphere",
+          80
+        ]
+      ],
+      "frames": {
+        "clash": {
+          "frame": 6.0,
+          "actions": {
+            "human": "clash_human"
+          },
+          "views": [
+            "front",
+            "side",
+            "rear",
+            "threequarter"
+          ]
+        }
+      }
+    },
+    "knockdown": {
+      "actual_armature_counts": [
+        69
+      ],
+      "actual_mesh_triangle_counts": [
+        [
+          "bones_mesh",
+          13176
+        ],
+        [
+          "Icosphere",
+          80
+        ]
+      ],
+      "frames": {
+        "knockdown": {
+          "frame": 19.439998626708984,
+          "actions": {
+            "human": "knockdown_human"
+          },
+          "views": [
+            "front",
+            "side",
+            "rear",
+            "threequarter"
+          ]
+        }
+      }
+    },
+    "getup": {
+      "actual_armature_counts": [
+        69
+      ],
+      "actual_mesh_triangle_counts": [
+        [
+          "bones_mesh",
+          13176
+        ],
+        [
+          "Icosphere",
+          80
+        ]
+      ],
+      "frames": {
+        "getup": {
+          "frame": 18.479999160766603,
+          "actions": {
+            "human": "getup_human"
+          },
+          "views": [
+            "front",
+            "side",
+            "rear",
+            "threequarter"
+          ]
+        }
+      }
+    },
+    "death2": {
+      "actual_armature_counts": [
+        69
+      ],
+      "actual_mesh_triangle_counts": [
+        [
+          "bones_mesh",
+          13176
+        ],
+        [
+          "Icosphere",
+          80
+        ]
+      ],
+      "frames": {
+        "death2": {
+          "frame": 38.400001525878906,
+          "actions": {
+            "human": "death2_human"
+          },
+          "views": [
+            "front",
+            "side",
+            "rear",
+            "threequarter"
+          ]
+        }
+      }
+    }
+  },
+  "other_four_initial_payloads_exact": true
+}
