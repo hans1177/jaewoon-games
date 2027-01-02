@@ -15,6 +15,338 @@
   "round": 1,
   "score": 83.2
  },
+ "pred_african_wild_dog": {
+  "base": {
+   "ears": 0.075,
+   "girth": 0.1,
+   "head": 0.21,
+   "leg": 0.28,
+   "limb": 0.28,
+   "muzzle": 0.42,
+   "slender": 0.8,
+   "snout": 0.07
+  },
+  "donor": null,
+  "gemini": {
+   "after": 4,
+   "before": 4,
+   "issues": [
+    "Body is too cylindrical and uniform",
+    "Legs lack realistic canine articulation and thickness",
+    "Snout and head proportions do not match a wild dog"
+   ]
+  },
+  "history": [
+   {
+    "after": 78.2,
+    "before": 78.2
+   }
+  ],
+  "params": {},
+  "plan": "quad",
+  "round": 1,
+  "score": 78.2,
+  "tabu": [
+   [
+    "snout",
+    1
+   ],
+   [
+    "limb",
+    1
+   ],
+   [
+    "snout",
+    -1
+   ],
+   [
+    "girth",
+    1
+   ],
+   [
+    "ears",
+    -1
+   ],
+   [
+    "girth",
+    1
+   ],
+   [
+    "head",
+    1
+   ],
+   [
+    "slender",
+    -1
+   ],
+   [
+    "leg",
+    1
+   ],
+   [
+    "girth",
+    1
+   ],
+   [
+    "head",
+    1
+   ],
+   [
+    "snout",
+    1
+   ]
+  ]
+ },
+ "pred_american_alligator": {
+  "base": {
+   "ears": 0.004,
+   "girth": 0.09,
+   "head": 0.27,
+   "leg": 0.07,
+   "limb": 0.5,
+   "muzzle": 0.62,
+   "snout": 0.06
+  },
+  "donor": null,
+  "gemini": {
+   "after": 1,
+   "before": 1,
+   "issues": [
+    "Head has an anteater or ceratopsian-like collar instead of a crocodilian skull",
+    "Snout is tubular and narrow rather than broad and flattened",
+    "Body is a generic cylinder lacking crocodilian anatomy and scutes",
+    "Tail is a simple cone without dorsal ridges or lateral flattening"
+   ]
+  },
+  "history": [
+   {
+    "after": 78.3,
+    "before": 78.3
+   }
+  ],
+  "params": {},
+  "plan": "quad",
+  "round": 1,
+  "score": 78.3,
+  "tabu": [
+   [
+    "head",
+    1
+   ],
+   [
+    "girth",
+    -1
+   ],
+   [
+    "snout",
+    -1
+   ],
+   [
+    "girth",
+    1
+   ],
+   [
+    "head",
+    -1
+   ],
+   [
+    "girth",
+    1
+   ],
+   [
+    "muzzle",
+    -1
+   ],
+   [
+    "muzzle",
+    1
+   ],
+   [
+    "leg",
+    1
+   ],
+   [
+    "girth",
+    1
+   ],
+   [
+    "leg",
+    -1
+   ],
+   [
+    "ears",
+    -1
+   ]
+  ]
+ },
+ "pred_american_badger": {
+  "base": {
+   "ears": 0.025,
+   "girth": 0.14,
+   "head": 0.2,
+   "leg": 0.1,
+   "limb": 0.34,
+   "muzzle": 0.25,
+   "snout": 0.06
+  },
+  "donor": null,
+  "gemini": {
+   "after": 2,
+   "before": 2,
+   "issues": [
+    "body is overly cylindrical and lacks low-slung flattened badger silhouette",
+    "snout resembles a pig or bear rather than a tapered badger wedge",
+    "missing distinctive badger facial markings and claws",
+    "neck junction is disjointed"
+   ]
+  },
+  "history": [
+   {
+    "after": 89.0,
+    "before": 89.0
+   }
+  ],
+  "params": {},
+  "plan": "quad",
+  "round": 1,
+  "score": 89.0,
+  "tabu": [
+   [
+    "snout",
+    -1
+   ],
+   [
+    "head",
+    1
+   ],
+   [
+    "head",
+    -1
+   ],
+   [
+    "ears",
+    1
+   ],
+   [
+    "leg",
+    -1
+   ],
+   [
+    "ears",
+    1
+   ],
+   [
+    "limb",
+    1
+   ],
+   [
+    "head",
+    -1
+   ],
+   [
+    "ears",
+    1
+   ],
+   [
+    "snout",
+    1
+   ],
+   [
+    "limb",
+    1
+   ],
+   [
+    "leg",
+    -1
+   ]
+  ]
+ },
+ "pred_arabian_leopard": {
+  "base": {
+   "ears": 0.04,
+   "girth": 0.1,
+   "head": 0.2,
+   "leg": 0.22,
+   "limb": 0.32,
+   "muzzle": 0.18,
+   "slender": 0.85,
+   "snout": 0.05
+  },
+  "donor": null,
+  "gemini": {
+   "after": 3,
+   "before": 3,
+   "issues": [
+    "Head resembles a rodent rather than a leopard",
+    "Body is too cylindrical and uniform",
+    "Legs are too thin and rigid"
+   ]
+  },
+  "history": [
+   {
+    "after": 66.6,
+    "before": 60.6
+   }
+  ],
+  "params": {
+   "girth": 0.1128,
+   "limb": 0.281,
+   "snout": 0.0532
+  },
+  "plan": "quad",
+  "round": 1,
+  "score": 66.6,
+  "tabu": [
+   [
+    "snout",
+    -1
+   ],
+   [
+    "girth",
+    -1
+   ],
+   [
+    "snout",
+    -1
+   ],
+   [
+    "girth",
+    -1
+   ],
+   [
+    "ears",
+    -1
+   ],
+   [
+    "leg",
+    1
+   ],
+   [
+    "girth",
+    1
+   ],
+   [
+    "leg",
+    1
+   ],
+   [
+    "limb",
+    -1
+   ],
+   [
+    "muzzle",
+    -1
+   ],
+   [
+    "snout",
+    -1
+   ],
+   [
+    "girth",
+    -1
+   ]
+  ]
+ },
  "pred_grey_wolf": {
   "gemini": null,
   "history": [
