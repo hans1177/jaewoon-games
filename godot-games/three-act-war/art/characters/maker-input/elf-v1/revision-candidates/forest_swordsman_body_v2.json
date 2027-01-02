@@ -1,0 +1,106 @@
+{
+  "source_key": "forest_swordsman",
+  "variant": "v2 role-distinction review",
+  "path": "revision-candidates/forest_swordsman_body_v2.png",
+  "receipt": "revision-candidates/forest_swordsman_body_v2.json",
+  "parent_git_blob": "abce1215841dda4bd1d5cc55ec03f3e8e97b2f9c",
+  "git_blob": "87ccd4602f49039d5703cb82bdf275cd7c8246fc",
+  "sha256": "f9b858025b8401319ea4dc3649e45455b035269c451febb107b0391aaf73d0b3",
+  "raw_png": {
+    "id": "forest_swordsman_v2",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "bytes": 1318358,
+    "sha256": "f9b858025b8401319ea4dc3649e45455b035269c451febb107b0391aaf73d0b3",
+    "git_blob_calculated": "87ccd4602f49039d5703cb82bdf275cd7c8246fc",
+    "bg": [
+      226,
+      226,
+      226
+    ],
+    "masks": {
+      "30": {
+        "components": [
+          {
+            "bounds": [
+              53,
+              13,
+              538,
+              969
+            ],
+            "area": 156715
+          },
+          {
+            "bounds": [
+              682,
+              14,
+              833,
+              969
+            ],
+            "area": 92087
+          },
+          {
+            "bounds": [
+              997,
+              13,
+              1480,
+              969
+            ],
+            "area": 157271
+          }
+        ],
+        "gaps": [
+          144,
+          164
+        ],
+        "baseline_spread": 0,
+        "head_top_spread": 1
+      },
+      "42": {
+        "components": [
+          {
+            "bounds": [
+              53,
+              13,
+              538,
+              969
+            ],
+            "area": 155869
+          },
+          {
+            "bounds": [
+              682,
+              14,
+              833,
+              969
+            ],
+            "area": 91558
+          },
+          {
+            "bounds": [
+              997,
+              13,
+              1480,
+              969
+            ],
+            "area": 156413
+          }
+        ],
+        "gaps": [
+          144,
+          164
+        ],
+        "baseline_spread": 0,
+        "head_top_spread": 1
+      }
+    }
+  },
+  "front_silhouette_area_pct": -4.29,
+  "side_silhouette_area_pct": -3.51,
+  "prompt": "Edit the ONE exact elf forest swordsman turnaround shown. Preserve identity closely: same head, ash-brown short swept hair, face, skin tone, pointed ears, and neck/collar exact; same front/right side/back arrangement and flat neutral background. Replace ONLY his clothing design to strongly distinguish a swift light infantry swordsman from armored shield tank. No full breastplate armor. He wears a fitted short forest green cloth jacket with a diagonal brown leather harness (small silver leaf-scale panels on one side only, one SMALL curved silver leaf pauldron on left shoulder, opposite shoulder entirely cloth), subtle silver leaf embroidery; change long V-shaped skirt panels to a short asymmetrical single split hip flap on one side, balanced brown belt and practical narrow dark leather trousers and ankle-length strapped boots, one light leaf bracer, one leather wrap bracer. Keep adult lean mobile athletic proportions, no exaggerated head, no bulky shoulders, no huge decorative armor, no cape. Sword NOT present, hands empty. Make front/back arms clearly symmetric A-pose with visible fingers separated from torso. Right profile faces right, hand down. All three consistent exact design side/back, all full heads/feet have generous 35px margin, same baseline, no floor shadow or props, solid identical light gray background, 1536x1024 landscape. Original Three Act War green/silver semi-realistic 3D cartoon maker source. Minimal ornate decorations, distinct shape via material contrast and asymmetric short clothing, not recolor.",
+  "visual": "same face/collar from v1, short asymmetrical dark green jacket, one silver leaf pauldron and small scales, uncovered opposite shoulder, one silver bracer, shorter boots. Removed broad full silver cuirass and long layered hip silhouette; body alone distinct light infantry.",
+  "status": "VISUAL_REVIEW_CANDIDATE_ONLY; no active path replacement without director approval"
+}

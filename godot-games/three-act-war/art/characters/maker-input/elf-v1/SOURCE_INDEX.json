@@ -17,7 +17,8 @@
     "generated_body": 4,
     "generated_head": 0,
     "generated_props": 0,
-    "game_activation": 0
+    "game_activation": 0,
+    "revision_candidates": 2
   },
   "priority_candidate_note": "Prior ten human-like candidate order documented for traceability, superseded by director comment 8311545604; first four only, second batch after approval. No runtime card registrations or final roster approval.",
   "source_inventory_check": {
@@ -55,7 +56,113 @@
         "proposed_directory": "godot-games/three-act-war/art/characters/maker-input/elf_forest_sword/"
       },
       "activation": false,
-      "proposed_source_id": "elf_forest_sword"
+      "proposed_source_id": "elf_forest_sword",
+      "body_revision_candidate": {
+        "source_key": "forest_swordsman",
+        "variant": "v2 role-distinction review",
+        "path": "revision-candidates/forest_swordsman_body_v2.png",
+        "receipt": "revision-candidates/forest_swordsman_body_v2.json",
+        "parent_git_blob": "abce1215841dda4bd1d5cc55ec03f3e8e97b2f9c",
+        "git_blob": "87ccd4602f49039d5703cb82bdf275cd7c8246fc",
+        "sha256": "f9b858025b8401319ea4dc3649e45455b035269c451febb107b0391aaf73d0b3",
+        "raw_png": {
+          "id": "forest_swordsman_v2",
+          "size": [
+            1536,
+            1024
+          ],
+          "mode": "RGB",
+          "bytes": 1318358,
+          "sha256": "f9b858025b8401319ea4dc3649e45455b035269c451febb107b0391aaf73d0b3",
+          "git_blob_calculated": "87ccd4602f49039d5703cb82bdf275cd7c8246fc",
+          "bg": [
+            226,
+            226,
+            226
+          ],
+          "masks": {
+            "30": {
+              "components": [
+                {
+                  "bounds": [
+                    53,
+                    13,
+                    538,
+                    969
+                  ],
+                  "area": 156715
+                },
+                {
+                  "bounds": [
+                    682,
+                    14,
+                    833,
+                    969
+                  ],
+                  "area": 92087
+                },
+                {
+                  "bounds": [
+                    997,
+                    13,
+                    1480,
+                    969
+                  ],
+                  "area": 157271
+                }
+              ],
+              "gaps": [
+                144,
+                164
+              ],
+              "baseline_spread": 0,
+              "head_top_spread": 1
+            },
+            "42": {
+              "components": [
+                {
+                  "bounds": [
+                    53,
+                    13,
+                    538,
+                    969
+                  ],
+                  "area": 155869
+                },
+                {
+                  "bounds": [
+                    682,
+                    14,
+                    833,
+                    969
+                  ],
+                  "area": 91558
+                },
+                {
+                  "bounds": [
+                    997,
+                    13,
+                    1480,
+                    969
+                  ],
+                  "area": 156413
+                }
+              ],
+              "gaps": [
+                144,
+                164
+              ],
+              "baseline_spread": 0,
+              "head_top_spread": 1
+            }
+          }
+        },
+        "front_silhouette_area_pct": -4.29,
+        "side_silhouette_area_pct": -3.51,
+        "prompt": "Edit the ONE exact elf forest swordsman turnaround shown. Preserve identity closely: same head, ash-brown short swept hair, face, skin tone, pointed ears, and neck/collar exact; same front/right side/back arrangement and flat neutral background. Replace ONLY his clothing design to strongly distinguish a swift light infantry swordsman from armored shield tank. No full breastplate armor. He wears a fitted short forest green cloth jacket with a diagonal brown leather harness (small silver leaf-scale panels on one side only, one SMALL curved silver leaf pauldron on left shoulder, opposite shoulder entirely cloth), subtle silver leaf embroidery; change long V-shaped skirt panels to a short asymmetrical single split hip flap on one side, balanced brown belt and practical narrow dark leather trousers and ankle-length strapped boots, one light leaf bracer, one leather wrap bracer. Keep adult lean mobile athletic proportions, no exaggerated head, no bulky shoulders, no huge decorative armor, no cape. Sword NOT present, hands empty. Make front/back arms clearly symmetric A-pose with visible fingers separated from torso. Right profile faces right, hand down. All three consistent exact design side/back, all full heads/feet have generous 35px margin, same baseline, no floor shadow or props, solid identical light gray background, 1536x1024 landscape. Original Three Act War green/silver semi-realistic 3D cartoon maker source. Minimal ornate decorations, distinct shape via material contrast and asymmetric short clothing, not recolor.",
+        "visual": "same face/collar from v1, short asymmetrical dark green jacket, one silver leaf pauldron and small scales, uncovered opposite shoulder, one silver bracer, shorter boots. Removed broad full silver cuirass and long layered hip silhouette; body alone distinct light infantry.",
+        "status": "VISUAL_REVIEW_CANDIDATE_ONLY; no active path replacement without director approval"
+      }
     },
     {
       "source_key": "dual_blade",
@@ -126,7 +233,113 @@
         "proposed_directory": "godot-games/three-act-war/art/characters/maker-input/elf_forest_shield/"
       },
       "activation": false,
-      "proposed_source_id": "elf_forest_shield"
+      "proposed_source_id": "elf_forest_shield",
+      "body_revision_candidate": {
+        "source_key": "forest_shield_guard",
+        "variant": "v2 role-distinction review",
+        "path": "revision-candidates/forest_shield_guard_body_v2.png",
+        "receipt": "revision-candidates/forest_shield_guard_body_v2.json",
+        "parent_git_blob": "1d842ce86ece46a899ed81ab6015aae2fd58a4a1",
+        "git_blob": "3d97a640f7b78cc5141b0f7e969044d0410c9c5f",
+        "sha256": "a6ac43f8755248f99937a84300754df3b01861f49d508a7ad12c3ec56a75faf7",
+        "raw_png": {
+          "id": "forest_shield_guard_v2",
+          "size": [
+            1536,
+            1024
+          ],
+          "mode": "RGB",
+          "bytes": 1889442,
+          "sha256": "a6ac43f8755248f99937a84300754df3b01861f49d508a7ad12c3ec56a75faf7",
+          "git_blob_calculated": "3d97a640f7b78cc5141b0f7e969044d0410c9c5f",
+          "bg": [
+            225,
+            225,
+            225
+          ],
+          "masks": {
+            "30": {
+              "components": [
+                {
+                  "bounds": [
+                    54,
+                    15,
+                    564,
+                    991
+                  ],
+                  "area": 218985
+                },
+                {
+                  "bounds": [
+                    656,
+                    14,
+                    874,
+                    992
+                  ],
+                  "area": 131757
+                },
+                {
+                  "bounds": [
+                    974,
+                    14,
+                    1485,
+                    991
+                  ],
+                  "area": 220154
+                }
+              ],
+              "gaps": [
+                92,
+                100
+              ],
+              "baseline_spread": 1,
+              "head_top_spread": 1
+            },
+            "42": {
+              "components": [
+                {
+                  "bounds": [
+                    54,
+                    15,
+                    564,
+                    991
+                  ],
+                  "area": 217435
+                },
+                {
+                  "bounds": [
+                    656,
+                    14,
+                    873,
+                    991
+                  ],
+                  "area": 130915
+                },
+                {
+                  "bounds": [
+                    974,
+                    14,
+                    1485,
+                    991
+                  ],
+                  "area": 218969
+                }
+              ],
+              "gaps": [
+                92,
+                101
+              ],
+              "baseline_spread": 0,
+              "head_top_spread": 1
+            }
+          }
+        },
+        "front_silhouette_area_pct": 17.65,
+        "side_silhouette_area_pct": 16.94,
+        "prompt": "Edit the one exact female elf forest shield guard turnaround shown. Preserve same adult identity, dark auburn low braided bun and loose strands, exact face, ear shape, skin, high dark green collar with thin silver edge. Change ONLY below her collar to create a distinctly defensive bulwark role, not same V-shaped light infantry panels. Grounded sturdy athletic adult body, noticeably broader chest/shoulder silhouette than slender sword elf, thick padded dark green gambeson under a wide rounded smooth SILVER protective chest shell with one large broad engraved stylized oak-leaf insignia. Two strong rounded domed shoulder guards with curved overlapping rim plates (not pointed layered V shapes), wider rounded gauntlet-like wrist bracers, wide protective leather belt with solid silver rounded buckle, short straight layered horizontal lamellar armored hip fauld on both sides ending mid-thigh, no long pointed V skirt or split decorative tabs. Chunky but realistic stable knee protection and dark leather tall armored boots with practical flat wide sole, visible lower legs, usable color/material boundaries. Not oversexualized; chest armor continuous protective material not breast cups. Use same three front/right side/back full-body orthographic views in 1536x1024 landscape on uniform light gray backdrop, no text/ground/shadows/pedestal, full feet and hair with generous margins. Both front/rear arms angled apart A-pose and legs shoulder-width. Right-facing side hand down. All views exact matched same costume geometry. No weapons, no shield, no props; hands empty. Original forest green and silver fantasy semi-realistic 3D-cartoon role-specific maker source. Clear larger silhouette and heavier defensive armor, not a human knight clone.",
+        "visual": "same face/collar from v1, rounded broad shoulder guards and wider chest shell with oak leaf, horizontal layered fauld, pronounced padded sleeves, wider knee/boot protection; stronger defense silhouette without shield. Body alone distinct heavily defended role.",
+        "status": "VISUAL_REVIEW_CANDIDATE_ONLY; no active path replacement without director approval"
+      }
     },
     {
       "source_key": "longbow_archer",
@@ -801,5 +1014,6 @@
     ],
     "gate": "Only first 4 original body sheets pending director visual confirmation, first 4 matching heads and equipment as appropriate; no second/new unit batch before review. Remaining 35 roster inventory retained, priority candidate superseded by this sequence.",
     "file_format": "art/characters/<id>.png, <id>_face.png, maker-input/<id>/ gear front/side, same identity and costume collar. Source ids not runtime IDs."
-  }
+  },
+  "revision_note": "Owner questioned role similarity at 01:41. V1 top-level exact sources preserved, v2 candidates in review subfolder only; no duplicate identical pixels and no activation. Sword V2 vs shield V2 roles differ in silhouette and armor type; supervisor review before top-level choice."
 }
