@@ -65,7 +65,7 @@ func run():
   var seat_idx=sk.find_bone("spine2")
   var seat_y=1.914
   if "knight" in path:
-   for proof_path in ["res://output/knight_seat_eye.json","res://output/knight_finish.json"]:
+   for proof_path in ["res://output/knight_saddle_v12.json","res://output/knight_seat_eye.json","res://output/knight_finish.json"]:
     if FileAccess.file_exists(proof_path):
      var proof=JSON.parse_string(FileAccess.get_file_as_string(proof_path))
      if proof is Dictionary and proof.get("output_sha256", "") == FileAccess.get_sha256(path):
