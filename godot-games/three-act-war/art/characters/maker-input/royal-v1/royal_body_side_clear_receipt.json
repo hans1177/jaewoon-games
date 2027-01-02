@@ -1,0 +1,105 @@
+{
+  "schema": "triwar.side-clear-source.v1",
+  "role": "royal",
+  "source_path": "godot-games/three-act-war/art/characters/royal.png",
+  "path": "godot-games/three-act-war/art/characters/maker-input/royal-v1/royal_body_side_clear.png",
+  "supervisor_comment": 8313182387,
+  "source_exact": true,
+  "qa": {
+    "source": {
+      "sha256": "c1d3a965ad9d6589d1506085716e922d1243dc5557532cc00fcf4b2391d68b2b",
+      "git_blob": "fa7867181b2293962de682b5245163aefefc359d",
+      "bytes": 1724561
+    },
+    "generated": {
+      "sha256": "77a40090bd793fdb78e6f4ca847d179913fa27c27068fb1cfe28314fb648bfe0",
+      "git_blob": "9c883b3e38819d8e8c637732d9a0c820ce3bfc39",
+      "bytes": 1855169
+    },
+    "final": {
+      "sha256": "147a117c98af05e10fa7597c1bd3a3fb693e3a0ef83e400aa0dce6e33560abdf",
+      "git_blob": "fa38074aceb34924d8337dc01d3f51c35a6aa209",
+      "bytes": 1470167
+    },
+    "base64_len": 1960224,
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "mask_polygon": [
+      [
+        650,
+        332
+      ],
+      [
+        680,
+        332
+      ],
+      [
+        687,
+        330
+      ],
+      [
+        697,
+        324
+      ],
+      [
+        711,
+        318
+      ],
+      [
+        728,
+        314
+      ],
+      [
+        745,
+        314
+      ],
+      [
+        758,
+        317
+      ],
+      [
+        772,
+        324
+      ],
+      [
+        785,
+        331
+      ],
+      [
+        850,
+        331
+      ],
+      [
+        850,
+        599
+      ],
+      [
+        650,
+        599
+      ]
+    ],
+    "mask_bounds": [
+      650,
+      314,
+      851,
+      600
+    ],
+    "mask_pixels": 55129,
+    "changed_pixels": 37562,
+    "outside_mask_diff": 0,
+    "front_diff": 0,
+    "rear_diff": 0,
+    "head_diff": 0,
+    "lower_leg_diff": 0,
+    "skin_proxy_before": 1012,
+    "skin_proxy_after": 3276
+  },
+  "method": "Imagegen edit sole exact original as source. Composite defined side-local occlusion and necessary adjoining seam region only, preserving exact original RGB outside polygon. 5px inward feather and lower cloth fade to prevent abrupt seam; backdrop preserved where both see backdrop, newly revealed backdrop sampled adjacent original. First edit fused tabard gold borders, rejected. Second edit two separate borders. Within local cloth rows489..599, original visible gold-trim endpoints measured, generated strips horizontally aligned with source using small piecewise interpolation; exact source below y599.",
+  "visual": "Closed helmet and triple pauldron preserved visually; navy side cuirass with gold lines, brown waist belt, separate silver waist plate tiers, two original dark navy gold-trim panels; no middle arm/hand. Minor gold line bend in hidden transition remains inferred.",
+  "limitations": "Hidden regions inferred, not observed. Side seam region includes adjacent visible material; exact all-pixel semantic pauldron boundary not measured, head and other views and lower legs exact as recorded. Skin color proxy counts gold fabric/metal and is not valid semantic hand detector; visual verified. No native maker score claim.",
+  "generated_prompt": "Exact source image technical supplement. Center right-profile character ONLY, remove the hanging silver hand/arm under the lowest shoulder plate. Preserve everything else. VERY IMPORTANT: under that hanging gauntlet, there are TWO separate navy tabard panels. Their existing two narrow vertical gold edges are ALREADY visible BELOW the fingers around x735 and x767, extending straight downward to y630. Extend BOTH of those two distinct gold borders upward behind the removed hand, at exactly their existing aligned x-positions and perspective, with a dark narrow gap between panels. Do NOT fuse panels or move either gold border; do not invent a new line. Preserve both panel hems and lower cloth unchanged. Above, reveal two silver waist plates with trim matching the existing tier positions, brown belt, navy side cuirass with gold border. Preserve the side triple-tiered pauldron, closed helmet, legs completely; front/back exactly unmodified. No arm/hand in center only. Same original canvas 1536x1024, no motion of character, exact same colors/perspective, no new gear or text. Only fill arm occlusion; all visible cloth around it exactly preserved.",
+  "status": "SOURCE_REVIEW_ONLY"
+}
