@@ -1,0 +1,38 @@
+{
+  "female_core_joint_names_exact": true,
+  "female_core_rest_translation_exact": true,
+  "female_core_rest_rotation_exact": true,
+  "female_core_inverse_binds_exact": true,
+  "neck_source_node_exact": true,
+  "source_pole_rotation_channels": {
+    "attack": {
+      "exact_rotation_arrays": true,
+      "channels": 75
+    },
+    "block": {
+      "exact_rotation_arrays": true,
+      "channels": 75
+    },
+    "hit": {
+      "exact_rotation_arrays": true,
+      "channels": 75
+    },
+    "idle": {
+      "exact_rotation_arrays": true,
+      "channels": 75
+    },
+    "run": {
+      "exact_rotation_arrays": true,
+      "channels": 75
+    },
+    "walk": {
+      "exact_rotation_arrays": true,
+      "channels": 75
+    },
+    "death": {
+      "exact_rotation_arrays": true,
+      "channels": 75
+    }
+  },
+  "source_pole_translation": "relative pelvis source offset scaled by female source pelvis height; other scale arrays retained"
+}
