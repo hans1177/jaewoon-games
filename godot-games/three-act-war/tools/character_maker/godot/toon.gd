@@ -103,7 +103,7 @@ static func bake(H, src: String, o := {}) -> Animation:
 	var ts := out.add_track(Animation.TYPE_SCALE_3D); out.track_set_path(ts, base + ":" + sk.get_bone_name(0))
 	var up := (sk.get_bone_global_rest(pel).basis.inverse() * sk.get_bone_global_pose(pel).basis); var sq := 0.0; var sv := 0.0
 	var world_up := sk.get_bone_global_rest(sk.get_bone_parent(pel)).basis.inverse() * Vector3.UP if sk.get_bone_parent(pel) >= 0 else Vector3.UP
-	var WG := []; var keep := {}
+	var WG := []; var keep := {}; var need := [[], []]; var arm := [sk.find_bone("upperarm_l"), sk.find_bone("upperarm_r")]; var PG := [[], []]; var skirt: Dictionary = o.get("skirt", {})
 	for nm in ['pelvis', 'spine_03', 'thigh_l', 'calf_l', 'foot_l', 'thigh_r', 'calf_r', 'foot_r', 'neck_01']: keep[nm] = sk.find_bone(nm)
 	for i in n:
 		for b in nb:
@@ -117,6 +117,8 @@ static func bake(H, src: String, o := {}) -> Animation:
 			ik(sk, legs[s], g)
 		var fg := {}; for nm in keep: fg[nm] = sk.get_bone_global_pose(keep[nm])
 		WG.append(fg)
+		if not skirt.is_empty():
+			for s in 2: need[s].append(clear(sk, skirt, s, arm[s])); PG[s].append(sk.get_bone_global_pose(sk.get_bone_parent(arm[s])).basis)
 		for b in nb: out.rotation_track_insert_key(tr[b], i / FPS, sk.get_bone_pose_rotation(b))
 		out.position_track_insert_key(tp2, i / FPS, p)
 		# 눌림·늘어남: 몸이 오르내리는 빠르기를 따라
@@ -124,6 +126,19 @@ static func bake(H, src: String, o := {}) -> Animation:
 		var vy: float = (PS[j1] - PS[j0]).dot(world_up) * FPS * 0.5; var want := clampf(vy * o.get("squash", 0.06), -0.045, 0.055)
 		if hit: want += 0.035 * gw(map[i] - o.peak, 0.06) - 0.030 * gw(map[i] - (o.peak - 0.2), 0.09) - 0.025 * gw(map[i] - (o.peak + 0.14), 0.07)
 		var y := 1.0 + want; out.scale_track_insert_key(ts, i / FPS, Vector3(1.0 / sqrt(y), y, 1.0 / sqrt(y)))
+	if not skirt.is_empty():   # 늘어뜨린 팔이 치마를 뚫지 않게 어깨에서 조금 벌린다
+		for s in 2:
+			var mx: float = need[s].max()
+			if OS.get_environment("DBG") != "": print("벌림 ", src, " ", s, " ", mx)
+			if mx < 0.004: continue
+			for i in n:
+				var a := 0.0; var ws := 0.0
+				for k in range(-14, 15):
+					var j := posmod(i + k, n - 1) if loop else clampi(i + k, 0, n - 1); var pkv := 0.0
+					for k2 in range(-4, 5): pkv = maxf(pkv, need[s][posmod(j + k2, n - 1) if loop else clampi(j + k2, 0, n - 1)])
+					var w := gw(k, 6.0); a += pkv * w; ws += w
+				a /= ws; var B: Basis = PG[s][i].orthonormalized(); var q: Quaternion = out.track_get_key_value(tr[arm[s]], i)
+				out.track_set_key_value(tr[arm[s]], i, (Quaternion(B.inverse() * Basis(Vector3(0, 0, 1), a * (1.0 if s == 0 else -1.0)) * B) * q).normalized())
 	var ch: Dictionary = o.get("chains", {})
 	for k in ch:
 		var rot := cloth(sk, k, ch[k], WG, loop, o.get("wind", 0.0))
@@ -133,6 +148,19 @@ static func bake(H, src: String, o := {}) -> Animation:
 	if loop:
 		for b in nb: out.rotation_track_insert_key(tr[b], out.length, out.track_get_key_value(tr[b], 0))
 	return out
+static func clear(sk: Skeleton3D, S: Dictionary, s: int, ab: int) -> float:   # 손이 치마 속에 있으면 꺼내는 데 필요한 벌림 각도
+	var g := 1.0 if s == 0 else -1.0; var sf: String = ["_l", "_r"][s]; var pel := sk.find_bone("pelvis"); var d := sk.get_bone_global_pose(pel).origin - sk.get_bone_global_rest(pel).origin; var sh := sk.get_bone_global_pose(ab).origin; var mx := 0.0
+	for nm in ["hand", "middle_01", "middle_03"]:
+		var b := sk.find_bone(nm + sf)
+		if b < 0: continue
+		var p := sk.get_bone_global_pose(b).origin; var l := p - d; var k := int(round((l.y - float(S.y0)) / float(S.dy)))
+		if k < 0 or k >= S.w.size(): continue
+		var w: Array = S.w[k]; if float(w[0]) < 0.05: continue
+		var zc := (float(w[1]) + float(w[2])) * 0.5; var zr := (float(w[2]) - float(w[1])) * 0.5 + 0.03; var r := (l.z - zc) / zr
+		if absf(r) >= 1.0: continue
+		var want := float(w[0]) * pow(1.0 - r * r, 0.35) + 0.040; var x := l.x * g
+		if x < want: mx = maxf(mx, (want - x) / maxf(sh.y - p.y, 0.25))
+	return minf(mx, 0.55)
 ## 천: 뼈 사슬을 무게·바람·다리 부딪힘으로 흔든다. 반복 동작은 세 바퀴 돌려 이음매를 없앤다
 static func cloth(sk: Skeleton3D, k: String, c: Dictionary, WG: Array, loop: bool, wind: float) -> Array:
 	var R0 := sk.get_bone_global_rest(sk.find_bone(c.root)); var rp := []; for p in c.pts + [c.end]: rp.append(Vector3(p[0], p[1], p[2]))
@@ -204,7 +232,8 @@ static func all(H, rc := {}, report := false) -> Dictionary:
 		if nm.contains("_0") and not nm.begins_with("spine") and not nm.begins_with("neck"): fing[b] = sk.get_bone_pose_rotation(b)
 	var lib := AnimationLibrary.new(); var P := plan(rc); var rep := {}; var chains: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(load("res://taw/soldier.gd").DIR + "chains.json"))
 	for k in P:
-		var o: Dictionary = P[k][1]; o["fingers"] = fing; o["chains"] = chains; lib.add_animation(k, bake(H, P[k][0], o))
+		var o: Dictionary = P[k][1]; o["fingers"] = fing; o["chains"] = chains; if JSON.parse_string(FileAccess.get_file_as_string(load("res://taw/soldier.gd").DIR + "info.json")).has("skirt") and not str(k).begins_with("death"): o["skirt"] = JSON.parse_string(FileAccess.get_file_as_string(load("res://taw/soldier.gd").DIR + "info.json")).skirt
+		lib.add_animation(k, bake(H, P[k][0], o))
 	H.anim.add_animation_library("toon", lib)
 	if report:
 		for k in P: var lp: bool = P[k][1].get("loop", false); rep[k] = {"원본": P[k][0], "전": gauge(H, P[k][0], lp), "후": gauge(H, "toon/" + k, lp)}; print("모션 ", k, " ", rep[k])

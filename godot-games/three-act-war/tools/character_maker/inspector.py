@@ -35,11 +35,13 @@ for pn,c,h in PART:
             if A_>14 and x>0 and y_>0 and x+w<480 and y_+hh<640 and (ma[l==i].mean()>.5): F.append(('구멍',A_*6,(x,y_,w,hh)))
         # 2 튀는 색 조각: 원화 그 둘레에 없는 재질
         la=cv2.cvtColor(a,cv2.COLOR_BGR2LAB).astype(float);lb=cv2.cvtColor(b,cv2.COLOR_BGR2LAB).astype(float);bo=ma&mb;blr=lambda x,m:cv2.GaussianBlur(np.where(m,x,0).astype(np.float32),(0,0),38)/(cv2.GaussianBlur(m.astype(np.float32),(0,0),38)+1e-3);lb[...,0]=np.clip(lb[...,0]*np.clip(blr(la[...,0],bo)/np.maximum(blr(lb[...,0],bo),5),.6,1.8),0,255);b2=cv2.cvtColor(lb.astype(np.uint8),cv2.COLOR_LAB2BGR);ca,cb=classes(a,ma),classes(b2,mb)   # 밝기는 둘레끼리 맞춰 놓고 색만 본다
+        ho=np.zeros_like(ma)
+        if vn=='옆' and pn in ('어깨·가슴','허리·치마'): sk_=((ca==names.index('살'))|(cb==names.index('살'))).astype(np.uint8);sk_[:int(320+(430-c)*640/h)]=0;ho=cv2.dilate(cv2.morphologyEx(sk_,cv2.MORPH_OPEN,np.ones((7,7))),np.ones((31,31)))>0   # 손은 손가락 자세가 달라 겹치지 않는다: 손 둘레는 세지 않는다
         for t,nm in enumerate(names):
             near=cv2.dilate((ca==t).astype(np.uint8),np.ones((31,31)))>0;q=cv2.morphologyEx(((cb==t)&~near).astype(np.uint8),cv2.MORPH_OPEN,np.ones((3,3)));n,l,s,_=cv2.connectedComponentsWithStats(q)
             for i in range(1,n):
                 x,y_,w,hh,A_=s[i]
-                if A_>70 and min(w,hh)>4 and ma[l==i].mean()>.6: F.append(('튀는 조각('+nm+')',A_,(x,y_,w,hh)))
+                if A_>70 and min(w,hh)>4 and ma[l==i].mean()>.6 and ho[l==i].mean()<.5: F.append(('튀는 조각('+nm+')',A_,(x,y_,w,hh)))
         # 3 들쭉날쭉한 윤곽
         ra,rb=rough(ma),rough(mb);th=max(np.percentile(ra[:,2],97) if len(ra) else 2,2.2)*1.35
         if len(rb):
