@@ -1,0 +1,181 @@
+{
+  "model": "morden_attached.glb",
+  "bones": [
+    "Root",
+    "pelvis",
+    "spine_01",
+    "spine_02",
+    "spine_03",
+    "clavicle_l",
+    "upperarm_l",
+    "lowerarm_l",
+    "hand_l",
+    "index_01_l",
+    "index_02_l",
+    "index_03_l",
+    "middle_01_l",
+    "middle_02_l",
+    "middle_03_l",
+    "pinky_01_l",
+    "pinky_02_l",
+    "pinky_03_l",
+    "ring_01_l",
+    "ring_02_l",
+    "ring_03_l",
+    "thumb_01_l",
+    "thumb_02_l",
+    "thumb_03_l",
+    "wrist_h_l",
+    "forearm_tw_l",
+    "elbow_h_l",
+    "shoulder_h_l",
+    "upperarm_tw_l",
+    "clavicle_r",
+    "upperarm_r",
+    "lowerarm_r",
+    "hand_r",
+    "index_01_r",
+    "index_02_r",
+    "index_03_r",
+    "middle_01_r",
+    "middle_02_r",
+    "middle_03_r",
+    "pinky_01_r",
+    "pinky_02_r",
+    "pinky_03_r",
+    "ring_01_r",
+    "ring_02_r",
+    "ring_03_r",
+    "thumb_01_r",
+    "thumb_02_r",
+    "thumb_03_r",
+    "wrist_h_r",
+    "forearm_tw_r",
+    "elbow_h_r",
+    "shoulder_h_r",
+    "upperarm_tw_r",
+    "neck_01",
+    "head",
+    "thigh_l",
+    "calf_l",
+    "foot_l",
+    "ball_l",
+    "ankle_h_l",
+    "knee_h_l",
+    "thigh_r",
+    "calf_r",
+    "foot_r",
+    "ball_r",
+    "ankle_h_r",
+    "knee_h_r",
+    "hip_h_l",
+    "hip_h_r"
+  ],
+  "triangles": 15212,
+  "actions": [
+    "attack_ground_root",
+    "attack_human",
+    "death_ground_root",
+    "death_human",
+    "hit_ground_root",
+    "hit_human",
+    "idle_ground_root",
+    "idle_human",
+    "run_ground_root",
+    "run_human",
+    "walk_ground_root",
+    "walk_human"
+  ],
+  "frames": {
+    "rest": {
+      "frame": 0.0,
+      "bounds_min": [
+        -0.8182843327522278,
+        -1.0858659744262695,
+        0.004000035114586353
+      ],
+      "bounds_max": [
+        0.5747297406196594,
+        0.41809481382369995,
+        2.058000087738037
+      ],
+      "views": [
+        "front",
+        "side",
+        "rear",
+        "threequarter"
+      ]
+    },
+    "idle": {
+      "frame": 43.609825897216794,
+      "bounds_min": [
+        -0.44240251183509827,
+        -0.4747784733772278,
+        0.0040000081062316895
+      ],
+      "bounds_max": [
+        0.5024366974830627,
+        0.4311041533946991,
+        2.149829864501953
+      ],
+      "views": [
+        "front",
+        "side",
+        "threequarter"
+      ]
+    },
+    "attack": {
+      "frame": 12.0,
+      "bounds_min": [
+        -0.8413711786270142,
+        -0.5882431268692017,
+        0.0040000202134251595
+      ],
+      "bounds_max": [
+        0.44712376594543457,
+        0.4694068729877472,
+        2.1515254974365234
+      ],
+      "views": [
+        "front",
+        "side",
+        "threequarter"
+      ]
+    },
+    "walk": {
+      "frame": 9.099963283538818,
+      "bounds_min": [
+        -0.5405405163764954,
+        -0.46437469124794006,
+        0.004008075222373009
+      ],
+      "bounds_max": [
+        0.44667428731918335,
+        0.5585430264472961,
+        2.1160690784454346
+      ],
+      "views": [
+        "side"
+      ]
+    },
+    "death": {
+      "frame": 46.0,
+      "bounds_min": [
+        -1.1818209886550903,
+        0.26444852352142334,
+        0.004000142216682434
+      ],
+      "bounds_max": [
+        0.5185102224349976,
+        2.836092472076416,
+        0.8106400966644287
+      ],
+      "views": [
+        "side"
+      ]
+    }
+  },
+  "glb_sha256": "eb05716542be54e9cf554c256aa23d8abeae9dd23e909fce1940394fc07a72d2",
+  "actual_views_count": 12,
+  "visual_review": "Actual four rest views + idle/attack 3 views each + walk/death side. Not supervisor visual approval; appearance, crown, fur shape and LOD warning remain HOLD."
+}

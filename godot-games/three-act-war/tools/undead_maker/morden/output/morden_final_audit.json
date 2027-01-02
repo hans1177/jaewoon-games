@@ -1,0 +1,1668 @@
+{
+  "final_sha256": "eb05716542be54e9cf554c256aa23d8abeae9dd23e909fce1940394fc07a72d2",
+  "source_rig_nodes_and_inverse_bind_exact": true,
+  "all_source_clip_channels_values_exact": true,
+  "bounded_decor_changed_vertices": 128,
+  "geometry_groups_sampled": [
+    "arm_bracer",
+    "belt",
+    "boots",
+    "cape",
+    "collar",
+    "crown",
+    "face",
+    "hair",
+    "lapels",
+    "mantle",
+    "mantle_brooch",
+    "neck",
+    "pants",
+    "robe_lower",
+    "robe_overlay",
+    "robe_trim",
+    "shoulder",
+    "sleeve",
+    "source_hands",
+    "staff",
+    "torso",
+    "wrist_flesh"
+  ],
+  "grip_limitation": "Nearest radial right-hand exposed bone vertex to shaft axis in grip window, not volumetric collision proof; static derived right digit pose, thumb source rest unchanged. Source taunt = gesture candidate not king command proof.",
+  "metrics": {
+    "idle": {
+      "samples": 25,
+      "original_source_channels_exact": 39,
+      "min_body_floor_mm": 3.999999996670867,
+      "max_abs_body_floor_delta_mm": 0.0,
+      "min_foot_floor_mm": 3.999999996670867,
+      "min_staff_floor_mm": 383.2629667559393,
+      "max_grip_radial_overlap_mm": 0.23093561194891324,
+      "min_grip_surface_gap_mm": 0.09934354477405052,
+      "rows": [
+        {
+          "t": 0.0,
+          "body_min_mm": 3.999999999999764,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.999999999999764,
+          "staff_min_mm": 387.2373997972216,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477417542,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194853507
+        },
+        {
+          "t": 0.21631858746210733,
+          "body_min_mm": 3.9999999999454317,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.9999999999454317,
+          "staff_min_mm": 389.2200501925682,
+          "right_hand_nearest_shaft_surface_mm": 0.0993435447740644,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194876058
+        },
+        {
+          "t": 0.43263717492421466,
+          "body_min_mm": 3.9999999999996434,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.9999999999996434,
+          "staff_min_mm": 390.6810425815121,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477416849,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194859405
+        },
+        {
+          "t": 0.648955762386322,
+          "body_min_mm": 4.000000000017505,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 4.000000000017505,
+          "staff_min_mm": 391.22557087336617,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477417195,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194847262
+        },
+        {
+          "t": 0.8652743498484293,
+          "body_min_mm": 4.0000000000003535,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 4.0000000000003535,
+          "staff_min_mm": 390.7207852266836,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477424828,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194865997
+        },
+        {
+          "t": 1.0815929373105366,
+          "body_min_mm": 3.9999999984289643,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.9999999984289643,
+          "staff_min_mm": 389.28871854669484,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477424828,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.2309356119486461
+        },
+        {
+          "t": 1.297911524772644,
+          "body_min_mm": 3.9999999999995866,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.9999999999995866,
+          "staff_min_mm": 387.3171906327511,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477415808,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194852813
+        },
+        {
+          "t": 1.5142301122347512,
+          "body_min_mm": 3.999999999765834,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.999999999765834,
+          "staff_min_mm": 385.32887241019796,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477421359,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.2309356119486114
+        },
+        {
+          "t": 1.7305486996968586,
+          "body_min_mm": 4.00000000000001,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 4.00000000000001,
+          "staff_min_mm": 383.843929162694,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477416155,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.2309356119486322
+        },
+        {
+          "t": 1.946867287158966,
+          "body_min_mm": 3.9999999974042066,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.9999999974042066,
+          "staff_min_mm": 383.2629667559393,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477425522,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194857323
+        },
+        {
+          "t": 2.1631858746210733,
+          "body_min_mm": 3.9999999993553135,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.9999999993553135,
+          "staff_min_mm": 383.72544129470504,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477426216,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194891324
+        },
+        {
+          "t": 2.3795044620831804,
+          "body_min_mm": 3.9999999991258894,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.9999999991258894,
+          "staff_min_mm": 385.12274035123426,
+          "right_hand_nearest_shaft_surface_mm": 0.099343544774224,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194857323
+        },
+        {
+          "t": 2.595823049545288,
+          "body_min_mm": 4.00000000000015,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 4.00000000000015,
+          "staff_min_mm": 387.0778989332756,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477414767,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194871895
+        },
+        {
+          "t": 2.8121416370073953,
+          "body_min_mm": 3.9999999977835814,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.9999999977835814,
+          "staff_min_mm": 389.0803479706248,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477405052,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.230935611948601
+        },
+        {
+          "t": 3.0284602244695025,
+          "body_min_mm": 4.000000000000206,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 4.000000000000206,
+          "staff_min_mm": 390.59719800198053,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477417195,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.2309356119484414
+        },
+        {
+          "t": 3.24477881193161,
+          "body_min_mm": 3.999999999519866,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.999999999519866,
+          "staff_min_mm": 391.22164883234115,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477409563,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194852466
+        },
+        {
+          "t": 3.4610973993937173,
+          "body_min_mm": 3.999999999999778,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.999999999999778,
+          "staff_min_mm": 390.7958627740685,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477418236,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194883344
+        },
+        {
+          "t": 3.6774159868558245,
+          "body_min_mm": 3.999999998598719,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.999999998598719,
+          "staff_min_mm": 389.4241598127447,
+          "right_hand_nearest_shaft_surface_mm": 0.0993435447742344,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194835466
+        },
+        {
+          "t": 3.893734574317932,
+          "body_min_mm": 3.9999999987993484,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.9999999987993484,
+          "staff_min_mm": 387.47664018918135,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477408522,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194889936
+        },
+        {
+          "t": 4.110053161780039,
+          "body_min_mm": 3.9999999993248423,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.9999999993248423,
+          "staff_min_mm": 385.46963481275816,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477414767,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.2309356119486565
+        },
+        {
+          "t": 4.3263717492421465,
+          "body_min_mm": 3.999999996670867,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.999999996670867,
+          "staff_min_mm": 383.9299472030387,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477419277,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194878834
+        },
+        {
+          "t": 4.542690336704254,
+          "body_min_mm": 3.999999998418518,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.999999998418518,
+          "staff_min_mm": 383.2716404499243,
+          "right_hand_nearest_shaft_surface_mm": 0.0993435447741442,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194868426
+        },
+        {
+          "t": 4.759008924166361,
+          "body_min_mm": 3.9999999983989,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.9999999983989,
+          "staff_min_mm": 383.65341420797137,
+          "right_hand_nearest_shaft_surface_mm": 0.099343544774224,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.2309356119486461
+        },
+        {
+          "t": 4.9753275116284685,
+          "body_min_mm": 3.9999999998493863,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.9999999998493863,
+          "staff_min_mm": 384.9892461033888,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477419624,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.2309356119487363
+        },
+        {
+          "t": 5.191646099090576,
+          "body_min_mm": 4.000000000000228,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 4.000000000000228,
+          "staff_min_mm": 386.91864765523474,
+          "right_hand_nearest_shaft_surface_mm": 0.0993435447740644,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194872936
+        }
+      ]
+    },
+    "walk": {
+      "samples": 25,
+      "original_source_channels_exact": 39,
+      "min_body_floor_mm": 3.999998760300218,
+      "max_abs_body_floor_delta_mm": 0.0,
+      "min_foot_floor_mm": 3.999998760300218,
+      "min_staff_floor_mm": 344.64443481712914,
+      "max_grip_radial_overlap_mm": 0.23093561194886467,
+      "min_grip_surface_gap_mm": 0.09934354477407134,
+      "rows": [
+        {
+          "t": 0.0,
+          "body_min_mm": 3.999999948279695,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.999999948279695,
+          "staff_min_mm": 379.2738600680923,
+          "right_hand_nearest_shaft_surface_mm": 0.0993435447741789,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.2309356119485212
+        },
+        {
+          "t": 0.04513870676358541,
+          "body_min_mm": 4.000000181273797,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 4.000000181273797,
+          "staff_min_mm": 382.0492805259485,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477410604,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.2309356119485767
+        },
+        {
+          "t": 0.09027741352717082,
+          "body_min_mm": 3.999999863843827,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.999999863843827,
+          "staff_min_mm": 377.50002576844327,
+          "right_hand_nearest_shaft_surface_mm": 0.0993435447740991,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194860446
+        },
+        {
+          "t": 0.13541612029075623,
+          "body_min_mm": 3.9999999719883412,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.9999999719883412,
+          "staff_min_mm": 369.22421661462647,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477417195,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194875364
+        },
+        {
+          "t": 0.18055482705434164,
+          "body_min_mm": 4.00000016573708,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 4.00000016573708,
+          "staff_min_mm": 361.527900152463,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477417195,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.2309356119487571
+        },
+        {
+          "t": 0.22569353381792706,
+          "body_min_mm": 3.9999993296082734,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.9999993296082734,
+          "staff_min_mm": 357.43610536480566,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477412338,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.2309356119486565
+        },
+        {
+          "t": 0.27083224058151245,
+          "body_min_mm": 4.000000168838877,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 4.000000168838877,
+          "staff_min_mm": 344.64443481712914,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477412685,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194845874
+        },
+        {
+          "t": 0.3159709473450979,
+          "body_min_mm": 3.9999997431917396,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.9999997431917396,
+          "staff_min_mm": 346.67785388150327,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477415114,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194858364
+        },
+        {
+          "t": 0.3611096541086833,
+          "body_min_mm": 3.99999945993898,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.99999945993898,
+          "staff_min_mm": 355.3721836763475,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477416849,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194860446
+        },
+        {
+          "t": 0.4062483608722687,
+          "body_min_mm": 4.000000440432208,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 4.000000440432208,
+          "staff_min_mm": 350.25358819755525,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477415461,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.2309356119487259
+        },
+        {
+          "t": 0.4513870676358541,
+          "body_min_mm": 3.9999994393699265,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.9999994393699265,
+          "staff_min_mm": 354.10183437599545,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477416502,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194851772
+        },
+        {
+          "t": 0.4965257743994395,
+          "body_min_mm": 4.000000057531063,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 4.000000057531063,
+          "staff_min_mm": 365.4289006723694,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477413032,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.2309356119485871
+        },
+        {
+          "t": 0.5416644811630249,
+          "body_min_mm": 3.999999948279709,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.999999948279709,
+          "staff_min_mm": 377.4251233132725,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477415808,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194867732
+        },
+        {
+          "t": 0.5868031879266103,
+          "body_min_mm": 3.9999999810876274,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.9999999810876274,
+          "staff_min_mm": 382.50645359878416,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477418236,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194852466
+        },
+        {
+          "t": 0.6319418946901958,
+          "body_min_mm": 3.9999999215193838,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.9999999215193838,
+          "staff_min_mm": 380.14572804146644,
+          "right_hand_nearest_shaft_surface_mm": 0.0993435447741893,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.2309356119486912
+        },
+        {
+          "t": 0.6770806014537811,
+          "body_min_mm": 3.999999721236019,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.999999721236019,
+          "staff_min_mm": 373.7460099448787,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477415114,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194862874
+        },
+        {
+          "t": 0.7222193082173666,
+          "body_min_mm": 3.9999996693447737,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.9999996693447737,
+          "staff_min_mm": 367.59247441454136,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477421012,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.2309356119485767
+        },
+        {
+          "t": 0.767358014980952,
+          "body_min_mm": 3.999998760300218,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.999998760300218,
+          "staff_min_mm": 364.83512984405814,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477415114,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194867385
+        },
+        {
+          "t": 0.8124967217445374,
+          "body_min_mm": 4.000000168838877,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 4.000000168838877,
+          "staff_min_mm": 353.17821016348796,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477411991,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194861487
+        },
+        {
+          "t": 0.8576354285081228,
+          "body_min_mm": 3.9999999445489482,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.9999999445489482,
+          "staff_min_mm": 355.82979831964116,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477424134,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194873977
+        },
+        {
+          "t": 0.9027741352717082,
+          "body_min_mm": 3.9999990193745756,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.9999990193745756,
+          "staff_min_mm": 364.48427462400525,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477407134,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194886467
+        },
+        {
+          "t": 0.9479128420352936,
+          "body_min_mm": 4.000000405750701,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 4.000000405750701,
+          "staff_min_mm": 358.3304980491904,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477417195,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194876058
+        },
+        {
+          "t": 0.993051548798879,
+          "body_min_mm": 4.000000131736436,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 4.000000131736436,
+          "staff_min_mm": 359.84708583904234,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477424481,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194855589
+        },
+        {
+          "t": 1.0381902555624645,
+          "body_min_mm": 3.9999997447829556,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.9999997447829556,
+          "staff_min_mm": 368.42563903858877,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477418236,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.2309356119486114
+        },
+        {
+          "t": 1.0833289623260498,
+          "body_min_mm": 3.999999948279709,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.999999948279709,
+          "staff_min_mm": 377.8291683259919,
+          "right_hand_nearest_shaft_surface_mm": 0.0993435447741789,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194866344
+        }
+      ]
+    },
+    "run": {
+      "samples": 25,
+      "original_source_channels_exact": 39,
+      "min_body_floor_mm": 3.9999965087449545,
+      "max_abs_body_floor_delta_mm": 0.0,
+      "min_foot_floor_mm": 3.9999965087449545,
+      "min_staff_floor_mm": 329.07858669136823,
+      "max_grip_radial_overlap_mm": 0.2309356119489063,
+      "min_grip_surface_gap_mm": 0.09934354477408869,
+      "rows": [
+        {
+          "t": 0.0,
+          "body_min_mm": 4.000000096986311,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 4.000000096986311,
+          "staff_min_mm": 337.1066062180395,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477409216,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194871548
+        },
+        {
+          "t": 0.03124987582365672,
+          "body_min_mm": 4.000000196824813,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 4.000000196824813,
+          "staff_min_mm": 358.5459859114942,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477416502,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.2309356119487016
+        },
+        {
+          "t": 0.06249975164731344,
+          "body_min_mm": 3.999999959038927,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.999999959038927,
+          "staff_min_mm": 375.380166175295,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477416502,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194861487
+        },
+        {
+          "t": 0.09374962747097015,
+          "body_min_mm": 4.0000004553693564,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 4.0000004553693564,
+          "staff_min_mm": 364.6807574609119,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477425175,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.2309356119484969
+        },
+        {
+          "t": 0.12499950329462688,
+          "body_min_mm": 3.9999978397315323,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.9999978397315323,
+          "staff_min_mm": 351.9804271777875,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477422747,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194858364
+        },
+        {
+          "t": 0.1562493791182836,
+          "body_min_mm": 3.9999989003441234,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.9999989003441234,
+          "staff_min_mm": 349.25471961923284,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477416849,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194869466
+        },
+        {
+          "t": 0.1874992549419403,
+          "body_min_mm": 3.999999287340364,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.999999287340364,
+          "staff_min_mm": 356.36873453181096,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477417542,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194852813
+        },
+        {
+          "t": 0.21874913076559704,
+          "body_min_mm": 3.999999851875255,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.999999851875255,
+          "staff_min_mm": 372.36885010059297,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477418583,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194876058
+        },
+        {
+          "t": 0.24999900658925375,
+          "body_min_mm": 4.000000022235183,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 4.000000022235183,
+          "staff_min_mm": 375.952873377817,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477415461,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.2309356119487363
+        },
+        {
+          "t": 0.28124888241291046,
+          "body_min_mm": 4.000000148038603,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 4.000000148038603,
+          "staff_min_mm": 352.49036078478804,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477422747,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194870507
+        },
+        {
+          "t": 0.3124987582365672,
+          "body_min_mm": 3.9999998646467714,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.9999998646467714,
+          "staff_min_mm": 336.65666592985013,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477413032,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.2309356119484969
+        },
+        {
+          "t": 0.34374863406022393,
+          "body_min_mm": 4.000000063158582,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 4.000000063158582,
+          "staff_min_mm": 330.2649939673461,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477414073,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194850384
+        },
+        {
+          "t": 0.3749985098838806,
+          "body_min_mm": 4.000000096986311,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 4.000000096986311,
+          "staff_min_mm": 337.7197491675733,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477415808,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.2309356119489063
+        },
+        {
+          "t": 0.40624838570753735,
+          "body_min_mm": 3.9999996497915777,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.9999996497915777,
+          "staff_min_mm": 360.2689383521609,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477420665,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.2309356119487571
+        },
+        {
+          "t": 0.4374982615311941,
+          "body_min_mm": 3.9999989087319303,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.9999989087319303,
+          "staff_min_mm": 378.3088850540011,
+          "right_hand_nearest_shaft_surface_mm": 0.0993435447740991,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.2309356119484622
+        },
+        {
+          "t": 0.46874813735485077,
+          "body_min_mm": 3.999998902979994,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.999998902979994,
+          "staff_min_mm": 368.7280050092895,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477414073,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194856282
+        },
+        {
+          "t": 0.4999980131785075,
+          "body_min_mm": 3.9999965087449545,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.9999965087449545,
+          "staff_min_mm": 356.7986037471144,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477416155,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194871895
+        },
+        {
+          "t": 0.5312478890021642,
+          "body_min_mm": 4.000000892193157,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 4.000000892193157,
+          "staff_min_mm": 354.35520022952556,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477413379,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194860446
+        },
+        {
+          "t": 0.5624977648258209,
+          "body_min_mm": 3.999998904349093,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.999998904349093,
+          "staff_min_mm": 361.26340667696684,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477414073,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194850384
+        },
+        {
+          "t": 0.5937476406494777,
+          "body_min_mm": 3.9999991543854807,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.9999991543854807,
+          "staff_min_mm": 376.61941558063063,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477417542,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194856282
+        },
+        {
+          "t": 0.6249975164731344,
+          "body_min_mm": 3.9999973738018246,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.9999973738018246,
+          "staff_min_mm": 379.1544793132328,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477421012,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.2309356119487016
+        },
+        {
+          "t": 0.6562473922967911,
+          "body_min_mm": 4.0000002718835335,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 4.0000002718835335,
+          "staff_min_mm": 354.3152710139561,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477408869,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194873977
+        },
+        {
+          "t": 0.6874972681204479,
+          "body_min_mm": 3.999999908425948,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.999999908425948,
+          "staff_min_mm": 336.9644194448206,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477417542,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194863915
+        },
+        {
+          "t": 0.7187471439441045,
+          "body_min_mm": 4.000000127303381,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 4.000000127303381,
+          "staff_min_mm": 329.07858669136823,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477414767,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194880569
+        },
+        {
+          "t": 0.7499970197677612,
+          "body_min_mm": 4.000000096986311,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 4.000000096986311,
+          "staff_min_mm": 335.0977657746976,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477413032,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.2309356119487363
+        }
+      ]
+    },
+    "attack": {
+      "samples": 25,
+      "original_source_channels_exact": 39,
+      "min_body_floor_mm": 3.9999999909073316,
+      "max_abs_body_floor_delta_mm": 0.0,
+      "min_foot_floor_mm": 3.9999999909073316,
+      "min_staff_floor_mm": 459.17231382075323,
+      "max_grip_radial_overlap_mm": 0.23093561194884732,
+      "min_grip_surface_gap_mm": 0.09934354477408175,
+      "rows": [
+        {
+          "t": 0.0,
+          "body_min_mm": 4.000000000000018,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 4.000000000000018,
+          "staff_min_mm": 477.38756154868764,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477433155,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194848303
+        },
+        {
+          "t": 0.052083333333333336,
+          "body_min_mm": 3.9999999988871826,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.9999999988871826,
+          "staff_min_mm": 488.87710169902346,
+          "right_hand_nearest_shaft_surface_mm": 0.0993435447742344,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.2309356119487363
+        },
+        {
+          "t": 0.10416666666666667,
+          "body_min_mm": 3.9999999991174198,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.9999999991174198,
+          "staff_min_mm": 494.2171464203247,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477413726,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.2309356119488265
+        },
+        {
+          "t": 0.15625,
+          "body_min_mm": 4.000000000027462,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 4.000000000027462,
+          "staff_min_mm": 519.8870353776548,
+          "right_hand_nearest_shaft_surface_mm": 0.0993435447742344,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194884385
+        },
+        {
+          "t": 0.20833333333333334,
+          "body_min_mm": 4.00000000000171,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 4.00000000000171,
+          "staff_min_mm": 543.0217125085709,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477425175,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194858364
+        },
+        {
+          "t": 0.2604166666666667,
+          "body_min_mm": 4.000000000000049,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 4.000000000000049,
+          "staff_min_mm": 548.8387557878372,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477408175,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194838935
+        },
+        {
+          "t": 0.3125,
+          "body_min_mm": 4.000000000000049,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 4.000000000000049,
+          "staff_min_mm": 549.0058894964087,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477422053,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.2309356119486461
+        },
+        {
+          "t": 0.36458333333333337,
+          "body_min_mm": 4.000000000000049,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 4.000000000000049,
+          "staff_min_mm": 549.0060538095529,
+          "right_hand_nearest_shaft_surface_mm": 0.0993435447743038,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194845874
+        },
+        {
+          "t": 0.4166666666666667,
+          "body_min_mm": 4.000000000000049,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 4.000000000000049,
+          "staff_min_mm": 549.0060575426402,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477418236,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.2309356119484414
+        },
+        {
+          "t": 0.46875,
+          "body_min_mm": 4.000000000000049,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 4.000000000000049,
+          "staff_min_mm": 549.0060575426402,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477418236,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.2309356119484414
+        },
+        {
+          "t": 0.5208333333333334,
+          "body_min_mm": 4.000000000000049,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 4.000000000000049,
+          "staff_min_mm": 549.0060575426402,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477418236,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.2309356119484414
+        },
+        {
+          "t": 0.5729166666666667,
+          "body_min_mm": 4.000000000000049,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 4.000000000000049,
+          "staff_min_mm": 549.0060575426402,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477418236,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.2309356119484414
+        },
+        {
+          "t": 0.625,
+          "body_min_mm": 4.000000000000049,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 4.000000000000049,
+          "staff_min_mm": 549.0060575426402,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477418236,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.2309356119484414
+        },
+        {
+          "t": 0.6770833333333334,
+          "body_min_mm": 4.000000000000049,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 4.000000000000049,
+          "staff_min_mm": 549.0060575426402,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477418236,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.2309356119484414
+        },
+        {
+          "t": 0.7291666666666667,
+          "body_min_mm": 4.000000000000049,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 4.000000000000049,
+          "staff_min_mm": 549.0057833384323,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477411297,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.2309356119486461
+        },
+        {
+          "t": 0.78125,
+          "body_min_mm": 4.000000000000025,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 4.000000000000025,
+          "staff_min_mm": 548.9621224756056,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477432114,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194854548
+        },
+        {
+          "t": 0.8333333333333334,
+          "body_min_mm": 3.9999999995774993,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.9999999995774993,
+          "staff_min_mm": 547.1669723828343,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477431767,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.2309356119487918
+        },
+        {
+          "t": 0.8854166666666667,
+          "body_min_mm": 3.999999999783731,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.999999999783731,
+          "staff_min_mm": 538.9629321219342,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477411297,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194863915
+        },
+        {
+          "t": 0.9375,
+          "body_min_mm": 4.000000000048696,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 4.000000000048696,
+          "staff_min_mm": 524.2269789820995,
+          "right_hand_nearest_shaft_surface_mm": 0.0993435447741442,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194854895
+        },
+        {
+          "t": 0.9895833333333334,
+          "body_min_mm": 3.999999997442434,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.999999997442434,
+          "staff_min_mm": 505.62327792322003,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477417542,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194864956
+        },
+        {
+          "t": 1.0416666666666667,
+          "body_min_mm": 3.9999999949295066,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.9999999949295066,
+          "staff_min_mm": 486.5464629266175,
+          "right_hand_nearest_shaft_surface_mm": 0.0993435447741789,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.2309356119487259
+        },
+        {
+          "t": 1.09375,
+          "body_min_mm": 3.9999999998880313,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.9999999998880313,
+          "staff_min_mm": 470.61356921113395,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477417195,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194836507
+        },
+        {
+          "t": 1.1458333333333335,
+          "body_min_mm": 3.9999999909073316,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.9999999909073316,
+          "staff_min_mm": 460.9247002203875,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477411297,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194884732
+        },
+        {
+          "t": 1.1979166666666667,
+          "body_min_mm": 3.999999998082064,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.999999998082064,
+          "staff_min_mm": 459.17231382075323,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477422053,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194867732
+        },
+        {
+          "t": 1.25,
+          "body_min_mm": 3.999999999999968,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.999999999999968,
+          "staff_min_mm": 464.10483415485714,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477418583,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194861834
+        }
+      ]
+    },
+    "hit": {
+      "samples": 25,
+      "original_source_channels_exact": 39,
+      "min_body_floor_mm": 3.9999996344962963,
+      "max_abs_body_floor_delta_mm": 0.0,
+      "min_foot_floor_mm": 3.9999996344962963,
+      "min_staff_floor_mm": 267.2002770433477,
+      "max_grip_radial_overlap_mm": 0.23093561194893752,
+      "min_grip_surface_gap_mm": 0.09934354477406787,
+      "rows": [
+        {
+          "t": 0.0,
+          "body_min_mm": 3.999999891104236,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.999999891104236,
+          "staff_min_mm": 393.8765882246426,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477426563,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194855589
+        },
+        {
+          "t": 0.02986110995213191,
+          "body_min_mm": 4.000000089160194,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 4.000000089160194,
+          "staff_min_mm": 398.75142379764446,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477427604,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194859058
+        },
+        {
+          "t": 0.05972221990426382,
+          "body_min_mm": 3.999999646534297,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.999999646534297,
+          "staff_min_mm": 374.1923939486076,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477425522,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.2309356119485663
+        },
+        {
+          "t": 0.08958332985639572,
+          "body_min_mm": 4.000000462769287,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 4.000000462769287,
+          "staff_min_mm": 306.1166611381601,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477413032,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.2309356119488161
+        },
+        {
+          "t": 0.11944443980852763,
+          "body_min_mm": 4.000000051554714,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 4.000000051554714,
+          "staff_min_mm": 267.2002770433477,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477421359,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194876405
+        },
+        {
+          "t": 0.14930554976065954,
+          "body_min_mm": 4.000000065537159,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 4.000000065537159,
+          "staff_min_mm": 272.1298227407533,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477422747,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194862874
+        },
+        {
+          "t": 0.17916665971279144,
+          "body_min_mm": 4.000000070790981,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 4.000000070790981,
+          "staff_min_mm": 294.2922411968617,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477423787,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194869466
+        },
+        {
+          "t": 0.20902776966492337,
+          "body_min_mm": 3.9999999374605473,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.9999999374605473,
+          "staff_min_mm": 329.4129337927444,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477424134,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.2309356119485663
+        },
+        {
+          "t": 0.23888887961705527,
+          "body_min_mm": 3.9999998942531025,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.9999998942531025,
+          "staff_min_mm": 376.9650867745594,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477419277,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194867385
+        },
+        {
+          "t": 0.26874998956918716,
+          "body_min_mm": 3.9999999855615442,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.9999999855615442,
+          "staff_min_mm": 430.0436840028121,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477414767,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194868772
+        },
+        {
+          "t": 0.2986110995213191,
+          "body_min_mm": 3.999999948730102,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.999999948730102,
+          "staff_min_mm": 478.48214515446716,
+          "right_hand_nearest_shaft_surface_mm": 0.0993435447741789,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194893752
+        },
+        {
+          "t": 0.328472209473451,
+          "body_min_mm": 4.000000024879521,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 4.000000024879521,
+          "staff_min_mm": 522.6645334625582,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477411297,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194888548
+        },
+        {
+          "t": 0.3583333194255829,
+          "body_min_mm": 3.999999990487658,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.999999990487658,
+          "staff_min_mm": 555.3074695126056,
+          "right_hand_nearest_shaft_surface_mm": 0.0993435447742691,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.2309356119487814
+        },
+        {
+          "t": 0.3881944293777148,
+          "body_min_mm": 4.0000000734394305,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 4.0000000734394305,
+          "staff_min_mm": 569.9926183714996,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477424481,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194868079
+        },
+        {
+          "t": 0.41805553932984674,
+          "body_min_mm": 3.9999999952058496,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.9999999952058496,
+          "staff_min_mm": 568.8910887270165,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477421012,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.2309356119487571
+        },
+        {
+          "t": 0.4479166492819786,
+          "body_min_mm": 3.999999965284135,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.999999965284135,
+          "staff_min_mm": 560.6430402371406,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477427951,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.2309356119485871
+        },
+        {
+          "t": 0.47777775923411053,
+          "body_min_mm": 3.9999999605372363,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.9999999605372363,
+          "staff_min_mm": 546.9685276694452,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477417195,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194859752
+        },
+        {
+          "t": 0.5076388691862425,
+          "body_min_mm": 3.9999997866541555,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.9999997866541555,
+          "staff_min_mm": 528.8607563864749,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477406787,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194872242
+        },
+        {
+          "t": 0.5374999791383743,
+          "body_min_mm": 3.9999996344962963,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.9999996344962963,
+          "staff_min_mm": 509.13236955471706,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477418236,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194868079
+        },
+        {
+          "t": 0.5673610890905063,
+          "body_min_mm": 4.000000136088116,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 4.000000136088116,
+          "staff_min_mm": 488.50263011674633,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477411297,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194869466
+        },
+        {
+          "t": 0.5972221990426382,
+          "body_min_mm": 4.000000094592564,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 4.000000094592564,
+          "staff_min_mm": 467.6658119838348,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477415808,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194859058
+        },
+        {
+          "t": 0.62708330899477,
+          "body_min_mm": 4.0000000662950415,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 4.0000000662950415,
+          "staff_min_mm": 448.37810980935427,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477420318,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194882997
+        },
+        {
+          "t": 0.656944418946902,
+          "body_min_mm": 3.999999878021265,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.999999878021265,
+          "staff_min_mm": 429.54855450084176,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477415808,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194879528
+        },
+        {
+          "t": 0.6868055288990339,
+          "body_min_mm": 3.9999999727347353,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.9999999727347353,
+          "staff_min_mm": 416.94749768967813,
+          "right_hand_nearest_shaft_surface_mm": 0.099343544774224,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.2309356119487363
+        },
+        {
+          "t": 0.7166666388511658,
+          "body_min_mm": 3.9999999443077887,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.9999999443077887,
+          "staff_min_mm": 412.98247874030693,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477417542,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.2309356119484171
+        }
+      ]
+    },
+    "death": {
+      "samples": 25,
+      "original_source_channels_exact": 39,
+      "min_body_floor_mm": 3.999985652622773,
+      "max_abs_body_floor_delta_mm": 0.0,
+      "min_foot_floor_mm": 3.9999994570210693,
+      "min_staff_floor_mm": 62.58891145383097,
+      "max_grip_radial_overlap_mm": 0.23093561194897916,
+      "min_grip_surface_gap_mm": 0.0993435447740193,
+      "rows": [
+        {
+          "t": 0.0,
+          "body_min_mm": 3.999999998633534,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.999999998633534,
+          "staff_min_mm": 393.8328427864609,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477422747,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194864262
+        },
+        {
+          "t": 0.07986110945542653,
+          "body_min_mm": 3.9999994570210693,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.9999994570210693,
+          "staff_min_mm": 459.3986870332356,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477416155,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194876752
+        },
+        {
+          "t": 0.15972221891085306,
+          "body_min_mm": 3.9999999457227586,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.9999999457227586,
+          "staff_min_mm": 451.8908904483391,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477424828,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194860793
+        },
+        {
+          "t": 0.2395833283662796,
+          "body_min_mm": 4.000000115179411,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 4.000000115179411,
+          "staff_min_mm": 515.7999466551383,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477412338,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194865997
+        },
+        {
+          "t": 0.3194444378217061,
+          "body_min_mm": 4.000000078294719,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 4.000000078294719,
+          "staff_min_mm": 549.9333829720526,
+          "right_hand_nearest_shaft_surface_mm": 0.0993435447741095,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.2309356119485663
+        },
+        {
+          "t": 0.39930554727713263,
+          "body_min_mm": 4.000000182702227,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 4.000000182702227,
+          "staff_min_mm": 555.2303253213847,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477415808,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194850037
+        },
+        {
+          "t": 0.4791666567325592,
+          "body_min_mm": 4.000000305906804,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 4.000000305906804,
+          "staff_min_mm": 443.9291768778757,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477412685,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194848303
+        },
+        {
+          "t": 0.5590277661879857,
+          "body_min_mm": 3.9999998202968934,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 3.9999998202968934,
+          "staff_min_mm": 221.92623726082434,
+          "right_hand_nearest_shaft_surface_mm": 0.0993435447741789,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194876752
+        },
+        {
+          "t": 0.6388888756434122,
+          "body_min_mm": 3.9999988944341736,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 23.196616004416153,
+          "staff_min_mm": 122.35464357377445,
+          "right_hand_nearest_shaft_surface_mm": 0.0993435447741789,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.2309356119485212
+        },
+        {
+          "t": 0.7187499850988388,
+          "body_min_mm": 4.000001554689852,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 103.49720392345044,
+          "staff_min_mm": 62.58891145383097,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477418583,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.2309356119485073
+        },
+        {
+          "t": 0.7986110945542653,
+          "body_min_mm": 4.000002655354439,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 273.7681220767614,
+          "staff_min_mm": 369.6223984950381,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477421706,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194864956
+        },
+        {
+          "t": 0.8784722040096918,
+          "body_min_mm": 3.999992954098752,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 307.9451167089346,
+          "staff_min_mm": 958.1700109286797,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477425175,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194852466
+        },
+        {
+          "t": 0.9583333134651184,
+          "body_min_mm": 3.99999514199717,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 530.5158904954833,
+          "staff_min_mm": 479.7687007163867,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477427604,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.2309356119481569
+        },
+        {
+          "t": 1.0381944229205449,
+          "body_min_mm": 3.999985652622773,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 563.9503832898519,
+          "staff_min_mm": 265.5319460304283,
+          "right_hand_nearest_shaft_surface_mm": 0.0993435447740193,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194885773
+        },
+        {
+          "t": 1.1180555323759713,
+          "body_min_mm": 4.000003079564774,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 329.0091437810497,
+          "staff_min_mm": 297.2751933729319,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477426563,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194837547
+        },
+        {
+          "t": 1.197916641831398,
+          "body_min_mm": 4.0000036997201445,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 258.79605729611643,
+          "staff_min_mm": 352.52778453881933,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477418236,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194866344
+        },
+        {
+          "t": 1.2777777512868245,
+          "body_min_mm": 3.999998377992892,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 253.21404265000598,
+          "staff_min_mm": 307.8337808767987,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477422747,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.2309356119481326
+        },
+        {
+          "t": 1.357638860742251,
+          "body_min_mm": 3.999995145384183,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 246.9677541742249,
+          "staff_min_mm": 302.39737955928655,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477419277,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194897916
+        },
+        {
+          "t": 1.4374999701976776,
+          "body_min_mm": 4.000002015579512,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 248.85443046274608,
+          "staff_min_mm": 304.90375630288156,
+          "right_hand_nearest_shaft_surface_mm": 0.099343544774054,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194862527
+        },
+        {
+          "t": 1.517361079653104,
+          "body_min_mm": 4.000007327749744,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 250.05619521083267,
+          "staff_min_mm": 304.57140958536564,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477421359,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194843099
+        },
+        {
+          "t": 1.5972221891085305,
+          "body_min_mm": 4.000004526170942,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 250.11013112587366,
+          "staff_min_mm": 304.56504824143383,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477429339,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.23093561194862874
+        },
+        {
+          "t": 1.6770832985639572,
+          "body_min_mm": 4.000004526170942,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 250.11013112587366,
+          "staff_min_mm": 304.57102013150694,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477410257,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.2309356119484067
+        },
+        {
+          "t": 1.7569444080193837,
+          "body_min_mm": 4.000004526170942,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 250.11013112587366,
+          "staff_min_mm": 304.57126915551555,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477427257,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.2309356119486669
+        },
+        {
+          "t": 1.8368055174748101,
+          "body_min_mm": 4.000004526170942,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 250.11013112587366,
+          "staff_min_mm": 304.57126915551555,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477427257,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.2309356119486669
+        },
+        {
+          "t": 1.9166666269302368,
+          "body_min_mm": 4.000004526170942,
+          "body_delta_mm": 0.0,
+          "foot_min_mm": 250.11013112587366,
+          "staff_min_mm": 304.57126915551555,
+          "right_hand_nearest_shaft_surface_mm": 0.09934354477427257,
+          "right_hand_inside_shaft_count": 1,
+          "right_hand_worst_radial_overlap_mm": 0.2309356119486669
+        }
+      ]
+    }
+  },
+  "foot_contact_speed_profile": {
+    "walk": {
+      "l": {
+        "toe": {
+          "contact_intervals": 21,
+          "median_signed_z_mps": -1.4902252583418418,
+          "max_abs_mps": 1.5563416751994719,
+          "stall_fraction_abs_lt_0_05": 0.0
+        },
+        "heel": {
+          "contact_intervals": 50,
+          "median_signed_z_mps": -1.469251476988811,
+          "max_abs_mps": 3.1708470921492795,
+          "stall_fraction_abs_lt_0_05": 0.06
+        }
+      },
+      "r": {
+        "toe": {
+          "contact_intervals": 0,
+          "median_signed_z_mps": null,
+          "max_abs_mps": null,
+          "stall_fraction_abs_lt_0_05": null
+        },
+        "heel": {
+          "contact_intervals": 67,
+          "median_signed_z_mps": -1.4884445330015916,
+          "max_abs_mps": 3.3380510867846,
+          "stall_fraction_abs_lt_0_05": 0.04477611940298507
+        }
+      }
+    },
+    "run": {
+      "l": {
+        "toe": {
+          "contact_intervals": 22,
+          "median_signed_z_mps": -3.094427197796524,
+          "max_abs_mps": 3.345413575479939,
+          "stall_fraction_abs_lt_0_05": 0.0
+        },
+        "heel": {
+          "contact_intervals": 0,
+          "median_signed_z_mps": null,
+          "max_abs_mps": null,
+          "stall_fraction_abs_lt_0_05": null
+        }
+      },
+      "r": {
+        "toe": {
+          "contact_intervals": 15,
+          "median_signed_z_mps": -3.1239461393279844,
+          "max_abs_mps": 3.364107744296436,
+          "stall_fraction_abs_lt_0_05": 0.0
+        },
+        "heel": {
+          "contact_intervals": 25,
+          "median_signed_z_mps": -2.7181231945251523,
+          "max_abs_mps": 3.5683661231274444,
+          "stall_fraction_abs_lt_0_05": 0.0
+        }
+      }
+    }
+  },
+  "review_status": "VISUAL_AND_DEATH_STAFF_HOLD"
+}
