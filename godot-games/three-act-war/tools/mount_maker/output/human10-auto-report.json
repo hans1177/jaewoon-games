@@ -1,0 +1,1675 @@
+{
+  "schema": "triwar.human10-auto-readonly.v1",
+  "main": "b761ac6dc021cedc9afcfe8fe5103ed5d9c84325",
+  "auto_blob": "e7b41592acd029d85d628b33db15d5ca5f81685c",
+  "sheets_blob": "dbc00e382fa8cb85322322aa8eaf76419f315436",
+  "python": "3.13.5",
+  "numpy": "2.5.3",
+  "opencv": "5.0.0",
+  "rows": [
+    {
+      "role": "sword",
+      "label": "검병",
+      "expected_family_semantic": "blade",
+      "input_files": {
+        "body": {
+          "git_blob": "50aed1ac43642d43b10109a7318e8677257c4e94",
+          "size": [
+            1536,
+            1024
+          ],
+          "top_components": [
+            [
+              83,
+              26,
+              526,
+              923
+            ],
+            [
+              680,
+              24,
+              843,
+              924
+            ],
+            [
+              1009,
+              27,
+              1454,
+              924
+            ]
+          ],
+          "areas": [
+            137463,
+            86201,
+            139048
+          ]
+        },
+        "head": {
+          "git_blob": "ff6de65bf7bfc1b9fde4495f5b3b68caf367d3a6",
+          "size": [
+            1536,
+            1024
+          ],
+          "top_components": [
+            [
+              27,
+              130,
+              479,
+              838
+            ],
+            [
+              500,
+              136,
+              1001,
+              837
+            ],
+            [
+              1055,
+              136,
+              1505,
+              833
+            ]
+          ],
+          "areas": [
+            221157,
+            237518,
+            224932
+          ]
+        },
+        "prop": {
+          "git_blob": "7fe45b6d822796ae4244b593fd30e960281cd1ad",
+          "size": [
+            1536,
+            1024
+          ],
+          "top_components": [
+            [
+              283,
+              37,
+              502,
+              948
+            ],
+            [
+              730,
+              36,
+              806,
+              948
+            ],
+            [
+              1034,
+              36,
+              1253,
+              948
+            ]
+          ],
+          "areas": [
+            76833,
+            31596,
+            76441
+          ]
+        }
+      },
+      "status": "RECIPE_RETURNED",
+      "recipe": {
+        "id": "audit_sword",
+        "name": "검병",
+        "art": {
+          "body": "sword_body.png",
+          "face_sheet": "sword_head.png",
+          "front_box": [
+            75,
+            18,
+            534,
+            931
+          ]
+        },
+        "frame": 0.998,
+        "body": {
+          "strong": 0.45,
+          "heavy": 0.0
+        },
+        "sleeve": 0.35,
+        "landmarks": "auto",
+        "parts": {
+          "cuirass": {
+            "steel": true
+          },
+          "pauldron": {
+            "size": 0.71,
+            "single": true
+          },
+          "emblem": {
+            "z": 1.353,
+            "size": 0.62
+          },
+          "collar": {
+            "mat": "blue",
+            "rim": 0.0065
+          },
+          "skirt": {
+            "end": 0.84
+          },
+          "cuff": {},
+          "greave": {
+            "size": 0.72
+          },
+          "hair": {
+            "locks": "auto"
+          },
+          "weapon": {
+            "kind": "art",
+            "art": "sword_prop.png",
+            "length": 1.02,
+            "grip": 0.8
+          }
+        },
+        "arms": "cutlass",
+        "motion": {
+          "family": "blade",
+          "strength": 1.0
+        },
+        "palette": {
+          "iris": [
+            113,
+            63,
+            36
+          ]
+        }
+      },
+      "actual_family": "blade",
+      "actual_arms": "cutlass",
+      "parts": [
+        "cuirass",
+        "pauldron",
+        "emblem",
+        "collar",
+        "skirt",
+        "cuff",
+        "greave",
+        "hair",
+        "weapon"
+      ],
+      "log": "차림새 읽기: {\"자락 금테\": 0.97, \"팔뚝\": {\"gold\": 0.14, \"steel\": 0.03, \"blue\": 0.76, \"skin\": 0.0, \"leather\": 0.04}, \"무기 길쭉함\": 4.2}\n"
+    },
+    {
+      "role": "spear",
+      "label": "창병",
+      "expected_family_semantic": "pole",
+      "input_files": {
+        "body": {
+          "git_blob": "498cc602e6e3e76a54ef4d821750317c592331e0",
+          "size": [
+            1536,
+            1024
+          ],
+          "top_components": [
+            [
+              88,
+              28,
+              513,
+              924
+            ],
+            [
+              677,
+              29,
+              832,
+              924
+            ],
+            [
+              1021,
+              28,
+              1445,
+              923
+            ]
+          ],
+          "areas": [
+            131728,
+            86185,
+            135287
+          ]
+        },
+        "head": {
+          "git_blob": "334d4d3203361269352e3a1b5f1956625016bce6",
+          "size": [
+            1536,
+            1024
+          ],
+          "top_components": [
+            [
+              90,
+              190,
+              439,
+              772
+            ],
+            [
+              534,
+              195,
+              982,
+              775
+            ],
+            [
+              1096,
+              191,
+              1459,
+              769
+            ]
+          ],
+          "areas": [
+            154190,
+            186825,
+            163189
+          ]
+        },
+        "prop": {
+          "git_blob": "07c1d06a6c055d74ce49fa26ce106221979a6ecb",
+          "size": [
+            1536,
+            1024
+          ],
+          "top_components": [
+            [
+              342,
+              30,
+              426,
+              991
+            ],
+            [
+              744,
+              29,
+              792,
+              991
+            ],
+            [
+              1109,
+              30,
+              1194,
+              991
+            ]
+          ],
+          "areas": [
+            34274,
+            24500,
+            33803
+          ]
+        }
+      },
+      "status": "RECIPE_RETURNED",
+      "recipe": {
+        "id": "audit_spear",
+        "name": "창병",
+        "art": {
+          "body": "spear_body.png",
+          "face_sheet": "spear_head.png",
+          "front_box": [
+            80,
+            20,
+            521,
+            932
+          ]
+        },
+        "frame": 0.959,
+        "body": {
+          "strong": 0.45,
+          "heavy": 0.0
+        },
+        "sleeve": 0.35,
+        "landmarks": "auto",
+        "parts": {
+          "cuirass": {
+            "steel": true
+          },
+          "pauldron": {
+            "size": 0.63,
+            "single": true
+          },
+          "emblem": {
+            "z": 1.362,
+            "size": 0.53
+          },
+          "collar": {
+            "mat": "blue",
+            "rim": 0.0065
+          },
+          "skirt": {
+            "end": 0.636
+          },
+          "vambrace": {
+            "mat": "leather"
+          },
+          "greave": {
+            "size": 0.72
+          },
+          "hair": {
+            "locks": "auto"
+          },
+          "weapon": {
+            "kind": "art",
+            "art": "spear_prop.png",
+            "length": 2.05,
+            "grip": 0.52,
+            "res": 900,
+            "round_from": 0.25
+          }
+        },
+        "arms": "spear",
+        "motion": {
+          "family": "pole",
+          "strength": 1.0
+        },
+        "palette": {
+          "iris": [
+            141,
+            71,
+            20
+          ]
+        }
+      },
+      "actual_family": "pole",
+      "actual_arms": "spear",
+      "parts": [
+        "cuirass",
+        "pauldron",
+        "emblem",
+        "collar",
+        "skirt",
+        "vambrace",
+        "greave",
+        "hair",
+        "weapon"
+      ],
+      "log": "차림새 읽기: {\"자락 금테\": 0.85, \"팔뚝\": {\"gold\": 0.1, \"steel\": 0.03, \"blue\": 0.02, \"skin\": 0.0, \"leather\": 0.83}, \"무기 길쭉함\": 11.4}\n"
+    },
+    {
+      "role": "shield",
+      "label": "방패병",
+      "expected_family_semantic": "shield",
+      "input_files": {
+        "body": {
+          "git_blob": "8105d63f528f06727b618bf2714f2cb126232897",
+          "size": [
+            1536,
+            1024
+          ],
+          "top_components": [
+            [
+              37,
+              31,
+              554,
+              952
+            ],
+            [
+              639,
+              33,
+              856,
+              952
+            ],
+            [
+              978,
+              31,
+              1501,
+              952
+            ]
+          ],
+          "areas": [
+            225928,
+            134306,
+            231010
+          ]
+        },
+        "head": {
+          "git_blob": "e649809d682449aed717e2c41731e3c365cc2b98",
+          "size": [
+            1536,
+            1024
+          ],
+          "top_components": [
+            [
+              59,
+              151,
+              478,
+              806
+            ],
+            [
+              509,
+              158,
+              1000,
+              807
+            ],
+            [
+              1069,
+              147,
+              1493,
+              805
+            ]
+          ],
+          "areas": [
+            201016,
+            222059,
+            204203
+          ]
+        },
+        "prop": {
+          "git_blob": "bad29bf6e40876836678a6178282ed5821d8508b",
+          "size": [
+            1536,
+            1024
+          ],
+          "top_components": [
+            [
+              418,
+              49,
+              681,
+              898
+            ],
+            [
+              956,
+              49,
+              1029,
+              901
+            ]
+          ],
+          "areas": [
+            88803,
+            36580
+          ]
+        }
+      },
+      "status": "RECIPE_RETURNED",
+      "recipe": {
+        "id": "audit_shield",
+        "name": "방패병",
+        "art": {
+          "body": "shield_body.png",
+          "face_sheet": "shield_head.png",
+          "front_box": [
+            29,
+            23,
+            562,
+            960
+          ]
+        },
+        "frame": 1.079,
+        "body": {
+          "strong": 0.81,
+          "heavy": 0.23
+        },
+        "sleeve": 0.77,
+        "landmarks": "auto",
+        "parts": {
+          "cuirass": {},
+          "tabard_front": {},
+          "pauldron": {
+            "size": 0.9
+          },
+          "emblem": {
+            "z": 1.276,
+            "size": 1.03
+          },
+          "collar": {},
+          "skirt": {
+            "end": 0.599
+          },
+          "vambrace": {},
+          "greave": {
+            "size": 0.95
+          },
+          "hair": {
+            "locks": "auto"
+          },
+          "weapon": {
+            "kind": "art",
+            "art": "shield_prop.png",
+            "length": 1.02,
+            "grip": 0.8
+          }
+        },
+        "arms": "cutlass",
+        "motion": {
+          "family": "blade",
+          "strength": 1.0
+        },
+        "palette": {
+          "iris": [
+            61,
+            98,
+            135
+          ]
+        }
+      },
+      "actual_family": "blade",
+      "actual_arms": "cutlass",
+      "parts": [
+        "cuirass",
+        "tabard_front",
+        "pauldron",
+        "emblem",
+        "collar",
+        "skirt",
+        "vambrace",
+        "greave",
+        "hair",
+        "weapon"
+      ],
+      "log": "차림새 읽기: {\"자락 금테\": 0.78, \"팔뚝\": {\"gold\": 0.18, \"steel\": 0.51, \"blue\": 0.25, \"skin\": 0.01, \"leather\": 0.05}, \"무기 길쭉함\": 3.2}\n"
+    },
+    {
+      "role": "archer",
+      "label": "궁수",
+      "expected_family_semantic": "bow",
+      "input_files": {
+        "body": {
+          "git_blob": "48e7e556ed3ae04dd2bb5fefe40fde50a9d06f01",
+          "size": [
+            1536,
+            1024
+          ],
+          "top_components": [
+            [
+              79,
+              31,
+              505,
+              974
+            ],
+            [
+              640,
+              35,
+              831,
+              974
+            ],
+            [
+              1028,
+              31,
+              1452,
+              974
+            ]
+          ],
+          "areas": [
+            142919,
+            98478,
+            144261
+          ]
+        },
+        "head": {
+          "git_blob": "4e3ca475c0a20ab78f9b122baad7f002a3d82b0f",
+          "size": [
+            1536,
+            1024
+          ],
+          "top_components": [
+            [
+              62,
+              101,
+              449,
+              861
+            ],
+            [
+              514,
+              119,
+              1025,
+              859
+            ],
+            [
+              1093,
+              101,
+              1469,
+              860
+            ]
+          ],
+          "areas": [
+            214000,
+            250660,
+            205906
+          ]
+        },
+        "prop": {
+          "git_blob": "ae735ea676a17476f7d96342504d1810fec76868",
+          "size": [
+            1536,
+            1024
+          ],
+          "top_components": [
+            [
+              413,
+              19,
+              595,
+              983
+            ],
+            [
+              1033,
+              19,
+              1089,
+              984
+            ]
+          ],
+          "areas": [
+            116659,
+            35694
+          ]
+        }
+      },
+      "status": "RECIPE_RETURNED",
+      "recipe": {
+        "id": "audit_archer",
+        "name": "궁수",
+        "art": {
+          "body": "archer_body.png",
+          "face_sheet": "archer_head.png",
+          "front_box": [
+            71,
+            23,
+            513,
+            982
+          ]
+        },
+        "frame": 0.952,
+        "body": {
+          "strong": 0.45,
+          "heavy": 0.0
+        },
+        "sleeve": 0.35,
+        "landmarks": "auto",
+        "parts": {
+          "cuirass": {
+            "steel": true
+          },
+          "emblem": {
+            "z": 1.277,
+            "size": 0.45
+          },
+          "collar": {},
+          "tabard": {},
+          "tasset": {},
+          "vambrace": {
+            "mat": "leather"
+          },
+          "hair": {
+            "locks": "auto"
+          },
+          "weapon": {
+            "kind": "art",
+            "art": "archer_prop.png",
+            "length": 1.02,
+            "grip": 0.8
+          }
+        },
+        "arms": "cutlass",
+        "motion": {
+          "family": "blade",
+          "strength": 1.0
+        },
+        "palette": {
+          "iris": [
+            104,
+            57,
+            32
+          ]
+        }
+      },
+      "actual_family": "blade",
+      "actual_arms": "cutlass",
+      "parts": [
+        "cuirass",
+        "emblem",
+        "collar",
+        "tabard",
+        "tasset",
+        "vambrace",
+        "hair",
+        "weapon"
+      ],
+      "log": "차림새 읽기: {\"자락 금테\": 0.1, \"팔뚝\": {\"gold\": 0.0, \"steel\": 0.07, \"blue\": 0.0, \"skin\": 0.01, \"leather\": 0.77}, \"무기 길쭉함\": 5.3}\n"
+    },
+    {
+      "role": "priest",
+      "label": "전투사제",
+      "expected_family_semantic": "staff",
+      "input_files": {
+        "body": {
+          "git_blob": "6189c9df5e2c30a13fb73ecb1e41e7bde6e26299",
+          "size": [
+            1536,
+            1024
+          ],
+          "top_components": [
+            [
+              82,
+              39,
+              506,
+              972
+            ],
+            [
+              661,
+              35,
+              836,
+              972
+            ],
+            [
+              1026,
+              33,
+              1452,
+              972
+            ]
+          ],
+          "areas": [
+            152732,
+            101967,
+            154767
+          ]
+        },
+        "head": {
+          "git_blob": "af985cfcd7578ff4001fbc30673a6de6b3e1af34",
+          "size": [
+            1536,
+            1024
+          ],
+          "top_components": [
+            [
+              69,
+              142,
+              466,
+              844
+            ],
+            [
+              509,
+              136,
+              1005,
+              843
+            ],
+            [
+              1075,
+              137,
+              1464,
+              843
+            ]
+          ],
+          "areas": [
+            197937,
+            228103,
+            200770
+          ]
+        },
+        "prop": {
+          "git_blob": "f1190921c20379b8c14ecf1e0ace440d95decc09",
+          "size": [
+            1536,
+            1024
+          ],
+          "top_components": [
+            [
+              376,
+              26,
+              662,
+              994
+            ],
+            [
+              979,
+              26,
+              1039,
+              994
+            ]
+          ],
+          "areas": [
+            46604,
+            24339
+          ]
+        }
+      },
+      "status": "RECIPE_RETURNED",
+      "recipe": {
+        "id": "audit_priest",
+        "name": "전투사제",
+        "art": {
+          "body": "priest_body.png",
+          "face_sheet": "priest_head.png",
+          "front_box": [
+            74,
+            31,
+            514,
+            980
+          ]
+        },
+        "frame": 0.948,
+        "body": {
+          "strong": 0.45,
+          "heavy": 0.0
+        },
+        "sleeve": 0.35,
+        "landmarks": "auto",
+        "parts": {
+          "cuirass": {},
+          "tabard_front": {},
+          "pauldron": {
+            "size": 0.62,
+            "single": true
+          },
+          "emblem": {
+            "z": 1.38,
+            "size": 0.6
+          },
+          "collar": {
+            "mat": "blue",
+            "rim": 0.0065
+          },
+          "tabard": {},
+          "vambrace": {},
+          "hair": {
+            "locks": "auto"
+          },
+          "weapon": {
+            "kind": "art",
+            "art": "priest_prop.png",
+            "length": 1.05,
+            "grip": 0.72,
+            "round_from": 0.0,
+            "bevel": 0.4
+          }
+        },
+        "arms": "warhammer",
+        "motion": {
+          "family": "heavy",
+          "strength": 1.0
+        },
+        "palette": {
+          "iris": [
+            142,
+            119,
+            88
+          ]
+        }
+      },
+      "actual_family": "heavy",
+      "actual_arms": "warhammer",
+      "parts": [
+        "cuirass",
+        "tabard_front",
+        "pauldron",
+        "emblem",
+        "collar",
+        "tabard",
+        "vambrace",
+        "hair",
+        "weapon"
+      ],
+      "log": "차림새 읽기: {\"자락 금테\": 0.45, \"팔뚝\": {\"gold\": 0.14, \"steel\": 0.65, \"blue\": 0.13, \"skin\": 0.0, \"leather\": 0.01}, \"무기 길쭉함\": 3.4}\n"
+    },
+    {
+      "role": "cavalry",
+      "label": "경기병",
+      "expected_family_semantic": "mounted",
+      "input_files": {
+        "body": {
+          "git_blob": "bc71f850566a33e2546d03920d246d18b193b000",
+          "size": [
+            1536,
+            1024
+          ],
+          "top_components": [
+            [
+              83,
+              13,
+              497,
+              952
+            ],
+            [
+              650,
+              12,
+              839,
+              952
+            ],
+            [
+              1029,
+              13,
+              1449,
+              952
+            ]
+          ],
+          "areas": [
+            140069,
+            91104,
+            138472
+          ]
+        },
+        "head": {
+          "git_blob": "18e1cad1ee37e0c060634c0f0423960cef5e7f59",
+          "size": [
+            1536,
+            1024
+          ],
+          "top_components": [
+            [
+              61,
+              150,
+              478,
+              820
+            ],
+            [
+              533,
+              154,
+              990,
+              818
+            ],
+            [
+              1061,
+              148,
+              1482,
+              819
+            ]
+          ],
+          "areas": [
+            200921,
+            217889,
+            205924
+          ]
+        },
+        "prop": {
+          "git_blob": "750c978ab9efa9560757ca4aa402cb515aac6d49",
+          "size": [
+            1536,
+            1024
+          ],
+          "top_components": [
+            [
+              496,
+              17,
+              556,
+              987
+            ],
+            [
+              989,
+              24,
+              1031,
+              987
+            ]
+          ],
+          "areas": [
+            25605,
+            22756
+          ]
+        }
+      },
+      "status": "RECIPE_RETURNED",
+      "recipe": {
+        "id": "audit_cavalry",
+        "name": "경기병",
+        "art": {
+          "body": "cavalry_body.png",
+          "face_sheet": "cavalry_head.png",
+          "front_box": [
+            75,
+            5,
+            505,
+            960
+          ]
+        },
+        "frame": 0.952,
+        "body": {
+          "strong": 0.45,
+          "heavy": 0.0
+        },
+        "sleeve": 0.35,
+        "landmarks": "auto",
+        "parts": {
+          "cuirass": {},
+          "tabard_front": {},
+          "pauldron": {
+            "size": 0.62
+          },
+          "emblem": {
+            "z": 1.307,
+            "size": 0.49
+          },
+          "collar": {},
+          "skirt": {
+            "end": 0.837
+          },
+          "cuff": {},
+          "greave": {
+            "size": 0.72
+          },
+          "hair": {
+            "locks": "auto"
+          },
+          "weapon": {
+            "kind": "art",
+            "art": "cavalry_prop.png",
+            "length": 2.05,
+            "grip": 0.52,
+            "res": 900,
+            "round_from": 0.25
+          }
+        },
+        "arms": "spear",
+        "motion": {
+          "family": "pole",
+          "strength": 1.0
+        },
+        "palette": {
+          "iris": [
+            117,
+            64,
+            38
+          ]
+        }
+      },
+      "actual_family": "pole",
+      "actual_arms": "spear",
+      "parts": [
+        "cuirass",
+        "tabard_front",
+        "pauldron",
+        "emblem",
+        "collar",
+        "skirt",
+        "cuff",
+        "greave",
+        "hair",
+        "weapon"
+      ],
+      "log": "차림새 읽기: {\"자락 금테\": 0.88, \"팔뚝\": {\"gold\": 0.12, \"steel\": 0.02, \"blue\": 0.81, \"skin\": 0.0, \"leather\": 0.01}, \"무기 길쭉함\": 16.2}\n"
+    },
+    {
+      "role": "standard",
+      "label": "기수",
+      "expected_family_semantic": "banner",
+      "input_files": {
+        "body": {
+          "git_blob": "be33a2682b4cd55628737375114621502d0e9fe4",
+          "size": [
+            1536,
+            1024
+          ],
+          "top_components": [
+            [
+              47,
+              27,
+              516,
+              975
+            ],
+            [
+              671,
+              26,
+              850,
+              975
+            ],
+            [
+              1013,
+              27,
+              1479,
+              975
+            ]
+          ],
+          "areas": [
+            170599,
+            103466,
+            167358
+          ]
+        },
+        "head": {
+          "git_blob": "ef8ef6a65c9c6b201901dfa28c6ff30e984c0613",
+          "size": [
+            1536,
+            1024
+          ],
+          "top_components": [
+            [
+              42,
+              140,
+              476,
+              863
+            ],
+            [
+              516,
+              144,
+              1021,
+              860
+            ],
+            [
+              1066,
+              141,
+              1497,
+              859
+            ]
+          ],
+          "areas": [
+            246883,
+            262389,
+            239456
+          ]
+        },
+        "prop": {
+          "git_blob": "d3de86f94cba1958e8cae3ea1d85364cdf320e6d",
+          "size": [
+            1536,
+            1024
+          ],
+          "top_components": [
+            [
+              317,
+              21,
+              756,
+              1006
+            ],
+            [
+              1006,
+              21,
+              1053,
+              1006
+            ]
+          ],
+          "areas": [
+            43120,
+            31999
+          ]
+        }
+      },
+      "status": "RECIPE_RETURNED",
+      "recipe": {
+        "id": "audit_standard",
+        "name": "기수",
+        "art": {
+          "body": "standard_body.png",
+          "face_sheet": "standard_head.png",
+          "front_box": [
+            39,
+            19,
+            524,
+            983
+          ]
+        },
+        "frame": 1.007,
+        "body": {
+          "strong": 0.48,
+          "heavy": 0.02
+        },
+        "sleeve": 0.39,
+        "landmarks": "auto",
+        "parts": {
+          "cuirass": {
+            "steel": true
+          },
+          "pauldron": {
+            "size": 0.74,
+            "single": true
+          },
+          "emblem": {
+            "z": 1.283,
+            "size": 0.45
+          },
+          "collar": {
+            "mat": "blue",
+            "rim": 0.0065
+          },
+          "skirt": {
+            "end": 0.794
+          },
+          "vambrace": {
+            "mat": "leather"
+          },
+          "greave": {
+            "size": 0.81
+          },
+          "hair": {
+            "locks": "auto"
+          },
+          "weapon": {
+            "kind": "art",
+            "art": "standard_prop.png",
+            "length": 1.05,
+            "grip": 0.72,
+            "round_from": 0.0,
+            "bevel": 0.4
+          }
+        },
+        "arms": "warhammer",
+        "motion": {
+          "family": "heavy",
+          "strength": 1.0
+        },
+        "palette": {
+          "iris": [
+            135,
+            84,
+            44
+          ]
+        }
+      },
+      "actual_family": "heavy",
+      "actual_arms": "warhammer",
+      "parts": [
+        "cuirass",
+        "pauldron",
+        "emblem",
+        "collar",
+        "skirt",
+        "vambrace",
+        "greave",
+        "hair",
+        "weapon"
+      ],
+      "log": "차림새 읽기: {\"자락 금테\": 0.93, \"팔뚝\": {\"gold\": 0.06, \"steel\": 0.03, \"blue\": 0.13, \"skin\": 0.01, \"leather\": 0.71}, \"무기 길쭉함\": 2.2}\n"
+    },
+    {
+      "role": "royal",
+      "label": "왕실근위대",
+      "expected_family_semantic": "blade",
+      "input_files": {
+        "body": {
+          "git_blob": "fa7867181b2293962de682b5245163aefefc359d",
+          "size": [
+            1536,
+            1024
+          ],
+          "top_components": [
+            [
+              81,
+              11,
+              510,
+              967
+            ],
+            [
+              664,
+              23,
+              844,
+              967
+            ],
+            [
+              1024,
+              11,
+              1448,
+              967
+            ]
+          ],
+          "areas": [
+            170364,
+            105076,
+            167243
+          ]
+        },
+        "head": {
+          "status": "missing"
+        },
+        "prop": {
+          "git_blob": "513fafdc3126839afa470b9253473648d028033f",
+          "size": [
+            1536,
+            1024
+          ],
+          "top_components": [
+            [
+              387,
+              23,
+              702,
+              993
+            ],
+            [
+              954,
+              23,
+              1020,
+              992
+            ]
+          ],
+          "areas": [
+            67568,
+            28084
+          ]
+        }
+      },
+      "status": "RECIPE_ERROR",
+      "error": "error(\"OpenCV(5.0.0) /io/opencv/modules/imgproc/src/color.cpp:199: error: (-215:Assertion failed) !_src.empty() in function 'cvtColor'\\n\")",
+      "traceback": "Traceback (most recent call last):\n  File \"[audit_workspace]/human10_preflight.py\", line 23, in <module>\n    with contextlib.redirect_stdout(out):recipe=auto.run('audit_'+role,label,str(src/role))\n                                                ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"[audit_workspace]/auto.py\", line 60, in run\n    hi=cv2.cvtColor(cv2.imread(pre+'_head.png'),cv2.COLOR_BGR2RGB);Q,_=sheets.split(hi);e,xl,xr,_h=sheets.eyes(hi,Q[0][4]);d=(xr-xl)/2;s=np.concatenate([hi[int(e-d*.13):int(e+d*.16),int(x-d*.15):int(x+d*.15)].reshape(-1,3) for x in (xl,xr)]).astype(float);L=s.mean(1);sat=s.max(1)-s.min(1);s=s[(L>38)&(L<150)&(sat>28)];iris=(np.median(s,0)*1.12).clip(0,255).astype(int).tolist() if len(s)>20 else [92,60,36]\ncv2.error: OpenCV(5.0.0) /io/opencv/modules/imgproc/src/color.cpp:199: error: (-215:Assertion failed) !_src.empty() in function 'cvtColor'\n\n",
+      "log": ""
+    },
+    {
+      "role": "leon",
+      "label": "레온",
+      "expected_family_semantic": "blade",
+      "input_files": {
+        "body": {
+          "git_blob": "db9533b7dc46f9392f6064b6b0fe2d7f88611374",
+          "size": [
+            1536,
+            1024
+          ],
+          "top_components": [
+            [
+              62,
+              22,
+              521,
+              953
+            ],
+            [
+              655,
+              23,
+              825,
+              952
+            ],
+            [
+              1016,
+              22,
+              1473,
+              953
+            ]
+          ],
+          "areas": [
+            168862,
+            98146,
+            168917
+          ]
+        },
+        "head": {
+          "git_blob": "751ef27d75349e7b8dac762ebc37ae8e959a7a41",
+          "size": [
+            1536,
+            1024
+          ],
+          "top_components": [
+            [
+              28,
+              139,
+              493,
+              812
+            ],
+            [
+              505,
+              141,
+              998,
+              811
+            ],
+            [
+              1041,
+              139,
+              1514,
+              812
+            ]
+          ],
+          "areas": [
+            208639,
+            228173,
+            207543
+          ]
+        },
+        "prop": {
+          "git_blob": "06aae46a330616b8301247d626a71cc79d8afd1d",
+          "size": [
+            1536,
+            1024
+          ],
+          "top_components": [
+            [
+              368,
+              18,
+              664,
+              997
+            ],
+            [
+              999,
+              18,
+              1112,
+              998
+            ]
+          ],
+          "areas": [
+            77993,
+            39464
+          ]
+        }
+      },
+      "status": "RECIPE_RETURNED",
+      "recipe": {
+        "id": "audit_leon",
+        "name": "레온",
+        "art": {
+          "body": "leon_body.png",
+          "face_sheet": "leon_head.png",
+          "front_box": [
+            54,
+            14,
+            529,
+            961
+          ]
+        },
+        "frame": 1.03,
+        "body": {
+          "strong": 0.59,
+          "heavy": 0.09
+        },
+        "sleeve": 0.51,
+        "landmarks": "auto",
+        "parts": {
+          "cuirass": {
+            "steel": true
+          },
+          "pauldron": {
+            "size": 0.79
+          },
+          "collar": {
+            "mat": "blue",
+            "rim": 0.0065
+          },
+          "skirt": {
+            "end": 0.815
+          },
+          "vambrace": {
+            "mat": "leather"
+          },
+          "greave": {
+            "size": 0.8
+          },
+          "hair": {
+            "locks": "auto"
+          },
+          "weapon": {
+            "kind": "art",
+            "art": "leon_prop.png",
+            "length": 1.05,
+            "grip": 0.72,
+            "round_from": 0.0,
+            "bevel": 0.4
+          }
+        },
+        "arms": "warhammer",
+        "motion": {
+          "family": "heavy",
+          "strength": 1.0
+        },
+        "palette": {
+          "iris": [
+            216,
+            151,
+            112
+          ]
+        }
+      },
+      "actual_family": "heavy",
+      "actual_arms": "warhammer",
+      "parts": [
+        "cuirass",
+        "pauldron",
+        "collar",
+        "skirt",
+        "vambrace",
+        "greave",
+        "hair",
+        "weapon"
+      ],
+      "log": "차림새 읽기: {\"자락 금테\": 0.9, \"팔뚝\": {\"gold\": 0.57, \"steel\": 0.04, \"blue\": 0.02, \"skin\": 0.15, \"leather\": 0.22}, \"무기 길쭉함\": 3.3}\n"
+    },
+    {
+      "role": "paladin",
+      "label": "성기사",
+      "expected_family_semantic": "heavy",
+      "input_files": {
+        "body": {
+          "git_blob": "ef0c95f0d847bff77d12a16a7a5046549d814177",
+          "size": [
+            1536,
+            1024
+          ],
+          "top_components": [
+            [
+              57,
+              17,
+              541,
+              975
+            ],
+            [
+              647,
+              17,
+              855,
+              975
+            ],
+            [
+              997,
+              14,
+              1484,
+              975
+            ]
+          ],
+          "areas": [
+            188870,
+            118401,
+            185985
+          ]
+        },
+        "head": {
+          "git_blob": "f8198a7ac8f474c5e0a63ef4571c076dbc9bcb38",
+          "size": [
+            1536,
+            1024
+          ],
+          "top_components": [
+            [
+              37,
+              121,
+              500,
+              844
+            ],
+            [
+              516,
+              131,
+              1012,
+              841
+            ],
+            [
+              1060,
+              128,
+              1498,
+              842
+            ]
+          ],
+          "areas": [
+            245805,
+            258219,
+            232409
+          ]
+        },
+        "prop": {
+          "git_blob": "7e01ff867cdcb7de248cbd7d9e61fb3a09411c12",
+          "size": [
+            1536,
+            1024
+          ],
+          "top_components": [
+            [
+              309,
+              0,
+              684,
+              984
+            ],
+            [
+              961,
+              26,
+              1163,
+              984
+            ]
+          ],
+          "areas": [
+            149407,
+            95260
+          ]
+        }
+      },
+      "status": "RECIPE_RETURNED",
+      "recipe": {
+        "id": "audit_paladin",
+        "name": "성기사",
+        "art": {
+          "body": "paladin_body.png",
+          "face_sheet": "paladin_head.png",
+          "front_box": [
+            49,
+            9,
+            549,
+            983
+          ]
+        },
+        "frame": 1.061,
+        "body": {
+          "strong": 0.73,
+          "heavy": 0.18
+        },
+        "sleeve": 0.68,
+        "landmarks": "auto",
+        "parts": {
+          "cuirass": {
+            "steel": true
+          },
+          "pauldron": {
+            "size": 0.86
+          },
+          "emblem": {
+            "z": 1.33,
+            "size": 0.92
+          },
+          "collar": {},
+          "tabard": {},
+          "tasset": {},
+          "vambrace": {},
+          "greave": {
+            "size": 0.72
+          },
+          "hair": {
+            "locks": "auto"
+          },
+          "weapon": {
+            "kind": "art",
+            "art": "paladin_prop.png",
+            "length": 1.05,
+            "grip": 0.72,
+            "round_from": 0.0,
+            "bevel": 0.4
+          }
+        },
+        "arms": "warhammer",
+        "motion": {
+          "family": "heavy",
+          "strength": 1.0
+        },
+        "palette": {
+          "iris": [
+            121,
+            69,
+            37
+          ]
+        }
+      },
+      "actual_family": "heavy",
+      "actual_arms": "warhammer",
+      "parts": [
+        "cuirass",
+        "pauldron",
+        "emblem",
+        "collar",
+        "tabard",
+        "tasset",
+        "vambrace",
+        "greave",
+        "hair",
+        "weapon"
+      ],
+      "log": "차림새 읽기: {\"자락 금테\": 0.05, \"팔뚝\": {\"gold\": 0.2, \"steel\": 0.53, \"blue\": 0.0, \"skin\": 0.02, \"leather\": 0.17}, \"무기 길쭉함\": 2.6}\n"
+    }
+  ],
+  "source_files_unchanged": true,
+  "warning": "Only actual auto.run recipe outputs checked; semantic expectation is based on role identity, not an approved generic recipe enum. No runtime bake, no source edits; absent royal head is a known closed-helmet exception."
+}
