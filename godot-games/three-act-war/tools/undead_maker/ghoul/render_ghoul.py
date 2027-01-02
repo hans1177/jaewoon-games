@@ -4,7 +4,7 @@ from pathlib import Path
 from mathutils import Vector
 R=Path(__file__).resolve().parent;args=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
 out=Path(args[args.index('--output')+1]) if '--output'in args else R/'renders';out.mkdir(parents=True,exist_ok=True)
-bpy.ops.wm.read_factory_settings(use_empty=True);bpy.ops.import_scene.gltf(filepath=str(R/'output/ghoul.glb'))
+bpy.ops.wm.read_factory_settings(use_empty=True);file=Path(args[args.index('--glb')+1]) if '--glb' in args else R/'output/ghoul.glb';bpy.ops.import_scene.gltf(filepath=str(file.resolve()))
 scene=bpy.context.scene;rigs=[o for o in scene.objects if o.type=='ARMATURE'];mesh=[o for o in scene.objects if o.type=='MESH'];print('RIGS',[(o.name,len(o.data.bones)) for o in rigs],'OBJECTS',[(o.name,o.type,o.parent.name if o.parent else None) for o in scene.objects],'ACTIONS',[a.name for a in bpy.data.actions],flush=True)
 scene.render.engine='CYCLES';scene.cycles.samples=28;scene.cycles.use_denoising=False;scene.render.image_settings.file_format='PNG';scene.render.resolution_x=640;scene.render.resolution_y=640;scene.render.resolution_percentage=100
 scene.world=bpy.data.worlds.new('studio');scene.world.use_nodes=True;scene.world.node_tree.nodes['Background'].inputs[0].default_value=(.78,.78,.78,1);scene.world.node_tree.nodes['Background'].inputs[1].default_value=.65
@@ -31,12 +31,28 @@ def set_motion(name,frac):
     if tr.name==name or tr.name.startswith(name+'_'):
      if tr.strips:a=tr.strips[0].action;break
   if a:ad.action=a;selected[o.name]=a.name
+ for ob in mesh:
+  keys=getattr(ob.data,'shape_keys',None)
+  if not keys:continue
+  ad=keys.animation_data
+  if ad:
+   for tr in ad.nla_tracks:tr.mute=True
+   action=bpy.data.actions.get(name+'_'+ob.name)
+   ad.action=action
+   if action:selected['shape_keys_'+ob.name]=action.name
+   else:
+    for key in keys.key_blocks[1:]:key.value=0
  print(name,'selected',selected,flush=True)
  assert all(o.name in selected for o in rigs),(name,[o.name for o in rigs],selected)
- action=rigs[0].animation_data.action;start,end=action.frame_range;t=start+(end-start)*frac;scene.frame_set(int(t),subframe=t-int(t));bpy.context.view_layer.update();return t,selected
+ action=rigs[0].animation_data.action;start,end=action.frame_range;t=start+(end-start)*frac;scene.frame_set(int(t),subframe=t-int(t));bpy.context.view_layer.update();
+ for ob in mesh:
+  keys=getattr(ob.data,'shape_keys',None)
+  if keys: print('ACTIVE_SHAPE_WEIGHTS',name,[(k.name,round(k.value,5))for k in keys.key_blocks[1:]if abs(k.value)>1e-6],flush=True)
+ return t,selected
 jobs={'idle':.12,'walk':.35,'run':.45,'attack':.45,'hit':.50,'death':.85}
 if '--test'in args:jobs={'idle':.12,'attack':.45};viewdirs={'threequarter':(.707,-.707,0),'front':(0,-1,0)}
 if '--clip'in args:k=args[args.index('--clip')+1];jobs={k:jobs[k]}
+if '--phase'in args:jobs={k:float(args[args.index('--phase')+1]) for k in jobs}
 if '--rest'in args:jobs={'rest':0.}
 if '--rear'in args:viewdirs={'rear':(0,1,0)}
 report={'actual_armature_counts':[len(o.data.bones) for o in rigs],'actual_mesh_triangle_counts':[(o.name,len(o.data.polygons)) for o in mesh],'frames':{}}
