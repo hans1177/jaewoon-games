@@ -1,0 +1,604 @@
+{
+  "schema": "triwar.vfx-source.v1",
+  "status": "SOURCE_REVIEW_ONLY",
+  "scope": "Human/undead battlefield VFX artwork; no runtime/3D or gameplay edits",
+  "director_comment": 8312211654,
+  "base_main": "8263f46e57ce57b14bb2e22f510d5adb93895aa5",
+  "existing_source_review": "No art/vfx-source on current main; open PR #23644 contains role-specific lich magic_vfx.png (1536x1024 transparent specialist source), preserved and not a duplicate of new general battlefield textures.",
+  "planned_10": [
+    "human_lion_sun_circle",
+    "undead_skull_rune_circle",
+    "slash_gold",
+    "slash_teal",
+    "ghoul_claw_trails",
+    "soul_flame",
+    "healing_light",
+    "protective_dome",
+    "fire_explosion_2x2",
+    "dust_cloud"
+  ],
+  "records": [
+    {
+      "path": "godot-games/three-act-war/art/vfx-source/human_lion_sun_circle.png",
+      "design": "Orthographic directly top-down perfectly round magic ground decal for noble human army: thin warm golden sun disk ring, stylized heraldic lion head facing front in center, eight simple rays and thin concentric circles. Designerly clean magical linework with glowing edge; fine understated sparks inside ring only. Perfectly circular not perspective. Large central empty negative spaces for readability.",
+      "status": "SOURCE_REVIEW_ONLY",
+      "id": "human_lion_sun_circle",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source_mode": "RGB",
+      "source": {
+        "sha256": "5864b001b5672e9fc3175bdc950e914d6d8aeec4d78ae103a762700e0cf78678",
+        "git_blob": "95185b6cbaf4eca1634191ba088bddb90283d7fd",
+        "bytes": 1085597
+      },
+      "final_size": [
+        512,
+        512
+      ],
+      "final_mode": "RGB",
+      "final": {
+        "sha256": "f6205316ddeafd668f8b874969236ed502425e65914c8329d7f28f60bb77df10",
+        "git_blob": "30677f6d52f9c7bbeb4c11d02d344be1f1814b85",
+        "bytes": 166885
+      },
+      "base64_len": 222516,
+      "frames": [
+        {
+          "origin": [
+            0,
+            0
+          ],
+          "box": [
+            71,
+            66,
+            437,
+            431
+          ],
+          "visible_box_gt15": [
+            74,
+            70,
+            433,
+            427
+          ],
+          "visible_area_gt15": 70435,
+          "original_edge_max": 0,
+          "final_edge_max": 0
+        }
+      ],
+      "normalization": "uniform Lanczos resize, low-level additive background<=4 to black; strip 24px border only if original edge max<=8; dust original alpha preserved, RGB zero where alpha zero"
+    },
+    {
+      "path": "godot-games/three-act-war/art/vfx-source/undead_skull_rune_circle.png",
+      "design": "Orthographic directly top-down circular magic ground decal for undead army: cracked broken teal turquoise concentric ring, stylized skull icon in center, abstract angular magical sigils and inward broken fissures, sparse dark-cyan glow. Perfect circular footprint with cracks confined inside, no literal lettering. Thin elegant linework, not busy nor filled.",
+      "status": "SOURCE_REVIEW_ONLY",
+      "id": "undead_skull_rune_circle",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source_mode": "RGB",
+      "source": {
+        "sha256": "e72b1a8c988bbd6fff05d8fddfaa5c3fa291233f1bab41127ee8e6523592a6c0",
+        "git_blob": "1af483a93f0b5400ad1859ef88ca3af05853e5d6",
+        "bytes": 660662
+      },
+      "final_size": [
+        512,
+        512
+      ],
+      "final_mode": "RGB",
+      "final": {
+        "sha256": "2a15511e3a86ad8b84f2b32992ff8a20cd133348d212ad59e7d94921a81e1601",
+        "git_blob": "81704bf8e3102bfecfe0cbeba2fc8f8229ceba67",
+        "bytes": 103579
+      },
+      "base64_len": 138108,
+      "frames": [
+        {
+          "origin": [
+            0,
+            0
+          ],
+          "box": [
+            85,
+            80,
+            426,
+            417
+          ],
+          "visible_box_gt15": [
+            86,
+            81,
+            424,
+            416
+          ],
+          "visible_area_gt15": 27583,
+          "original_edge_max": 0,
+          "final_edge_max": 0
+        }
+      ],
+      "normalization": "uniform Lanczos resize, low-level additive background<=4 to black; strip 24px border only if original edge max<=8; dust original alpha preserved, RGB zero where alpha zero"
+    },
+    {
+      "path": "godot-games/three-act-war/art/vfx-source/slash_gold.png",
+      "design": "Single long tapered CRESCENT fantasy slash trail, golden amber white-hot narrow core with a restrained pale amber fringe, sweeping elegant arc from bottom left to upper right, clearly open crescent not circular ring. One stroke, no blade or character, sparse sparks at most, controlled sharp tip.",
+      "status": "SOURCE_REVIEW_ONLY",
+      "id": "slash_gold",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source_mode": "RGB",
+      "source": {
+        "sha256": "0656bafa49807fc0f4418fc0e91f2ba70cf2e93ca343da5e9c63616c159e4eaa",
+        "git_blob": "1f6e0c7f9bb5d9c1e2eeac07f3529841eac6791f",
+        "bytes": 247282
+      },
+      "final_size": [
+        512,
+        512
+      ],
+      "final_mode": "RGB",
+      "final": {
+        "sha256": "2b79c86b3b281df2e2c868e26b4727fd0e5095d2f4760ff71902419cb8ea1262",
+        "git_blob": "d045f7a4f9361f6286b91294f9ebc2ce7061167c",
+        "bytes": 37773
+      },
+      "base64_len": 50364,
+      "frames": [
+        {
+          "origin": [
+            0,
+            0
+          ],
+          "box": [
+            91,
+            109,
+            430,
+            395
+          ],
+          "visible_box_gt15": [
+            95,
+            111,
+            429,
+            391
+          ],
+          "visible_area_gt15": 15294,
+          "original_edge_max": 0,
+          "final_edge_max": 0
+        }
+      ],
+      "normalization": "uniform Lanczos resize, low-level additive background<=4 to black; strip 24px border only if original edge max<=8; dust original alpha preserved, RGB zero where alpha zero"
+    },
+    {
+      "path": "godot-games/three-act-war/art/vfx-source/slash_teal.png",
+      "design": "Single long tapered CRESCENT fantasy slash trail, spectral teal-cyan glowing narrow luminous core with restrained green-turquoise fringe, sweeping elegant arc from bottom left to upper right, clearly open crescent not circular ring. One stroke, no blade or character, sparse sparks at most, controlled sharp tip.",
+      "status": "SOURCE_REVIEW_ONLY",
+      "id": "slash_teal",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source_mode": "RGB",
+      "source": {
+        "sha256": "fdec7397effda9f2f8649cea8d0407e6d713d1260dbcd9fdee1fc7456e5d1788",
+        "git_blob": "a403fa81830416978eaba2cb3a0a9bfb30f85087",
+        "bytes": 208739
+      },
+      "final_size": [
+        512,
+        512
+      ],
+      "final_mode": "RGB",
+      "final": {
+        "sha256": "9d8eedcd1361f5ba171bcec67dce3c4bf5afcec63337c4f6df2aa63a71c3d678",
+        "git_blob": "2b6b3a9e7cc1b9f60583e20b4d9ae45a3eb2a69d",
+        "bytes": 31700
+      },
+      "base64_len": 42268,
+      "frames": [
+        {
+          "origin": [
+            0,
+            0
+          ],
+          "box": [
+            90,
+            126,
+            423,
+            389
+          ],
+          "visible_box_gt15": [
+            92,
+            129,
+            422,
+            387
+          ],
+          "visible_area_gt15": 12171,
+          "original_edge_max": 0,
+          "final_edge_max": 0
+        }
+      ],
+      "normalization": "uniform Lanczos resize, low-level additive background<=4 to black; strip 24px border only if original edge max<=8; dust original alpha preserved, RGB zero where alpha zero"
+    },
+    {
+      "path": "godot-games/three-act-war/art/vfx-source/ghoul_claw_trails.png",
+      "design": "Exactly three separate parallel curved claw slash trails, angled rising from lower left to upper right, pale vicious turquoise-ivory spectral glow with muted green accents, each stroke naturally tapered and equally spaced, no blood, no monster hand, no strike object. Distinct from single crescent.",
+      "status": "SOURCE_REVIEW_ONLY",
+      "id": "ghoul_claw_trails",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source_mode": "RGB",
+      "source": {
+        "sha256": "6ed699d5326bc9847ecfac894280e3718ff471b0303ba44cc47db7c10c24ff92",
+        "git_blob": "75465a72f37aba0e6692597f26c9a7cbe846bb21",
+        "bytes": 506359
+      },
+      "final_size": [
+        512,
+        512
+      ],
+      "final_mode": "RGB",
+      "final": {
+        "sha256": "98c5ef73a825f0dafced8a738b84e14229087ad2feac3478b5b2cd9581c30243",
+        "git_blob": "8a79eae6bbba2d5b84cc822a2e6ada9a5fb32aea",
+        "bytes": 85219
+      },
+      "base64_len": 113628,
+      "frames": [
+        {
+          "origin": [
+            0,
+            0
+          ],
+          "box": [
+            77,
+            97,
+            456,
+            419
+          ],
+          "visible_box_gt15": [
+            81,
+            100,
+            454,
+            414
+          ],
+          "visible_area_gt15": 32274,
+          "original_edge_max": 0,
+          "final_edge_max": 0
+        }
+      ],
+      "normalization": "uniform Lanczos resize, low-level additive background<=4 to black; strip 24px border only if original edge max<=8; dust original alpha preserved, RGB zero where alpha zero"
+    },
+    {
+      "path": "godot-games/three-act-war/art/vfx-source/soul_flame.png",
+      "design": "A single small spectral soul flame rising vertically from a tiny soft point, flowing translucent teal turquoise tongues curling upward, soft luminous inner core and controlled wispy tip, a few tiny motes, no skull or figure, no fog filling the frame.",
+      "status": "SOURCE_REVIEW_ONLY",
+      "id": "soul_flame",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source_mode": "RGB",
+      "source": {
+        "sha256": "36ab1e6c39b20988a84b67e1fc51b980e0a3be9e0e5c2494995f071e4d33e5e6",
+        "git_blob": "5d92b26fd9a219dd2e347a1ce2db94094d87b63d",
+        "bytes": 279242
+      },
+      "final_size": [
+        512,
+        512
+      ],
+      "final_mode": "RGB",
+      "final": {
+        "sha256": "9d74d4f387e743ab81ce22aa41ee6ef37683b90ba48eef448c747d3a8ed4b912",
+        "git_blob": "f1f2c705808f446d1f68db540d306c53c2d330d1",
+        "bytes": 46661
+      },
+      "base64_len": 62216,
+      "frames": [
+        {
+          "origin": [
+            0,
+            0
+          ],
+          "box": [
+            167,
+            57,
+            334,
+            406
+          ],
+          "visible_box_gt15": [
+            170,
+            63,
+            331,
+            402
+          ],
+          "visible_area_gt15": 22997,
+          "original_edge_max": 0,
+          "final_edge_max": 0
+        }
+      ],
+      "normalization": "uniform Lanczos resize, low-level additive background<=4 to black; strip 24px border only if original edge max<=8; dust original alpha preserved, RGB zero where alpha zero"
+    },
+    {
+      "path": "godot-games/three-act-war/art/vfx-source/healing_light.png",
+      "design": "Gentle healing light effect, vertical small soft warm gold and pale mint green luminous wisps rising positively upward, thin spiral and tiny four-point gold glints, open negative space, clean restrained glimmer, not a giant beam or aura, no cross/letters, no human figure.",
+      "status": "SOURCE_REVIEW_ONLY",
+      "id": "healing_light",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source_mode": "RGB",
+      "source": {
+        "sha256": "e6cd8e10faf5ad085b539eb1832462ed2aab288003f0a0fdcace8d525ddcad77",
+        "git_blob": "20044d65a3f9f2f2cf46855919ea6d16e1a94ac9",
+        "bytes": 288900
+      },
+      "final_size": [
+        512,
+        512
+      ],
+      "final_mode": "RGB",
+      "final": {
+        "sha256": "e02d8634732de39c6a247c8103b1c13cab1af2022059dadce80f92d6d4f64ae8",
+        "git_blob": "5fdaee216eea3359f980e5c726f1f77fa2f52041",
+        "bytes": 45165
+      },
+      "base64_len": 60220,
+      "frames": [
+        {
+          "origin": [
+            0,
+            0
+          ],
+          "box": [
+            179,
+            72,
+            319,
+            416
+          ],
+          "visible_box_gt15": [
+            182,
+            77,
+            315,
+            408
+          ],
+          "visible_area_gt15": 16994,
+          "original_edge_max": 0,
+          "final_edge_max": 0
+        }
+      ],
+      "normalization": "uniform Lanczos resize, low-level additive background<=4 to black; strip 24px border only if original edge max<=8; dust original alpha preserved, RGB zero where alpha zero"
+    },
+    {
+      "path": "godot-games/three-act-war/art/vfx-source/protective_dome.png",
+      "design": "Isolated thin translucent golden protective hemisphere seen straight from the side with flat elliptical base and domed silhouette. The dome is a faint elegant lattice of sparse interlocking curved golden hexagonal filaments and subtle bright rim, largely black empty interior, no filled solid shield, no floor environment, no huge glow. Semi-cartoon readable lattice for overlay.",
+      "status": "SOURCE_REVIEW_ONLY",
+      "id": "protective_dome",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source_mode": "RGB",
+      "source": {
+        "sha256": "c7c2605811ff07891ffed353f37bbb1885e5a54bb0f0252dd55a835349a83da1",
+        "git_blob": "dfe036b20b6a9035db9914815df69f63ccb099f5",
+        "bytes": 321018
+      },
+      "final_size": [
+        512,
+        512
+      ],
+      "final_mode": "RGB",
+      "final": {
+        "sha256": "245f5b57396dfe00f8d018e9afd7615ad77d5e981578eabc5a4aa9d2c7906053",
+        "git_blob": "3674dd8ef65fa8aa212d086306a4984bd7273bb8",
+        "bytes": 52471
+      },
+      "base64_len": 69964,
+      "frames": [
+        {
+          "origin": [
+            0,
+            0
+          ],
+          "box": [
+            76,
+            140,
+            430,
+            352
+          ],
+          "visible_box_gt15": [
+            78,
+            142,
+            428,
+            350
+          ],
+          "visible_area_gt15": 17263,
+          "original_edge_max": 0,
+          "final_edge_max": 0
+        }
+      ],
+      "normalization": "uniform Lanczos resize, low-level additive background<=4 to black; strip 24px border only if original edge max<=8; dust original alpha preserved, RGB zero where alpha zero"
+    },
+    {
+      "path": "godot-games/three-act-war/art/vfx-source/fire_explosion_2x2.png",
+      "design": "Square sprite sheet exactly four separate fireburst stages on exact black background; 2 by 2 grid with no visible dividing lines or labels. Same center and camera for each quadrant: top-left tiny ignition compact warm orange flame burst about 25% of cell; top-right growing glowing orange burst 40% of cell; bottom-left expanding bright fiery orange-yellow blast 60% of cell; bottom-right largest expanded airy orange flame blast 75% of cell. All four stages coherent style, circular compact airy silhouettes, no smoke outside frames, small sparks confined to shape, each independently centered in its 512px cell with generous black clearance on all sides. No overlapping, no grid lines, no labels, no captions, no text. Semi-cartoon stylized mobile game explosion sprite, restrained soft luminous shapes, not photorealistic or violent; no debris or blood, just magical fire. Entire canvas 1024x1024, exactly #000000 background.",
+      "status": "SOURCE_REVIEW_ONLY",
+      "id": "fire_explosion_2x2",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source_mode": "RGB",
+      "source": {
+        "sha256": "2d066399d0aef16860f5ac18fa862f75e6f5f408ec7234ea13927b966e17c752",
+        "git_blob": "0fab27a3f28e07a26209ee0cc0745930d057cf12",
+        "bytes": 499590
+      },
+      "final_size": [
+        1024,
+        1024
+      ],
+      "final_mode": "RGB",
+      "final": {
+        "sha256": "30e48383c147261b13730cc2c8163ce2fba11d07dceac8d3a5d0dc046c0e6b4c",
+        "git_blob": "5ad9a307b198a7f3ded389ae3c758b3ecc991796",
+        "bytes": 305905
+      },
+      "base64_len": 407876,
+      "frames": [
+        {
+          "origin": [
+            0,
+            0
+          ],
+          "box": [
+            197,
+            197,
+            314,
+            317
+          ],
+          "visible_box_gt15": [
+            208,
+            209,
+            303,
+            306
+          ],
+          "visible_area_gt15": 7103,
+          "original_edge_max": 0,
+          "final_edge_max": 0
+        },
+        {
+          "origin": [
+            512,
+            0
+          ],
+          "box": [
+            144,
+            143,
+            361,
+            356
+          ],
+          "visible_box_gt15": [
+            159,
+            154,
+            349,
+            345
+          ],
+          "visible_area_gt15": 26611,
+          "original_edge_max": 0,
+          "final_edge_max": 0
+        },
+        {
+          "origin": [
+            0,
+            512
+          ],
+          "box": [
+            104,
+            88,
+            412,
+            397
+          ],
+          "visible_box_gt15": [
+            117,
+            98,
+            400,
+            385
+          ],
+          "visible_area_gt15": 61427,
+          "original_edge_max": 0,
+          "final_edge_max": 0
+        },
+        {
+          "origin": [
+            512,
+            512
+          ],
+          "box": [
+            30,
+            26,
+            479,
+            451
+          ],
+          "visible_box_gt15": [
+            41,
+            31,
+            470,
+            440
+          ],
+          "visible_area_gt15": 130326,
+          "original_edge_max": 0,
+          "final_edge_max": 0
+        }
+      ],
+      "normalization": "uniform Lanczos resize, low-level additive background<=4 to black; strip 24px border only if original edge max<=8; dust original alpha preserved, RGB zero where alpha zero"
+    },
+    {
+      "path": "godot-games/three-act-war/art/vfx-source/dust_cloud.png",
+      "design": "Isolated soft low-slung dusty ground puff texture, a few layered rounded semi-cartoon tan and warm gray dust lobes, feathered translucent perimeter tapering to complete transparency, airy and mostly muted color, horizontal shape approximately 65% square width and 30% height, no opaque flat floor, no shadows cast on any surface, no particles far outside, no text. True transparent background (alpha), no black or white matte, generous empty transparent margins 15% all sides, centered, 1024x1024 square. Commercial mobile fantasy game dust puff effect, restrained small scale.",
+      "status": "SOURCE_REVIEW_ONLY",
+      "id": "dust_cloud",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source_mode": "RGBA",
+      "source": {
+        "sha256": "f6f167688452d05e61fa62b08b0f5ba562e0d0a7be9ae9767c8bc1ae2ef04fc5",
+        "git_blob": "598abb0ea36cda6b39bd9b138d59391cb59a08c7",
+        "bytes": 221351
+      },
+      "final_size": [
+        512,
+        512
+      ],
+      "final_mode": "RGBA",
+      "final": {
+        "bytes": 32778,
+        "sha256": "0f4229ded5e229bfcf9b6f9e4da4332bff8e70fc3649c3e2e92b6aeee62d2f3e",
+        "git_blob": "9a9a10f2c0d62e94b7a94a7122dc75033e78530c"
+      },
+      "base64_len": 43704,
+      "frames": [
+        {
+          "box": [
+            106,
+            224,
+            399,
+            321
+          ],
+          "nonzero": 16109,
+          "partial_alpha": 16108,
+          "transparent": 246035,
+          "edge_max": 0
+        }
+      ],
+      "normalization": "uniform Lanczos resize, low-level additive background<=4 to black; strip 24px border only if original edge max<=8; dust original alpha preserved, RGB zero where alpha zero; remove 701 isolated nearly-transparent (alpha=1) pixels; actual neutral gray composite visually inspected without fringe",
+      "removed_alpha1_noise": 701
+    }
+  ],
+  "provenance": "Original generated artwork, exact source and normalized hashes; authenticated generator model ID unavailable; normalized image bytes verified against GitHub blob SHA; runtime blend/timing and performance remain director responsibility.",
+  "counts": {
+    "planned": 10,
+    "produced": 10,
+    "additive_rgb": 9,
+    "alpha_rgba": 1,
+    "pixel_verified": 10,
+    "native_verified": 0,
+    "game_activation": 0
+  },
+  "fire_frame_order": [
+    "top_left (ignition)",
+    "top_right (grow)",
+    "bottom_left (expand)",
+    "bottom_right (large)"
+  ],
+  "qa_summary": "All 10 real PNG bytes decoded and visual reviewed, exact Git blob verified. Nine RGB additive with 8×512 single and one 1024 sheet (four 512 cells), each actual 24px border exactly zero, nonempty; fire visible pixel area grows 7103→26611→61427→130326. Dust true RGBA, 246035 fully transparent +16108 partial alpha and 1 opaque pixel, 24px zero-alpha border, verified on neutral gray. First dust generation rejected for margin failure; accepted second generation and removed only alpha1 noise. All source only."
+}
