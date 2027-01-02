@@ -21,135 +21,6 @@
   "traces": [
     {
       "version": 2,
-      "traceId": "prtrace_64216bbd82330fa5daccb5c5",
-      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
-      "source": "MERGED_PULL_REQUEST_PROVENANCE",
-      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
-      "task": {
-        "taskId": "merged-pr-10393",
-        "workKey": null,
-        "gameId": null,
-        "target": null,
-        "roadmapVersion": null,
-        "baseMainSha": "5970f5c249d7055a1d1bbd2eaee98fe46964d89e",
-        "variant": "merged-pr",
-        "goal": null
-      },
-      "provenance": {
-        "pullRequestNumber": 10393,
-        "baseBranch": "main",
-        "headBranch": "owner/baeksu-war-v3-freecamera-modular-build-20261026",
-        "baseSha": "5970f5c249d7055a1d1bbd2eaee98fe46964d89e",
-        "headSha": "2a4359bd2261f290345f41b86c92b880312c7917",
-        "mergeCommitSha": "f6a521adf586766b924e9e3bc5df71736cbc4a6a",
-        "mergedAt": "2026-10-26T14:03:46Z",
-        "authorLogin": "hans1177",
-        "titleHash": "b0e9997644490c0eb2f6adeb759dffb926d302a79a13c4f7733d20fc66386879",
-        "titleHashAlgorithm": "sha256",
-        "titleStored": false,
-        "prBodyStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawPatchStored": false,
-        "rawSourceStored": false,
-        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
-      },
-      "decision": {
-        "strategy": null,
-        "responsibilityConfidence": null,
-        "primaryTargets": [],
-        "primarySystems": [],
-        "dependentSystems": [],
-        "contextMode": null,
-        "contextBytes": 0,
-        "failureFingerprint": null,
-        "patchRecipeMode": null,
-        "architectureDriftStatus": null,
-        "architectureDriftRisk": null
-      },
-      "execution": {
-        "generationAttempts": 0,
-        "generationAttemptBudget": 0,
-        "recoveryUsed": false,
-        "candidateBranch": "owner/baeksu-war-v3-freecamera-modular-build-20261026",
-        "candidateSha": "2a4359bd2261f290345f41b86c92b880312c7917"
-      },
-      "changeStats": {
-        "changedFileCount": 8,
-        "codingRelevantFileCount": 7,
-        "addedLineCount": 429,
-        "deletedLineCount": 236,
-        "changedFiles": [
-          ".github/workflows/owner-baeksu-war-private-preview.yml",
-          "roblox-games/baeksu-war/V3-MESH-PROVENANCE.md",
-          "roblox-games/baeksu-war/client/Game.client.luau",
-          "roblox-games/baeksu-war/server/Game.server.luau",
-          "roblox-games/baeksu-war/shared/VisualAssetIds.luau",
-          "roblox-games/baeksu-war/shared/VisualKit.luau",
-          "tools/baeksu-war-author-meshes.py",
-          "tools/baeksu-war-upload-meshes.mjs"
-        ],
-        "codingRelevantFiles": [
-          ".github/workflows/owner-baeksu-war-private-preview.yml",
-          "roblox-games/baeksu-war/client/Game.client.luau",
-          "roblox-games/baeksu-war/server/Game.server.luau",
-          "roblox-games/baeksu-war/shared/VisualAssetIds.luau",
-          "roblox-games/baeksu-war/shared/VisualKit.luau",
-          "tools/baeksu-war-author-meshes.py",
-          "tools/baeksu-war-upload-meshes.mjs"
-        ],
-        "rawPatchStored": false,
-        "rawCodeStored": false
-      },
-      "verification": {
-        "workerOutcome": "MERGED_PROVENANCE_ONLY",
-        "blocker": null,
-        "candidateFailureClass": null,
-        "roleResults": {
-          "exploration": "UNKNOWN",
-          "implementation": "UNKNOWN",
-          "test": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "regression": "UNKNOWN",
-          "review": "UNKNOWN"
-        },
-        "incrementalQaPass": false,
-        "performancePass": false,
-        "fullRegressionPass": false,
-        "reviewPass": false,
-        "causalReplayStatus": "NOT_APPLICABLE",
-        "causalReplayExecuted": false,
-        "causalReplayPrepatchReproduced": false,
-        "mergeIsNotCapabilityVerification": true,
-        "freshTaskQaRequiredBeforeReusablePromotion": true
-      },
-      "metrics": {
-        "workerTotalMs": 0,
-        "candidateMs": 0,
-        "qaMs": 0
-      },
-      "evidenceRefs": [
-        "pull-request:10393",
-        "merge-commit:f6a521adf586766b924e9e3bc5df71736cbc4a6a",
-        "base-main:5970f5c249d7055a1d1bbd2eaee98fe46964d89e"
-      ],
-      "capabilityDomains": [],
-      "safety": {
-        "hiddenChainOfThoughtStored": false,
-        "rawModelOutputStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawCodeStored": false,
-        "rawTitleStored": false,
-        "prBodyStored": false,
-        "secretsOrCredentialsStored": false,
-        "reusableBeforeVerification": false,
-        "directProductionAuthority": false,
-        "directMainWriteAuthority": false,
-        "automaticPromotionAuthority": false,
-        "authorityExpanded": false
-      }
-    },
-    {
-      "version": 2,
       "traceId": "prtrace_72f3f3924314ae87be109fcf",
       "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
       "source": "MERGED_PULL_REQUEST_PROVENANCE",
@@ -710727,6 +710598,132 @@
         "pull-request:23621",
         "merge-commit:88a3415f27ec8613c9506677e1a84bf2fd77b02e",
         "base-main:d95c74610352cb22850cbef0075180f75f95f59c"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_784d5df0a243914c1232c92c",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-23624",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "88a3415f27ec8613c9506677e1a84bf2fd77b02e",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 23624,
+        "baseBranch": "main",
+        "headBranch": "dot/triwar-casual-four-locale-20270102",
+        "baseSha": "88a3415f27ec8613c9506677e1a84bf2fd77b02e",
+        "headSha": "20bd9eb5b8037454663e2fa1ca9a2e9c9dd0780d",
+        "mergeCommitSha": "4130bcd16fc05b5f52baf8648138ccbe1738a9c3",
+        "mergedAt": "2027-01-02T03:18:45Z",
+        "authorLogin": "hans1177",
+        "titleHash": "2116fcf708095675f53aa1da71ab286f63adfdd5dfe47262b68ac627d63087d6",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "dot/triwar-casual-four-locale-20270102",
+        "candidateSha": "20bd9eb5b8037454663e2fa1ca9a2e9c9dd0780d"
+      },
+      "changeStats": {
+        "changedFileCount": 11,
+        "codingRelevantFileCount": 1,
+        "addedLineCount": 1388,
+        "deletedLineCount": 101,
+        "changedFiles": [
+          ".github/workflows/three-act-war-build.yml",
+          "godot-games/three-act-war/art/UI_PHASE15_CASUAL_LOCALIZATION.md",
+          "godot-games/three-act-war/assets/fonts/JUA-OFL.txt",
+          "godot-games/three-act-war/assets/fonts/Triwar-JA.otf",
+          "godot-games/three-act-war/assets/fonts/Triwar-Rounded.ttf",
+          "godot-games/three-act-war/assets/fonts/Triwar-ZH.otf",
+          "godot-games/three-act-war/assets/ui/cost_gem.svg",
+          "godot-games/three-act-war/assets/ui/gold_frame.svg",
+          "godot-games/three-act-war/scripts/card_tile.gd",
+          "godot-games/three-act-war/scripts/main.gd",
+          "godot-games/three-act-war/scripts/ui_locale.gd"
+        ],
+        "codingRelevantFiles": [
+          ".github/workflows/three-act-war-build.yml"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:23624",
+        "merge-commit:4130bcd16fc05b5f52baf8648138ccbe1738a9c3",
+        "base-main:88a3415f27ec8613c9506677e1a84bf2fd77b02e"
       ],
       "capabilityDomains": [],
       "safety": {
