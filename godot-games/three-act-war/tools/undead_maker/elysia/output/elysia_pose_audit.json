@@ -1,0 +1,230 @@
+{
+  "hz": 60,
+  "scope": "emitted GLB weighted world-space surface vertices; nearest vertex proxy not signed collision; wrist angle forearm direction to mean knuckle direction, twist excluded; no weapon/grip",
+  "clips": {
+    "idle": {
+      "source_keys_exact": true,
+      "samples": 313,
+      "mm": {
+        "body_floor": {
+          "min": 3.9855606142062814,
+          "max": 4.0000001224892925
+        },
+        "feet_floor": {
+          "min": 3.9855606142062814,
+          "max": 4.0000001224892925
+        },
+        "coat_floor": {
+          "min": 403.81616716518823,
+          "max": 416.26266753909727
+        },
+        "coat_root_max_nearest": {
+          "min": 20.419495305610216,
+          "max": 20.419495305610763
+        }
+      },
+      "wrist_bend_deg": {
+        "left": {
+          "min": 13.499534399175216,
+          "max": 14.733232029541048
+        },
+        "right": {
+          "min": 11.247234091266693,
+          "max": 11.247235350015698
+        }
+      }
+    },
+    "walk": {
+      "source_keys_exact": true,
+      "samples": 76,
+      "mm": {
+        "body_floor": {
+          "min": 2.283350284707046,
+          "max": 4.3766360774543935
+        },
+        "feet_floor": {
+          "min": 2.283350284707046,
+          "max": 4.3766360774543935
+        },
+        "coat_floor": {
+          "min": 400.86981631500123,
+          "max": 425.3710305168873
+        },
+        "coat_root_max_nearest": {
+          "min": 20.419495305610337,
+          "max": 20.41949530561066
+        }
+      },
+      "wrist_bend_deg": {
+        "left": {
+          "min": 16.93087964385266,
+          "max": 31.48359337237748
+        },
+        "right": {
+          "min": 16.887869777090163,
+          "max": 31.345037156254644
+        }
+      }
+    },
+    "run": {
+      "source_keys_exact": true,
+      "samples": 45,
+      "mm": {
+        "body_floor": {
+          "min": 0.7056223307396747,
+          "max": 5.907873881438
+        },
+        "feet_floor": {
+          "min": 0.7056223307396747,
+          "max": 5.907873881438
+        },
+        "coat_floor": {
+          "min": 389.5969885318812,
+          "max": 433.4152098250668
+        },
+        "coat_root_max_nearest": {
+          "min": 20.419495305610347,
+          "max": 20.41949530561057
+        }
+      },
+      "wrist_bend_deg": {
+        "left": {
+          "min": 9.312129371422365,
+          "max": 34.1422466832388
+        },
+        "right": {
+          "min": 9.312129130820697,
+          "max": 34.14224511537955
+        }
+      }
+    },
+    "attack": {
+      "source_keys_exact": true,
+      "samples": 121,
+      "mm": {
+        "body_floor": {
+          "min": 3.9949117412285164,
+          "max": 4.000002522234439
+        },
+        "feet_floor": {
+          "min": 3.9949117412285164,
+          "max": 4.000002522234439
+        },
+        "coat_floor": {
+          "min": 412.4844500689543,
+          "max": 420.59725435316517
+        },
+        "coat_root_max_nearest": {
+          "min": 20.419495305610337,
+          "max": 20.419495305610656
+        }
+      },
+      "wrist_bend_deg": {
+        "left": {
+          "min": 12.055989081952484,
+          "max": 13.869147442119411
+        },
+        "right": {
+          "min": 12.985364174119981,
+          "max": 12.985386118545293
+        }
+      }
+    },
+    "hit": {
+      "source_keys_exact": true,
+      "samples": 44,
+      "mm": {
+        "body_floor": {
+          "min": 1.6435893270770399,
+          "max": 6.6568140436749355
+        },
+        "feet_floor": {
+          "min": 1.6435893270770399,
+          "max": 6.6568140436749355
+        },
+        "coat_floor": {
+          "min": 302.7942354118359,
+          "max": 420.4779959244558
+        },
+        "coat_root_max_nearest": {
+          "min": 20.419495305610397,
+          "max": 20.419495305610614
+        }
+      },
+      "wrist_bend_deg": {
+        "left": {
+          "min": 12.6590422365349,
+          "max": 89.91711148555287
+        },
+        "right": {
+          "min": 5.728373105969029,
+          "max": 35.07253549095155
+        }
+      }
+    },
+    "death": {
+      "source_keys_exact": true,
+      "samples": 116,
+      "mm": {
+        "body_floor": {
+          "min": -22.38088393936951,
+          "max": 21.477479623954466
+        },
+        "feet_floor": {
+          "min": -0.5348776809821904,
+          "max": 360.6076909044414
+        },
+        "coat_floor": {
+          "min": -22.38088393936951,
+          "max": 397.9982935189503
+        },
+        "coat_root_max_nearest": {
+          "min": 20.419495305610297,
+          "max": 20.419495305610702
+        }
+      },
+      "wrist_bend_deg": {
+        "left": {
+          "min": 3.042960259493421,
+          "max": 85.20246074746454
+        },
+        "right": {
+          "min": 2.6826584325015608,
+          "max": 34.8907119266621
+        }
+      }
+    },
+    "block": {
+      "source_keys_exact": true,
+      "samples": 50,
+      "mm": {
+        "body_floor": {
+          "min": 1.7222409894261226,
+          "max": 6.4153208615178245
+        },
+        "feet_floor": {
+          "min": 1.7222409894261226,
+          "max": 6.4153208615178245
+        },
+        "coat_floor": {
+          "min": 218.35753417987158,
+          "max": 338.2732721583649
+        },
+        "coat_root_max_nearest": {
+          "min": 18.475266201304514,
+          "max": 20.41949530561059
+        }
+      },
+      "wrist_bend_deg": {
+        "left": {
+          "min": 13.589940193653712,
+          "max": 90.00043887985106
+        },
+        "right": {
+          "min": 6.972979965574383,
+          "max": 37.52864932868697
+        }
+      }
+    }
+  }
+}
