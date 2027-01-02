@@ -73,3 +73,4 @@ output={"source_commit":"f9671ce05368f02fabf4a192f33b89582d443e8f","engine":"God
 (ROOT/"receipt.json").write_text(json.dumps(output,ensure_ascii=False,indent=2,sort_keys=True)+"\n")
 (ROOT/"paired_outcomes.json").write_text(json.dumps({"format":"Each row 9 chars: slot index 0-e hex; baseline winner 0H/1U/2tie; candidate winner; 3 baseline act winners; 3 candidate act winners. Rows are sequential seed-offset order. Pilot IDs canonicalized, final uses matching art IDs.","pilot":praw,"holdout":hraw},ensure_ascii=False,indent=2,sort_keys=True)+"\n")
 print(json.dumps({"pilot_n":pilot["n"],"holdout_n":holdout["n"],"baseline":holdout["baseline_wins_h_u_tie"],"point":sum(v["paired"]["point_within_5pp"] for v in holdout["heroes"].values()),"ci":sum(v["paired"]["ci_wholly_within_5pp"] for v in holdout["heroes"].values())}))
+
