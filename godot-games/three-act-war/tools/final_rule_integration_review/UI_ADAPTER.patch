@@ -1,0 +1,170 @@
+--- a/scripts/main.gd
++++ b/scripts/main.gd
+@@ -946,19 +946,26 @@
+ 	results_page.hide()
+ 
+ func _show_results()->void:
+-	if not battle.finished or battle.stages.size()!=3:return
++	if not battle.finished or battle.stages.size()<2 or battle.stages.size()>3:return
+ 	var report:=battle.result()
+ 	var winner:String=report.winner
+ 	var player:String=["인간","언데드"][side]
+ 	final_title.text=tr("무승부" if winner=="무승부" else ("승리" if winner==player else "패배"))
+ 	final_title.add_theme_color_override("font_color",GOLD if winner==player or winner=="무승부" else Color("#f1b2a5"))
+ 	final_summary.text=tr("%s 진영 · %s · %d초 종료")%[tr(player),tr("무승부") if winner=="무승부" else tr("%s 승리")%tr(winner),int(report.seconds)]
++	final_summary.text+=" · %d:%d"%[int(report.match_points[0]),int(report.match_points[1])]
++	if bool(report.get("tie_break_candidate",false)):final_summary.text+=" · "+tr("전력 판정")
+ 	final_hero.texture=_card_art("leon" if winner=="인간" else ("morden" if winner=="언데드" else ["leon","morden"][side]))
+ 	var vals: Array=[report.human,report.undead]
+ 	for f in range(2):
+ 		final_scores[f].text=tr("전력 %.0f")%vals[f]
+ 		final_alive[f].text=tr("생존 %d명")%battle.alive(f).size()
+ 	for i in range(3):
++		var played:bool=i<report.stages.size()
++		(final_stages[i].get_parent().get_parent() as CanvasItem).visible=played
++		if not played:
++			final_stages[i].text="";final_stage_human[i].value=0;final_stage_undead[i].value=0
++			continue
+ 		var st:Dictionary=report.stages[i]
+ 		final_stages[i].text=tr("%d막  ·  인간 전력 %.0f  :  언데드 전력 %.0f")%[i+1,st.human,st.undead]
+ 		var max_power:=maxf(1.0,maxf(st.human,st.undead))
+@@ -1228,7 +1235,7 @@
+ 	cinema_button.visible=not folded
+ 	_update_hud_veil()
+ 	last_act=-1
+-	_refresh_active_cards(mini(2,int(battle.tick*Battle.STEP/30)))
++	_refresh_active_cards(_active_battle_act())
+ 
+ func _toggle_cinema()->void:
+ 	_set_cinema(not cinema_mode)
+@@ -1271,7 +1278,7 @@
+ 	battle_deck_side=1-side if enemy else side
+ 	if cinema_mode:_toggle_cinema()
+ 	last_act=-1
+-	var act:=mini(2,int(battle.tick*Battle.STEP/30))
++	var act:=_active_battle_act()
+ 	_refresh_active_cards(act)
+ 
+ func _refresh_active_cards(act:int)->void:
+@@ -1654,18 +1661,26 @@
+ 	match c[3]:
+ 		"tank":return "받는 피해 22% 감소."
+ 		"spear":return "돌격 병과 우선 공격, 돌격 대상 피해 40% 증가."
+-		"command":return "5m 내 인간 아군 공격력 15% 증가." if int(c[0])==Cards.HUMAN else "지휘 병과. 고유 지휘 효과는 추가 구현 예정."
++		"command":return "5m 내 인간 아군 공격력 25% 증가." if int(c[0])==Cards.HUMAN else "모르덴: 조건 충족 시 최대 3명 집단부활 (전투당 한 번)."
+ 		"charge":return "원거리·치유·소환 병과 우선 공격."
+ 		"heal":return "범위 내 생명력이 낮은 아군 치유."
+ 		"plague":return "공격 적중 시 4초 동안 독 피해."
+-		"raise":return "영혼 2개로 쓰러진 언데드 1명 부활."
++		"raise":return "영혼 3개로 쓰러진 언데드 1명 부활 (막당 총 3명 상한)."
+ 		"shield":return "아군 보호막 부여. 최대 60."
+-		"boost":return "아군 3명 이상일 때 8초 동안 공격력 20% 증가."
++		"boost":return "아군 3명 이상일 때 인간 공격속도 35% 증가 (10초)."
+ 		"blast":return "적 2명 이상일 때 범위 피해."
+ 		"poison":return "적에게 6초 동안 독 부여."
+ 		"cleanse":return "아군의 독 상태 제거."
+-		"revive":return "영혼을 사용해 쓰러진 언데드 최대 3명 부활."
+-		"soul":return "영혼 병과. 개별 고유 효과는 추가 구현 예정."
++		"revive":return "영혼 3개씩 사용해 최대 3명 부활 (막당 총 3명 상한)."
++		"soul":return "주변 언데드 사망에서 영혼 추가 수집."
++		"tactic_ironwall":return "전열 2명 이상, 최대 4명 진형 방어 15초."
++		"tactic_recharge":return "기병 최대 2기 다음 공격 강화 60%, 8초 내 한 번."
++		"tactic_arrow_rain":return "후방 적 2명 이상, 최대 4명 피해 38."
++		"tactic_bone_prison":return "적 기병 최대 2기 이동 속박 6초, 재돌격 해제."
++		"tactic_plague_spread":return "감염자 근처 최대 4명에게 역병 6초 확산."
++		"tactic_skeleton_legion":return "영혼 3개로 해골검병 3명 소환."
++		"tactic_earthquake":return "밀집 적 진형 최대 4명 분산·진형 해제."
++		"tactic_silence":return "적 시전자 최대 2명 6초 봉쇄·대기 마법 4초 지연."
+ 		_:return "사거리 내 적을 자동으로 공격."
+ func _save_deck_draft() -> void:
+ 	if persist_decks and not DeckStore.save_draft(decks,side):
+@@ -1787,27 +1802,34 @@
+ 		stepped += 1
+ 	if stepped > 0: _update_battle()
+ 
++func _active_battle_act()->int:
++	if battle.finished and not battle.stages.is_empty():return battle.stages.size()-1
++	return mini(2,int(battle.tick/120))
++
+ func _update_battle() -> void:
+ 	var sec: float = battle.tick * Battle.STEP
+-	clock.text = tr("%d막 · %02d초 / 90") % [mini(3, int(sec/30)+1),int(sec)]
++	var active_stage:=_active_battle_act()
++	var limit_seconds:=int(sec) if battle.finished else int(Battle.TICKS*Battle.STEP)
++	clock.text = tr("%d막 · %02d초 / %d") % [active_stage+1,int(sec),limit_seconds]
++	progress.max_value=limit_seconds
+ 	progress.value = sec
+ 	arena.sync_units(battle.units)
+-	arena.set_act(mini(int(battle.tick)/120,2)) # 1막 새벽, 2막 노을, 3막 밤
++	arena.set_act(active_stage) # terminal uses last played act, never a skipped act
+ 	arena.show_events(battle.events,battle.units)
+-	_refresh_active_cards(mini(2,int(sec/30)))
++	_refresh_active_cards(active_stage)
+ 	human_score.text = tr("전력 %.0f") % battle.score(0)
+ 	human_troops.text = tr("병력 %d명") % battle.alive(0).size()
+ 	undead_score.text = tr("전력 %.0f") % battle.score(1)
+ 	undead_troops.text = tr("병력 %d명") % battle.alive(1).size()
+ 	var reference:=maxf(1.0,maxf(battle.score(0),battle.score(1)))
+ 	for i in range(2): score_bars[i].value=100.0*battle.score(i)/reference
+-	var active_stage:=mini(2,int(sec/30))
+ 	if subtitle_act!=active_stage:
+ 		subtitle_act=active_stage
+ 		battle_subtitle.text=tr("%d막")%(active_stage+1)+" · "+tr(["전열 구축","전력 증강","결전"][active_stage])
+ 		subtitle_until=sec+2.5
+ 	for i in range(3):
+ 		var is_active:=i==active_stage
++		stage_panels[i].visible=not battle.finished or i<battle.stages.size()
+ 		stage_panels[i].add_theme_stylebox_override("panel",_hud_panel(Color("#9a6a31") if is_active else PANEL,Color("#ffeab0") if is_active else Color("#8298ae"),0.78 if is_active else 0.52))
+ 		stage_stats[i].text=tr("%d막 · %s")%[i+1,tr("진행") if is_active else tr("대기")]
+ 	for i in range(battle.stages.size()):
+@@ -1818,12 +1840,16 @@
+ 	while event_cursor < battle.events.size():
+ 		var e: Dictionary = battle.events[event_cursor]
+ 		event_cursor += 1
+-		var action: String = {"deploy":"투입","spell":"발동","revive":"부활","expire":"만료"}.get(e.kind,"")
++		var action: String = {"deploy":"투입","spell":"발동","revive":"부활","expire":"불발","leader_active":"리더 발동"}.get(e.kind,"")
+ 		if action == "": continue
+-		recent.append(tr("%02d초  %s %s") % [int(e.tick*Battle.STEP),tr(str(Cards.CARDS[e.card][1])),tr(action)])
++		var name_:String=""
++		if Cards.CARDS.has(e.card):name_=str(Cards.CARDS[e.card][1])
++		elif Cards.LEADERS.has(e.card):name_=str(Cards.LEADERS[e.card][1])
++		else:continue
++		recent.append(tr("%02d초  %s %s") % [int(e.tick*Battle.STEP),tr(name_),tr(action)])
+ 		while recent.size() > 3: recent.pop_front()
+-		if e.kind in ["spell","revive"]:
+-			battle_subtitle.text=tr(["인간","언데드"][int(e.side)])+" · "+tr(str(Cards.CARDS[e.card][1]))+" "+tr(action)
++		if e.kind in ["spell","revive","leader_active"]:
++			battle_subtitle.text=tr(["인간","언데드"][int(e.side)])+" · "+tr(name_)+" "+tr(action)
+ 			subtitle_until=sec+2.5
+ 	battle_subtitle.visible=sec<subtitle_until
+ 	battle_subtitle.modulate.a=clampf((subtitle_until-sec)/0.75,0.0,1.0)
+@@ -1837,7 +1863,7 @@
+ 		pause_button.disabled = true
+ 		result_label.text = tr("%s 승리") % tr(battle.result().winner) if battle.result().winner != "무승부" else tr("무승부")
+ 		_refresh_deck()
+-		if "--smoke" in OS.get_cmdline_user_args():_show_results()
++		if "--smoke" in OS.get_cmdline_user_args() or battle.stages.size()==2:_show_results()
+ 		else: # 이긴 쪽이 환호하는 모습을 잠깐 보여 준 뒤 결과 화면을 연다
+ 			var done:=battle
+ 			get_tree().create_timer(2.8).timeout.connect(func()->void:
+@@ -2242,16 +2268,16 @@
+ 		camera_checks+=1
+ 		if camera_focus:focus_min=minf(focus_min,arena.view_size)
+ 		if i==120 or i==180:_toggle_camera()
+-	valid=valid and camera_checks==360 and focus_min<12.0 and subtitle_stages.size()==3
+-	print("NATIVE_BATTLE_SUBTITLES=",subtitle_stages.size(),"/3 PASS=",valid)
++	valid=valid and camera_checks==battle.tick and focus_min<12.0 and subtitle_stages.size()==battle.stages.size()
++	print("NATIVE_BATTLE_SUBTITLES=",subtitle_stages.size(),"/",battle.stages.size()," PASS=",valid)
+ 	print("CAMERA_FRAME_CHECKS=",camera_checks," FOCUS_MIN=",focus_min," ARENA_WIDTH=",arena_container.size.x," PASS=",valid)
+ 	valid = valid and battle.finished
+-	valid = valid and battle.stages.size() == 3 and battle.result().seconds == 90.0 and not running
++	valid = valid and battle.stages.size() in [2,3] and battle.result().seconds == 30.0*battle.stages.size() and not running
+ 	await get_tree().process_frame
+ 	var report:=battle.result()
+ 	valid=valid and final_hero.texture!=null and viewport_rect.encloses(final_hero.get_global_rect())
+ 	valid=valid and results_page.visible and not battle_page.visible and final_scores[0].text==tr("전력 %.0f")%report.human and final_scores[1].text==tr("전력 %.0f")%report.undead
+-	for i in range(3):
++	for i in range(report.stages.size()):
+ 		var st:Dictionary=report.stages[i]
+ 		valid=valid and final_stages[i].text==tr("%d막  ·  인간 전력 %.0f  :  언데드 전력 %.0f")%[i+1,st.human,st.undead] and viewport_rect.encloses(final_stages[i].get_global_rect())
+ 	for b in [final_rematch,final_deck,final_factions]:valid=valid and viewport_rect.encloses(b.get_global_rect())
