@@ -1,0 +1,150 @@
+{
+  "official_name": "달빛궁수 실바",
+  "official_plan": "GAME_DESIGN.md §4 elf hero (연쇄 사격); official identity only, no mechanics changes",
+  "source_ref": "f9671ce05368f02fabf4a192f33b89582d443e8f",
+  "visual_reference": [
+    {
+      "path": "godot-games/three-act-war/art/characters/elf_longbow.png",
+      "git": "53aabb5736767bc40d35a79d1294828faa9c45a7"
+    },
+    {
+      "path": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_forest_hunter/body.png",
+      "git": "27144d66bbcf92c85b3d99db927948dc849ed0fc"
+    }
+  ],
+  "reference_draft": 23695,
+  "method": "New original ImageGen artwork. Style and sheet-format reference only; body unique dark teal long cloak, silver crescent, black-blue bob. Head generated referencing actual exact body. No hidden source claimed.",
+  "body_raw": {
+    "path": "godot-games/three-act-war/art/characters/maker-input/elf-v1/hero_silba/body_original.png",
+    "key": "silba_bodygen",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "bytes": 1929317,
+    "sha256": "873b2c657e3f7aa00d059547f6ddbf1ce59927598fcdd3d5336d0848547025fc",
+    "git": "bdc8e12295ac9f210d393e4980e9b9b6bf2ab58c",
+    "view_bounds": [
+      [
+        90,
+        13,
+        505,
+        984
+      ],
+      [
+        604,
+        12,
+        838,
+        984
+      ],
+      [
+        1026,
+        13,
+        1441,
+        985
+      ]
+    ],
+    "background": [
+      [
+        166,
+        166,
+        165
+      ],
+      [
+        167,
+        167,
+        166
+      ],
+      [
+        166,
+        165,
+        166
+      ]
+    ]
+  },
+  "body_padded": {
+    "path": "godot-games/three-act-war/art/characters/elf_hero_silba.png",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "bytes": 1434362,
+    "b64len": 1912484,
+    "sha256": "88c8185bc29eb605a17f5147b6fc47c5477868af8c908c54eb68da1c97f80d0c",
+    "git": "7812f1ceb6d0e880e11962d399c699fdccc212ef",
+    "view_bounds": [
+      [
+        158,
+        63,
+        511,
+        937
+      ],
+      [
+        621,
+        62,
+        831,
+        937
+      ],
+      [
+        1024,
+        63,
+        1373,
+        938
+      ]
+    ],
+    "transform": "uniform approx. 0.9 whole sheet resize 1382×922, edge extension 77px horizontal / 51px vertical; original retained; third-based bound estimates clipped at panel boundaries, visually separated actual forms. Top margin 62px."
+  },
+  "head": {
+    "path": "godot-games/three-act-war/art/characters/elf_hero_silba_face.png",
+    "key": "silba_part0",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "bytes": 2001874,
+    "sha256": "1eb8f7fd7c5c11cdb55fbe64b59b7508fde06964c579ff4cc1ce071e97ac092e",
+    "git": "d777be4d1a250f2df7c244b4424d9defc16117c7",
+    "view_bounds": [
+      [
+        54,
+        181,
+        497,
+        803
+      ],
+      [
+        523,
+        182,
+        1008,
+        801
+      ],
+      [
+        1055,
+        182,
+        1500,
+        780
+      ]
+    ],
+    "background": [
+      [
+        165,
+        166,
+        167
+      ],
+      [
+        168,
+        167,
+        169
+      ],
+      [
+        166,
+        165,
+        167
+      ]
+    ]
+  },
+  "visual_review": "Same hairstyle, ears, crescent, collar and complexion; full three views; unarmed. Body source has 12px raw top, padded candidate 62px; head right margin 35px and separate scalp/collar scale for maker review. No source 3D or game activation claimed. Side-occluded torso remains unknown pending supplemental source.",
+  "bow": "HOLD: dedicated fantasy bow imagegen input moderation blocked violence; not retried, no substitute. Original existing ordinary hero/leader bow designs are distinct and not approved for Silba."
+}
