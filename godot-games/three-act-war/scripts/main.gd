@@ -10,6 +10,7 @@ const Icons = preload("res://scripts/ui_icons.gd")
 const LocaleUI = preload("res://scripts/ui_locale.gd")
 const DeckStore = preload("res://scripts/deck_store.gd")
 const CardLinks = preload("res://scripts/card_links.gd")
+const LeaderPage = preload("res://scripts/leader_page.gd")
 const SfxPreview = preload("res://scripts/sfx_preview.gd")
 const GOLD := Color("#ffe2a0")
 const INK := Color("#203249")
@@ -83,6 +84,9 @@ var lobby_deck: Button
 var lobby_catalog: Button
 var lobby_factions: Button
 var lobby_locked: Array[Button]=[]
+var lobby_leader: Button
+var leader_page: Control
+var leader_button: Button
 var lobby_return_to_catalog := false
 var title_page: Control
 var loading_page: Control
@@ -410,6 +414,8 @@ func _build() -> void:
 	right.add_child(edit)
 	swap_button=_button(edit,"순서 교환",_begin_swap)
 	swap_button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	leader_button=_button(edit,"리더",_open_leaders)
+	leader_button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	reset_deck_button=_button(edit,"기본 덱",_reset_deck)
 	reset_deck_button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	var footer:=HBoxContainer.new()
@@ -797,6 +803,11 @@ func _build_lobby()->void:
 		var button:=_button(lower,name_+" · 준비 중",func():pass)
 		button.custom_minimum_size.y=66
 		button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		if name_=="리더":
+			button.text=name_
+			button.pressed.connect(_open_leaders)
+			lobby_leader=button
+			continue
 		button.disabled=true
 		button.add_theme_stylebox_override("disabled",_panel(Color("#23384b"),Color("#566d82")))
 		_set_button_icon(button,"lock","아직 구현되지 않은 기능")
@@ -823,6 +834,24 @@ func _show_lobby()->void:
 	lobby_deck_status.text=tr("15/15  ·  비용 %d/90")%cost+"   |   "+(tr("편성 가능") if not lobby_battle.disabled else (tr(error) if not error.is_empty() else tr("상대 덱")+": "+tr(other)))
 	lobby_page.show()
 
+func _open_leaders()->void: # 리더는 덱 밖에서 종족마다 한 명 고른다
+	if running or loading:return
+	if leader_page==null:
+		leader_page=LeaderPage.new()
+		add_child(leader_page)
+		leader_page.build(theme,_panel,_primary)
+		leader_page.closed.connect(_close_leaders)
+	var from_lobby:=lobby_page.visible
+	leader_page.set_meta("lobby",from_lobby)
+	lobby_page.hide();deck_page.hide()
+	leader_page.open(side)
+
+func _close_leaders()->void:
+	leader_page.hide()
+	if bool(leader_page.get_meta("lobby",false)):_show_lobby()
+	else:
+		_refresh_deck();deck_page.show()
+
 func _lobby_open_deck()->void:
 	if running or loading:return
 	lobby_page.hide()
@@ -843,7 +872,7 @@ func _build_results()->void:
 	var header_space:=Control.new()
 	header_space.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	header.add_child(header_space)
-	_label(header,"90초 자동전투",16,Color("#a8b5c6"))
+	_label(header,"막마다 1점 · 먼저 2점이면 승리",16,Color("#a8b5c6"))
 	var body:=HBoxContainer.new()
 	body.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation",12)
@@ -946,21 +975,29 @@ func _build_results()->void:
 	results_page.hide()
 
 func _show_results()->void:
-	if not battle.finished or battle.stages.size()!=3:return
+	if not battle.finished or battle.stages.size()<2 or battle.stages.size()>3:return
 	var report:=battle.result()
 	var winner:String=report.winner
 	var player:String=["인간","언데드"][side]
 	final_title.text=tr("무승부" if winner=="무승부" else ("승리" if winner==player else "패배"))
 	final_title.add_theme_color_override("font_color",GOLD if winner==player or winner=="무승부" else Color("#f1b2a5"))
 	final_summary.text=tr("%s 진영 · %s · %d초 종료")%[tr(player),tr("무승부") if winner=="무승부" else tr("%s 승리")%tr(winner),int(report.seconds)]
+	final_summary.text+=" · %d:%d"%[int(report.match_points[0]),int(report.match_points[1])]
+	if bool(report.get("tie_break_candidate",false)):final_summary.text+=" · "+tr("전력 판정")
 	final_hero.texture=_card_art("leon" if winner=="인간" else ("morden" if winner=="언데드" else ["leon","morden"][side]))
 	var vals: Array=[report.human,report.undead]
 	for f in range(2):
 		final_scores[f].text=tr("전력 %.0f")%vals[f]
 		final_alive[f].text=tr("생존 %d명")%battle.alive(f).size()
 	for i in range(3):
+		var played:bool=i<report.stages.size()
+		(final_stages[i].get_parent().get_parent() as CanvasItem).visible=played
+		if not played:
+			final_stages[i].text="";final_stage_human[i].value=0;final_stage_undead[i].value=0
+			continue
 		var st:Dictionary=report.stages[i]
 		final_stages[i].text=tr("%d막  ·  인간 전력 %.0f  :  언데드 전력 %.0f")%[i+1,st.human,st.undead]
+		final_stages[i].add_theme_color_override("font_color",Color.WHITE if int(st.get("act_winner",-1))<0 else SIDE_COLOR[int(st.act_winner)])
 		var max_power:=maxf(1.0,maxf(st.human,st.undead))
 		final_stage_human[i].value=100.0*st.human/max_power
 		final_stage_undead[i].value=100.0*st.undead/max_power
@@ -1228,7 +1265,7 @@ func _set_cinema(folded:bool)->void:
 	cinema_button.visible=not folded
 	_update_hud_veil()
 	last_act=-1
-	_refresh_active_cards(mini(2,int(battle.tick*Battle.STEP/30)))
+	_refresh_active_cards(_active_battle_act())
 
 func _toggle_cinema()->void:
 	_set_cinema(not cinema_mode)
@@ -1271,7 +1308,7 @@ func _set_battle_deck_choice(enemy:bool)->void:
 	battle_deck_side=1-side if enemy else side
 	if cinema_mode:_toggle_cinema()
 	last_act=-1
-	var act:=mini(2,int(battle.tick*Battle.STEP/30))
+	var act:=_active_battle_act()
 	_refresh_active_cards(act)
 
 func _refresh_active_cards(act:int)->void:
@@ -1302,8 +1339,8 @@ func _build_catalog() -> void:
 	catalog_back=_button(header,"덱 편성",_close_catalog)
 	var filters := HBoxContainer.new()
 	root.add_child(filters)
-	for i in range(3):
-		var tab := _button(filters,["인간 유닛","언데드 유닛","주문 전체"][i],_filter_catalog.bind(i))
+	for i in range(5):
+		var tab := _button(filters,["인간 유닛","언데드 유닛","인간 특수","언데드 특수","공통 특수"][i],_filter_catalog.bind(i))
 		tab.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		catalog_tabs.append(tab)
 	var pane := PanelContainer.new()
@@ -1495,9 +1532,8 @@ func _show_catalog(replace:bool) -> void:
 	catalog_back.text=tr("메인") if lobby_return_to_catalog else tr("덱 편성")
 	_set_button_icon(catalog_back,"home" if lobby_return_to_catalog else "deck",catalog_back.text)
 	catalog_title.text=tr("선택 슬롯 카드 교체") if replace else tr("삼막전쟁 · 카드 도감")
-	for i in range(2):
-		catalog_tabs[i].visible=not replace or i==side
-	catalog_tabs[2].text=tr("주문") if replace else tr("주문 전체")
+	for i in range(4):
+		catalog_tabs[i].visible=not replace or i%2==side
 	catalog_footer.text=("카드를 누르면 교체 · 편성 화면에서 언제든 수정 가능" if current_locale=="ko" else tr("선택 슬롯 교체")) if replace else tr("카드를 터치해 상세 보기 · 카드 그림은 3D 외형 확정 전 시안")
 	deck_page.hide()
 	battle_page.hide()
@@ -1506,21 +1542,21 @@ func _show_catalog(replace:bool) -> void:
 	_filter_catalog(side)
 
 func _filter_catalog(which: int) -> void:
-	if catalog_replace_mode and which<2 and which!=side:return
+	if catalog_replace_mode and which<4 and which%2!=side:return
 	catalog_filter=which
-	catalog_grid.columns=(4 if catalog_replace_mode else 3) if which==2 else 5
-	catalog_grid.custom_minimum_size=Vector2(1000,340) if catalog_replace_mode and which==2 else Vector2(540 if which==2 else 900,474)
+	catalog_grid.columns=5
+	catalog_grid.custom_minimum_size=Vector2(1000,340) if which>=2 else Vector2(900,474)
 	catalog_ids.clear()
 	for id in Cards.CARDS:
 		var c: Array=Cards.CARDS[id]
 		if catalog_replace_mode and int(c[0])!=side and int(c[0])!=Cards.NEUTRAL:continue
-		if (which == 2 and int(c[4]) == 0) or (which < 2 and int(c[0]) == which and int(c[4]) > 0): catalog_ids.append(id)
+		if (which>=2 and int(c[4])==0 and int(c[0])==[0,1,Cards.NEUTRAL][which-2]) or (which<2 and int(c[0])==which and int(c[4])>0):catalog_ids.append(id)
 	var active:Array=Cards.CARDS[decks[side][selected]]
 	catalog_count.text=(tr("%d막")%(int(selected/5)+1)+" · "+str(selected%5+1)+"  |  "+tr(str(active[1]))) if catalog_replace_mode else tr("%d종 / 전체 %d종")%[catalog_ids.size(),Cards.CARDS.size()]
 	for i in range(catalog_tabs.size()): catalog_tabs[i].modulate=GOLD if i==which else Color.WHITE
 	for i in range(catalog_tiles.size()):
 		var tile=catalog_tiles[i]
-		tile.custom_minimum_size=Vector2(220,320) if catalog_replace_mode and which==2 else Vector2(160,220)
+		tile.custom_minimum_size=Vector2(190,300) if which>=2 else Vector2(160,220)
 		tile.visible=i<catalog_ids.size()
 		if tile.visible:
 			var id:String=catalog_ids[i]
@@ -1654,18 +1690,26 @@ func _effect(c:Array)->String:
 	match c[3]:
 		"tank":return "받는 피해 22% 감소."
 		"spear":return "돌격 병과 우선 공격, 돌격 대상 피해 40% 증가."
-		"command":return "5m 내 인간 아군 공격력 15% 증가." if int(c[0])==Cards.HUMAN else "지휘 병과. 고유 지휘 효과는 추가 구현 예정."
+		"command":return "5m 내 인간 아군 공격력 25% 증가." if int(c[0])==Cards.HUMAN else "모르덴: 조건 충족 시 최대 3명 집단부활 (전투당 한 번)."
 		"charge":return "원거리·치유·소환 병과 우선 공격."
 		"heal":return "범위 내 생명력이 낮은 아군 치유."
 		"plague":return "공격 적중 시 4초 동안 독 피해."
-		"raise":return "영혼 2개로 쓰러진 언데드 1명 부활."
+		"raise":return "영혼 3개로 쓰러진 언데드 1명 부활 (막당 총 3명 상한)."
 		"shield":return "아군 보호막 부여. 최대 60."
-		"boost":return "아군 3명 이상일 때 8초 동안 공격력 20% 증가."
+		"boost":return "아군 3명 이상일 때 인간 공격속도 35% 증가 (10초)."
 		"blast":return "적 2명 이상일 때 범위 피해."
 		"poison":return "적에게 6초 동안 독 부여."
 		"cleanse":return "아군의 독 상태 제거."
-		"revive":return "영혼을 사용해 쓰러진 언데드 최대 3명 부활."
-		"soul":return "영혼 병과. 개별 고유 효과는 추가 구현 예정."
+		"revive":return "영혼 3개씩 사용해 최대 3명 부활 (막당 총 3명 상한)."
+		"soul":return "주변 언데드 사망에서 영혼 추가 수집."
+		"tactic_ironwall":return "전열 2명 이상, 최대 4명 진형 방어 15초."
+		"tactic_recharge":return "기병 최대 2기 다음 공격 강화 60%, 8초 내 한 번."
+		"tactic_arrow_rain":return "후방 적 2명 이상, 최대 4명 피해 38."
+		"tactic_bone_prison":return "적 기병 최대 2기 이동 속박 6초, 재돌격 해제."
+		"tactic_plague_spread":return "감염자 근처 최대 4명에게 역병 6초 확산."
+		"tactic_skeleton_legion":return "영혼 3개로 해골검병 3명 소환."
+		"tactic_earthquake":return "밀집 적 진형 최대 4명 분산·진형 해제."
+		"tactic_silence":return "적 시전자 최대 2명 6초 봉쇄·대기 마법 4초 지연."
 		_:return "사거리 내 적을 자동으로 공격."
 func _save_deck_draft() -> void:
 	if persist_decks and not DeckStore.save_draft(decks,side):
@@ -1746,13 +1790,15 @@ func _refresh_deck() -> void:
 	swap_button.text = tr("교환할 슬롯 선택") if swap_from >= 0 else tr("순서 교환")
 	swap_button.disabled = running
 	reset_deck_button.disabled = running
+	leader_button.disabled=running
+	leader_button.text=tr(str(Cards.LEADERS[LeaderPage.chosen(side)][1]))
 	var model_report := Models.deck_report(decks)
 	model_status.text = tr("3D 모델 %d/%d · %s") % [model_report.ready, model_report.total, tr("미입고 모델 있음") if model_report.ready != model_report.total else tr("구조 확인")]
 	start_button.disabled = running or Cards.validate(decks[0],0) != "" or Cards.validate(decks[1],1) != ""
 
 func _start() -> void:
 	if running: return
-	var error := battle.begin(decks[0], decks[1])
+	var error := battle.begin(decks[0], decks[1],LeaderPage.chosen(0),LeaderPage.chosen(1))
 	if error != "": result_label.text = tr(error); return
 	sfx_preview.reset_battle()
 	running = true; paused = false; accumulator = 0; event_cursor = 0; recent.clear()
@@ -1787,27 +1833,34 @@ func _process(delta: float) -> void:
 		stepped += 1
 	if stepped > 0: _update_battle()
 
+func _active_battle_act()->int:
+	if battle.finished and not battle.stages.is_empty():return battle.stages.size()-1
+	return mini(2,int(battle.tick/120))
+
 func _update_battle() -> void:
 	var sec: float = battle.tick * Battle.STEP
-	clock.text = tr("%d막 · %02d초 / 90") % [mini(3, int(sec/30)+1),int(sec)]
+	var active_stage:=_active_battle_act()
+	var limit_seconds:=int(sec) if battle.finished else int(Battle.TICKS*Battle.STEP)
+	clock.text = tr("%d막 · %02d초 / %d") % [active_stage+1,int(sec),limit_seconds]
+	progress.max_value=limit_seconds
 	progress.value = sec
 	arena.sync_units(battle.units)
-	arena.set_act(mini(int(battle.tick)/120,2)) # 1막 새벽, 2막 노을, 3막 밤
+	arena.set_act(active_stage) # terminal uses last played act, never a skipped act
 	arena.show_events(battle.events,battle.units)
-	_refresh_active_cards(mini(2,int(sec/30)))
+	_refresh_active_cards(active_stage)
 	human_score.text = tr("전력 %.0f") % battle.score(0)
 	human_troops.text = tr("병력 %d명") % battle.alive(0).size()
 	undead_score.text = tr("전력 %.0f") % battle.score(1)
 	undead_troops.text = tr("병력 %d명") % battle.alive(1).size()
 	var reference:=maxf(1.0,maxf(battle.score(0),battle.score(1)))
 	for i in range(2): score_bars[i].value=100.0*battle.score(i)/reference
-	var active_stage:=mini(2,int(sec/30))
 	if subtitle_act!=active_stage:
 		subtitle_act=active_stage
 		battle_subtitle.text=tr("%d막")%(active_stage+1)+" · "+tr(["전열 구축","전력 증강","결전"][active_stage])
 		subtitle_until=sec+2.5
 	for i in range(3):
 		var is_active:=i==active_stage
+		stage_panels[i].visible=not battle.finished or i<battle.stages.size()
 		stage_panels[i].add_theme_stylebox_override("panel",_hud_panel(Color("#9a6a31") if is_active else PANEL,Color("#ffeab0") if is_active else Color("#8298ae"),0.78 if is_active else 0.52))
 		stage_stats[i].text=tr("%d막 · %s")%[i+1,tr("진행") if is_active else tr("대기")]
 	for i in range(battle.stages.size()):
@@ -1818,12 +1871,19 @@ func _update_battle() -> void:
 	while event_cursor < battle.events.size():
 		var e: Dictionary = battle.events[event_cursor]
 		event_cursor += 1
-		var action: String = {"deploy":"투입","spell":"발동","revive":"부활","expire":"만료"}.get(e.kind,"")
+		var action: String = {"deploy":"투입","spell":"발동","revive":"부활","expire":"불발","leader_active":"리더 발동"}.get(e.kind,"")
+		if e.kind=="act_end":
+			battle_subtitle.text=tr("%d막")%int(str(e.card).trim_prefix("act_"))+" · "+(tr("무승부") if int(e.side)<0 else tr("%s 승리")%tr(["인간","언데드"][int(e.side)]))
+			subtitle_until=sec+2.5
 		if action == "": continue
-		recent.append(tr("%02d초  %s %s") % [int(e.tick*Battle.STEP),tr(str(Cards.CARDS[e.card][1])),tr(action)])
+		var name_:String=""
+		if Cards.CARDS.has(e.card):name_=str(Cards.CARDS[e.card][1])
+		elif Cards.LEADERS.has(e.card):name_=str(Cards.LEADERS[e.card][1])
+		else:continue
+		recent.append(tr("%02d초  %s %s") % [int(e.tick*Battle.STEP),tr(name_),tr(action)])
 		while recent.size() > 3: recent.pop_front()
-		if e.kind in ["spell","revive"]:
-			battle_subtitle.text=tr(["인간","언데드"][int(e.side)])+" · "+tr(str(Cards.CARDS[e.card][1]))+" "+tr(action)
+		if e.kind in ["spell","revive","leader_active"]:
+			battle_subtitle.text=tr(["인간","언데드"][int(e.side)])+" · "+tr(name_)+" "+tr(action)
 			subtitle_until=sec+2.5
 	battle_subtitle.visible=sec<subtitle_until
 	battle_subtitle.modulate.a=clampf((subtitle_until-sec)/0.75,0.0,1.0)
@@ -1837,7 +1897,7 @@ func _update_battle() -> void:
 		pause_button.disabled = true
 		result_label.text = tr("%s 승리") % tr(battle.result().winner) if battle.result().winner != "무승부" else tr("무승부")
 		_refresh_deck()
-		if "--smoke" in OS.get_cmdline_user_args():_show_results()
+		if "--smoke" in OS.get_cmdline_user_args() or battle.stages.size()==2:_show_results()
 		else: # 이긴 쪽이 환호하는 모습을 잠깐 보여 준 뒤 결과 화면을 연다
 			var done:=battle
 			get_tree().create_timer(2.8).timeout.connect(func()->void:
@@ -1918,7 +1978,7 @@ func _capture_ui()->void:
 	ok=(await _capture_frame(folder,"13_replace_units")) and ok and catalog_replace_mode and catalog_page.visible
 	_filter_catalog(2)
 	await get_tree().process_frame
-	ok=(await _capture_frame(folder,"14_replace_spells")) and ok and catalog_ids.size()==4
+	ok=(await _capture_frame(folder,"14_replace_spells")) and ok and catalog_ids.size()==5
 	_close_catalog()
 	_open_catalog()
 	await get_tree().process_frame
@@ -2079,10 +2139,10 @@ func _smoke() -> void:
 	_close_card_detail()
 	valid=valid and deck_page.visible and selected==before_slot
 	_open_catalog()
-	for f in range(3):
+	for f in range(5):
 		_filter_catalog(f)
 		await get_tree().process_frame
-		valid=valid and catalog_ids.size()==(6 if f==2 else 10)
+		valid=valid and catalog_ids.size()==[10,10,5,5,4][f]
 		for i in range(catalog_ids.size()):
 			valid=valid and viewport_rect.encloses(catalog_tiles[i].get_global_rect())
 			var id:String=catalog_ids[i]
@@ -2098,7 +2158,7 @@ func _smoke() -> void:
 			valid=valid and catalog_page.visible and catalog_filter==f
 	_close_catalog()
 	if current_locale=="ko":
-		print("FONT_CARD_LABELS=",font_card_checks,"/56 PASS=",valid)
+		print("FONT_CARD_LABELS=",font_card_checks,"/%d PASS="%(Cards.CARDS.size()+30),valid)
 	valid=valid and seen.size()==Cards.CARDS.size() and decks==deck_copy and side==before_side and selected==before_slot and deck_page.visible
 	print("CATALOG_DETAIL=", detail_checks," UNIQUE=",seen.size()," VERIFIED=",valid)
 	if current_locale=="ko":
@@ -2120,7 +2180,7 @@ func _smoke() -> void:
 		detail_link_buttons[0].pressed.emit()
 		valid=valid and detail_id=="priest" and decks==deck_copy
 		_close_card_detail()
-		print("CARD_TACTICAL_LINKS=",links_seen,"/26 PASS=",valid)
+		print("CARD_TACTICAL_LINKS=",links_seen,"/%d PASS="%Cards.CARDS.size(),valid)
 	var top_crop_checks:=0
 	for i in range(15):
 		var tile=slots[i]
@@ -2139,7 +2199,10 @@ func _smoke() -> void:
 	valid=valid and catalog_replace_mode and catalog_page.visible and catalog_tabs[0].visible and not catalog_tabs[1].visible and catalog_ids.size()==10
 	_filter_catalog(2)
 	await get_tree().process_frame
-	valid=valid and catalog_ids.size()==4 and catalog_ids.has("bless") and catalog_ids.has("fire") and not catalog_ids.has("revive")
+	valid=valid and catalog_ids.size()==5 and catalog_ids.has("bless") and not catalog_ids.has("fire") and not catalog_ids.has("revive")
+	_filter_catalog(4)
+	await get_tree().process_frame
+	valid=valid and catalog_ids.size()==4 and catalog_ids.has("fire") and catalog_ids.has("silence")
 	for i in range(catalog_ids.size()):valid=valid and viewport_rect.encloses(catalog_tiles[i].get_global_rect())
 	_filter_catalog(0)
 	await get_tree().process_frame
@@ -2242,16 +2305,16 @@ func _smoke() -> void:
 		camera_checks+=1
 		if camera_focus:focus_min=minf(focus_min,arena.view_size)
 		if i==120 or i==180:_toggle_camera()
-	valid=valid and camera_checks==360 and focus_min<12.0 and subtitle_stages.size()==3
-	print("NATIVE_BATTLE_SUBTITLES=",subtitle_stages.size(),"/3 PASS=",valid)
+	valid=valid and camera_checks==battle.tick and focus_min<12.0 and subtitle_stages.size()==battle.stages.size()
+	print("NATIVE_BATTLE_SUBTITLES=",subtitle_stages.size(),"/",battle.stages.size()," PASS=",valid)
 	print("CAMERA_FRAME_CHECKS=",camera_checks," FOCUS_MIN=",focus_min," ARENA_WIDTH=",arena_container.size.x," PASS=",valid)
 	valid = valid and battle.finished
-	valid = valid and battle.stages.size() == 3 and battle.result().seconds == 90.0 and not running
+	valid = valid and battle.stages.size() in [2,3] and battle.result().seconds == 30.0*battle.stages.size() and not running
 	await get_tree().process_frame
 	var report:=battle.result()
 	valid=valid and final_hero.texture!=null and viewport_rect.encloses(final_hero.get_global_rect())
 	valid=valid and results_page.visible and not battle_page.visible and final_scores[0].text==tr("전력 %.0f")%report.human and final_scores[1].text==tr("전력 %.0f")%report.undead
-	for i in range(3):
+	for i in range(report.stages.size()):
 		var st:Dictionary=report.stages[i]
 		valid=valid and final_stages[i].text==tr("%d막  ·  인간 전력 %.0f  :  언데드 전력 %.0f")%[i+1,st.human,st.undead] and viewport_rect.encloses(final_stages[i].get_global_rect())
 	for b in [final_rematch,final_deck,final_factions]:valid=valid and viewport_rect.encloses(b.get_global_rect())

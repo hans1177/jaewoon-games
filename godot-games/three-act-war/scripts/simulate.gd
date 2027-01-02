@@ -27,6 +27,8 @@ func _initialize() -> void:
 		swapped[i] = swapped[i+10]
 		swapped[i+10] = temp
 	var alternate = run_decks(Cards.HUMAN_DECK, swapped)
-	var passed: bool = battle.result().seconds == 90.0 and battle.stages.size() == 3 and deploys == [15,15] and battle.peak_units <= Battle.CAP and battle.events == replay.events and Cards.validate(invalid, Cards.HUMAN) != "" and Cards.validate([], Cards.HUMAN) != "" and int(counts.get("revive",0)) > 0 and int(counts.get("spell",0)) > 0 and alternate != null and alternate.stages != battle.stages
+	var actual_acts:int=battle.stages.size()
+	var terminal_ok:bool=actual_acts in [2,3] and (actual_acts==3 or (battle.result().match_points.max()==2 and battle.result().match_points.min()==0))
+	var passed: bool = terminal_ok and battle.result().seconds == 30.0*actual_acts and deploys == [actual_acts*5,actual_acts*5] and battle.peak_units <= Battle.CAP and battle.events == replay.events and Cards.validate(invalid, Cards.HUMAN) != "" and Cards.validate([], Cards.HUMAN) != "" and int(counts.get("revive",0)) > 0 and int(counts.get("spell",0)) > 0 and alternate != null and alternate.stages != battle.stages
 	print(JSON.stringify({"result":battle.result(),"counts":counts,"deploys":deploys,"alternate":alternate.result() if alternate != null else {},"checks_passed":passed}))
 	quit(0 if passed else 1)

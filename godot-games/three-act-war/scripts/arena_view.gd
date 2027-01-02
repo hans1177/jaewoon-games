@@ -753,6 +753,7 @@ func show_events(events:Array,units:Array)->void:
 	for i in range(seen_events,events.size()):
 		var e:Dictionary=events[i]
 		if e.kind=="spell":_cast(str(e.card),int(e.side),units)
+		elif e.kind=="leader_active":_cast("leader+"+str(e.card),int(e.side),units)
 		elif e.kind=="deploy" and _scene_for(str(e.card))!=null: # 새 부대가 나오는 자리에 진영 문양
 			fx.sigil(Vector3(-11.2 if int(e.side)==0 else 11.2,0,0),int(e.side),5.6,1.9)
 	seen_events=events.size()
