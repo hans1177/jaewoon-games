@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "status": "SOURCE_EXPORT_REVIEW_ONLY",
+  "source": {
+    "path": "godot-games/three-act-war/art/vfx-source/fx_bonerise.png",
+    "git_blob": "8104d36d1f69c257a0ce57f6e0891dbaf3e63de1",
+    "sha256": "b8069eb295292042477a496e36227f18b8736aa5e80ff90a797df01d123ba991",
+    "preserved": true
+  },
+  "output": {
+    "path": "godot-games/three-act-war/art/vfx-source/normalized-512/fx_bonerise.png",
+    "id": "bonerise",
+    "size": [
+      512,
+      512
+    ],
+    "mode": "RGBA",
+    "bytes": 110705,
+    "sha256": "0d2b19db259f70e5ab92fe3865c56ebd2bf63defa816121e85849f122fdef575",
+    "git_blob": "3616f8292a902093ecf903f558294b6ece9b31c2",
+    "source_sha256": "b8069eb295292042477a496e36227f18b8736aa5e80ff90a797df01d123ba991",
+    "b64len": 147608,
+    "bordermax_before": 1,
+    "border_nonzero_removed": 111,
+    "border_nonzero_after": 0,
+    "alpha_zero_pct": 85.167,
+    "alpha_partial_pct": 14.386,
+    "alpha_solid_pct": 0.448,
+    "bounds": {
+      "0": [
+        43,
+        34,
+        470,
+        488
+      ],
+      "8": [
+        149,
+        45,
+        364,
+        430
+      ],
+      "32": [
+        149,
+        45,
+        364,
+        429
+      ],
+      "128": [
+        149,
+        46,
+        363,
+        429
+      ]
+    }
+  },
+  "method": "Ordinary Pillow premultiplied-alpha Lanczos downsampling from raw 1254 square to 512 square. Original true alpha kept; no black chroma key. Only the outer 24px normalization border was set RGBA0 after verified pre-normalization maximum alpha=1. Interior unaffected by edge cleanup. Original raw PNG preserved.",
+  "review": "Actual 512 PNG visually inspected, all foreground shapes retained. Exact zero-alpha 24px border verified. Some extremely low-alpha specks within inner margin and colored edge variation from source remain; actual engine blend/atlas review pending. Not gameplay activation."
+}

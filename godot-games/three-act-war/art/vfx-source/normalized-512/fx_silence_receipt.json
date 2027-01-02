@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "status": "SOURCE_EXPORT_REVIEW_ONLY",
+  "source": {
+    "path": "godot-games/three-act-war/art/vfx-source/fx_silence.png",
+    "git_blob": "36f6db368394238d7d31a79c5440f6590d4a9337",
+    "sha256": "3d7257a658253b3fa3946bffbd72f8e149b18bf6eb22c2c053fb157c182f895b",
+    "preserved": true
+  },
+  "output": {
+    "path": "godot-games/three-act-war/art/vfx-source/normalized-512/fx_silence.png",
+    "id": "silence",
+    "size": [
+      512,
+      512
+    ],
+    "mode": "RGBA",
+    "bytes": 131178,
+    "sha256": "84899221d8d8dc92fcaf046c9f2332a7f4d2e80e86d856b087614f53af3a59bc",
+    "git_blob": "d8d9358107b79d2cd2470041df77124ab5429ac5",
+    "source_sha256": "3d7257a658253b3fa3946bffbd72f8e149b18bf6eb22c2c053fb157c182f895b",
+    "b64len": 174904,
+    "bordermax_before": 1,
+    "border_nonzero_removed": 8,
+    "border_nonzero_after": 0,
+    "alpha_zero_pct": 79.291,
+    "alpha_partial_pct": 20.281,
+    "alpha_solid_pct": 0.428,
+    "bounds": {
+      "0": [
+        46,
+        24,
+        477,
+        483
+      ],
+      "8": [
+        121,
+        94,
+        406,
+        421
+      ],
+      "32": [
+        122,
+        94,
+        406,
+        421
+      ],
+      "128": [
+        122,
+        95,
+        405,
+        420
+      ]
+    }
+  },
+  "method": "Ordinary Pillow premultiplied-alpha Lanczos downsampling from raw 1254 square to 512 square. Original true alpha kept; no black chroma key. Only the outer 24px normalization border was set RGBA0 after verified pre-normalization maximum alpha=1. Interior unaffected by edge cleanup. Original raw PNG preserved.",
+  "review": "Actual 512 PNG visually inspected, all foreground shapes retained. Exact zero-alpha 24px border verified. Some extremely low-alpha specks within inner margin and colored edge variation from source remain; actual engine blend/atlas review pending. Not gameplay activation."
+}
