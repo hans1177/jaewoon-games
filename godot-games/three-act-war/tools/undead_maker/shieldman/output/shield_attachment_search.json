@@ -1,0 +1,38 @@
+{
+  "source_git": "1b85f03f1218b9df88ab6f5801e35f18bc29fa17",
+  "samples": 119,
+  "baseline": {
+    "pitch": 0,
+    "yaw": 0,
+    "offset": 0.076,
+    "max": 1640,
+    "sum": 17091,
+    "by_clip": {
+      "idle": 21,
+      "walk": 21,
+      "run": 1640,
+      "block": 209,
+      "hit": 256,
+      "death": 374,
+      "attack": 517
+    }
+  },
+  "best": {
+    "pitch": 20,
+    "yaw": -10,
+    "offset": 0.096,
+    "max": 494,
+    "sum": 8178,
+    "by_clip": {
+      "idle": 0,
+      "walk": 31,
+      "run": 45,
+      "block": 176,
+      "hit": 326,
+      "death": 494,
+      "attack": 481
+    }
+  },
+  "candidates": 75,
+  "definition": "Body vertex inside projected convex source silhouette and conservative slab in left-hand local frame; excludes both hand geometry, not triangle/physics collision."
+}
