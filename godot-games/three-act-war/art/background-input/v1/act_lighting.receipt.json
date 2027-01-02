@@ -1,0 +1,50 @@
+{
+  "schema": "triwar.act_lighting_source_receipt.v1",
+  "status": "SOURCE_LIGHTING_CONCEPTS_REVIEW_ONLY",
+  "source": "Act1 exact approved battlefield key alias (same Git blob, no reroll); Act2 and Act3 built-in image edit of that reference; authenticated model/version receipt unavailable.",
+  "input_key_blob": "1e9715098333b72109ce310660b59957653333db",
+  "claude_spec": "https://github.com/hans1177/jaewoon-games/issues/20742#issuecomment-8299036916",
+  "notes": "Same visible composition, props and camera in visual assessment; no exact pixel geometry or actual 3D light calibration claim. Act3 center darker; preserve unit readability using actual native lighting checks. Center luminance is approximate luma from sRGB normalized RGB, x350:1180 y350:850. No gameplay/native activation.",
+  "acts": [
+    {
+      "name": "act1_dawn.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGB",
+      "bytes": 2937795,
+      "sha256": "c6be042002b2776ba5e4a0aae4741a023f375e6b304ec26ac887d7bbdff0d724",
+      "git_blob": "1e9715098333b72109ce310660b59957653333db",
+      "center_mean_luminance": 0.3917,
+      "center_p05": 0.2969
+    },
+    {
+      "name": "act2_dusk.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGB",
+      "bytes": 2560010,
+      "sha256": "239c755a17b4fed4527ffa30e62f099e459bf69fe49d0502718a3713cba80a81",
+      "git_blob": "ebe09f92ae792d417a1db9c4ea70c4496028d79b",
+      "center_mean_luminance": 0.2604,
+      "center_p05": 0.1985
+    },
+    {
+      "name": "act3_night.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGB",
+      "bytes": 2524617,
+      "sha256": "a50c97e6cca059fc4f22adc8b723eabbf54243d0b62d0142b5f3ccb7b3ec3abd",
+      "git_blob": "0c56223e2cd3e713356386ca9903641dca7fe149",
+      "center_mean_luminance": 0.231,
+      "center_p05": 0.1592
+    }
+  ],
+  "game_activation": false
+}

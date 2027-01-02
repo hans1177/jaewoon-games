@@ -1,0 +1,78 @@
+{
+  "schema": "triwar.human_role_source_supplement.v1",
+  "role": "paladin",
+  "status": "SOURCE_ONLY_MAKER_REVIEW",
+  "source": "OpenAI built-in ImageGen, original game concept conditioned on existing art; authenticated model receipt unavailable",
+  "spec": "https://github.com/hans1177/jaewoon-games/issues/20742#issuecomment-8298357944",
+  "reference_git_blobs": {
+    "body": "ef0c95f0d847bff77d12a16a7a5046549d814177",
+    "card": "11afe34233696b242f2c9a66501383267b061401",
+    "head": "f8198a7ac8f474c5e0a63ef4571c076dbc9bcb38"
+  },
+  "notes": [
+    "Existing body and card images verified exact references; generated source-only visual game art, all RGB 1536×1024. Prop two views front/right, equal apparent height; ear supplements one profile with full ear visible. Bounds approximate from background contrast, narrow tips/margins may need parser review. No real-world technical or construction details.",
+    "No native import, actual skin/ear landmark retarget or gameplay/approval. Existing body and role/assets unchanged."
+  ],
+  "assets": [
+    {
+      "path": "paladin-v1/paladin_ear_side.png",
+      "name": "paladin_ear_side.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGB",
+      "bytes": 1636415,
+      "sha256": "11e0cd54170433ade61e2e80dc96762f52cccea6142d0bd240b3a35999e7365c",
+      "git_blob": "694e922b8fe6eb66e57781a1f852432c50249289",
+      "bounds": [
+        [
+          424,
+          37,
+          1102,
+          988
+        ]
+      ],
+      "view_heights": [
+        951
+      ],
+      "height_spread_pct": 0,
+      "baseline_spread_px": 0,
+      "outer_margin_px": 36
+    },
+    {
+      "path": "paladin-v1/paladin_prop.png",
+      "name": "paladin_prop.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGB",
+      "bytes": 1516139,
+      "sha256": "23a2b5637e3cb4e789236a020c7cd8cdd8f2ac9361cab84e3942ec5e193c3d33",
+      "git_blob": "7e01ff867cdcb7de248cbd7d9e61fb3a09411c12",
+      "bounds": [
+        [
+          309,
+          26,
+          682,
+          985
+        ],
+        [
+          961,
+          26,
+          1163,
+          985
+        ]
+      ],
+      "view_heights": [
+        959,
+        959
+      ],
+      "height_spread_pct": 0,
+      "baseline_spread_px": 0,
+      "outer_margin_px": 26
+    }
+  ],
+  "game_activation": false
+}

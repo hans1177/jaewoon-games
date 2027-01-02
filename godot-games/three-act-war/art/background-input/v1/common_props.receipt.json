@@ -1,0 +1,258 @@
+{
+  "schema": "triwar.background_prop_source_receipt.v1",
+  "status": "SOURCE_ONLY_MAKER_REVIEW_PENDING",
+  "source": "Built-in image generation, original generated props; authenticated model receipt unavailable",
+  "parent_key_art_blob": "1e9715098333b72109ce310660b59957653333db",
+  "spec": "https://github.com/hans1177/jaewoon-games/issues/20742#issuecomment-8299036916",
+  "views": "front/right/rear, approximate orthographic turnaround, no text/shadows/background props; actual geometry reconstruction pending",
+  "bbox_method": "Largest three connected components contrasted from neutral background, chroma>12 or average brightness offset from 205>27, x/y end exclusive. Approximate source region bounds, not an exact silhouette or physical dimensions.",
+  "notes": [
+    "Pillar max height spread 2.692%, basalt baseline variation 1 px; maker alignment review.",
+    "Wall front and rear cross equal-third partitions; use explicit view bounds or connected components, not blindly equal-width crops.",
+    "Wall/crate exterior margins 41/40px, no silhouette clipping; less than 50px requested in image prompt.",
+    "Torch stand empty bowl deliberately; flame is separate runtime effect. Some stylized shading remains; no cast shadow. No native import or game activation."
+  ],
+  "props": [
+    {
+      "name": "prop_broken_pillar.png",
+      "bytes": 1810552,
+      "sha256": "532d9fbd35d798ef74c5a58025f32f75c06257f2b7b8acfd76de0054cdae67bb",
+      "git_blob": "9416e52080c01326f72c25a08083aad2bad076e4",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGB",
+      "view_bounds_px": [
+        [
+          71,
+          163,
+          477,
+          886
+        ],
+        [
+          593,
+          144,
+          943,
+          887
+        ],
+        [
+          1062,
+          154,
+          1471,
+          886
+        ]
+      ],
+      "view_order": [
+        "front",
+        "right",
+        "rear"
+      ],
+      "height_px": [
+        723,
+        743,
+        732
+      ],
+      "baseline_spread_px": 1,
+      "height_spread_pct": 2.692,
+      "view_gaps_px": [
+        116,
+        119
+      ],
+      "outer_margin_px": 65
+    },
+    {
+      "name": "prop_low_stone_wall.png",
+      "bytes": 953185,
+      "sha256": "3a10d79cd5298880943783ebc66e17b29372475169d2f60878bf4914affa0439",
+      "git_blob": "11beb9dd2f7c2657273c2a752f161ae49588eb64",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGB",
+      "view_bounds_px": [
+        [
+          41,
+          418,
+          629,
+          616
+        ],
+        [
+          714,
+          418,
+          815,
+          617
+        ],
+        [
+          905,
+          418,
+          1495,
+          616
+        ]
+      ],
+      "view_order": [
+        "front",
+        "right",
+        "rear"
+      ],
+      "height_px": [
+        198,
+        199,
+        198
+      ],
+      "baseline_spread_px": 1,
+      "height_spread_pct": 0.503,
+      "view_gaps_px": [
+        85,
+        90
+      ],
+      "outer_margin_px": 41
+    },
+    {
+      "name": "prop_torch_stand.png",
+      "bytes": 1750517,
+      "sha256": "445b943aa94944295e65aa2ed0ada50487571c9b74f2570ceaf440d26deeadf9",
+      "git_blob": "77df0018f53e30a467378211386e9517b2355c0f",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGB",
+      "view_bounds_px": [
+        [
+          88,
+          186,
+          462,
+          833
+        ],
+        [
+          591,
+          186,
+          946,
+          833
+        ],
+        [
+          1074,
+          186,
+          1448,
+          833
+        ]
+      ],
+      "view_order": [
+        "front",
+        "right",
+        "rear"
+      ],
+      "height_px": [
+        647,
+        647,
+        647
+      ],
+      "baseline_spread_px": 0,
+      "height_spread_pct": 0,
+      "view_gaps_px": [
+        129,
+        128
+      ],
+      "outer_margin_px": 88
+    },
+    {
+      "name": "prop_wooden_barrel.png",
+      "bytes": 1942358,
+      "sha256": "bae4b683e66fdaf58d6cbab5decfd3da60d1045486e25afe6dfd487b2a499edd",
+      "git_blob": "449a4a664feabdd103d5d3e4d1408fba5955c075",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGB",
+      "view_bounds_px": [
+        [
+          55,
+          232,
+          493,
+          792
+        ],
+        [
+          550,
+          232,
+          986,
+          792
+        ],
+        [
+          1044,
+          232,
+          1482,
+          792
+        ]
+      ],
+      "view_order": [
+        "front",
+        "right",
+        "rear"
+      ],
+      "height_px": [
+        560,
+        560,
+        560
+      ],
+      "baseline_spread_px": 0,
+      "height_spread_pct": 0,
+      "view_gaps_px": [
+        57,
+        58
+      ],
+      "outer_margin_px": 54
+    },
+    {
+      "name": "prop_wooden_crate.png",
+      "bytes": 1743053,
+      "sha256": "38947cd133b484d03f6c8c331f0a405deaef16dd60e624958cd89268a92a7a57",
+      "git_blob": "1449e13a604cde30459fdcef871b8020fa217833",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGB",
+      "view_bounds_px": [
+        [
+          40,
+          259,
+          497,
+          727
+        ],
+        [
+          549,
+          259,
+          986,
+          727
+        ],
+        [
+          1039,
+          259,
+          1496,
+          727
+        ]
+      ],
+      "view_order": [
+        "front",
+        "right",
+        "rear"
+      ],
+      "height_px": [
+        468,
+        468,
+        468
+      ],
+      "baseline_spread_px": 0,
+      "height_spread_pct": 0,
+      "view_gaps_px": [
+        52,
+        53
+      ],
+      "outer_margin_px": 40
+    }
+  ],
+  "game_activation": false
+}
