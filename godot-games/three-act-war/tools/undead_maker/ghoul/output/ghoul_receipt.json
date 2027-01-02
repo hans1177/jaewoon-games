@@ -1,0 +1,120 @@
+{
+  "role": "ghoul",
+  "source_git": {
+    "ghoul.png": "09f18cb2f80b6c8bf02a4a2bab967f64d1c7d5c0",
+    "ghoul_face.png": "0df0fd0e72c1e5072144ec4f119d3dff31b9cc07",
+    "ghoul.webp": "3be26645524306d12f457dcfed731401aef604c1",
+    "ghoul.glb": "f5e0c88234cebe8598d809aed2bd5ab1b8dbafc9",
+    "human_m.glb": "8c4c5315a13498b591b8ce2ca5f348bae2566304"
+  },
+  "proof_id": {
+    "design": "5f1e3f5de5962b6683240f51d33f5746f1ed234e",
+    "cards_gd": "bb0c8751915473bd96043a9bcb5fe7751a0db022",
+    "body_manifest": "7f643cd7b22a70cfe03755b22ead4d5863066eb5",
+    "face_manifest": "4e3de48ccfde8aad11aa096a11168a0064ae88ad"
+  },
+  "source_runtime": {
+    "ogre_gd": "9717d659a450ef9ba4ddee6327c97e4078a58969",
+    "ogres_json": "fb9f6ef5dc45a431d0048e3482bd1c70e39d37b5",
+    "human_gd": "24f0ef53c5de14d8a59eaf63a02f47060cc7c48a",
+    "description": "actual ghoul CLAW hides weapons, uses arms=dagger, dagger_guard and dagger_2 (distinct zombie dagger_1). Existing ghoul motion_scale=1.066."
+  },
+  "triangles": 12635,
+  "groups": {
+    "source_arms_hands": 1046,
+    "source_claws": 700,
+    "bare_arm_flesh": 1168,
+    "face": 2494,
+    "teeth": 480,
+    "ears": 128,
+    "neck": 128,
+    "hair": 2306,
+    "bare_legs": 1032,
+    "bare_feet": 1600,
+    "torso": 160,
+    "wrap_tunic": 60,
+    "cowl": 708,
+    "belt": 144,
+    "rag_layers": 384,
+    "teal_tabard": 108
+  },
+  "original_ghoul_arm_and_claw_topology": {
+    "body": {
+      "triangles": 1046,
+      "vertices": 539
+    },
+    "bits": {
+      "triangles": 700,
+      "vertices": 420,
+      "checker_weld_degenerate_faces_removed": 11
+    }
+  },
+  "material_count": 1,
+  "atlas": [
+    2048,
+    2048
+  ],
+  "joint_count": 69,
+  "animations": {
+    "idle": {
+      "source": "dagger_guard",
+      "rotation_channels_exact": 38,
+      "pelvis_translation_channels_retargeted": 1,
+      "source_motion_scale": 1.066,
+      "duration": 2.0166666507720947
+    },
+    "walk": {
+      "source": "walk",
+      "rotation_channels_exact": 38,
+      "pelvis_translation_channels_retargeted": 1,
+      "source_motion_scale": 1.066,
+      "duration": 1.0833289623260498
+    },
+    "run": {
+      "source": "run",
+      "rotation_channels_exact": 38,
+      "pelvis_translation_channels_retargeted": 1,
+      "source_motion_scale": 1.066,
+      "duration": 0.7499970197677612
+    },
+    "attack": {
+      "source": "dagger_2",
+      "rotation_channels_exact": 38,
+      "pelvis_translation_channels_retargeted": 1,
+      "source_motion_scale": 1.066,
+      "duration": 1.25
+    },
+    "hit": {
+      "source": "hit",
+      "rotation_channels_exact": 38,
+      "pelvis_translation_channels_retargeted": 1,
+      "source_motion_scale": 1.066,
+      "duration": 0.7166666388511658
+    },
+    "death": {
+      "source": "die_back",
+      "rotation_channels_exact": 38,
+      "pelvis_translation_channels_retargeted": 1,
+      "source_motion_scale": 1.066,
+      "duration": 1.9166666269302368
+    }
+  },
+  "source_projection_faces": {
+    "leg_l": 516,
+    "feet_l": 800,
+    "leg_r": 516,
+    "feet_r": 800,
+    "dark_tunic": 160,
+    "wrap_tunic": 60,
+    "teal_cowl": 708,
+    "belt": 96,
+    "rags_r": 192,
+    "rags_l": 192,
+    "teal_tabard": 108
+  },
+  "removed_degenerate_triangles": 11,
+  "sha256": "94e8cf238cf4a9aeb6d4be0c6b633778e1e0d815012acb68fb331bd9752d0fed",
+  "git_blob": "64381b43785cad40d29cd08f0802f71a8f465c3c",
+  "review_status": "NATIVE_AND_VISUAL_REVIEW_PENDING",
+  "ground_correction": "Added only parent root translations; all Ghoul retargeted local channels per clip untouched. Idle/walk foot grounding; noncontact run retains aerial phases."
+}
