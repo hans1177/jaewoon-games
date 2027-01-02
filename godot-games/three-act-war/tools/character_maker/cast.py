@@ -109,6 +109,7 @@ def flow(view,id_,nn):
     m1=id_>=0;m2=masks[view];a,b=feat(render(id_,view,nn),m1),feat(artv(m2),m2);fl=DIS.calc(a,b,None);return fl
 def rim(m):   # 윤곽 점과 바깥 방향
     c,_=cv2.findContours(m.astype(np.uint8),cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE);d=cv2.GaussianBlur((edt(m)-edt(~m)).astype(np.float32),(0,0),2.5);gx,gy=cv2.Sobel(d,cv2.CV_32F,1,0),cv2.Sobel(d,cv2.CV_32F,0,1);p_=np.concatenate([q[:,0] for q in c if len(q)>60]).astype(float);i=p_.astype(int);g=-np.stack([gx[i[:,1],i[:,0]],gy[i[:,1],i[:,0]]],1);return p_,g/(np.linalg.norm(g,axis=1)[:,None]+1e-6)
+RIMF=rim
 def snap(view,id_,q):   # 모델 테두리에 있는 점 → 원화 테두리까지 옮길 거리
     m1=id_>=0
     if view in 'rl': m1=cv2.morphologyEx(m1.astype(np.uint8),cv2.MORPH_CLOSE,np.ones((5,5)))>0
@@ -1275,6 +1276,46 @@ def tuck():   # 튀어나온 살점 당겨 넣기: 원화와 같은 자세로 �
         o_=np.where(out)[0];tr=cKDTree(V_[o_]);d,j=tr.query(V_,k=min(12,len(o_)));g=np.exp(-(d/C_.get('tuck_soft',.014))**2);mv=(dv[o_][j]*g[...,None]).sum(1)/np.maximum(g.sum(1),1e-9)[:,None]*np.clip(g.max(1),0,1)[:,None];mv[o_]=.25*mv[o_]+.75*dv[o_];mv[~ok]=0;ca,sa=np.cos(-an),np.sin(-an);V_[:,0]+=ca*mv[:,0]-sa*mv[:,1];V_[:,1]+=sa*mv[:,0]+ca*mv[:,1];k=0
         for m_,n in zip(names,I): o[m_]['v']=V_[k:k+n].round(5).ravel().tolist();k+=n
         print('튀어나온 점 당겨 넣음 %d점, 가장 먼 곳 %.0fmm'%(out.sum(),D2[out].max()/SC*1000))
+def touch(L):   # 콕 집어 고치기: 검사관이 찍은 자리(방향·원화 좌표·크기)만 손본다. 가장자리·폭은 원화 선에 맞추고, 튀는 색은 그 면만 원화 그림으로 다시 칠한다
+    a1,a2,l1=[float(x) for x in ph[:3]];skip=('face','hair','brow','eye','lock','hand','cape','plume','bow','bow_str','bow_arrow','quiver','arrow','braid');nm=[m_ for m_ in o if len(o[m_]['v'])>8 and len(o[m_]['i'])];X=[];AN=[];FX=[];k=0;FF=[];OW=[];off={}
+    for z,m_ in enumerate(nm):
+        q=o[m_];v=np.array(q['v'],float).reshape(-1,3);b=np.array(q['b']).reshape(len(v),-1).astype(str);w=np.array(q['w'],float).reshape(len(v),-1);ws=lambda ks:np.clip(np.where(np.isin(b,ks),w,0).sum(1),0,1);P=v.copy();an=np.zeros(len(v))
+        for s_,g in(('l',1),('r',-1)):
+            for c,a,k_ in((J['lowerarm_'+s_],g*a2,ends(s_,LOW)),(J['upperarm_'+s_],g*a1,ends(s_,ARM)),(J['thigh_'+s_],g*l1,ends(s_,('thigh','calf','knee','ankle','foot','ball')))):
+                if m_.startswith('tabard') and c is J['thigh_'+s_]: continue
+                t=a*ws(k_);P=rot(P,c,t);an+=t
+        f=np.array(q['i'],int).reshape(-1,3);off[m_]=k;X.append(P);AN.append(an);FX.append(np.full(len(v),m_ in skip)|(ws(['head'])>.5));FF.append(f+k);OW.append(np.full(len(f),z));k+=len(v)
+    P=np.concatenate(X);an=np.concatenate(AN);fx=np.concatenate(FX);F9=np.concatenate(FF);ow=np.concatenate(OW);V9=np.concatenate([np.array(o[m_]['v'],float).reshape(-1,3) for m_ in nm]);DV=np.zeros((len(P),3));n_sn=n_pt=0;PT={}
+    for view in 'fbr':
+        Lv=[q for q in L if {'앞':'f','뒤':'b','옆':'r'}[q['방향']]==view]
+        if not Lv: continue
+        q=proj(P,view);sel=np.ones(len(F9),bool) if view!='r' else P[F9][:,:,0].mean(1)<=0;fi=np.where(sel)[0];fi=fi[np.argsort(q[F9[fi]][:,:,2].mean(1))];id_=np.zeros((H,WW,3),np.uint8);t=(q[F9][:,:,:2]*16).round().astype(np.int32)
+        for i in fi: n=int(i)+1;cv2.fillConvexPoly(id_,t[i],(n&255,(n>>8)&255,n>>16),shift=4)
+        id_=id_.astype(np.int64);id_=id_[...,0]+(id_[...,1]<<8)+(id_[...,2]<<16)-1;p1,g1=RIMF(cv2.morphologyEx((id_>=0).astype(np.uint8),cv2.MORPH_CLOSE,np.ones((3,3)))>0);ms_=cv2.GaussianBlur(masks[view].astype(np.float32),(0,0),1.6)>.5;p2,g2=RIMF(ms_);tr2=cKDTree(np.c_[p2,g2*14.])
+        for e in Lv:
+            x,y=e['자리'];w,h=e['칸'];pd=5;x0_,x1_,y0_,y1_=x-w/2-pd,x+w/2+pd,y-h/2-pd,y+h/2+pd
+            if e['문제'].startswith('튀는'):
+                r=id_[max(int(y-h/2),0):int(y+h/2)+1,max(int(x-w/2),0):int(x+w/2)+1];u,c_=np.unique(r[r>=0],return_counts=True);u=u[[nm[ow[i]] not in skip for i in u]] if len(u) else u
+                for i in u: PT.setdefault((nm[ow[i]],view),set()).add(int(i))
+                continue
+            k_=(p1[:,0]>x0_)&(p1[:,0]<x1_)&(p1[:,1]>y0_)&(p1[:,1]<y1_)
+            if k_.sum()<4: continue
+            a_,ga=p1[k_],g1[k_];_,j=tr2.query(np.c_[a_,ga*14.]);d=p2[j]-a_;ok=(np.hypot(*d.T)<C_.get('touch_max',.035)*(y1-y0))&((ga*g2[j]).sum(1)>.5)
+            if ok.sum()<4: continue
+            a_,d=a_[ok],((d*ga).sum(1)[:,None]*ga)[ok];cd=np.where((q[:,0]>x0_-8)&(q[:,0]<x1_+8)&(q[:,1]>y0_-8)&(q[:,1]<y1_+8)&~fx)[0]
+            if view=='r': cd=cd[P[cd,0]<=.02]
+            if not len(cd): continue
+            dd,jj=cKDTree(a_).query(q[cd,:2],k=min(6,len(a_)));dd,jj=(dd[:,None],jj[:,None]) if dd.ndim==1 else (dd,jj);ww=np.exp(-(dd/5.)**2)+1e-9;mv=(d[jj]*ww[...,None]).sum(1)/ww.sum(1)[:,None];fo=np.exp(-(dd[:,0]/C_.get('touch_soft',9.))**2)[:,None];mv=mv*fo;u_=np.zeros((len(cd),3));u_[:,1]=-mv[:,1]/SC;u_[:,2 if view=='r' else 0]=mv[:,0]/FR/SC*(-1 if view=='b' else 1);big=np.linalg.norm(u_,axis=1)>np.linalg.norm(DV[cd],axis=1);DV[cd[big]]=u_[big];n_sn+=1
+    ca,sa=np.cos(-an),np.sin(-an);V9=V9+np.stack([ca*DV[:,0]-sa*DV[:,1],sa*DV[:,0]+ca*DV[:,1],DV[:,2]],1)
+    for m_ in nm: n=len(o[m_]['v'])//3;o[m_]['v']=V9[off[m_]:off[m_]+n].round(5).ravel().tolist()
+    dst=o.setdefault('cloth@',dict(v=[],n=[],u=[],u2=[],c=[],i=[],b=[],w=[])) if PT else None;gone={}
+    for (m_,view),S in PT.items():   # 튀는 면: 그 방향의 원화를 입힌 새 조각으로 옮긴다
+        q=o[m_];nv=len(q['v'])//3;f=np.array(sorted(S));f=np.concatenate([np.full(0,0),f]).astype(int);g=F9[f]-off[m_];us=np.unique(g);mp=-np.ones(nv,int);mp[us]=np.arange(len(us));xy=proj(P[us+off[m_]],view)[:,:2];r_,c_=xy[:,1].round().astype(int).clip(0,H-1),xy[:,0].round().astype(int).clip(0,WW-1);er=cv2.erode(masks[view].astype(np.uint8),np.ones((5,5)))>0;ii=edt(~er,return_distances=False,return_indices=True);o_=~er[r_,c_];xy[o_]=np.stack([ii[1][r_,c_],ii[0][r_,c_]],1)[o_];uv=(xy/[WW,H]).round(5);k0=len(dst['v'])//3;nw=len(q['b'])//nv
+        for ky,x in(('v',np.array(q['v'],float).reshape(-1,3)[us]),('n',np.array(q['n'],float).reshape(-1,3)[us]),('u',uv),('u2',uv),('c',np.stack([np.full(len(us),0. if view=='r' else 1.),np.ones(len(us)),np.ones(len(us))],1)),('b',np.array(q['b'],object).reshape(nv,-1)[us]),('w',np.array(q['w'],float).reshape(nv,-1)[us])): dst[ky]=list(dst[ky])+np.asarray(x).ravel().tolist()
+        dst['i']=list(dst['i'])+(mp[g]+k0).ravel().tolist();gone.setdefault(m_,set()).update((f-np.where(ow==nm.index(m_))[0][0]).tolist());n_pt+=len(f)
+    for m_,S in gone.items():
+        f=np.array(o[m_]['i'],int).reshape(-1,3);n0=len(FF[nm.index(m_)]);kp=np.ones(len(f),bool);kp[[i for i in S if i<n0]]=False;o[m_]['i']=f[kp].ravel().tolist()
+    print('콕 집어 고침: 가장자리 %d곳, 다시 칠한 면 %d'%(n_sn,n_pt))
 def extras():   # 테두리 재질·빈 자리 색·땋은 머리·화살통 (변수 이름이 아래 채점과 섞이지 않게 함수로)
     RIM=C_.get('rim_mat',{})   # 깃·팔 보호대 테두리가 금이 아닌 원화: {'collar':'trim','vambrace':'leather2'}
     for kd,mt in RIM.items():
@@ -1307,6 +1348,15 @@ if not LITE and C_.get('tuck',True): tuck()
 if not LITE and C_.get('hip_loft',True): hiploft()
 if not LITE and C_.get('arm_loft',True): armloft()
 if not LITE and C_.get('leg_loft','greave' in RC['parts']): legloft()
+if os.environ.get('TOUCH_SRV'):   # 시험 모드: 몸은 한 번만 만들어 두고, 고칠 자리 목록이 들어올 때마다 갈라져 나와 마무리만 한다
+    print('READY',flush=True)
+    for ln_ in sys.stdin:
+        sys.stdout.flush();pid_=os.fork()
+        if pid_==0: RC['touch']=json.loads(ln_);break
+        print('DONE',os.waitpid(pid_,0)[1],flush=True)
+    else: sys.exit(0)
+TCH_=RC.get('touch') or []
+for L9_ in ([] if LITE else TCH_): touch(L9_)   # 한 차례 고친 뒤 다시 검사해서 나온 자리를 이어서 고친다
 for m9_ in [k for k in o if len(o[k]['i'])<3 or len(o[k]['v'])<9]: o.pop(m9_)
 json.dump(o,open(OUT+'armor.json','w'))
 info['cast']={}
@@ -1338,6 +1388,7 @@ if bt:
         ye=np.array(o['eye']['v'],float).reshape(-1,3)[:,1].mean()-yl.min() if 'eye' in o else None
         if ye: sc8=RC.get('height',1.84)*hgt*(.922 if RC.get('sex')!='f' else .905)/ye;info['rc']['fit']['scale']=round(float(np.clip(sc8,info['rc']['fit']['scale']*.97,info['rc']['fit']['scale']*1.10)),3);print('키 맞춤: 눈높이 기준 배율 %.3f'%info['rc']['fit']['scale'])
     json.dump(o,open(OUT+'armor.json','w'));json.dump({k:[float(v[0]),float(v[2]),-float(v[1])] for k,v in J2.items()},open(OUT+'joints.json','w'));json.dump(okj(info),open(OUT+'info.json','w'),ensure_ascii=False);print('체형:',BT)
+if os.environ.get('TOUCH_SRV'): sys.stdout.flush();os._exit(0)
 # ── 4. 스스로 채점: 원화와 같은 각도로 그려 부위마다 윤곽과 색을 견준다 ──
 def tex(view,id_,q):   # 입힌 결과를 점마다 계산해 그린다(면 안에서 그림 좌표를 이어 붙임)
     o=np.tile(BGc,(H,WW,1)).astype(float);yy,xx=np.where(id_>=0);f=F[id_[yy,xx]];a,b,c=(q[f[:,i],:2] for i in range(3));P_=np.stack([xx,yy],1);d=(b[:,1]-c[:,1])*(a[:,0]-c[:,0])+(c[:,0]-b[:,0])*(a[:,1]-c[:,1]);d=np.where(np.abs(d)<1e-6,1e-6,d);l1=((b[:,1]-c[:,1])*(P_[:,0]-c[:,0])+(c[:,0]-b[:,0])*(P_[:,1]-c[:,1]))/d;l2=((c[:,1]-a[:,1])*(P_[:,0]-c[:,0])+(a[:,0]-c[:,0])*(P_[:,1]-c[:,1]))/d;L=np.clip(np.stack([l1,l2,1-l1-l2],1),0,1);L/=L.sum(1)[:,None]

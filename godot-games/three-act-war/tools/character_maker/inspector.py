@@ -11,7 +11,7 @@ def plug(m):
         if s[i,4]<m.sum()*.03: m[l==i]=True
     return m
 AM=[plug(q[4]) for q in FG];PART=[('머리·깃',115,190),('어깨·가슴',250,300),('허리·치마',450,300),('무릎·정강이',790,290)];VIEW=[('앞',0,v['cf'],0),('옆',-90,v['cs'],1),('뒤',180,v['cb'],2)]
-A=','.join('idle:0.2:art:%d:%d:%d'%(y,c,h) for _,c,h in PART for _,y,_,_ in VIEW);subprocess.run(['bash',os.path.join(os.path.dirname(os.path.abspath(__file__)),'go.sh'),A,'zz_%s.jpg'%k,'3'],env={**os.environ,'CHAR':k,'KEY':'1'},capture_output=True)
+A=','.join('idle:0.2:art:%d:%d:%d'%(y,c,h) for _,c,h in PART for _,y,_,_ in VIEW);subprocess.run(['bash','go.sh',A,'zz_%s.jpg'%k,'3'],env={**os.environ,'CHAR':k,'KEY':'1'},capture_output=True)
 CL={'금':(205,150,62),'강철':(138,131,146),'천':PAL.get('under',(50,45,90)),'가죽':PAL['leather'],'살':PAL['skin'],'어둠':(38,26,24)};names=list(CL);C=cv2.cvtColor(np.uint8([list(CL.values())]),cv2.COLOR_RGB2LAB)[0].astype(float)
 def classes(b,m):
     l=cv2.cvtColor(cv2.bilateralFilter(b,7,30,5),cv2.COLOR_BGR2LAB).astype(float);d=np.stack([np.sqrt(((l[...,0]-c[0])*.28)**2+(l[...,1]-c[1])**2+(l[...,2]-c[2])**2) for c in C],-1);o=d.argmin(-1);o[~m]=-1;return o
@@ -58,7 +58,7 @@ for pn,c,h in PART:
                     if A_>250 and c+(y_+hh/2-320)*h/640>CHIN: F.append((nm,int(A_*.6),(x,y_,w,hh)))   # 머리는 머리 전용 원화를 따르므로 몸 원화의 머리 너비와는 견주지 않는다
         pic=b.copy();F.sort(key=lambda q:-q[1])
         for i,(nm,sc,(x,y_,w,hh)) in enumerate(F[:7]):
-            col={'구':(0,0,255),'튀':(0,140,255),'거':(255,0,255),'원':(255,200,0)}[nm[0]];cv2.rectangle(pic,(max(x-4,0),max(y_-4,0)),(x+w+4,y_+hh+4),col,2);OUTD.append(dict(부위=pn,방향=vn,문제=nm,크기=int(sc),자리=[int(cx+(x+w/2-240)*h/640),int(c+(y_+hh/2-320)*h/640)]))
+            col={'구':(0,0,255),'튀':(0,140,255),'거':(255,0,255),'원':(255,200,0)}[nm[0]];cv2.rectangle(pic,(max(x-4,0),max(y_-4,0)),(x+w+4,y_+hh+4),col,2);OUTD.append(dict(부위=pn,방향=vn,문제=nm,크기=int(sc),자리=[int(cx+(x+w/2-240)*h/640),int(c+(y_+hh/2-320)*h/640)],칸=[round(float(w*h/640),1),round(float(hh*h/640),1)]))
         row+=[a,pic]
     rows.append(np.hstack(row))
 KP=[]
