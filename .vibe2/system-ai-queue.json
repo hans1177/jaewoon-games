@@ -315953,7 +315953,7 @@
     },
     {
       "id": "marketing-lost-world-pre-release-v1",
-      "status": "failed",
+      "status": "queued",
       "priority": "critical",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -315982,7 +315982,7 @@
         "marketing-lost-world-pre-release-v1"
       ],
       "blockedTaskIds": [],
-      "retries": 4,
+      "retries": 0,
       "recurrenceCount": 1,
       "failureStage": "system-ai-implementation-failed",
       "failureSignature": "system-ai-implementation-failed",
@@ -315993,7 +315993,7 @@
       "knownGoodRevision": null,
       "repairRisk": 1,
       "sourceMutationRequired": true,
-      "sourceMutationBaseline": "2027-01-01T10:57:01.837Z",
+      "sourceMutationBaseline": "2027-01-01T20:59:16.052Z",
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
       "reservationId": null,
@@ -316001,7 +316001,7 @@
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": "source-mutation-required-before-revalidation",
+      "blocker": null,
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -319528,7 +319528,20 @@
         "repairRisk": 1
       },
       "createdAt": "2026-12-02T13:57:55.240Z",
-      "updatedAt": "2027-01-02T00:19:07.121Z"
+      "updatedAt": "2027-01-02T00:34:37.884Z",
+      "repairMode": "FOCUSED_REPAIR",
+      "userAssistanceRequired": false,
+      "gameRepairContract": {
+        "version": 1,
+        "mode": "FOCUSED_REPAIR",
+        "prePatchReproductionRequired": true,
+        "causalResponsibleSystemRequired": true,
+        "originalScenarioReplayRequired": true,
+        "invariantValidationRequired": true,
+        "impactRegressionRequired": true,
+        "fullRegressionFanInRequired": true,
+        "multiplayerUserAssistanceRequired": false
+      }
     },
     {
       "id": "sys-qa-source-sync-dc00f8d0edbef3f1ab70e8b4",
@@ -475254,6 +475267,54 @@
       "impactComponents": null,
       "createdAt": "2027-01-02T00:07:43.993Z",
       "updatedAt": "2027-01-02T00:07:43.993Z"
+    },
+    {
+      "id": "sys-qa-source-sync-fd12feb64be947f7b2b6be81",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/tools/fish/giant_clam_generator.py",
+        "godot-games/sea-ledger/tools/fish/giant_clam_motion_probe.gd",
+        "godot-games/sea-ledger/tools/fish/giant_clam_stage.py",
+        "godot-games/sea-ledger/tools/fish/sea_otter_family_stage.py",
+        "godot-games/sea-ledger/tools/fish/sea_otter_family.py",
+        "godot-games/sea-ledger/tools/fish/sea_otter_motion_probe.gd",
+        "godot-games/sea-ledger/tools/vibe_github_source_intake.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:f07f6a1854de5447cbaab852a4393c208a9c9eed",
+        "qa-auto-source-head:652216079f40f709f78b03d760dce6fd89d473c7",
+        "qa-auto-source-blob:a683ba56f673cfa2d7491bfb2a145b1c664ddc64:godot-games/sea-ledger/tools/fish/giant_clam_generator.py",
+        "qa-auto-source-blob:e0da6f4174a8ce558c741b87745e07ef0cfbea6e:godot-games/sea-ledger/tools/fish/giant_clam_motion_probe.gd",
+        "qa-auto-source-blob:2d7844d0c30549d3f4538a2831d62544f71776cf:godot-games/sea-ledger/tools/fish/giant_clam_stage.py",
+        "qa-auto-source-blob:b309b2418f2cee60bd914eeda85e773810de418a:godot-games/sea-ledger/tools/fish/sea_otter_family_stage.py",
+        "qa-auto-source-blob:c5f9991d05238badddfec3787b579b1cd3408986:godot-games/sea-ledger/tools/fish/sea_otter_family.py",
+        "qa-auto-source-blob:eefb0ab02fae5fb3f4eb8b02d3f146e44b9d105d:godot-games/sea-ledger/tools/fish/sea_otter_motion_probe.gd",
+        "qa-auto-source-blob:25171f45711a73fa3fcff758da887734b4e444cc:godot-games/sea-ledger/tools/vibe_github_source_intake.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
     }
   ],
   "qaAssignmentReceipts": [
@@ -476761,6 +476822,16 @@
       "runId": "52912434173",
       "head": "dcda2a90e925a2df1c21595a18c1195c7c0dd301",
       "createdAt": "2026-12-31T05:59:46.000Z"
+    },
+    {
+      "runId": "52913888950",
+      "head": "f07f6a1854de5447cbaab852a4393c208a9c9eed",
+      "createdAt": "2026-12-31T06:11:18.000Z"
+    },
+    {
+      "runId": "52913995207",
+      "head": "652216079f40f709f78b03d760dce6fd89d473c7",
+      "createdAt": "2026-12-31T06:12:10.000Z"
     },
     {
       "runId": "52914649648",
