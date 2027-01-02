@@ -1,0 +1,60 @@
+{
+  "role": "bone_shield",
+  "glb_sha256": "e1fdac346470f5d984164f1217c2db94b8bef0082db4748340a689dae6dbb4aa",
+  "exact_source_rig_rest_inverse_bind": true,
+  "one_atlas_material": true,
+  "triangle_count": 15812,
+  "motion": {
+    "idle": {
+      "exact_rotation_keys": 5966,
+      "samples": 81,
+      "plate_volume_hit_frames": 0,
+      "peak_plate_vertex_hits": 0,
+      "sword_hit_vertex_samples": 0,
+      "hit_joints": {},
+      "grip_start_nearest_handle_max_mm": 7.002630330780499,
+      "strap_end_rear_plane_deviation_max_mm": 0.0024915079230875686
+    },
+    "walk": {
+      "exact_rotation_keys": 1254,
+      "samples": 81,
+      "plate_volume_hit_frames": 0,
+      "peak_plate_vertex_hits": 0,
+      "sword_hit_vertex_samples": 0,
+      "hit_joints": {},
+      "grip_start_nearest_handle_max_mm": 7.002100200137109,
+      "strap_end_rear_plane_deviation_max_mm": 0.032902237229017264
+    },
+    "run": {
+      "exact_rotation_keys": 874,
+      "samples": 81,
+      "plate_volume_hit_frames": 0,
+      "peak_plate_vertex_hits": 0,
+      "sword_hit_vertex_samples": 0,
+      "hit_joints": {},
+      "grip_start_nearest_handle_max_mm": 7.009416782073923,
+      "strap_end_rear_plane_deviation_max_mm": 0.08189465011507364
+    },
+    "block": {
+      "exact_rotation_keys": 1862,
+      "samples": 81,
+      "plate_volume_hit_frames": 0,
+      "peak_plate_vertex_hits": 0,
+      "sword_hit_vertex_samples": 0,
+      "hit_joints": {},
+      "grip_start_nearest_handle_max_mm": 7.000049429872679,
+      "strap_end_rear_plane_deviation_max_mm": 6.188500282187925e-05
+    },
+    "attack": {
+      "exact_rotation_keys": 3458,
+      "samples": 81,
+      "plate_volume_hit_frames": 0,
+      "peak_plate_vertex_hits": 0,
+      "sword_hit_vertex_samples": 0,
+      "hit_joints": {},
+      "grip_start_nearest_handle_max_mm": 7.000032885272705,
+      "strap_end_rear_plane_deviation_max_mm": 7.301756912818369e-05
+    }
+  },
+  "limitation": "Dense vertex volume screen / strap endpoints, not exact triangle collision certification."
+}

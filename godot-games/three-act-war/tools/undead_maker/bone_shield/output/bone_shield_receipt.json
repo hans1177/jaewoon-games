@@ -1,0 +1,381 @@
+{
+  "source_git": {
+    "bone_shield.png": "f5e97f7922e7a09f5407833f9efd8ed96f1f0268",
+    "bone_shield_face.png": "d650ca76b72927e4ffcea22917fa50f3fd694bef",
+    "shield_prop.png": "b1f75baef3129dd0196bee3082de52cd32381773",
+    "undead_source.receipt.json": "a36e6574ca94ee353e800debe79494b3ad327f2c",
+    "bone_shield.webp": "675b899f6ffbdcb185bd3f73e230a23ef6f7ef84",
+    "arm_shield.glb": "0f7852740dffa059fbeb501cc4a050b4ddb58400",
+    "bones_structural.glb": "72ae5536de0bacb9677acbac3c987055018bcf50",
+    "bone_archer_structural.glb": "965882a547b18089ac161af750f45ee27c23a4f0",
+    "skeleton_pirate.glb": "2837b320023fc9c7a2a93c872f311fd4d0f5e010",
+    "human_m.glb": "8c4c5315a13498b591b8ce2ca5f348bae2566304",
+    "skeleton_pirate_skin.jpg": "1710c638eada4a2d00cbd5f2f13ac77ee8b0e99c"
+  },
+  "role": "bone_shield",
+  "triangle_count": 15812,
+  "triangle_groups": {
+    "head": 2688,
+    "armor": 5770,
+    "body": 3532,
+    "hands": 1952,
+    "prop": 150,
+    "grip_handle": 40,
+    "shield_plate_and_straps": 1616,
+    "flexible_grip_straps": 64
+  },
+  "removed_degenerate": 0,
+  "joint_count": 69,
+  "material_count": 1,
+  "texture_size": [
+    2048,
+    2048
+  ],
+  "motion": {
+    "idle": {
+      "source_clip": "idle_shield",
+      "source_channels": 39,
+      "rotation_keys_unchanged": 5966,
+      "duration": 5.191646099090576,
+      "pelvis_height_ratio": 1.0132510806262482,
+      "pelvis_ground_delta_min_max": [
+        4.084610008678498e-05,
+        0.0002620353074045817
+      ],
+      "dense_floor_min_max": [
+        0.003981435605880803,
+        0.004000029339234299
+      ],
+      "samples": 469
+    },
+    "walk": {
+      "source_clip": "walk_shield",
+      "source_channels": 39,
+      "rotation_keys_unchanged": 1254,
+      "duration": 1.0833289623260498,
+      "pelvis_height_ratio": 1.0132510806262482,
+      "pelvis_ground_delta_min_max": [
+        -0.008076786715934512,
+        0.01753595781396995
+      ],
+      "dense_floor_min_max": [
+        0.0019020781076952153,
+        0.006601500264712512
+      ],
+      "samples": 97
+    },
+    "run": {
+      "source_clip": "run_shield",
+      "source_channels": 39,
+      "rotation_keys_unchanged": 874,
+      "duration": 0.7499970197677612,
+      "pelvis_height_ratio": 1.0132510806262482,
+      "pelvis_ground_delta_min_max": [
+        0.0,
+        0.031066576967765682
+      ],
+      "dense_floor_min_max": [
+        -0.0005472927610949696,
+        0.05431881268466669
+      ],
+      "samples": 67
+    },
+    "block": {
+      "source_clip": "block_shield",
+      "source_channels": 39,
+      "rotation_keys_unchanged": 1862,
+      "duration": 0.800000011920929,
+      "pelvis_height_ratio": 1.0132510806262482,
+      "pelvis_ground_delta_min_max": [
+        0.006860949004120046,
+        0.016469437830347877
+      ],
+      "dense_floor_min_max": [
+        0.0037344282267907022,
+        0.0040259003760664165
+      ],
+      "samples": 145
+    },
+    "attack": {
+      "source_clip": "shield_2",
+      "source_channels": 39,
+      "rotation_keys_unchanged": 3458,
+      "duration": 1.5,
+      "pelvis_height_ratio": 1.0132510806262482,
+      "pelvis_ground_delta_min_max": [
+        0.0009238171013804634,
+        0.10175195039095081
+      ],
+      "dense_floor_min_max": [
+        0.0022229520270024977,
+        0.004519150718610924
+      ],
+      "samples": 271
+    }
+  },
+  "visual_equipment_channels_per_clip": 9,
+  "shield_fit": {
+    "runtime_source_mount": "lowerarm_l; native forearm axis and projected +X outward; origin at 62% forearm; nominal offset55mm",
+    "selected_offset_m": 0.17,
+    "radius_m": 0.35,
+    "source_nominal_offset_m": 0.055,
+    "method": "41 actual source pose samples per clip, circular forearm twist optimization with continuity penalty; visual prop node only, exact source joint rotations untouched",
+    "selected_source_attack": "shield_2",
+    "tested_attack_costs": {
+      "attack_1": 68564.24999999999,
+      "attack_2": 29046.699999999993,
+      "attack_3": 34972.200000000004
+    },
+    "by_motion": {
+      "idle": {
+        "samples": 41,
+        "plate_volume_vertex_hits_frames": 0,
+        "peak_plate_volume_vertex_hits": 0,
+        "wrong_side_vertex_frames": 0,
+        "max_wrong_side_count": 0,
+        "twist_range_deg": [
+          0.0,
+          0.0
+        ],
+        "max_twist_step_deg": 0.0,
+        "flexible_visual_grip_strap_length_mm": [
+          245.76010716018448,
+          268.5111565432924
+        ]
+      },
+      "walk": {
+        "samples": 41,
+        "plate_volume_vertex_hits_frames": 0,
+        "peak_plate_volume_vertex_hits": 0,
+        "wrong_side_vertex_frames": 0,
+        "max_wrong_side_count": 0,
+        "twist_range_deg": [
+          0.0,
+          0.0
+        ],
+        "max_twist_step_deg": 0.0,
+        "flexible_visual_grip_strap_length_mm": [
+          240.86762916340592,
+          271.78559628399967
+        ]
+      },
+      "run": {
+        "samples": 41,
+        "plate_volume_vertex_hits_frames": 0,
+        "peak_plate_volume_vertex_hits": 0,
+        "wrong_side_vertex_frames": 0,
+        "max_wrong_side_count": 0,
+        "twist_range_deg": [
+          0.0,
+          0.0
+        ],
+        "max_twist_step_deg": 0.0,
+        "flexible_visual_grip_strap_length_mm": [
+          218.7080402502833,
+          266.07515418699455
+        ]
+      },
+      "block": {
+        "samples": 41,
+        "plate_volume_vertex_hits_frames": 0,
+        "peak_plate_volume_vertex_hits": 0,
+        "wrong_side_vertex_frames": 0,
+        "max_wrong_side_count": 0,
+        "twist_range_deg": [
+          0.0,
+          40.0
+        ],
+        "max_twist_step_deg": 10.000000000000004,
+        "flexible_visual_grip_strap_length_mm": [
+          207.96136832517934,
+          283.6964558548338
+        ]
+      },
+      "attack": {
+        "samples": 41,
+        "plate_volume_vertex_hits_frames": 0,
+        "peak_plate_volume_vertex_hits": 0,
+        "wrong_side_vertex_frames": 0,
+        "max_wrong_side_count": 0,
+        "twist_range_deg": [
+          29.999999999999996,
+          110.0
+        ],
+        "max_twist_step_deg": 20.0,
+        "flexible_visual_grip_strap_length_mm": [
+          168.05246570072853,
+          290.32307695011184
+        ]
+      }
+    },
+    "note": "Point/plate-volume screen excludes neither body nor weapon; not whole triangle collision certification.",
+    "attack_pitch_and_axis_slide": {
+      "pitch_range_deg": [
+        -40.0,
+        0.0
+      ],
+      "axis_shift_range_m": [
+        0.0,
+        0.06
+      ],
+      "plate_volume_hit_frames": 0,
+      "peak_plate_volume_hits": 0,
+      "note": "bounded flexible shield mount pitch/axis slide only, source rig unchanged"
+    }
+  },
+  "shield_face_ranges_before_filter": [
+    0,
+    1456,
+    1616
+  ],
+  "shield_frame_m": {
+    "center": [
+      0.6154788207869154,
+      1.2430635816018474,
+      0.07213757342364997
+    ],
+    "x": [
+      0.0,
+      0.8292226175335409,
+      0.5589184650472938
+    ],
+    "y": [
+      0.5066763792641537,
+      -0.4818639126659254,
+      0.7149029419201274
+    ],
+    "outward": [
+      0.8621363272103592,
+      0.28319078417404125,
+      -0.4201475134558386
+    ],
+    "radius": 0.35
+  },
+  "grip_center_rest_m": [
+    0.554116529636088,
+    1.07701886671164,
+    0.2951888831927344
+  ],
+  "projection_faces": {
+    "helmet": {
+      "front": 76,
+      "side": 136,
+      "rear": 76
+    },
+    "brim": {
+      "front": 54,
+      "side": 84,
+      "rear": 54
+    },
+    "cheek": {
+      "front": 18,
+      "side": 64,
+      "rear": 14
+    },
+    "crest": {
+      "front": 22,
+      "side": 26,
+      "rear": 20
+    },
+    "chest": {
+      "front": 182,
+      "side": 164,
+      "rear": 182
+    },
+    "scarf": {
+      "front": 110,
+      "side": 142,
+      "rear": 90
+    },
+    "belt": {
+      "front": 72,
+      "side": 96,
+      "rear": 72
+    },
+    "buckle": {
+      "front": 24,
+      "side": 16,
+      "rear": 8
+    },
+    "tasset": {
+      "front": 192,
+      "side": 288,
+      "rear": 192
+    },
+    "shoulder": {
+      "front": 329,
+      "side": 526,
+      "rear": 329
+    },
+    "bracer": {
+      "front": 112,
+      "side": 162,
+      "rear": 94
+    },
+    "knee": {
+      "front": 72,
+      "side": 32,
+      "rear": 56
+    },
+    "shin": {
+      "front": 116,
+      "side": 120,
+      "rear": 116
+    },
+    "ankle": {
+      "front": 126,
+      "side": 150,
+      "rear": 76
+    },
+    "boot": {
+      "front": 246,
+      "side": 362,
+      "rear": 144
+    },
+    "cloth": {
+      "front": 50,
+      "side": 28,
+      "rear": 50
+    }
+  },
+  "sha256": "e1fdac346470f5d984164f1217c2db94b8bef0082db4748340a689dae6dbb4aa",
+  "git_blob": "889667592d88349af2c229caef0183a0e9b5b9cb",
+  "review_status": "TECHNICAL_CANDIDATE_VISUAL_HOLD",
+  "base_generation_git": "96420d6818afcc485e6152de21bc11509407dcf7",
+  "base_generation_sha256": "d61731708a5e0d62646ed73bf8e2e1f83d3ac492e2f880eb0531ad82bfe1ac8e",
+  "mount_micro_refinement": {
+    "block": {
+      "original_intersection_frames": 4,
+      "refined_control_intersection_frames": 0,
+      "refined_peak_pairs": 0,
+      "support_contact_frames": 81,
+      "max_radial_shift_mm": 0.0,
+      "pitch_range_deg": [
+        0.0,
+        0.0
+      ],
+      "twist_range_deg": [
+        0.0,
+        7.0
+      ]
+    },
+    "attack": {
+      "original_intersection_frames": 7,
+      "refined_control_intersection_frames": 0,
+      "refined_peak_pairs": 0,
+      "support_contact_frames": 81,
+      "max_radial_shift_mm": 12.0,
+      "pitch_range_deg": [
+        -7.0,
+        0.0
+      ],
+      "twist_range_deg": [
+        0.0,
+        7.0
+      ]
+    },
+    "base_git": "96420d6818afcc485e6152de21bc11509407dcf7",
+    "result_git": "889667592d88349af2c229caef0183a0e9b5b9cb",
+    "result_sha256": "e1fdac346470f5d984164f1217c2db94b8bef0082db4748340a689dae6dbb4aa"
+  }
+}
