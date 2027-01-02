@@ -19,7 +19,7 @@ def find(img,fg,hair,box=(130,0,620,724)):
     return o
 def profile(img,fg,hair):   # 옆모습 앞 윤곽, 귀 뒤 끝, 아래턱 폭
     s=fg.copy();s[:,:620]=False;s[:,1420:]=False;E=np.array([np.where(q)[0][-1] if q.any() else 0 for q in s],float);E=gaussian_filter1d(E,1.2)
-    sk=s&~hair;lum=img.astype(float)@[.3,.59,.11];sk&=lum>105;band=sk[318:352];xs=np.where(band.sum(0)>18)[0];f=fg[:,:620];w=lambda y:np.ptp(np.where(f[y-2:y+3].any(0))[0])/2
+    sk=s&~hair;lum=img.astype(float)@[.3,.59,.11];sk&=lum>105;band=sk[318:352];xs=np.where(band.sum(0)>18)[0];xs=xs if len(xs) else np.where(band.sum(0)>5)[0];xs=xs if len(xs) else np.array([json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'base_profile.json')))['ear']]);f=fg[:,:620];w=lambda y:np.ptp(np.where(f[y-2:y+3].any(0))[0])/2
     return E,float(xs[0]),[w(448),w(470),w(495)]
 def brow(img,hair):   # 눈썹 덩어리의 윤곽을 딴다. 속눈썹과 붙은 칸은 잘라 내고, 앞머리에 가린 쪽은 반대쪽을 거울로
     lum=cv2.GaussianBlur(img,(0,0),.8).astype(float)@[.3,.59,.11];best=None

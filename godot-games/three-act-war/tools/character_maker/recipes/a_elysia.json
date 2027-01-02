@@ -1,0 +1,106 @@
+{
+ "id": "a_elysia",
+ "name": "elysia",
+ "art": {
+  "body": "archer_body.png",
+  "face_sheet": "elysia_head.png",
+  "front_box": [
+   71,
+   10,
+   513,
+   982
+  ]
+ },
+ "frame": 0.944,
+ "body": {
+  "strong": 0.15,
+  "heavy": 0.0
+ },
+ "sleeve": 0.35,
+ "landmarks": "auto",
+ "parts": {
+  "cuirass": {},
+  "tabard_front": {},
+  "emblem": {
+   "z": 1.244,
+   "size": 0.45
+  },
+  "collar": {},
+  "vambrace": {
+   "mat": "leather",
+   "rim": 0.6
+  },
+  "boots": {
+   "top": 0.36
+  },
+  "hair": {
+   "locks": "auto"
+  },
+  "skirt": {
+   "end": 0.84
+  },
+  "bow": {
+   "art": "archer_bow.png",
+   "length": 1.02,
+   "arrow_length": 0.66
+  },
+  "quiver": {
+   "art": "archer_quiver_3view.png",
+   "length": 0.4,
+   "arrow": "archer_arrow.png",
+   "arrow_length": 0.52
+  },
+  "braid": {
+   "art": "archer_hair_braid.png"
+  }
+ },
+ "arms": "english_longbow",
+ "motion": {
+  "family": "bow",
+  "strength": 1.0
+ },
+ "palette": {
+  "iris": [
+   92,
+   60,
+   36
+  ],
+  "trim": [
+   205,
+   172,
+   150
+  ]
+ },
+ "sex": "f",
+ "cast": {
+  "pale_sleeve": true,
+  "belt": false,
+  "rim_mat": {
+   "collar": "trim",
+   "vambrace": "leather2"
+  },
+  "chest_loft": true,
+  "hip_low": 0.34,
+  "head_match": true,
+  "arm_loft": true,
+  "hip_square": 2.0,
+  "chest_square": 2.0,
+  "arm_side": true,
+  "ribbon_fwd": 0.5
+ },
+ "fit": {
+  "legs": 1.189,
+  "torso": 1.16,
+  "head": 0.975,
+  "calf": 0.95,
+  "thigh": 0.84,
+  "fore": 0.9,
+  "upper": 0.95,
+  "waist": 0.907,
+  "width": 0.965,
+  "foot": 0.997,
+  "arml": 1.151,
+  "scale": 0.849
+ },
+ "head_only": "a_archer"
+}
