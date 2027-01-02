@@ -1,0 +1,3514 @@
+{
+  "source_git": {
+    "royal.png": "fa7867181b2293962de682b5245163aefefc359d",
+    "royal_face.png": "af81e68677e61f926fc74303af5a74ebfbae9816",
+    "royal_prop.png": "513fafdc3126839afa470b9253473648d028033f",
+    "royal.webp": "0755f995eab01c30a08bcc476eb97d1a4129455b",
+    "sword.glb": "e2f6678bc5007ac97078266ba2866148eb87f632"
+  },
+  "sha256": "906a57ddd27c4fe4205c7df8f19215ce06123e0c6ac8e8d9fcb65c7563fe6872",
+  "git_blob": "b87086ea848a50388a192186ce41a18add1d66b7",
+  "triangle_count": 13862,
+  "groups": {
+    "base_body": 5269,
+    "boots": 697,
+    "gauntlet_cuff": 448,
+    "hands": 702,
+    "helmet": 800,
+    "helmet_trim": 2026,
+    "plume": 1712,
+    "shoulder_layers": 768,
+    "sword": 416,
+    "tabard_long": 704,
+    "tassets": 320
+  },
+  "source_rig_nodes": 75,
+  "height_to_helmet_without_plume": 5.543147208121826,
+  "one_atlas_2048": true,
+  "source_sword_geometry_and_weights_preserved": true,
+  "source_motion_names": [
+    "idle",
+    "walk",
+    "run",
+    "attack",
+    "block",
+    "hit",
+    "death"
+  ],
+  "review_only": true,
+  "motion": {
+    "attack": {
+      "duration": 1.5,
+      "samples": [
+        {
+          "t": 0.0,
+          "sole_floor_mm": -17.86610563973973,
+          "body_floor_mm": -17.86610563973973,
+          "sword_floor_mm": 754.8954748499644,
+          "grip_to_hand_vertex_mm": 4.283365205404351,
+          "sword_to_body_vertex_mm": 24.83414998629148
+        },
+        {
+          "t": 0.025,
+          "sole_floor_mm": -17.89091266970393,
+          "body_floor_mm": -17.89091266970393,
+          "sword_floor_mm": 756.5213872349376,
+          "grip_to_hand_vertex_mm": 4.281032013091578,
+          "sword_to_body_vertex_mm": 25.899274773870196
+        },
+        {
+          "t": 0.05,
+          "sole_floor_mm": -18.01790988648863,
+          "body_floor_mm": -18.01790988648863,
+          "sword_floor_mm": 755.9820375711118,
+          "grip_to_hand_vertex_mm": 4.279740079254243,
+          "sword_to_body_vertex_mm": 28.071013523612127
+        },
+        {
+          "t": 0.07500000000000001,
+          "sole_floor_mm": -18.74374061372041,
+          "body_floor_mm": -18.74374061372041,
+          "sword_floor_mm": 750.525911974559,
+          "grip_to_hand_vertex_mm": 4.278933628725928,
+          "sword_to_body_vertex_mm": 32.69996310731498
+        },
+        {
+          "t": 0.1,
+          "sole_floor_mm": -20.732217081303865,
+          "body_floor_mm": -20.732217081303865,
+          "sword_floor_mm": 737.7784369535766,
+          "grip_to_hand_vertex_mm": 4.280361310901194,
+          "sword_to_body_vertex_mm": 26.93745569638271
+        },
+        {
+          "t": 0.125,
+          "sole_floor_mm": -24.844524236659524,
+          "body_floor_mm": -24.844524236659524,
+          "sword_floor_mm": 714.593756083376,
+          "grip_to_hand_vertex_mm": 4.2875999993883385,
+          "sword_to_body_vertex_mm": 15.532288757022934
+        },
+        {
+          "t": 0.15000000000000002,
+          "sole_floor_mm": -30.890656624545553,
+          "body_floor_mm": -30.890656624545553,
+          "sword_floor_mm": 680.0672947597235,
+          "grip_to_hand_vertex_mm": 4.301111864003291,
+          "sword_to_body_vertex_mm": 9.381988166280427
+        },
+        {
+          "t": 0.17500000000000002,
+          "sole_floor_mm": -38.91963119468051,
+          "body_floor_mm": -38.91963119468051,
+          "sword_floor_mm": 631.8019473041315,
+          "grip_to_hand_vertex_mm": 4.323303109445876,
+          "sword_to_body_vertex_mm": 12.324857478349386
+        },
+        {
+          "t": 0.2,
+          "sole_floor_mm": -45.28093364335358,
+          "body_floor_mm": -45.28093364335358,
+          "sword_floor_mm": 581.6585150201144,
+          "grip_to_hand_vertex_mm": 4.3399607566651595,
+          "sword_to_body_vertex_mm": 24.397121057491816
+        },
+        {
+          "t": 0.225,
+          "sole_floor_mm": -46.56873423226838,
+          "body_floor_mm": -46.56873423226838,
+          "sword_floor_mm": 535.0898897406821,
+          "grip_to_hand_vertex_mm": 4.340686468311691,
+          "sword_to_body_vertex_mm": 38.909346566036305
+        },
+        {
+          "t": 0.25,
+          "sole_floor_mm": -37.70713142290688,
+          "body_floor_mm": -37.70713142290688,
+          "sword_floor_mm": 482.30107433985654,
+          "grip_to_hand_vertex_mm": 4.3401095573550785,
+          "sword_to_body_vertex_mm": 45.896840093893836
+        },
+        {
+          "t": 0.275,
+          "sole_floor_mm": -42.04848284836583,
+          "body_floor_mm": -42.04848284836583,
+          "sword_floor_mm": 438.7706254330926,
+          "grip_to_hand_vertex_mm": 4.3232680464614965,
+          "sword_to_body_vertex_mm": 46.67506694003383
+        },
+        {
+          "t": 0.30000000000000004,
+          "sole_floor_mm": -48.89047863623051,
+          "body_floor_mm": -48.89047863623051,
+          "sword_floor_mm": 400.88177802961775,
+          "grip_to_hand_vertex_mm": 4.291470386327251,
+          "sword_to_body_vertex_mm": 56.1583612755277
+        },
+        {
+          "t": 0.325,
+          "sole_floor_mm": -57.304737350640025,
+          "body_floor_mm": -57.304737350640025,
+          "sword_floor_mm": 312.4642354910741,
+          "grip_to_hand_vertex_mm": 4.26974502965848,
+          "sword_to_body_vertex_mm": 66.06750346910988
+        },
+        {
+          "t": 0.35000000000000003,
+          "sole_floor_mm": -64.2052363381551,
+          "body_floor_mm": -64.2052363381551,
+          "sword_floor_mm": 363.5732012661461,
+          "grip_to_hand_vertex_mm": 4.242931882615358,
+          "sword_to_body_vertex_mm": 65.72875836834649
+        },
+        {
+          "t": 0.375,
+          "sole_floor_mm": -67.28517149307129,
+          "body_floor_mm": -67.28517149307129,
+          "sword_floor_mm": 701.2188547933515,
+          "grip_to_hand_vertex_mm": 4.264405023013414,
+          "sword_to_body_vertex_mm": 65.73857092591295
+        },
+        {
+          "t": 0.4,
+          "sole_floor_mm": -60.98718034743994,
+          "body_floor_mm": -60.98718034743994,
+          "sword_floor_mm": 1042.7176851862198,
+          "grip_to_hand_vertex_mm": 4.283789432323369,
+          "sword_to_body_vertex_mm": 65.85687146063819
+        },
+        {
+          "t": 0.42500000000000004,
+          "sole_floor_mm": -49.73988445615142,
+          "body_floor_mm": -49.73988445615142,
+          "sword_floor_mm": 1176.1428026660462,
+          "grip_to_hand_vertex_mm": 4.230107306162306,
+          "sword_to_body_vertex_mm": 65.4703412426638
+        },
+        {
+          "t": 0.45,
+          "sole_floor_mm": -36.76547194101362,
+          "body_floor_mm": -36.76547194101362,
+          "sword_floor_mm": 1205.4828755055532,
+          "grip_to_hand_vertex_mm": 4.196304834470246,
+          "sword_to_body_vertex_mm": 65.3563419005346
+        },
+        {
+          "t": 0.47500000000000003,
+          "sole_floor_mm": -27.717468042275843,
+          "body_floor_mm": -27.717468042275843,
+          "sword_floor_mm": 1206.6196121867,
+          "grip_to_hand_vertex_mm": 4.203808030888434,
+          "sword_to_body_vertex_mm": 65.4607372388171
+        },
+        {
+          "t": 0.5,
+          "sole_floor_mm": -22.091439034387452,
+          "body_floor_mm": -22.091439034387452,
+          "sword_floor_mm": 1198.2764881777011,
+          "grip_to_hand_vertex_mm": 4.221816338239238,
+          "sword_to_body_vertex_mm": 65.56904736083757
+        },
+        {
+          "t": 0.525,
+          "sole_floor_mm": -19.541923857628603,
+          "body_floor_mm": -19.541923857628603,
+          "sword_floor_mm": 1185.788692556212,
+          "grip_to_hand_vertex_mm": 4.235182704056032,
+          "sword_to_body_vertex_mm": 65.62557908409266
+        },
+        {
+          "t": 0.55,
+          "sole_floor_mm": -18.25579549921454,
+          "body_floor_mm": -18.25579549921454,
+          "sword_floor_mm": 1169.5584527570165,
+          "grip_to_hand_vertex_mm": 4.243836407121041,
+          "sword_to_body_vertex_mm": 65.65535795958088
+        },
+        {
+          "t": 0.5750000000000001,
+          "sole_floor_mm": -17.988225584187667,
+          "body_floor_mm": -17.988225584187667,
+          "sword_floor_mm": 1152.6130153192926,
+          "grip_to_hand_vertex_mm": 4.2490184895633965,
+          "sword_to_body_vertex_mm": 65.68358182970249
+        },
+        {
+          "t": 0.6000000000000001,
+          "sole_floor_mm": -17.949378449844186,
+          "body_floor_mm": -17.949378449844186,
+          "sword_floor_mm": 1133.9388306409387,
+          "grip_to_hand_vertex_mm": 4.252618683839472,
+          "sword_to_body_vertex_mm": 65.72936437096361
+        },
+        {
+          "t": 0.625,
+          "sole_floor_mm": -18.03602859247894,
+          "body_floor_mm": -18.03602859247894,
+          "sword_floor_mm": 1111.6024081397882,
+          "grip_to_hand_vertex_mm": 4.255267210639297,
+          "sword_to_body_vertex_mm": 65.82763402673632
+        },
+        {
+          "t": 0.65,
+          "sole_floor_mm": -18.20563170176419,
+          "body_floor_mm": -18.20563170176419,
+          "sword_floor_mm": 1084.8824853660387,
+          "grip_to_hand_vertex_mm": 4.257233585607331,
+          "sword_to_body_vertex_mm": 65.9913597407069
+        },
+        {
+          "t": 0.675,
+          "sole_floor_mm": -18.539604621240898,
+          "body_floor_mm": -18.539604621240898,
+          "sword_floor_mm": 1051.3164809923908,
+          "grip_to_hand_vertex_mm": 4.258975677712282,
+          "sword_to_body_vertex_mm": 66.26985377671042
+        },
+        {
+          "t": 0.7000000000000001,
+          "sole_floor_mm": -19.002657542764716,
+          "body_floor_mm": -19.002657542764716,
+          "sword_floor_mm": 1010.8530198855752,
+          "grip_to_hand_vertex_mm": 4.260903108459202,
+          "sword_to_body_vertex_mm": 66.6655858846892
+        },
+        {
+          "t": 0.7250000000000001,
+          "sole_floor_mm": -19.711284717894888,
+          "body_floor_mm": -19.711284717894888,
+          "sword_floor_mm": 961.6583901171009,
+          "grip_to_hand_vertex_mm": 4.263982427726888,
+          "sword_to_body_vertex_mm": 67.21610235063984
+        },
+        {
+          "t": 0.75,
+          "sole_floor_mm": -20.43581379122975,
+          "body_floor_mm": -20.43581379122975,
+          "sword_floor_mm": 905.2115940600208,
+          "grip_to_hand_vertex_mm": 4.268109978395594,
+          "sword_to_body_vertex_mm": 67.88421401279119
+        },
+        {
+          "t": 0.775,
+          "sole_floor_mm": -21.256047228912493,
+          "body_floor_mm": -21.256047228912493,
+          "sword_floor_mm": 842.3919107539692,
+          "grip_to_hand_vertex_mm": 4.272237539361359,
+          "sword_to_body_vertex_mm": 68.63249965227533
+        },
+        {
+          "t": 0.8,
+          "sole_floor_mm": -21.763934136820982,
+          "body_floor_mm": -21.763934136820982,
+          "sword_floor_mm": 775.8049125992812,
+          "grip_to_hand_vertex_mm": 4.274072137535429,
+          "sword_to_body_vertex_mm": 69.37550281824576
+        },
+        {
+          "t": 0.8250000000000001,
+          "sole_floor_mm": -22.036584583548244,
+          "body_floor_mm": -22.036584583548244,
+          "sword_floor_mm": 708.2621502271148,
+          "grip_to_hand_vertex_mm": 4.270103466659037,
+          "sword_to_body_vertex_mm": 69.97344982311435
+        },
+        {
+          "t": 0.8500000000000001,
+          "sole_floor_mm": -21.640814248696042,
+          "body_floor_mm": -21.640814248696042,
+          "sword_floor_mm": 643.3703279973633,
+          "grip_to_hand_vertex_mm": 4.2597508409866425,
+          "sword_to_body_vertex_mm": 70.35516274310505
+        },
+        {
+          "t": 0.875,
+          "sole_floor_mm": -21.346999331539788,
+          "body_floor_mm": -21.346999331539788,
+          "sword_floor_mm": 584.9435915140516,
+          "grip_to_hand_vertex_mm": 4.241522778879844,
+          "sword_to_body_vertex_mm": 59.32552629981857
+        },
+        {
+          "t": 0.9,
+          "sole_floor_mm": -21.979710946856994,
+          "body_floor_mm": -21.979710946856994,
+          "sword_floor_mm": 532.5055004565405,
+          "grip_to_hand_vertex_mm": 4.2190638308897,
+          "sword_to_body_vertex_mm": 42.726821783807765
+        },
+        {
+          "t": 0.925,
+          "sole_floor_mm": -23.241297297289474,
+          "body_floor_mm": -23.241297297289474,
+          "sword_floor_mm": 488.01419005437054,
+          "grip_to_hand_vertex_mm": 4.195424263789711,
+          "sword_to_body_vertex_mm": 38.201281162441084
+        },
+        {
+          "t": 0.9500000000000001,
+          "sole_floor_mm": -25.06211642357348,
+          "body_floor_mm": -25.06211642357348,
+          "sword_floor_mm": 448.6312974669623,
+          "grip_to_hand_vertex_mm": 4.176309158119223,
+          "sword_to_body_vertex_mm": 24.64668539751713
+        },
+        {
+          "t": 0.9750000000000001,
+          "sole_floor_mm": -27.563587131274378,
+          "body_floor_mm": -27.563587131274378,
+          "sword_floor_mm": 421.07149293513925,
+          "grip_to_hand_vertex_mm": 4.170215375509783,
+          "sword_to_body_vertex_mm": 29.724309546606225
+        },
+        {
+          "t": 1.0,
+          "sole_floor_mm": -29.609328944706338,
+          "body_floor_mm": -29.609328944706338,
+          "sword_floor_mm": 409.5104094119923,
+          "grip_to_hand_vertex_mm": 4.182107631298996,
+          "sword_to_body_vertex_mm": 24.847847633988753
+        },
+        {
+          "t": 1.0250000000000001,
+          "sole_floor_mm": -31.470312461147813,
+          "body_floor_mm": -31.470312461147813,
+          "sword_floor_mm": 423.8056087943053,
+          "grip_to_hand_vertex_mm": 4.202443136575451,
+          "sword_to_body_vertex_mm": 4.9236094390949825
+        },
+        {
+          "t": 1.05,
+          "sole_floor_mm": -32.04671745234962,
+          "body_floor_mm": -32.04671745234962,
+          "sword_floor_mm": 463.4237555391425,
+          "grip_to_hand_vertex_mm": 4.227965505568416,
+          "sword_to_body_vertex_mm": 7.329739113852097
+        },
+        {
+          "t": 1.075,
+          "sole_floor_mm": -32.02457818731307,
+          "body_floor_mm": -32.02457818731307,
+          "sword_floor_mm": 523.0681731503716,
+          "grip_to_hand_vertex_mm": 4.254087676214773,
+          "sword_to_body_vertex_mm": 3.757145821812135
+        },
+        {
+          "t": 1.1,
+          "sole_floor_mm": -30.645222097605227,
+          "body_floor_mm": -30.645222097605227,
+          "sword_floor_mm": 589.1453903636163,
+          "grip_to_hand_vertex_mm": 4.274250090694479,
+          "sword_to_body_vertex_mm": 51.502517218896664
+        },
+        {
+          "t": 1.125,
+          "sole_floor_mm": -28.594921686665614,
+          "body_floor_mm": -28.594921686665614,
+          "sword_floor_mm": 646.16186272796,
+          "grip_to_hand_vertex_mm": 4.276757760047234,
+          "sword_to_body_vertex_mm": 62.70049431358983
+        },
+        {
+          "t": 1.1500000000000001,
+          "sole_floor_mm": -25.994127341234087,
+          "body_floor_mm": -25.994127341234087,
+          "sword_floor_mm": 694.3610879596449,
+          "grip_to_hand_vertex_mm": 4.268249986650165,
+          "sword_to_body_vertex_mm": 60.88172210804665
+        },
+        {
+          "t": 1.175,
+          "sole_floor_mm": -23.74680524623019,
+          "body_floor_mm": -23.74680524623019,
+          "sword_floor_mm": 728.8592444918805,
+          "grip_to_hand_vertex_mm": 4.2552937299695515,
+          "sword_to_body_vertex_mm": 59.4565815741162
+        },
+        {
+          "t": 1.2000000000000002,
+          "sole_floor_mm": -21.547783905921765,
+          "body_floor_mm": -21.547783905921765,
+          "sword_floor_mm": 753.0191908562624,
+          "grip_to_hand_vertex_mm": 4.2449070988670945,
+          "sword_to_body_vertex_mm": 58.42537553914838
+        },
+        {
+          "t": 1.225,
+          "sole_floor_mm": -19.982379249658916,
+          "body_floor_mm": -19.982379249658916,
+          "sword_floor_mm": 769.1057022543148,
+          "grip_to_hand_vertex_mm": 4.239692566233295,
+          "sword_to_body_vertex_mm": 56.58246079335993
+        },
+        {
+          "t": 1.25,
+          "sole_floor_mm": -18.781262459515897,
+          "body_floor_mm": -18.781262459515897,
+          "sword_floor_mm": 781.1369123318004,
+          "grip_to_hand_vertex_mm": 4.23899164992898,
+          "sword_to_body_vertex_mm": 50.739959048102044
+        },
+        {
+          "t": 1.2750000000000001,
+          "sole_floor_mm": -18.31620708838182,
+          "body_floor_mm": -18.31620708838182,
+          "sword_floor_mm": 789.5213133305169,
+          "grip_to_hand_vertex_mm": 4.240654676228715,
+          "sword_to_body_vertex_mm": 43.05351927662072
+        },
+        {
+          "t": 1.3,
+          "sole_floor_mm": -18.146603789339107,
+          "body_floor_mm": -18.146603789339107,
+          "sword_floor_mm": 795.933008138874,
+          "grip_to_hand_vertex_mm": 4.242701395139733,
+          "sword_to_body_vertex_mm": 38.269353298751966
+        },
+        {
+          "t": 1.3250000000000002,
+          "sole_floor_mm": -18.115226492396165,
+          "body_floor_mm": -18.115226492396165,
+          "sword_floor_mm": 800.1946767313588,
+          "grip_to_hand_vertex_mm": 4.243918440931897,
+          "sword_to_body_vertex_mm": 31.796029282741145
+        },
+        {
+          "t": 1.35,
+          "sole_floor_mm": -18.115755969379144,
+          "body_floor_mm": -18.115755969379144,
+          "sword_floor_mm": 803.0635513942491,
+          "grip_to_hand_vertex_mm": 4.244633424592251,
+          "sword_to_body_vertex_mm": 27.903654684041506
+        },
+        {
+          "t": 1.375,
+          "sole_floor_mm": -18.16243470730978,
+          "body_floor_mm": -18.16243470730978,
+          "sword_floor_mm": 804.4598776141092,
+          "grip_to_hand_vertex_mm": 4.245230840409645,
+          "sword_to_body_vertex_mm": 26.57174569213531
+        },
+        {
+          "t": 1.4000000000000001,
+          "sole_floor_mm": -18.249039995347125,
+          "body_floor_mm": -18.249039995347125,
+          "sword_floor_mm": 805.0001692145835,
+          "grip_to_hand_vertex_mm": 4.245975367447705,
+          "sword_to_body_vertex_mm": 26.207007154184275
+        },
+        {
+          "t": 1.425,
+          "sole_floor_mm": -18.27614125937186,
+          "body_floor_mm": -18.27614125937186,
+          "sword_floor_mm": 804.9435691811176,
+          "grip_to_hand_vertex_mm": 4.246813757699424,
+          "sword_to_body_vertex_mm": 26.29255796781271
+        },
+        {
+          "t": 1.4500000000000002,
+          "sole_floor_mm": -18.284756089548257,
+          "body_floor_mm": -18.284756089548257,
+          "sword_floor_mm": 804.5967353834906,
+          "grip_to_hand_vertex_mm": 4.247539574383924,
+          "sword_to_body_vertex_mm": 26.37756288897241
+        },
+        {
+          "t": 1.475,
+          "sole_floor_mm": -18.291947270658344,
+          "body_floor_mm": -18.291947270658344,
+          "sword_floor_mm": 804.1595101232747,
+          "grip_to_hand_vertex_mm": 4.247908250533859,
+          "sword_to_body_vertex_mm": 26.34083870638506
+        },
+        {
+          "t": 1.5,
+          "sole_floor_mm": -18.298230556238057,
+          "body_floor_mm": -18.298230556238057,
+          "sword_floor_mm": 803.996574733715,
+          "grip_to_hand_vertex_mm": 4.247485415912341,
+          "sword_to_body_vertex_mm": 26.34887570970911
+        }
+      ],
+      "sole_floor_min_mm": -67.28517149307129,
+      "minimum_sword_body_vertex_mm": 3.757145821812135,
+      "max_grip_hand_vertex_mm": 4.340686468311691
+    },
+    "block": {
+      "duration": 0.5333333611488342,
+      "samples": [
+        {
+          "t": 0.0,
+          "sole_floor_mm": -18.161701601264895,
+          "body_floor_mm": -18.161701601264895,
+          "sword_floor_mm": 746.5469591975711,
+          "grip_to_hand_vertex_mm": 4.259224355906666,
+          "sword_to_body_vertex_mm": 30.089264133109456
+        },
+        {
+          "t": 0.008888889352480571,
+          "sole_floor_mm": -18.088818878223833,
+          "body_floor_mm": -18.088818878223833,
+          "sword_floor_mm": 741.4654913294877,
+          "grip_to_hand_vertex_mm": 4.270874776755773,
+          "sword_to_body_vertex_mm": 49.17387577318381
+        },
+        {
+          "t": 0.017777778704961143,
+          "sole_floor_mm": -17.95274702436142,
+          "body_floor_mm": -17.95274702436142,
+          "sword_floor_mm": 737.3094289475492,
+          "grip_to_hand_vertex_mm": 4.2824235409329505,
+          "sword_to_body_vertex_mm": 60.97456763789829
+        },
+        {
+          "t": 0.026666668057441716,
+          "sole_floor_mm": -18.013273665193186,
+          "body_floor_mm": -18.013273665193186,
+          "sword_floor_mm": 731.7601796580243,
+          "grip_to_hand_vertex_mm": 4.292097657185245,
+          "sword_to_body_vertex_mm": 61.19873517036648
+        },
+        {
+          "t": 0.035555557409922285,
+          "sole_floor_mm": -18.020253712464633,
+          "body_floor_mm": -18.020253712464633,
+          "sword_floor_mm": 726.6425169952835,
+          "grip_to_hand_vertex_mm": 4.301244392300871,
+          "sword_to_body_vertex_mm": 61.58279281434161
+        },
+        {
+          "t": 0.044444446762402855,
+          "sole_floor_mm": -18.172833268333612,
+          "body_floor_mm": -18.172833268333612,
+          "sword_floor_mm": 720.0852916475038,
+          "grip_to_hand_vertex_mm": 4.309380668104438,
+          "sword_to_body_vertex_mm": 62.10664977119975
+        },
+        {
+          "t": 0.05333333611488343,
+          "sole_floor_mm": -18.379252865439586,
+          "body_floor_mm": -18.379252865439586,
+          "sword_floor_mm": 715.0233244972517,
+          "grip_to_hand_vertex_mm": 4.3130508892135335,
+          "sword_to_body_vertex_mm": 62.78096312273894
+        },
+        {
+          "t": 0.062222225467364,
+          "sole_floor_mm": -18.79550306120302,
+          "body_floor_mm": -18.79550306120302,
+          "sword_floor_mm": 711.4615775429199,
+          "grip_to_hand_vertex_mm": 4.31026990357725,
+          "sword_to_body_vertex_mm": 63.55412282093628
+        },
+        {
+          "t": 0.07111111481984457,
+          "sole_floor_mm": -19.200487760416408,
+          "body_floor_mm": -19.200487760416408,
+          "sword_floor_mm": 707.1071894637457,
+          "grip_to_hand_vertex_mm": 4.307171903557615,
+          "sword_to_body_vertex_mm": 64.33684996905177
+        },
+        {
+          "t": 0.08000000417232514,
+          "sole_floor_mm": -19.60956967112335,
+          "body_floor_mm": -19.60956967112335,
+          "sword_floor_mm": 701.7183374624199,
+          "grip_to_hand_vertex_mm": 4.303861052995099,
+          "sword_to_body_vertex_mm": 65.11612477766141
+        },
+        {
+          "t": 0.08888889352480571,
+          "sole_floor_mm": -19.972762827258443,
+          "body_floor_mm": -19.972762827258443,
+          "sword_floor_mm": 695.1263149050416,
+          "grip_to_hand_vertex_mm": 4.300769825884644,
+          "sword_to_body_vertex_mm": 65.86204366483291
+        },
+        {
+          "t": 0.09777778287728628,
+          "sole_floor_mm": -20.258652431516733,
+          "body_floor_mm": -20.258652431516733,
+          "sword_floor_mm": 687.8044757645015,
+          "grip_to_hand_vertex_mm": 4.29793536351468,
+          "sword_to_body_vertex_mm": 66.59674688840316
+        },
+        {
+          "t": 0.10666667222976686,
+          "sole_floor_mm": -20.43490079706275,
+          "body_floor_mm": -20.43490079706275,
+          "sword_floor_mm": 679.8647077986766,
+          "grip_to_hand_vertex_mm": 4.295428053534993,
+          "sword_to_body_vertex_mm": 67.30608625217447
+        },
+        {
+          "t": 0.11555556158224743,
+          "sole_floor_mm": -20.489574112116347,
+          "body_floor_mm": -20.489574112116347,
+          "sword_floor_mm": 671.7615174457651,
+          "grip_to_hand_vertex_mm": 4.293243469871368,
+          "sword_to_body_vertex_mm": 68.02355144499634
+        },
+        {
+          "t": 0.124444450934728,
+          "sole_floor_mm": -20.536629780415634,
+          "body_floor_mm": -20.536629780415634,
+          "sword_floor_mm": 662.3595873516364,
+          "grip_to_hand_vertex_mm": 4.2911643575454725,
+          "sword_to_body_vertex_mm": 68.63179420110106
+        },
+        {
+          "t": 0.13333334028720856,
+          "sole_floor_mm": -20.49996855302205,
+          "body_floor_mm": -20.49996855302205,
+          "sword_floor_mm": 652.8034317339526,
+          "grip_to_hand_vertex_mm": 4.289355666640922,
+          "sword_to_body_vertex_mm": 69.23873544847655
+        },
+        {
+          "t": 0.14222222963968914,
+          "sole_floor_mm": -20.57660679787418,
+          "body_floor_mm": -20.57660679787418,
+          "sword_floor_mm": 645.8228242051215,
+          "grip_to_hand_vertex_mm": 4.282789348244439,
+          "sword_to_body_vertex_mm": 69.68253663661865
+        },
+        {
+          "t": 0.15111111899216972,
+          "sole_floor_mm": -20.59273334911904,
+          "body_floor_mm": -20.59273334911904,
+          "sword_floor_mm": 638.7767318493809,
+          "grip_to_hand_vertex_mm": 4.276753503754455,
+          "sword_to_body_vertex_mm": 70.11925782896735
+        },
+        {
+          "t": 0.16000000834465028,
+          "sole_floor_mm": -20.607464806002422,
+          "body_floor_mm": -20.607464806002422,
+          "sword_floor_mm": 631.582778469557,
+          "grip_to_hand_vertex_mm": 4.271273754893437,
+          "sword_to_body_vertex_mm": 70.43531175398068
+        },
+        {
+          "t": 0.16888889769713086,
+          "sole_floor_mm": -20.588796794078,
+          "body_floor_mm": -20.588796794078,
+          "sword_floor_mm": 624.475083734812,
+          "grip_to_hand_vertex_mm": 4.266227614296502,
+          "sword_to_body_vertex_mm": 70.72831915032074
+        },
+        {
+          "t": 0.17777778704961142,
+          "sole_floor_mm": -20.565773771542375,
+          "body_floor_mm": -20.565773771542375,
+          "sword_floor_mm": 617.6474532901304,
+          "grip_to_hand_vertex_mm": 4.261781624076535,
+          "sword_to_body_vertex_mm": 70.92843647694029
+        },
+        {
+          "t": 0.186666676402092,
+          "sole_floor_mm": -20.528517634506272,
+          "body_floor_mm": -20.528517634506272,
+          "sword_floor_mm": 611.1727781386535,
+          "grip_to_hand_vertex_mm": 4.257733263214581,
+          "sword_to_body_vertex_mm": 71.09267515697105
+        },
+        {
+          "t": 0.19555556575457256,
+          "sole_floor_mm": -20.49107121341847,
+          "body_floor_mm": -20.49107121341847,
+          "sword_floor_mm": 605.2652739523039,
+          "grip_to_hand_vertex_mm": 4.254181628111497,
+          "sword_to_body_vertex_mm": 71.18907176234273
+        },
+        {
+          "t": 0.20444445510705314,
+          "sole_floor_mm": -20.453732307776328,
+          "body_floor_mm": -20.453732307776328,
+          "sword_floor_mm": 600.0218197909492,
+          "grip_to_hand_vertex_mm": 4.2509921546006115,
+          "sword_to_body_vertex_mm": 71.23980464592812
+        },
+        {
+          "t": 0.21333334445953372,
+          "sole_floor_mm": -20.421185015819695,
+          "body_floor_mm": -20.421185015819695,
+          "sword_floor_mm": 595.4411670453933,
+          "grip_to_hand_vertex_mm": 4.248153290567204,
+          "sword_to_body_vertex_mm": 71.24476234920087
+        },
+        {
+          "t": 0.22222223381201428,
+          "sole_floor_mm": -20.398709949129028,
+          "body_floor_mm": -20.398709949129028,
+          "sword_floor_mm": 591.7721437059384,
+          "grip_to_hand_vertex_mm": 4.245651206530917,
+          "sword_to_body_vertex_mm": 71.19743231248809
+        },
+        {
+          "t": 0.23111112316449486,
+          "sole_floor_mm": -20.381423412234703,
+          "body_floor_mm": -20.381423412234703,
+          "sword_floor_mm": 588.6680525588137,
+          "grip_to_hand_vertex_mm": 4.2433999334768275,
+          "sword_to_body_vertex_mm": 71.1234736005898
+        },
+        {
+          "t": 0.24000001251697542,
+          "sole_floor_mm": -20.37930960812729,
+          "body_floor_mm": -20.37930960812729,
+          "sword_floor_mm": 586.5768155935789,
+          "grip_to_hand_vertex_mm": 4.2415007792320925,
+          "sword_to_body_vertex_mm": 70.99225811398469
+        },
+        {
+          "t": 0.248888901869456,
+          "sole_floor_mm": -20.376633138574913,
+          "body_floor_mm": -20.376633138574913,
+          "sword_floor_mm": 584.8442524103104,
+          "grip_to_hand_vertex_mm": 4.23979216397738,
+          "sword_to_body_vertex_mm": 70.85026156985026
+        },
+        {
+          "t": 0.25777779122193656,
+          "sole_floor_mm": -20.394551201012515,
+          "body_floor_mm": -20.394551201012515,
+          "sword_floor_mm": 584.1936543418349,
+          "grip_to_hand_vertex_mm": 4.238365360510647,
+          "sword_to_body_vertex_mm": 70.64821557089017
+        },
+        {
+          "t": 0.2666666805744171,
+          "sole_floor_mm": -20.40145588217221,
+          "body_floor_mm": -20.40145588217221,
+          "sword_floor_mm": 583.7136507864819,
+          "grip_to_hand_vertex_mm": 4.237052049400469,
+          "sword_to_body_vertex_mm": 70.4495494468159
+        },
+        {
+          "t": 0.2755555699268977,
+          "sole_floor_mm": -20.43498798834578,
+          "body_floor_mm": -20.43498798834578,
+          "sword_floor_mm": 584.3426229117281,
+          "grip_to_hand_vertex_mm": 4.235919223100443,
+          "sword_to_body_vertex_mm": 70.18933039928257
+        },
+        {
+          "t": 0.2844444592793783,
+          "sole_floor_mm": -20.449070377062913,
+          "body_floor_mm": -20.449070377062913,
+          "sword_floor_mm": 585.1103909764698,
+          "grip_to_hand_vertex_mm": 4.234840549113092,
+          "sword_to_body_vertex_mm": 69.9360617875783
+        },
+        {
+          "t": 0.29333334863185884,
+          "sole_floor_mm": -20.481679618901875,
+          "body_floor_mm": -20.481679618901875,
+          "sword_floor_mm": 586.730212202007,
+          "grip_to_hand_vertex_mm": 4.233837090181022,
+          "sword_to_body_vertex_mm": 69.63641675660777
+        },
+        {
+          "t": 0.30222223798433945,
+          "sole_floor_mm": -20.49266423467526,
+          "body_floor_mm": -20.49266423467526,
+          "sword_floor_mm": 588.6087760116781,
+          "grip_to_hand_vertex_mm": 4.23282608088419,
+          "sword_to_body_vertex_mm": 69.33768863796867
+        },
+        {
+          "t": 0.31111112733682,
+          "sole_floor_mm": -20.51137922986862,
+          "body_floor_mm": -20.51137922986862,
+          "sword_floor_mm": 591.1855235532068,
+          "grip_to_hand_vertex_mm": 4.23177984957213,
+          "sword_to_body_vertex_mm": 69.00635041051484
+        },
+        {
+          "t": 0.32000001668930056,
+          "sole_floor_mm": -20.51005082961572,
+          "body_floor_mm": -20.51005082961572,
+          "sword_floor_mm": 594.1560374852435,
+          "grip_to_hand_vertex_mm": 4.230653205481606,
+          "sword_to_body_vertex_mm": 68.67081764892612
+        },
+        {
+          "t": 0.3288889060417811,
+          "sole_floor_mm": -20.50293182011611,
+          "body_floor_mm": -20.50293182011611,
+          "sword_floor_mm": 597.7474673910028,
+          "grip_to_hand_vertex_mm": 4.229408527207465,
+          "sword_to_body_vertex_mm": 68.3159416280018
+        },
+        {
+          "t": 0.3377777953942617,
+          "sole_floor_mm": -20.482466604018803,
+          "body_floor_mm": -20.482466604018803,
+          "sword_floor_mm": 601.8749212136506,
+          "grip_to_hand_vertex_mm": 4.228029222006455,
+          "sword_to_body_vertex_mm": 67.95342472377519
+        },
+        {
+          "t": 0.3466666847467423,
+          "sole_floor_mm": -20.439880104102865,
+          "body_floor_mm": -20.439880104102865,
+          "sword_floor_mm": 606.5827308435504,
+          "grip_to_hand_vertex_mm": 4.226499585310039,
+          "sword_to_body_vertex_mm": 67.58478884693588
+        },
+        {
+          "t": 0.35555557409922284,
+          "sole_floor_mm": -20.396494353780547,
+          "body_floor_mm": -20.396494353780547,
+          "sword_floor_mm": 611.9431799734336,
+          "grip_to_hand_vertex_mm": 4.224832700103881,
+          "sword_to_body_vertex_mm": 67.20763864085694
+        },
+        {
+          "t": 0.36444446345170345,
+          "sole_floor_mm": -20.31253842637399,
+          "body_floor_mm": -20.31253842637399,
+          "sword_floor_mm": 617.8450363219509,
+          "grip_to_hand_vertex_mm": 4.223036646921744,
+          "sword_to_body_vertex_mm": 66.83729840236848
+        },
+        {
+          "t": 0.373333352804184,
+          "sole_floor_mm": -20.24603459468986,
+          "body_floor_mm": -20.24603459468986,
+          "sword_floor_mm": 624.4482132866866,
+          "grip_to_hand_vertex_mm": 4.221173879267435,
+          "sword_to_body_vertex_mm": 66.46090429614638
+        },
+        {
+          "t": 0.38222224215666456,
+          "sole_floor_mm": -20.1195135179381,
+          "body_floor_mm": -20.1195135179381,
+          "sword_floor_mm": 631.5415703399572,
+          "grip_to_hand_vertex_mm": 4.219240167767836,
+          "sword_to_body_vertex_mm": 66.10331170913722
+        },
+        {
+          "t": 0.3911111315091451,
+          "sole_floor_mm": -20.0378226544447,
+          "body_floor_mm": -20.0378226544447,
+          "sword_floor_mm": 639.2777597719343,
+          "grip_to_hand_vertex_mm": 4.217388499935534,
+          "sword_to_body_vertex_mm": 65.57506639754516
+        },
+        {
+          "t": 0.4000000208616257,
+          "sole_floor_mm": -19.914308475704658,
+          "body_floor_mm": -19.914308475704658,
+          "sword_floor_mm": 647.4446306706519,
+          "grip_to_hand_vertex_mm": 4.215536725193196,
+          "sword_to_body_vertex_mm": 64.98883288735513
+        },
+        {
+          "t": 0.4088889102141063,
+          "sole_floor_mm": -19.837080162544968,
+          "body_floor_mm": -19.837080162544968,
+          "sword_floor_mm": 656.0651979372767,
+          "grip_to_hand_vertex_mm": 4.213981342035166,
+          "sword_to_body_vertex_mm": 64.3966750874529
+        },
+        {
+          "t": 0.41777779956658684,
+          "sole_floor_mm": -19.69264586856836,
+          "body_floor_mm": -19.69264586856836,
+          "sword_floor_mm": 665.0411065559146,
+          "grip_to_hand_vertex_mm": 4.212533203370858,
+          "sword_to_body_vertex_mm": 58.518906219132674
+        },
+        {
+          "t": 0.42666668891906745,
+          "sole_floor_mm": -19.579524038647904,
+          "body_floor_mm": -19.579524038647904,
+          "sword_floor_mm": 674.2012882714056,
+          "grip_to_hand_vertex_mm": 4.211526645501246,
+          "sword_to_body_vertex_mm": 47.77594590386204
+        },
+        {
+          "t": 0.435555578271548,
+          "sole_floor_mm": -19.41116532166852,
+          "body_floor_mm": -19.41116532166852,
+          "sword_floor_mm": 683.6135385495664,
+          "grip_to_hand_vertex_mm": 4.210762371128793,
+          "sword_to_body_vertex_mm": 40.607826350980076
+        },
+        {
+          "t": 0.44444446762402856,
+          "sole_floor_mm": -19.240481102953254,
+          "body_floor_mm": -19.240481102953254,
+          "sword_floor_mm": 693.0884252737882,
+          "grip_to_hand_vertex_mm": 4.210496034690781,
+          "sword_to_body_vertex_mm": 29.362248865553113
+        },
+        {
+          "t": 0.4533333569765091,
+          "sole_floor_mm": -19.0483766826283,
+          "body_floor_mm": -19.0483766826283,
+          "sword_floor_mm": 702.6466759541274,
+          "grip_to_hand_vertex_mm": 4.210607249050001,
+          "sword_to_body_vertex_mm": 23.555075804804353
+        },
+        {
+          "t": 0.4622222463289897,
+          "sole_floor_mm": -18.87763420118429,
+          "body_floor_mm": -18.87763420118429,
+          "sword_floor_mm": 712.1042064190539,
+          "grip_to_hand_vertex_mm": 4.211241593247201,
+          "sword_to_body_vertex_mm": 20.66125446884614
+        },
+        {
+          "t": 0.4711111356814703,
+          "sole_floor_mm": -18.71639240050035,
+          "body_floor_mm": -18.71639240050035,
+          "sword_floor_mm": 721.3550329793891,
+          "grip_to_hand_vertex_mm": 4.212335047119283,
+          "sword_to_body_vertex_mm": 13.379645863146102
+        },
+        {
+          "t": 0.48000002503395084,
+          "sole_floor_mm": -18.571754657430898,
+          "body_floor_mm": -18.571754657430898,
+          "sword_floor_mm": 730.349513424355,
+          "grip_to_hand_vertex_mm": 4.213894739784423,
+          "sword_to_body_vertex_mm": 15.43841849807375
+        },
+        {
+          "t": 0.4888889143864314,
+          "sole_floor_mm": -18.470544327752574,
+          "body_floor_mm": -18.470544327752574,
+          "sword_floor_mm": 738.7959095442834,
+          "grip_to_hand_vertex_mm": 4.2158958080949365,
+          "sword_to_body_vertex_mm": 6.208207113080143
+        },
+        {
+          "t": 0.497777803738912,
+          "sole_floor_mm": -18.37978926572566,
+          "body_floor_mm": -18.37978926572566,
+          "sword_floor_mm": 746.9268703400497,
+          "grip_to_hand_vertex_mm": 4.218244291219628,
+          "sword_to_body_vertex_mm": 5.037636555873571
+        },
+        {
+          "t": 0.5066666930913926,
+          "sole_floor_mm": -18.35543955322197,
+          "body_floor_mm": -18.35543955322197,
+          "sword_floor_mm": 754.264665312572,
+          "grip_to_hand_vertex_mm": 4.220883338161443,
+          "sword_to_body_vertex_mm": 13.408554119683938
+        },
+        {
+          "t": 0.5155555824438731,
+          "sole_floor_mm": -18.356019384622048,
+          "body_floor_mm": -18.356019384622048,
+          "sword_floor_mm": 761.3595667863677,
+          "grip_to_hand_vertex_mm": 4.223731587869087,
+          "sword_to_body_vertex_mm": 11.917148442692335
+        },
+        {
+          "t": 0.5244444717963537,
+          "sole_floor_mm": -18.39667813482115,
+          "body_floor_mm": -18.39667813482115,
+          "sword_floor_mm": 766.1643293387933,
+          "grip_to_hand_vertex_mm": 4.229822452015113,
+          "sword_to_body_vertex_mm": 10.97351526835086
+        },
+        {
+          "t": 0.5333333611488342,
+          "sole_floor_mm": -18.419363777731228,
+          "body_floor_mm": -18.419363777731228,
+          "sword_floor_mm": 770.6207253734564,
+          "grip_to_hand_vertex_mm": 4.236617033809329,
+          "sword_to_body_vertex_mm": 14.4523094436483
+        }
+      ],
+      "sole_floor_min_mm": -20.607464806002422,
+      "minimum_sword_body_vertex_mm": 5.037636555873571,
+      "max_grip_hand_vertex_mm": 4.3130508892135335
+    },
+    "death": {
+      "duration": 1.9166666269302368,
+      "samples": [
+        {
+          "t": 0.0,
+          "sole_floor_mm": -4.654731179394515,
+          "body_floor_mm": -4.654731179394515,
+          "sword_floor_mm": 970.5100713796187,
+          "grip_to_hand_vertex_mm": 4.210699163773199,
+          "sword_to_body_vertex_mm": 61.96135770194302
+        },
+        {
+          "t": 0.031944443782170616,
+          "sole_floor_mm": 15.997802220988525,
+          "body_floor_mm": 15.997802220988525,
+          "sword_floor_mm": 986.4656777423777,
+          "grip_to_hand_vertex_mm": 4.169754824217458,
+          "sword_to_body_vertex_mm": 56.93377733249622
+        },
+        {
+          "t": 0.06388888756434123,
+          "sole_floor_mm": 28.768608924222292,
+          "body_floor_mm": 28.768608924222292,
+          "sword_floor_mm": 958.7434687931283,
+          "grip_to_hand_vertex_mm": 4.189269248572378,
+          "sword_to_body_vertex_mm": 39.599369511887915
+        },
+        {
+          "t": 0.09583333134651184,
+          "sole_floor_mm": 30.857495644004086,
+          "body_floor_mm": 30.857495644004086,
+          "sword_floor_mm": 910.736070322053,
+          "grip_to_hand_vertex_mm": 4.2291881167416046,
+          "sword_to_body_vertex_mm": 24.63647752864036
+        },
+        {
+          "t": 0.12777777512868246,
+          "sole_floor_mm": 24.734775071859968,
+          "body_floor_mm": 24.734775071859968,
+          "sword_floor_mm": 860.9774347878372,
+          "grip_to_hand_vertex_mm": 4.274535037225256,
+          "sword_to_body_vertex_mm": 13.581326260042825
+        },
+        {
+          "t": 0.1597222189108531,
+          "sole_floor_mm": 11.878512756161106,
+          "body_floor_mm": 11.878512756161106,
+          "sword_floor_mm": 822.8258619736386,
+          "grip_to_hand_vertex_mm": 4.307801472766541,
+          "sword_to_body_vertex_mm": 8.854429571068282
+        },
+        {
+          "t": 0.19166666269302368,
+          "sole_floor_mm": -3.5579223169963194,
+          "body_floor_mm": -3.5579223169963194,
+          "sword_floor_mm": 799.1934028407885,
+          "grip_to_hand_vertex_mm": 4.31560386974224,
+          "sword_to_body_vertex_mm": 7.2630789737400665
+        },
+        {
+          "t": 0.2236111064751943,
+          "sole_floor_mm": -16.120137452231596,
+          "body_floor_mm": -16.120137452231596,
+          "sword_floor_mm": 782.5693729932484,
+          "grip_to_hand_vertex_mm": 4.308419359867331,
+          "sword_to_body_vertex_mm": 7.648135337351925
+        },
+        {
+          "t": 0.2555555502573649,
+          "sole_floor_mm": -22.19528370374932,
+          "body_floor_mm": -22.19528370374932,
+          "sword_floor_mm": 770.7309699844067,
+          "grip_to_hand_vertex_mm": 4.293234926175485,
+          "sword_to_body_vertex_mm": 7.086205382940034
+        },
+        {
+          "t": 0.2874999940395355,
+          "sole_floor_mm": -22.81247477877079,
+          "body_floor_mm": -22.81247477877079,
+          "sword_floor_mm": 761.083770858126,
+          "grip_to_hand_vertex_mm": 4.278221157142551,
+          "sword_to_body_vertex_mm": 12.281102846457621
+        },
+        {
+          "t": 0.3194444378217062,
+          "sole_floor_mm": -21.35635564190494,
+          "body_floor_mm": -21.35635564190494,
+          "sword_floor_mm": 752.277275431625,
+          "grip_to_hand_vertex_mm": 4.266682075689426,
+          "sword_to_body_vertex_mm": 13.609852143487476
+        },
+        {
+          "t": 0.35138888160387677,
+          "sole_floor_mm": -20.58068366702002,
+          "body_floor_mm": -20.58068366702002,
+          "sword_floor_mm": 743.0204712958061,
+          "grip_to_hand_vertex_mm": 4.259294098229933,
+          "sword_to_body_vertex_mm": 20.38475197585866
+        },
+        {
+          "t": 0.38333332538604736,
+          "sole_floor_mm": -19.11439425421004,
+          "body_floor_mm": -19.11439425421004,
+          "sword_floor_mm": 731.354043925454,
+          "grip_to_hand_vertex_mm": 4.255708320388647,
+          "sword_to_body_vertex_mm": 37.341260469124634
+        },
+        {
+          "t": 0.415277769168218,
+          "sole_floor_mm": -18.554704260077614,
+          "body_floor_mm": -18.554704260077614,
+          "sword_floor_mm": 714.9374905034507,
+          "grip_to_hand_vertex_mm": 4.2553583120323735,
+          "sword_to_body_vertex_mm": 59.44189424463599
+        },
+        {
+          "t": 0.4472222129503886,
+          "sole_floor_mm": -18.442212560186643,
+          "body_floor_mm": -18.442212560186643,
+          "sword_floor_mm": 692.4769848231607,
+          "grip_to_hand_vertex_mm": 4.258721638520998,
+          "sword_to_body_vertex_mm": 64.10305137848667
+        },
+        {
+          "t": 0.47916665673255926,
+          "sole_floor_mm": -18.722957801852807,
+          "body_floor_mm": -18.722957801852807,
+          "sword_floor_mm": 664.4126645306266,
+          "grip_to_hand_vertex_mm": 4.268850160038186,
+          "sword_to_body_vertex_mm": 72.62620763471504
+        },
+        {
+          "t": 0.5111111005147299,
+          "sole_floor_mm": -19.37491350044924,
+          "body_floor_mm": -19.37491350044924,
+          "sword_floor_mm": 632.2057451796408,
+          "grip_to_hand_vertex_mm": 4.290786441951508,
+          "sword_to_body_vertex_mm": 72.93824156662028
+        },
+        {
+          "t": 0.5430555442969005,
+          "sole_floor_mm": -20.181026888520037,
+          "body_floor_mm": -20.181026888520037,
+          "sword_floor_mm": 597.4551407072114,
+          "grip_to_hand_vertex_mm": 4.325028520153195,
+          "sword_to_body_vertex_mm": 73.02186687004547
+        },
+        {
+          "t": 0.574999988079071,
+          "sole_floor_mm": -20.58785187051583,
+          "body_floor_mm": -20.58785187051583,
+          "sword_floor_mm": 565.1590697952519,
+          "grip_to_hand_vertex_mm": 4.339537643261277,
+          "sword_to_body_vertex_mm": 72.9991824992365
+        },
+        {
+          "t": 0.6069444318612417,
+          "sole_floor_mm": -26.292036250615872,
+          "body_floor_mm": -26.292036250615872,
+          "sword_floor_mm": 527.4550719095653,
+          "grip_to_hand_vertex_mm": 4.344305202671336,
+          "sword_to_body_vertex_mm": 72.83454365621161
+        },
+        {
+          "t": 0.6388888756434123,
+          "sole_floor_mm": -34.95917429391443,
+          "body_floor_mm": -34.95917429391443,
+          "sword_floor_mm": 483.4119682944917,
+          "grip_to_hand_vertex_mm": 4.344664362819035,
+          "sword_to_body_vertex_mm": 72.83594804676576
+        },
+        {
+          "t": 0.6708333194255829,
+          "sole_floor_mm": -45.75675827101024,
+          "body_floor_mm": -45.75675827101024,
+          "sword_floor_mm": 440.0815704588157,
+          "grip_to_hand_vertex_mm": 4.340745352076147,
+          "sword_to_body_vertex_mm": 73.56523810986802
+        },
+        {
+          "t": 0.7027777632077535,
+          "sole_floor_mm": -54.759682736631945,
+          "body_floor_mm": -54.759682736631945,
+          "sword_floor_mm": 410.69102727788,
+          "grip_to_hand_vertex_mm": 4.33029664809874,
+          "sword_to_body_vertex_mm": 73.60447851156401
+        },
+        {
+          "t": 0.7347222069899242,
+          "sole_floor_mm": -55.32894887993186,
+          "body_floor_mm": -55.32894887993186,
+          "sword_floor_mm": 411.58355357790066,
+          "grip_to_hand_vertex_mm": 4.309998418092453,
+          "sword_to_body_vertex_mm": 73.57483953696519
+        },
+        {
+          "t": 0.7666666507720947,
+          "sole_floor_mm": -40.83379531517407,
+          "body_floor_mm": -40.83379531517407,
+          "sword_floor_mm": 451.8948616414766,
+          "grip_to_hand_vertex_mm": 4.283157770837618,
+          "sword_to_body_vertex_mm": 75.38946290229633
+        },
+        {
+          "t": 0.7986110945542654,
+          "sole_floor_mm": -6.208183704042927,
+          "body_floor_mm": -46.329715020002105,
+          "sword_floor_mm": 522.9024373264757,
+          "grip_to_hand_vertex_mm": 4.265434980753493,
+          "sword_to_body_vertex_mm": 79.37674242393615
+        },
+        {
+          "t": 0.830555538336436,
+          "sole_floor_mm": 44.54697891533746,
+          "body_floor_mm": -91.10163784304545,
+          "sword_floor_mm": 611.5618315435117,
+          "grip_to_hand_vertex_mm": 4.2582844866424105,
+          "sword_to_body_vertex_mm": 81.41624802731707
+        },
+        {
+          "t": 0.8624999821186067,
+          "sole_floor_mm": 100.73336166583296,
+          "body_floor_mm": -110.72534051619623,
+          "sword_floor_mm": 701.5349787593568,
+          "grip_to_hand_vertex_mm": 4.244728089584799,
+          "sword_to_body_vertex_mm": 85.12658255741532
+        },
+        {
+          "t": 0.8944444259007772,
+          "sole_floor_mm": 164.85083174130028,
+          "body_floor_mm": -110.41649997430801,
+          "sword_floor_mm": 733.6399219306198,
+          "grip_to_hand_vertex_mm": 4.246565275130918,
+          "sword_to_body_vertex_mm": 85.66011767761641
+        },
+        {
+          "t": 0.9263888696829479,
+          "sole_floor_mm": 226.69286349463178,
+          "body_floor_mm": -104.3842724586538,
+          "sword_floor_mm": 652.1607815891035,
+          "grip_to_hand_vertex_mm": 4.259233255779338,
+          "sword_to_body_vertex_mm": 84.46029896786374
+        },
+        {
+          "t": 0.9583333134651185,
+          "sole_floor_mm": 280.51691618373314,
+          "body_floor_mm": -101.77771229666396,
+          "sword_floor_mm": 427.48653892999175,
+          "grip_to_hand_vertex_mm": 4.255441963261652,
+          "sword_to_body_vertex_mm": 82.53036288592241
+        },
+        {
+          "t": 0.9902777572472891,
+          "sole_floor_mm": 324.3048611457617,
+          "body_floor_mm": -101.09898279948814,
+          "sword_floor_mm": 252.59508659911046,
+          "grip_to_hand_vertex_mm": 4.237631241985089,
+          "sword_to_body_vertex_mm": 81.4731141794003
+        },
+        {
+          "t": 1.0222222010294597,
+          "sole_floor_mm": 305.98114443168396,
+          "body_floor_mm": -104.07133146179336,
+          "sword_floor_mm": 126.13102913865947,
+          "grip_to_hand_vertex_mm": 4.2276077983200455,
+          "sword_to_body_vertex_mm": 81.54631357460958
+        },
+        {
+          "t": 1.0541666448116302,
+          "sole_floor_mm": 262.4494833878991,
+          "body_floor_mm": -150.45950064074864,
+          "sword_floor_mm": 51.680057616315665,
+          "grip_to_hand_vertex_mm": 4.229155815243843,
+          "sword_to_body_vertex_mm": 81.8239255628016
+        },
+        {
+          "t": 1.086111088593801,
+          "sole_floor_mm": 198.84685772995027,
+          "body_floor_mm": -182.5136197511329,
+          "sword_floor_mm": 17.403101392846175,
+          "grip_to_hand_vertex_mm": 4.236337341774873,
+          "sword_to_body_vertex_mm": 81.8177138041265
+        },
+        {
+          "t": 1.1180555323759716,
+          "sole_floor_mm": 127.68847276742632,
+          "body_floor_mm": -189.4064795846231,
+          "sword_floor_mm": 3.0659049005288264,
+          "grip_to_hand_vertex_mm": 4.244115803036263,
+          "sword_to_body_vertex_mm": 81.47207958241586
+        },
+        {
+          "t": 1.149999976158142,
+          "sole_floor_mm": 66.93909657018047,
+          "body_floor_mm": -181.2139826994311,
+          "sword_floor_mm": -9.17492451258628,
+          "grip_to_hand_vertex_mm": 4.248983397950732,
+          "sword_to_body_vertex_mm": 80.92248055736553
+        },
+        {
+          "t": 1.1819444199403129,
+          "sole_floor_mm": 28.286834576599723,
+          "body_floor_mm": -166.574718591029,
+          "sword_floor_mm": -26.262260189559903,
+          "grip_to_hand_vertex_mm": 4.2503133465224545,
+          "sword_to_body_vertex_mm": 80.37075722708667
+        },
+        {
+          "t": 1.2138888637224834,
+          "sole_floor_mm": 8.735634771397354,
+          "body_floor_mm": -152.768269540976,
+          "sword_floor_mm": -46.64615367591263,
+          "grip_to_hand_vertex_mm": 4.250011562697816,
+          "sword_to_body_vertex_mm": 79.83540095344675
+        },
+        {
+          "t": 1.245833307504654,
+          "sole_floor_mm": -0.1721638628352784,
+          "body_floor_mm": -144.09675113215226,
+          "sword_floor_mm": -64.07769521956874,
+          "grip_to_hand_vertex_mm": 4.249543132271927,
+          "sword_to_body_vertex_mm": 78.91696931149714
+        },
+        {
+          "t": 1.2777777512868247,
+          "sole_floor_mm": -4.778226773019228,
+          "body_floor_mm": -141.77550813582963,
+          "sword_floor_mm": -75.55085468947232,
+          "grip_to_hand_vertex_mm": 4.249282707830015,
+          "sword_to_body_vertex_mm": 78.44525683878855
+        },
+        {
+          "t": 1.3097221950689952,
+          "sole_floor_mm": -7.734606415425005,
+          "body_floor_mm": -144.81643636433517,
+          "sword_floor_mm": -81.13605554999515,
+          "grip_to_hand_vertex_mm": 4.249190649005583,
+          "sword_to_body_vertex_mm": 78.27555848310385
+        },
+        {
+          "t": 1.3416666388511658,
+          "sole_floor_mm": -9.704917400534724,
+          "body_floor_mm": -151.35801007161965,
+          "sword_floor_mm": -82.85380269553255,
+          "grip_to_hand_vertex_mm": 4.249188037335004,
+          "sword_to_body_vertex_mm": 78.25714241294651
+        },
+        {
+          "t": 1.3736110826333365,
+          "sole_floor_mm": -10.876233948924286,
+          "body_floor_mm": -159.60253495178623,
+          "sword_floor_mm": -83.02602602037679,
+          "grip_to_hand_vertex_mm": 4.24921612871403,
+          "sword_to_body_vertex_mm": 78.28801319107463
+        },
+        {
+          "t": 1.405555526415507,
+          "sole_floor_mm": -11.483203550504737,
+          "body_floor_mm": -168.1918015987972,
+          "sword_floor_mm": -83.17491089471596,
+          "grip_to_hand_vertex_mm": 4.249242579350163,
+          "sword_to_body_vertex_mm": 78.31971050359999
+        },
+        {
+          "t": 1.4374999701976776,
+          "sole_floor_mm": -11.770641309109376,
+          "body_floor_mm": -176.22239133659434,
+          "sword_floor_mm": -83.79792753538862,
+          "grip_to_hand_vertex_mm": 4.249256870308816,
+          "sword_to_body_vertex_mm": 78.33900473327809
+        },
+        {
+          "t": 1.4694444139798484,
+          "sole_floor_mm": -11.89305528214618,
+          "body_floor_mm": -183.1406576520287,
+          "sword_floor_mm": -84.73931927357215,
+          "grip_to_hand_vertex_mm": 4.249261274636626,
+          "sword_to_body_vertex_mm": 78.3477723906083
+        },
+        {
+          "t": 1.501388857762019,
+          "sole_floor_mm": -11.920124085460296,
+          "body_floor_mm": -188.64825385822505,
+          "sword_floor_mm": -85.66739221002351,
+          "grip_to_hand_vertex_mm": 4.249261267432901,
+          "sword_to_body_vertex_mm": 78.350884536228
+        },
+        {
+          "t": 1.5333333015441895,
+          "sole_floor_mm": -11.887952492739592,
+          "body_floor_mm": -192.65386051476773,
+          "sword_floor_mm": -86.35631098723384,
+          "grip_to_hand_vertex_mm": 4.249260538448241,
+          "sword_to_body_vertex_mm": 78.35173258420862
+        },
+        {
+          "t": 1.5652777453263602,
+          "sole_floor_mm": -11.824511421380413,
+          "body_floor_mm": -195.2279055338325,
+          "sword_floor_mm": -86.74560152645827,
+          "grip_to_hand_vertex_mm": 4.249260361237748,
+          "sword_to_body_vertex_mm": 78.35189764116429
+        },
+        {
+          "t": 1.5972221891085308,
+          "sole_floor_mm": -11.74952736823745,
+          "body_floor_mm": -196.66353940684834,
+          "sword_floor_mm": -86.90900735208817,
+          "grip_to_hand_vertex_mm": 4.249260639726529,
+          "sword_to_body_vertex_mm": 78.3519183112564
+        },
+        {
+          "t": 1.6291666328907015,
+          "sole_floor_mm": -11.67134226364594,
+          "body_floor_mm": -197.29800677465735,
+          "sword_floor_mm": -86.94541347436547,
+          "grip_to_hand_vertex_mm": 4.249261026488845,
+          "sword_to_body_vertex_mm": 78.35192135539228
+        },
+        {
+          "t": 1.661111076672872,
+          "sole_floor_mm": -11.592480529199408,
+          "body_floor_mm": -197.4570091091348,
+          "sword_floor_mm": -86.9300621151865,
+          "grip_to_hand_vertex_mm": 4.249261331868093,
+          "sword_to_body_vertex_mm": 78.35192433397224
+        },
+        {
+          "t": 1.6930555204550426,
+          "sole_floor_mm": -11.513551796347471,
+          "body_floor_mm": -197.3934378314257,
+          "sword_floor_mm": -86.90053391870545,
+          "grip_to_hand_vertex_mm": 4.249261538322927,
+          "sword_to_body_vertex_mm": 78.35192758085414
+        },
+        {
+          "t": 1.7249999642372134,
+          "sole_floor_mm": -11.434574216058008,
+          "body_floor_mm": -197.2676417315875,
+          "sword_floor_mm": -86.87026152680465,
+          "grip_to_hand_vertex_mm": 4.24926167377584,
+          "sword_to_body_vertex_mm": 78.35193006629072
+        },
+        {
+          "t": 1.756944408019384,
+          "sole_floor_mm": -11.35558355388458,
+          "body_floor_mm": -197.15868806842153,
+          "sword_floor_mm": -86.84411705098682,
+          "grip_to_hand_vertex_mm": 4.249261742586353,
+          "sword_to_body_vertex_mm": 78.35193203021701
+        },
+        {
+          "t": 1.7888888518015544,
+          "sole_floor_mm": -11.27666822690046,
+          "body_floor_mm": -197.09117843183975,
+          "sword_floor_mm": -86.82632398023915,
+          "grip_to_hand_vertex_mm": 4.249261689997248,
+          "sword_to_body_vertex_mm": 78.3519355341215
+        },
+        {
+          "t": 1.8208332955837252,
+          "sole_floor_mm": -11.198020385974534,
+          "body_floor_mm": -197.06186716093234,
+          "sword_floor_mm": -86.81994853982312,
+          "grip_to_hand_vertex_mm": 4.249261292849416,
+          "sword_to_body_vertex_mm": 78.35195864621843
+        },
+        {
+          "t": 1.8527777393658957,
+          "sole_floor_mm": -11.1201960608074,
+          "body_floor_mm": -197.0565292444243,
+          "sword_floor_mm": -86.82222303726105,
+          "grip_to_hand_vertex_mm": 4.249260318424318,
+          "sword_to_body_vertex_mm": 78.35202626095725
+        },
+        {
+          "t": 1.8847221831480663,
+          "sole_floor_mm": -11.044649530698752,
+          "body_floor_mm": -197.0730706447139,
+          "sword_floor_mm": -86.84135402609994,
+          "grip_to_hand_vertex_mm": 4.2492582651158015,
+          "sword_to_body_vertex_mm": 78.35217623195673
+        },
+        {
+          "t": 1.9166666269302368,
+          "sole_floor_mm": -10.960554335079573,
+          "body_floor_mm": -197.07118418396996,
+          "sword_floor_mm": -86.8081926059825,
+          "grip_to_hand_vertex_mm": 4.2492538813126055,
+          "sword_to_body_vertex_mm": 78.35260848532357
+        }
+      ],
+      "sole_floor_min_mm": -55.32894887993186,
+      "minimum_sword_body_vertex_mm": 7.086205382940034,
+      "max_grip_hand_vertex_mm": 4.344664362819035
+    },
+    "hit": {
+      "duration": 0.7166666388511658,
+      "samples": [
+        {
+          "t": 0.0,
+          "sole_floor_mm": -18.575105423940073,
+          "body_floor_mm": -18.575105423940073,
+          "sword_floor_mm": 758.0022053765662,
+          "grip_to_hand_vertex_mm": 4.209458420521283,
+          "sword_to_body_vertex_mm": 61.48490836754614
+        },
+        {
+          "t": 0.011944443980852763,
+          "sole_floor_mm": -19.46408297591604,
+          "body_floor_mm": -19.46408297591604,
+          "sword_floor_mm": 782.2129175005108,
+          "grip_to_hand_vertex_mm": 4.175297856835022,
+          "sword_to_body_vertex_mm": 62.772963487216145
+        },
+        {
+          "t": 0.023888887961705525,
+          "sole_floor_mm": -20.569740399526996,
+          "body_floor_mm": -20.569740399526996,
+          "sword_floor_mm": 798.5973659124596,
+          "grip_to_hand_vertex_mm": 4.154170855120966,
+          "sword_to_body_vertex_mm": 63.69790971930627
+        },
+        {
+          "t": 0.03583333194255829,
+          "sole_floor_mm": -21.694289444073927,
+          "body_floor_mm": -21.694289444073927,
+          "sword_floor_mm": 807.8338132729748,
+          "grip_to_hand_vertex_mm": 4.144072853980428,
+          "sword_to_body_vertex_mm": 64.31726200714107
+        },
+        {
+          "t": 0.04777777592341105,
+          "sole_floor_mm": -23.23450765147713,
+          "body_floor_mm": -23.23450765147713,
+          "sword_floor_mm": 810.7662380618415,
+          "grip_to_hand_vertex_mm": 4.142053703057209,
+          "sword_to_body_vertex_mm": 65.14652303922406
+        },
+        {
+          "t": 0.05972221990426381,
+          "sole_floor_mm": -24.06507293083187,
+          "body_floor_mm": -24.06507293083187,
+          "sword_floor_mm": 811.0588617296166,
+          "grip_to_hand_vertex_mm": 4.140380363603549,
+          "sword_to_body_vertex_mm": 64.30631631397559
+        },
+        {
+          "t": 0.07166666388511658,
+          "sole_floor_mm": -24.23473309601789,
+          "body_floor_mm": -24.23473309601789,
+          "sword_floor_mm": 809.5262545384547,
+          "grip_to_hand_vertex_mm": 4.139035656778582,
+          "sword_to_body_vertex_mm": 57.48713168836552
+        },
+        {
+          "t": 0.08361110786596934,
+          "sole_floor_mm": -23.83930650636153,
+          "body_floor_mm": -23.83930650636153,
+          "sword_floor_mm": 806.5552873700017,
+          "grip_to_hand_vertex_mm": 4.138019926239835,
+          "sword_to_body_vertex_mm": 50.186711264457216
+        },
+        {
+          "t": 0.0955555518468221,
+          "sole_floor_mm": -23.254096628095194,
+          "body_floor_mm": -23.254096628095194,
+          "sword_floor_mm": 802.267505335331,
+          "grip_to_hand_vertex_mm": 4.137468469241266,
+          "sword_to_body_vertex_mm": 37.65879536993391
+        },
+        {
+          "t": 0.10749999582767486,
+          "sole_floor_mm": -22.40171111194807,
+          "body_floor_mm": -22.40171111194807,
+          "sword_floor_mm": 794.5361586770454,
+          "grip_to_hand_vertex_mm": 4.144972152175536,
+          "sword_to_body_vertex_mm": 26.284791182180822
+        },
+        {
+          "t": 0.11944443980852762,
+          "sole_floor_mm": -21.274052256673993,
+          "body_floor_mm": -21.274052256673993,
+          "sword_floor_mm": 784.5911992561195,
+          "grip_to_hand_vertex_mm": 4.158068695279044,
+          "sword_to_body_vertex_mm": 19.126203163969954
+        },
+        {
+          "t": 0.13138888378938038,
+          "sole_floor_mm": -20.079464728724464,
+          "body_floor_mm": -20.079464728724464,
+          "sword_floor_mm": 773.7432992980121,
+          "grip_to_hand_vertex_mm": 4.173685366002782,
+          "sword_to_body_vertex_mm": 15.926777851500345
+        },
+        {
+          "t": 0.14333332777023317,
+          "sole_floor_mm": -18.98678274212806,
+          "body_floor_mm": -18.98678274212806,
+          "sword_floor_mm": 763.5251017647344,
+          "grip_to_hand_vertex_mm": 4.188604940578155,
+          "sword_to_body_vertex_mm": 10.042010741741342
+        },
+        {
+          "t": 0.15527777175108592,
+          "sole_floor_mm": -17.873827667092954,
+          "body_floor_mm": -17.873827667092954,
+          "sword_floor_mm": 754.3789266578317,
+          "grip_to_hand_vertex_mm": 4.202177723144079,
+          "sword_to_body_vertex_mm": 11.605853591748431
+        },
+        {
+          "t": 0.16722221573193868,
+          "sole_floor_mm": -16.821607196344065,
+          "body_floor_mm": -16.821607196344065,
+          "sword_floor_mm": 746.4909699702594,
+          "grip_to_hand_vertex_mm": 4.214050919785012,
+          "sword_to_body_vertex_mm": 18.65264852112049
+        },
+        {
+          "t": 0.17916665971279144,
+          "sole_floor_mm": -16.10170599385754,
+          "body_floor_mm": -16.10170599385754,
+          "sword_floor_mm": 740.3778905803074,
+          "grip_to_hand_vertex_mm": 4.222801742900568,
+          "sword_to_body_vertex_mm": 9.117614281906864
+        },
+        {
+          "t": 0.1911111036936442,
+          "sole_floor_mm": -15.476559025312321,
+          "body_floor_mm": -15.476559025312321,
+          "sword_floor_mm": 735.7196480479597,
+          "grip_to_hand_vertex_mm": 4.229510520090312,
+          "sword_to_body_vertex_mm": 7.5484766254224
+        },
+        {
+          "t": 0.20305554767449696,
+          "sole_floor_mm": -14.947673418303605,
+          "body_floor_mm": -14.947673418303605,
+          "sword_floor_mm": 732.432818846736,
+          "grip_to_hand_vertex_mm": 4.234493517546278,
+          "sword_to_body_vertex_mm": 4.843281215962163
+        },
+        {
+          "t": 0.21499999165534972,
+          "sole_floor_mm": -14.574062756820307,
+          "body_floor_mm": -14.574062756820307,
+          "sword_floor_mm": 730.5560685597022,
+          "grip_to_hand_vertex_mm": 4.237720040354955,
+          "sword_to_body_vertex_mm": 7.327732982724036
+        },
+        {
+          "t": 0.22694443563620248,
+          "sole_floor_mm": -14.323796315207604,
+          "body_floor_mm": -14.323796315207604,
+          "sword_floor_mm": 729.9262264251283,
+          "grip_to_hand_vertex_mm": 4.239712797783836,
+          "sword_to_body_vertex_mm": 15.309106287341761
+        },
+        {
+          "t": 0.23888887961705524,
+          "sole_floor_mm": -14.105445593081255,
+          "body_floor_mm": -14.105445593081255,
+          "sword_floor_mm": 730.3438581175798,
+          "grip_to_hand_vertex_mm": 4.241110233680743,
+          "sword_to_body_vertex_mm": 15.018726447517079
+        },
+        {
+          "t": 0.250833323597908,
+          "sole_floor_mm": -13.922592350208616,
+          "body_floor_mm": -13.922592350208616,
+          "sword_floor_mm": 731.7574075061335,
+          "grip_to_hand_vertex_mm": 4.242065018687384,
+          "sword_to_body_vertex_mm": 9.980310918048131
+        },
+        {
+          "t": 0.26277776757876076,
+          "sole_floor_mm": -13.782169154661684,
+          "body_floor_mm": -13.782169154661684,
+          "sword_floor_mm": 734.0189051684815,
+          "grip_to_hand_vertex_mm": 4.24274115078556,
+          "sword_to_body_vertex_mm": 21.914294609829494
+        },
+        {
+          "t": 0.2747222115596135,
+          "sole_floor_mm": -13.635055664514951,
+          "body_floor_mm": -13.635055664514951,
+          "sword_floor_mm": 736.9653054759831,
+          "grip_to_hand_vertex_mm": 4.243391022957321,
+          "sword_to_body_vertex_mm": 23.52252767924276
+        },
+        {
+          "t": 0.28666665554046633,
+          "sole_floor_mm": -13.480331718934485,
+          "body_floor_mm": -13.480331718934485,
+          "sword_floor_mm": 740.5081753450374,
+          "grip_to_hand_vertex_mm": 4.244031633150027,
+          "sword_to_body_vertex_mm": 29.154617142683424
+        },
+        {
+          "t": 0.2986110995213191,
+          "sole_floor_mm": -13.318765069668423,
+          "body_floor_mm": -13.318765069668423,
+          "sword_floor_mm": 744.4689441704181,
+          "grip_to_hand_vertex_mm": 4.244672626258511,
+          "sword_to_body_vertex_mm": 28.26531656011708
+        },
+        {
+          "t": 0.31055554350217185,
+          "sole_floor_mm": -13.147713005650022,
+          "body_floor_mm": -13.147713005650022,
+          "sword_floor_mm": 748.516602490481,
+          "grip_to_hand_vertex_mm": 4.245342325407347,
+          "sword_to_body_vertex_mm": 20.850104793628446
+        },
+        {
+          "t": 0.3224999874830246,
+          "sole_floor_mm": -12.974079794379625,
+          "body_floor_mm": -12.974079794379625,
+          "sword_floor_mm": 751.9713899615865,
+          "grip_to_hand_vertex_mm": 4.246015874140729,
+          "sword_to_body_vertex_mm": 11.64360311423728
+        },
+        {
+          "t": 0.33444443146387737,
+          "sole_floor_mm": -12.804855358435587,
+          "body_floor_mm": -12.804855358435587,
+          "sword_floor_mm": 754.2549701938713,
+          "grip_to_hand_vertex_mm": 4.246675085436215,
+          "sword_to_body_vertex_mm": 8.055650960825544
+        },
+        {
+          "t": 0.3463888754447301,
+          "sole_floor_mm": -12.660243331606466,
+          "body_floor_mm": -12.660243331606466,
+          "sword_floor_mm": 756.0739721797768,
+          "grip_to_hand_vertex_mm": 4.247350411287632,
+          "sword_to_body_vertex_mm": 12.567683293456602
+        },
+        {
+          "t": 0.3583333194255829,
+          "sole_floor_mm": -12.559836128892645,
+          "body_floor_mm": -12.559836128892645,
+          "sword_floor_mm": 757.3453233198928,
+          "grip_to_hand_vertex_mm": 4.248023200378624,
+          "sword_to_body_vertex_mm": 16.200541588273595
+        },
+        {
+          "t": 0.37027776340643564,
+          "sole_floor_mm": -12.506595411336384,
+          "body_floor_mm": -12.506595411336384,
+          "sword_floor_mm": 758.0123058635726,
+          "grip_to_hand_vertex_mm": 4.248660814020673,
+          "sword_to_body_vertex_mm": 11.661264688291354
+        },
+        {
+          "t": 0.3822222073872884,
+          "sole_floor_mm": -12.512818537692718,
+          "body_floor_mm": -12.512818537692718,
+          "sword_floor_mm": 757.8089226669787,
+          "grip_to_hand_vertex_mm": 4.249272028484337,
+          "sword_to_body_vertex_mm": 6.622242909166904
+        },
+        {
+          "t": 0.39416665136814116,
+          "sole_floor_mm": -12.64981514052359,
+          "body_floor_mm": -12.64981514052359,
+          "sword_floor_mm": 756.2436878923357,
+          "grip_to_hand_vertex_mm": 4.249915010279073,
+          "sword_to_body_vertex_mm": 5.042707867355539
+        },
+        {
+          "t": 0.4061110953489939,
+          "sole_floor_mm": -12.870419829313622,
+          "body_floor_mm": -12.870419829313622,
+          "sword_floor_mm": 753.7095584448775,
+          "grip_to_hand_vertex_mm": 4.250528632196481,
+          "sword_to_body_vertex_mm": 6.921273409268181
+        },
+        {
+          "t": 0.4180555393298467,
+          "sole_floor_mm": -13.153776642910886,
+          "body_floor_mm": -13.153776642910886,
+          "sword_floor_mm": 750.2061157240637,
+          "grip_to_hand_vertex_mm": 4.251132965444825,
+          "sword_to_body_vertex_mm": 10.703024020998056
+        },
+        {
+          "t": 0.42999998331069944,
+          "sole_floor_mm": -13.598737577788828,
+          "body_floor_mm": -13.598737577788828,
+          "sword_floor_mm": 745.3189484532185,
+          "grip_to_hand_vertex_mm": 4.2518445020986135,
+          "sword_to_body_vertex_mm": 8.507998657471314
+        },
+        {
+          "t": 0.4419444272915522,
+          "sole_floor_mm": -14.159140283684566,
+          "body_floor_mm": -14.159140283684566,
+          "sword_floor_mm": 739.4480114622169,
+          "grip_to_hand_vertex_mm": 4.252669897576251,
+          "sword_to_body_vertex_mm": 10.016170668775118
+        },
+        {
+          "t": 0.45388887127240496,
+          "sole_floor_mm": -14.756209184962326,
+          "body_floor_mm": -14.756209184962326,
+          "sword_floor_mm": 732.9286249399846,
+          "grip_to_hand_vertex_mm": 4.253632951298572,
+          "sword_to_body_vertex_mm": 17.268623545797173
+        },
+        {
+          "t": 0.4658333152532577,
+          "sole_floor_mm": -15.392929006221662,
+          "body_floor_mm": -15.392929006221662,
+          "sword_floor_mm": 725.8453746660688,
+          "grip_to_hand_vertex_mm": 4.254819371684352,
+          "sword_to_body_vertex_mm": 22.442039920558155
+        },
+        {
+          "t": 0.4777777592341105,
+          "sole_floor_mm": -16.185112283621677,
+          "body_floor_mm": -16.185112283621677,
+          "sword_floor_mm": 718.2217685668286,
+          "grip_to_hand_vertex_mm": 4.256379347611655,
+          "sword_to_body_vertex_mm": 25.924997051239384
+        },
+        {
+          "t": 0.4897222032149633,
+          "sole_floor_mm": -17.232919243922474,
+          "body_floor_mm": -17.232919243922474,
+          "sword_floor_mm": 710.7128750289718,
+          "grip_to_hand_vertex_mm": 4.2582545899183835,
+          "sword_to_body_vertex_mm": 22.842040167603656
+        },
+        {
+          "t": 0.501666647195816,
+          "sole_floor_mm": -18.36320770235997,
+          "body_floor_mm": -18.36320770235997,
+          "sword_floor_mm": 703.5424563639928,
+          "grip_to_hand_vertex_mm": 4.260490545285751,
+          "sword_to_body_vertex_mm": 22.98049762636637
+        },
+        {
+          "t": 0.5136110911766688,
+          "sole_floor_mm": -19.44244200158342,
+          "body_floor_mm": -19.44244200158342,
+          "sword_floor_mm": 696.8961536877871,
+          "grip_to_hand_vertex_mm": 4.2631993663623815,
+          "sword_to_body_vertex_mm": 15.79953615523048
+        },
+        {
+          "t": 0.5255555351575215,
+          "sole_floor_mm": -20.366558245348557,
+          "body_floor_mm": -20.366558245348557,
+          "sword_floor_mm": 691.1816969851934,
+          "grip_to_hand_vertex_mm": 4.266314479017964,
+          "sword_to_body_vertex_mm": 9.195144721431031
+        },
+        {
+          "t": 0.5374999791383743,
+          "sole_floor_mm": -21.046080381465334,
+          "body_floor_mm": -21.046080381465334,
+          "sword_floor_mm": 686.6286193115828,
+          "grip_to_hand_vertex_mm": 4.269767580584352,
+          "sword_to_body_vertex_mm": 8.744579520541752
+        },
+        {
+          "t": 0.549444423119227,
+          "sole_floor_mm": -21.49646766940421,
+          "body_floor_mm": -21.49646766940421,
+          "sword_floor_mm": 683.3979760357374,
+          "grip_to_hand_vertex_mm": 4.273522935854151,
+          "sword_to_body_vertex_mm": 9.366046962088513
+        },
+        {
+          "t": 0.5613888671000798,
+          "sole_floor_mm": -21.85682195230138,
+          "body_floor_mm": -21.85682195230138,
+          "sword_floor_mm": 680.4037440698606,
+          "grip_to_hand_vertex_mm": 4.277417726831208,
+          "sword_to_body_vertex_mm": 8.070148903173857
+        },
+        {
+          "t": 0.5733333110809327,
+          "sole_floor_mm": -21.988018593008814,
+          "body_floor_mm": -21.988018593008814,
+          "sword_floor_mm": 678.6481234781253,
+          "grip_to_hand_vertex_mm": 4.281275798641936,
+          "sword_to_body_vertex_mm": 4.808674660643375
+        },
+        {
+          "t": 0.5852777550617854,
+          "sole_floor_mm": -21.92001922015218,
+          "body_floor_mm": -21.92001922015218,
+          "sword_floor_mm": 678.3706226756507,
+          "grip_to_hand_vertex_mm": 4.2849534524922275,
+          "sword_to_body_vertex_mm": 7.68226596989312
+        },
+        {
+          "t": 0.5972221990426382,
+          "sole_floor_mm": -21.787712547158534,
+          "body_floor_mm": -21.787712547158534,
+          "sword_floor_mm": 679.6822224725553,
+          "grip_to_hand_vertex_mm": 4.288085109091809,
+          "sword_to_body_vertex_mm": 3.506165915219082
+        },
+        {
+          "t": 0.6091666430234909,
+          "sole_floor_mm": -21.5834605260207,
+          "body_floor_mm": -21.5834605260207,
+          "sword_floor_mm": 682.4435412409613,
+          "grip_to_hand_vertex_mm": 4.290403400755527,
+          "sword_to_body_vertex_mm": 12.400404499300121
+        },
+        {
+          "t": 0.6211110870043437,
+          "sole_floor_mm": -21.213349661366763,
+          "body_floor_mm": -21.213349661366763,
+          "sword_floor_mm": 686.4231634810275,
+          "grip_to_hand_vertex_mm": 4.29183999351592,
+          "sword_to_body_vertex_mm": 8.143948322479043
+        },
+        {
+          "t": 0.6330555309851964,
+          "sole_floor_mm": -20.6661686218603,
+          "body_floor_mm": -20.6661686218603,
+          "sword_floor_mm": 691.5215720962135,
+          "grip_to_hand_vertex_mm": 4.292195658254758,
+          "sword_to_body_vertex_mm": 16.327112425411936
+        },
+        {
+          "t": 0.6449999749660492,
+          "sole_floor_mm": -20.216408183719572,
+          "body_floor_mm": -20.216408183719572,
+          "sword_floor_mm": 697.6475636589696,
+          "grip_to_hand_vertex_mm": 4.291104148630431,
+          "sword_to_body_vertex_mm": 24.1758098053388
+        },
+        {
+          "t": 0.6569444189469019,
+          "sole_floor_mm": -19.741331159239117,
+          "body_floor_mm": -19.741331159239117,
+          "sword_floor_mm": 704.3786536717209,
+          "grip_to_hand_vertex_mm": 4.288892953360004,
+          "sword_to_body_vertex_mm": 31.91235928853569
+        },
+        {
+          "t": 0.6688888629277547,
+          "sole_floor_mm": -19.276165545038282,
+          "body_floor_mm": -19.276165545038282,
+          "sword_floor_mm": 711.5429942347661,
+          "grip_to_hand_vertex_mm": 4.285582111519411,
+          "sword_to_body_vertex_mm": 41.332894565892495
+        },
+        {
+          "t": 0.6808333069086074,
+          "sole_floor_mm": -18.900809102971934,
+          "body_floor_mm": -18.900809102971934,
+          "sword_floor_mm": 718.8979589507729,
+          "grip_to_hand_vertex_mm": 4.281257234057463,
+          "sword_to_body_vertex_mm": 50.43297822316043
+        },
+        {
+          "t": 0.6927777508894603,
+          "sole_floor_mm": -18.585796623327933,
+          "body_floor_mm": -18.585796623327933,
+          "sword_floor_mm": 726.1856879986585,
+          "grip_to_hand_vertex_mm": 4.276357241444205,
+          "sword_to_body_vertex_mm": 58.40270897185623
+        },
+        {
+          "t": 0.704722194870313,
+          "sole_floor_mm": -18.345014511015638,
+          "body_floor_mm": -18.345014511015638,
+          "sword_floor_mm": 734.287090235817,
+          "grip_to_hand_vertex_mm": 4.269004872366219,
+          "sword_to_body_vertex_mm": 60.841822813925425
+        },
+        {
+          "t": 0.7166666388511658,
+          "sole_floor_mm": -18.185831086970605,
+          "body_floor_mm": -18.185831086970605,
+          "sword_floor_mm": 743.6470590076977,
+          "grip_to_hand_vertex_mm": 4.258083820354161,
+          "sword_to_body_vertex_mm": 61.20050594313235
+        }
+      ],
+      "sole_floor_min_mm": -24.23473309601789,
+      "minimum_sword_body_vertex_mm": 3.506165915219082,
+      "max_grip_hand_vertex_mm": 4.292195658254758
+    },
+    "idle": {
+      "duration": 4.516666889190674,
+      "samples": [
+        {
+          "t": 0.0,
+          "sole_floor_mm": -9.6531273464806,
+          "body_floor_mm": -9.6531273464806,
+          "sword_floor_mm": 424.14517876650336,
+          "grip_to_hand_vertex_mm": 4.249644726624806,
+          "sword_to_body_vertex_mm": 8.10032751862023
+        },
+        {
+          "t": 0.07527778148651124,
+          "sole_floor_mm": -9.749619233380896,
+          "body_floor_mm": -9.749619233380896,
+          "sword_floor_mm": 423.75565147124064,
+          "grip_to_hand_vertex_mm": 4.249556380523235,
+          "sword_to_body_vertex_mm": 11.929188348857311
+        },
+        {
+          "t": 0.15055556297302247,
+          "sole_floor_mm": -9.728865535026067,
+          "body_floor_mm": -9.728865535026067,
+          "sword_floor_mm": 424.95132001172755,
+          "grip_to_hand_vertex_mm": 4.2495358318658045,
+          "sword_to_body_vertex_mm": 12.125142092833915
+        },
+        {
+          "t": 0.2258333444595337,
+          "sole_floor_mm": -9.732498360673434,
+          "body_floor_mm": -9.732498360673434,
+          "sword_floor_mm": 428.6948497500871,
+          "grip_to_hand_vertex_mm": 4.249471240358178,
+          "sword_to_body_vertex_mm": 11.230737630011973
+        },
+        {
+          "t": 0.30111112594604494,
+          "sole_floor_mm": -9.817289359041089,
+          "body_floor_mm": -9.817289359041089,
+          "sword_floor_mm": 430.3434457370308,
+          "grip_to_hand_vertex_mm": 4.249447662657896,
+          "sword_to_body_vertex_mm": 11.944767462586698
+        },
+        {
+          "t": 0.37638890743255615,
+          "sole_floor_mm": -9.838692577393914,
+          "body_floor_mm": -9.838692577393914,
+          "sword_floor_mm": 430.46466711221404,
+          "grip_to_hand_vertex_mm": 4.249526005113406,
+          "sword_to_body_vertex_mm": 12.433863102580764
+        },
+        {
+          "t": 0.4516666889190674,
+          "sole_floor_mm": -9.777949274273501,
+          "body_floor_mm": -9.777949274273501,
+          "sword_floor_mm": 430.49414756429803,
+          "grip_to_hand_vertex_mm": 4.249606027241365,
+          "sword_to_body_vertex_mm": 12.586477603819555
+        },
+        {
+          "t": 0.5269444704055787,
+          "sole_floor_mm": -9.596113346162776,
+          "body_floor_mm": -9.596113346162776,
+          "sword_floor_mm": 430.50405098301746,
+          "grip_to_hand_vertex_mm": 4.249617785981633,
+          "sword_to_body_vertex_mm": 12.57635165607802
+        },
+        {
+          "t": 0.6022222518920899,
+          "sole_floor_mm": -9.557291580528814,
+          "body_floor_mm": -9.557291580528814,
+          "sword_floor_mm": 431.50094501444374,
+          "grip_to_hand_vertex_mm": 4.2495875364803934,
+          "sword_to_body_vertex_mm": 12.784083631869763
+        },
+        {
+          "t": 0.6775000333786011,
+          "sole_floor_mm": -9.641573975166091,
+          "body_floor_mm": -9.641573975166091,
+          "sword_floor_mm": 432.68911761623576,
+          "grip_to_hand_vertex_mm": 4.249470889758492,
+          "sword_to_body_vertex_mm": 13.068498086695392
+        },
+        {
+          "t": 0.7527778148651123,
+          "sole_floor_mm": -9.797191656661152,
+          "body_floor_mm": -9.797191656661152,
+          "sword_floor_mm": 432.2949851138975,
+          "grip_to_hand_vertex_mm": 4.249401781716903,
+          "sword_to_body_vertex_mm": 12.818323315204859
+        },
+        {
+          "t": 0.8280555963516236,
+          "sole_floor_mm": -9.949589416161107,
+          "body_floor_mm": -9.949589416161107,
+          "sword_floor_mm": 431.1637518422308,
+          "grip_to_hand_vertex_mm": 4.249558880591744,
+          "sword_to_body_vertex_mm": 12.152964567516426
+        },
+        {
+          "t": 0.9033333778381348,
+          "sole_floor_mm": -9.792400021370174,
+          "body_floor_mm": -9.792400021370174,
+          "sword_floor_mm": 429.6599186319105,
+          "grip_to_hand_vertex_mm": 4.249655485378688,
+          "sword_to_body_vertex_mm": 11.329403290435113
+        },
+        {
+          "t": 0.978611159324646,
+          "sole_floor_mm": -9.659421747548414,
+          "body_floor_mm": -9.659421747548414,
+          "sword_floor_mm": 428.74262325807564,
+          "grip_to_hand_vertex_mm": 4.249573081598476,
+          "sword_to_body_vertex_mm": 11.309405830743506
+        },
+        {
+          "t": 1.0538889408111574,
+          "sole_floor_mm": -9.757407015318027,
+          "body_floor_mm": -9.757407015318027,
+          "sword_floor_mm": 427.74794616292104,
+          "grip_to_hand_vertex_mm": 4.2495643416981945,
+          "sword_to_body_vertex_mm": 11.832576101080459
+        },
+        {
+          "t": 1.1291667222976685,
+          "sole_floor_mm": -9.766692810488216,
+          "body_floor_mm": -9.766692810488216,
+          "sword_floor_mm": 425.62071061110913,
+          "grip_to_hand_vertex_mm": 4.249598459312221,
+          "sword_to_body_vertex_mm": 12.635196879449373
+        },
+        {
+          "t": 1.2044445037841798,
+          "sole_floor_mm": -9.787592609851588,
+          "body_floor_mm": -9.787592609851588,
+          "sword_floor_mm": 423.098991834031,
+          "grip_to_hand_vertex_mm": 4.249656612798753,
+          "sword_to_body_vertex_mm": 13.163167397913456
+        },
+        {
+          "t": 1.279722285270691,
+          "sole_floor_mm": -9.782268548876031,
+          "body_floor_mm": -9.782268548876031,
+          "sword_floor_mm": 420.9917715628293,
+          "grip_to_hand_vertex_mm": 4.249721986970011,
+          "sword_to_body_vertex_mm": 11.980352449933124
+        },
+        {
+          "t": 1.3550000667572022,
+          "sole_floor_mm": -9.796317732567754,
+          "body_floor_mm": -9.796317732567754,
+          "sword_floor_mm": 419.8967764806676,
+          "grip_to_hand_vertex_mm": 4.249730001221985,
+          "sword_to_body_vertex_mm": 11.762392141366412
+        },
+        {
+          "t": 1.4302778482437135,
+          "sole_floor_mm": -9.707949575672052,
+          "body_floor_mm": -9.707949575672052,
+          "sword_floor_mm": 419.29906012332196,
+          "grip_to_hand_vertex_mm": 4.249668280488368,
+          "sword_to_body_vertex_mm": 12.421458306261018
+        },
+        {
+          "t": 1.5055556297302246,
+          "sole_floor_mm": -9.624827015980566,
+          "body_floor_mm": -9.624827015980566,
+          "sword_floor_mm": 417.9572712680374,
+          "grip_to_hand_vertex_mm": 4.249628616767109,
+          "sword_to_body_vertex_mm": 11.687021862831617
+        },
+        {
+          "t": 1.580833411216736,
+          "sole_floor_mm": -9.596588253381077,
+          "body_floor_mm": -9.596588253381077,
+          "sword_floor_mm": 417.0362502540995,
+          "grip_to_hand_vertex_mm": 4.249654809088624,
+          "sword_to_body_vertex_mm": 10.745511016025558
+        },
+        {
+          "t": 1.6561111927032472,
+          "sole_floor_mm": -9.548341611204442,
+          "body_floor_mm": -9.548341611204442,
+          "sword_floor_mm": 417.6092666958387,
+          "grip_to_hand_vertex_mm": 4.249677143315972,
+          "sword_to_body_vertex_mm": 10.457112002463731
+        },
+        {
+          "t": 1.7313889741897583,
+          "sole_floor_mm": -9.588808437234833,
+          "body_floor_mm": -9.588808437234833,
+          "sword_floor_mm": 418.08569373897654,
+          "grip_to_hand_vertex_mm": 4.249683889122204,
+          "sword_to_body_vertex_mm": 10.029127329853281
+        },
+        {
+          "t": 1.8066667556762697,
+          "sole_floor_mm": -9.566299056613554,
+          "body_floor_mm": -9.566299056613554,
+          "sword_floor_mm": 418.007836768881,
+          "grip_to_hand_vertex_mm": 4.249703070955268,
+          "sword_to_body_vertex_mm": 9.483433001477705
+        },
+        {
+          "t": 1.881944537162781,
+          "sole_floor_mm": -9.57351992596225,
+          "body_floor_mm": -9.57351992596225,
+          "sword_floor_mm": 418.6251023528461,
+          "grip_to_hand_vertex_mm": 4.249583768728659,
+          "sword_to_body_vertex_mm": 9.828067827998849
+        },
+        {
+          "t": 1.957222318649292,
+          "sole_floor_mm": -9.619835854399517,
+          "body_floor_mm": -9.619835854399517,
+          "sword_floor_mm": 419.9251198849052,
+          "grip_to_hand_vertex_mm": 4.2495838838423445,
+          "sword_to_body_vertex_mm": 9.766609271235753
+        },
+        {
+          "t": 2.0325001001358034,
+          "sole_floor_mm": -9.618718820772646,
+          "body_floor_mm": -9.618718820772646,
+          "sword_floor_mm": 421.5739944054282,
+          "grip_to_hand_vertex_mm": 4.249650474782655,
+          "sword_to_body_vertex_mm": 8.776019406292113
+        },
+        {
+          "t": 2.1077778816223147,
+          "sole_floor_mm": -9.510320137144666,
+          "body_floor_mm": -9.510320137144666,
+          "sword_floor_mm": 423.66062237798786,
+          "grip_to_hand_vertex_mm": 4.249692395804801,
+          "sword_to_body_vertex_mm": 7.492134074258651
+        },
+        {
+          "t": 2.183055663108826,
+          "sole_floor_mm": -9.551920990538703,
+          "body_floor_mm": -9.551920990538703,
+          "sword_floor_mm": 426.46218993808736,
+          "grip_to_hand_vertex_mm": 4.249648983356768,
+          "sword_to_body_vertex_mm": 7.430996566221323
+        },
+        {
+          "t": 2.258333444595337,
+          "sole_floor_mm": -9.59635712501979,
+          "body_floor_mm": -9.59635712501979,
+          "sword_floor_mm": 428.36463405026524,
+          "grip_to_hand_vertex_mm": 4.2495894475839116,
+          "sword_to_body_vertex_mm": 8.63256870241098
+        },
+        {
+          "t": 2.3336112260818482,
+          "sole_floor_mm": -9.565946365083368,
+          "body_floor_mm": -9.565946365083368,
+          "sword_floor_mm": 429.3672501274712,
+          "grip_to_hand_vertex_mm": 4.249552200380626,
+          "sword_to_body_vertex_mm": 10.454909989163976
+        },
+        {
+          "t": 2.4088890075683596,
+          "sole_floor_mm": -9.492091965672454,
+          "body_floor_mm": -9.492091965672454,
+          "sword_floor_mm": 430.4816528906837,
+          "grip_to_hand_vertex_mm": 4.249524143363009,
+          "sword_to_body_vertex_mm": 12.109852844445072
+        },
+        {
+          "t": 2.484166789054871,
+          "sole_floor_mm": -9.445415167637481,
+          "body_floor_mm": -9.445415167637481,
+          "sword_floor_mm": 431.3737309594089,
+          "grip_to_hand_vertex_mm": 4.249511053670166,
+          "sword_to_body_vertex_mm": 12.000318935944557
+        },
+        {
+          "t": 2.559444570541382,
+          "sole_floor_mm": -9.59224375862297,
+          "body_floor_mm": -9.59224375862297,
+          "sword_floor_mm": 432.0126003751027,
+          "grip_to_hand_vertex_mm": 4.249507527517714,
+          "sword_to_body_vertex_mm": 12.093858027878655
+        },
+        {
+          "t": 2.634722352027893,
+          "sole_floor_mm": -9.752189119201127,
+          "body_floor_mm": -9.752189119201127,
+          "sword_floor_mm": 433.80022644562524,
+          "grip_to_hand_vertex_mm": 4.2494919031031255,
+          "sword_to_body_vertex_mm": 11.70471301459954
+        },
+        {
+          "t": 2.7100001335144044,
+          "sole_floor_mm": -9.819289911032318,
+          "body_floor_mm": -9.819289911032318,
+          "sword_floor_mm": 434.770074472551,
+          "grip_to_hand_vertex_mm": 4.24949150773357,
+          "sword_to_body_vertex_mm": 11.67089383243861
+        },
+        {
+          "t": 2.7852779150009157,
+          "sole_floor_mm": -9.776743229525461,
+          "body_floor_mm": -9.776743229525461,
+          "sword_floor_mm": 432.8359787375362,
+          "grip_to_hand_vertex_mm": 4.249522520702631,
+          "sword_to_body_vertex_mm": 12.64475789962709
+        },
+        {
+          "t": 2.860555696487427,
+          "sole_floor_mm": -9.64433671998272,
+          "body_floor_mm": -9.64433671998272,
+          "sword_floor_mm": 433.3747390439896,
+          "grip_to_hand_vertex_mm": 4.249517030589626,
+          "sword_to_body_vertex_mm": 11.963473263386927
+        },
+        {
+          "t": 2.9358334779739383,
+          "sole_floor_mm": -9.660536151723948,
+          "body_floor_mm": -9.660536151723948,
+          "sword_floor_mm": 435.6042705447053,
+          "grip_to_hand_vertex_mm": 4.249497906098107,
+          "sword_to_body_vertex_mm": 12.637927738163729
+        },
+        {
+          "t": 3.011111259460449,
+          "sole_floor_mm": -9.768629673015836,
+          "body_floor_mm": -9.768629673015836,
+          "sword_floor_mm": 434.870449233365,
+          "grip_to_hand_vertex_mm": 4.24946370317539,
+          "sword_to_body_vertex_mm": 11.641407301892281
+        },
+        {
+          "t": 3.0863890409469605,
+          "sole_floor_mm": -9.755406897059027,
+          "body_floor_mm": -9.755406897059027,
+          "sword_floor_mm": 434.60068169964063,
+          "grip_to_hand_vertex_mm": 4.249371479497129,
+          "sword_to_body_vertex_mm": 11.178622182592141
+        },
+        {
+          "t": 3.161666822433472,
+          "sole_floor_mm": -9.851120417019954,
+          "body_floor_mm": -9.851120417019954,
+          "sword_floor_mm": 434.61899993088906,
+          "grip_to_hand_vertex_mm": 4.249486798003306,
+          "sword_to_body_vertex_mm": 10.08359477523037
+        },
+        {
+          "t": 3.236944603919983,
+          "sole_floor_mm": -9.998363257533688,
+          "body_floor_mm": -9.998363257533688,
+          "sword_floor_mm": 434.6384921675401,
+          "grip_to_hand_vertex_mm": 4.249601847723506,
+          "sword_to_body_vertex_mm": 7.571716422076346
+        },
+        {
+          "t": 3.3122223854064945,
+          "sole_floor_mm": -10.111883310148022,
+          "body_floor_mm": -10.111883310148022,
+          "sword_floor_mm": 435.089977410114,
+          "grip_to_hand_vertex_mm": 4.249635972199317,
+          "sword_to_body_vertex_mm": 5.57450327319481
+        },
+        {
+          "t": 3.387500166893006,
+          "sole_floor_mm": -10.004380529389591,
+          "body_floor_mm": -10.004380529389591,
+          "sword_floor_mm": 433.58731583837806,
+          "grip_to_hand_vertex_mm": 4.249521354087744,
+          "sword_to_body_vertex_mm": 5.598834069295762
+        },
+        {
+          "t": 3.4627779483795167,
+          "sole_floor_mm": -9.971887300532908,
+          "body_floor_mm": -9.971887300532908,
+          "sword_floor_mm": 432.90779640182365,
+          "grip_to_hand_vertex_mm": 4.249544941800088,
+          "sword_to_body_vertex_mm": 7.353631697159645
+        },
+        {
+          "t": 3.538055729866028,
+          "sole_floor_mm": -9.897099588222144,
+          "body_floor_mm": -9.897099588222144,
+          "sword_floor_mm": 432.5401747211711,
+          "grip_to_hand_vertex_mm": 4.249651111715856,
+          "sword_to_body_vertex_mm": 7.468583628453513
+        },
+        {
+          "t": 3.6133335113525393,
+          "sole_floor_mm": -9.908964536688567,
+          "body_floor_mm": -9.908964536688567,
+          "sword_floor_mm": 431.4909322159206,
+          "grip_to_hand_vertex_mm": 4.249698396840959,
+          "sword_to_body_vertex_mm": 7.964619510025734
+        },
+        {
+          "t": 3.6886112928390506,
+          "sole_floor_mm": -10.050216260499264,
+          "body_floor_mm": -10.050216260499264,
+          "sword_floor_mm": 431.8781503160066,
+          "grip_to_hand_vertex_mm": 4.249677394009249,
+          "sword_to_body_vertex_mm": 8.127701987148487
+        },
+        {
+          "t": 3.763889074325562,
+          "sole_floor_mm": -10.076249297747443,
+          "body_floor_mm": -10.076249297747443,
+          "sword_floor_mm": 430.9692893042564,
+          "grip_to_hand_vertex_mm": 4.249645782037302,
+          "sword_to_body_vertex_mm": 8.762206844568974
+        },
+        {
+          "t": 3.839166855812073,
+          "sole_floor_mm": -9.929689851320502,
+          "body_floor_mm": -9.929689851320502,
+          "sword_floor_mm": 428.9399063195645,
+          "grip_to_hand_vertex_mm": 4.2496352541856295,
+          "sword_to_body_vertex_mm": 9.987728574015646
+        },
+        {
+          "t": 3.914444637298584,
+          "sole_floor_mm": -9.765020917236685,
+          "body_floor_mm": -9.765020917236685,
+          "sword_floor_mm": 429.5232337106828,
+          "grip_to_hand_vertex_mm": 4.249639824603745,
+          "sword_to_body_vertex_mm": 10.631041503496448
+        },
+        {
+          "t": 3.9897224187850955,
+          "sole_floor_mm": -9.76827332543962,
+          "body_floor_mm": -9.76827332543962,
+          "sword_floor_mm": 432.26399640124924,
+          "grip_to_hand_vertex_mm": 4.249632158364991,
+          "sword_to_body_vertex_mm": 10.08538079744231
+        },
+        {
+          "t": 4.065000200271607,
+          "sole_floor_mm": -9.79731332498014,
+          "body_floor_mm": -9.79731332498014,
+          "sword_floor_mm": 434.6808863427978,
+          "grip_to_hand_vertex_mm": 4.249584312249653,
+          "sword_to_body_vertex_mm": 8.657872475238005
+        },
+        {
+          "t": 4.140277981758118,
+          "sole_floor_mm": -9.758629276538311,
+          "body_floor_mm": -9.758629276538311,
+          "sword_floor_mm": 434.61560271436826,
+          "grip_to_hand_vertex_mm": 4.24962231105521,
+          "sword_to_body_vertex_mm": 7.757871020004253
+        },
+        {
+          "t": 4.215555763244629,
+          "sole_floor_mm": -9.72895015609802,
+          "body_floor_mm": -9.72895015609802,
+          "sword_floor_mm": 431.7128133780044,
+          "grip_to_hand_vertex_mm": 4.249694463466242,
+          "sword_to_body_vertex_mm": 8.211828926828241
+        },
+        {
+          "t": 4.29083354473114,
+          "sole_floor_mm": -9.711740294166416,
+          "body_floor_mm": -9.711740294166416,
+          "sword_floor_mm": 428.1082974127212,
+          "grip_to_hand_vertex_mm": 4.249712270134645,
+          "sword_to_body_vertex_mm": 4.816983957815915
+        },
+        {
+          "t": 4.366111326217652,
+          "sole_floor_mm": -9.621091526806197,
+          "body_floor_mm": -9.621091526806197,
+          "sword_floor_mm": 424.9784320038122,
+          "grip_to_hand_vertex_mm": 4.249734663762207,
+          "sword_to_body_vertex_mm": 3.1330237819122737
+        },
+        {
+          "t": 4.441389107704163,
+          "sole_floor_mm": -9.56771102688588,
+          "body_floor_mm": -9.56771102688588,
+          "sword_floor_mm": 423.6550745934916,
+          "grip_to_hand_vertex_mm": 4.249738984799365,
+          "sword_to_body_vertex_mm": 4.433803120998171
+        },
+        {
+          "t": 4.516666889190674,
+          "sole_floor_mm": -9.653127346480833,
+          "body_floor_mm": -9.653127346480833,
+          "sword_floor_mm": 424.14517876650297,
+          "grip_to_hand_vertex_mm": 4.249644726624463,
+          "sword_to_body_vertex_mm": 8.100327518620594
+        }
+      ],
+      "sole_floor_min_mm": -10.111883310148022,
+      "minimum_sword_body_vertex_mm": 3.1330237819122737,
+      "max_grip_hand_vertex_mm": 4.249738984799365
+    },
+    "run": {
+      "duration": 0.75,
+      "samples": [
+        {
+          "t": 0.0,
+          "sole_floor_mm": -6.81975844797046,
+          "body_floor_mm": -6.81975844797046,
+          "sword_floor_mm": 800.7630502488653,
+          "grip_to_hand_vertex_mm": 4.231152048832727,
+          "sword_to_body_vertex_mm": 13.375060045909427
+        },
+        {
+          "t": 0.0125,
+          "sole_floor_mm": -1.283482765995804,
+          "body_floor_mm": -1.283482765995804,
+          "sword_floor_mm": 807.8028176478631,
+          "grip_to_hand_vertex_mm": 4.230358850232735,
+          "sword_to_body_vertex_mm": 8.456281401098828
+        },
+        {
+          "t": 0.025,
+          "sole_floor_mm": 6.1774761108579614,
+          "body_floor_mm": 6.1774761108579614,
+          "sword_floor_mm": 814.6855472644639,
+          "grip_to_hand_vertex_mm": 4.230792120023795,
+          "sword_to_body_vertex_mm": 8.62137116327302
+        },
+        {
+          "t": 0.037500000000000006,
+          "sole_floor_mm": 15.648690694343465,
+          "body_floor_mm": 15.648690694343465,
+          "sword_floor_mm": 820.8596470722864,
+          "grip_to_hand_vertex_mm": 4.232112667952006,
+          "sword_to_body_vertex_mm": 10.523762309500164
+        },
+        {
+          "t": 0.05,
+          "sole_floor_mm": 26.00694849420914,
+          "body_floor_mm": 26.00694849420914,
+          "sword_floor_mm": 825.778276488515,
+          "grip_to_hand_vertex_mm": 4.234025946242757,
+          "sword_to_body_vertex_mm": 8.481639295259589
+        },
+        {
+          "t": 0.0625,
+          "sole_floor_mm": 32.151159972580125,
+          "body_floor_mm": 32.151159972580125,
+          "sword_floor_mm": 827.496320947313,
+          "grip_to_hand_vertex_mm": 4.236481189573535,
+          "sword_to_body_vertex_mm": 3.265743622400864
+        },
+        {
+          "t": 0.07500000000000001,
+          "sole_floor_mm": 32.56555262930867,
+          "body_floor_mm": 32.56555262930867,
+          "sword_floor_mm": 826.5315827740486,
+          "grip_to_hand_vertex_mm": 4.239030475712553,
+          "sword_to_body_vertex_mm": 7.614667680071439
+        },
+        {
+          "t": 0.08750000000000001,
+          "sole_floor_mm": 27.790049614498663,
+          "body_floor_mm": 27.790049614498663,
+          "sword_floor_mm": 822.869012880709,
+          "grip_to_hand_vertex_mm": 4.241503026220174,
+          "sword_to_body_vertex_mm": 3.0624701344959564
+        },
+        {
+          "t": 0.1,
+          "sole_floor_mm": 25.89620531438415,
+          "body_floor_mm": 25.89620531438415,
+          "sword_floor_mm": 816.5159069824143,
+          "grip_to_hand_vertex_mm": 4.243761599831512,
+          "sword_to_body_vertex_mm": 6.4406157393704415
+        },
+        {
+          "t": 0.1125,
+          "sole_floor_mm": 25.692957696409447,
+          "body_floor_mm": 25.692957696409447,
+          "sword_floor_mm": 806.6663437953287,
+          "grip_to_hand_vertex_mm": 4.245755796146091,
+          "sword_to_body_vertex_mm": 7.813778270806206
+        },
+        {
+          "t": 0.125,
+          "sole_floor_mm": 27.210091485623277,
+          "body_floor_mm": 27.210091485623277,
+          "sword_floor_mm": 795.0219986204329,
+          "grip_to_hand_vertex_mm": 4.247309195323142,
+          "sword_to_body_vertex_mm": 3.9624225270344153
+        },
+        {
+          "t": 0.1375,
+          "sole_floor_mm": 29.278862597028027,
+          "body_floor_mm": 29.278862597028027,
+          "sword_floor_mm": 781.8860398962023,
+          "grip_to_hand_vertex_mm": 4.248419432016015,
+          "sword_to_body_vertex_mm": 1.4554959963530274
+        },
+        {
+          "t": 0.15000000000000002,
+          "sole_floor_mm": 30.003626134095963,
+          "body_floor_mm": 30.003626134095963,
+          "sword_floor_mm": 767.5757191293094,
+          "grip_to_hand_vertex_mm": 4.24913436011996,
+          "sword_to_body_vertex_mm": 3.065065730054059
+        },
+        {
+          "t": 0.1625,
+          "sole_floor_mm": 26.404471508571532,
+          "body_floor_mm": 26.404471508571532,
+          "sword_floor_mm": 752.4674547739643,
+          "grip_to_hand_vertex_mm": 4.2496320705644,
+          "sword_to_body_vertex_mm": 3.865435300279656
+        },
+        {
+          "t": 0.17500000000000002,
+          "sole_floor_mm": 21.612646952919036,
+          "body_floor_mm": 21.612646952919036,
+          "sword_floor_mm": 737.1588599634274,
+          "grip_to_hand_vertex_mm": 4.250003921937595,
+          "sword_to_body_vertex_mm": 4.660011717246441
+        },
+        {
+          "t": 0.1875,
+          "sole_floor_mm": 15.545847809905075,
+          "body_floor_mm": 15.545847809905075,
+          "sword_floor_mm": 722.4236678509357,
+          "grip_to_hand_vertex_mm": 4.250422422299604,
+          "sword_to_body_vertex_mm": 7.071723188762203
+        },
+        {
+          "t": 0.2,
+          "sole_floor_mm": 8.392418280814287,
+          "body_floor_mm": 8.392418280814287,
+          "sword_floor_mm": 708.6994807853423,
+          "grip_to_hand_vertex_mm": 4.251062475287431,
+          "sword_to_body_vertex_mm": 9.670001085343786
+        },
+        {
+          "t": 0.21250000000000002,
+          "sole_floor_mm": 0.332525863258909,
+          "body_floor_mm": 0.332525863258909,
+          "sword_floor_mm": 697.2273382703769,
+          "grip_to_hand_vertex_mm": 4.252120658383795,
+          "sword_to_body_vertex_mm": 8.280709736370818
+        },
+        {
+          "t": 0.225,
+          "sole_floor_mm": -7.274290341150694,
+          "body_floor_mm": -7.274290341150694,
+          "sword_floor_mm": 687.8761722083786,
+          "grip_to_hand_vertex_mm": 4.253529020136006,
+          "sword_to_body_vertex_mm": 13.21137562629544
+        },
+        {
+          "t": 0.23750000000000002,
+          "sole_floor_mm": -14.699965252037734,
+          "body_floor_mm": -14.699965252037734,
+          "sword_floor_mm": 680.9089681533312,
+          "grip_to_hand_vertex_mm": 4.2552405786872916,
+          "sword_to_body_vertex_mm": 14.54130570870791
+        },
+        {
+          "t": 0.25,
+          "sole_floor_mm": -21.183461661593267,
+          "body_floor_mm": -21.183461661593267,
+          "sword_floor_mm": 676.6242014067959,
+          "grip_to_hand_vertex_mm": 4.257095779871711,
+          "sword_to_body_vertex_mm": 14.606365680697555
+        },
+        {
+          "t": 0.2625,
+          "sole_floor_mm": -25.884431774859536,
+          "body_floor_mm": -25.884431774859536,
+          "sword_floor_mm": 676.4294978905729,
+          "grip_to_hand_vertex_mm": 4.258711189452548,
+          "sword_to_body_vertex_mm": 13.229876427221354
+        },
+        {
+          "t": 0.275,
+          "sole_floor_mm": -28.783921360901285,
+          "body_floor_mm": -28.783921360901285,
+          "sword_floor_mm": 679.492352689663,
+          "grip_to_hand_vertex_mm": 4.2597650222712025,
+          "sword_to_body_vertex_mm": 12.817509687947647
+        },
+        {
+          "t": 0.28750000000000003,
+          "sole_floor_mm": -29.98833037442429,
+          "body_floor_mm": -29.98833037442429,
+          "sword_floor_mm": 685.1938024874614,
+          "grip_to_hand_vertex_mm": 4.259877182441063,
+          "sword_to_body_vertex_mm": 17.85665650718161
+        },
+        {
+          "t": 0.30000000000000004,
+          "sole_floor_mm": -29.675051980972896,
+          "body_floor_mm": -29.675051980972896,
+          "sword_floor_mm": 694.2770276433336,
+          "grip_to_hand_vertex_mm": 4.258651403226255,
+          "sword_to_body_vertex_mm": 27.48400750728297
+        },
+        {
+          "t": 0.3125,
+          "sole_floor_mm": -29.162390497310795,
+          "body_floor_mm": -29.162390497310795,
+          "sword_floor_mm": 707.7395982313913,
+          "grip_to_hand_vertex_mm": 4.25568069268611,
+          "sword_to_body_vertex_mm": 32.85928667280924
+        },
+        {
+          "t": 0.325,
+          "sole_floor_mm": -28.026186694058328,
+          "body_floor_mm": -28.026186694058328,
+          "sword_floor_mm": 724.1251853813367,
+          "grip_to_hand_vertex_mm": 4.251013420637474,
+          "sword_to_body_vertex_mm": 31.8522561672218
+        },
+        {
+          "t": 0.3375,
+          "sole_floor_mm": -26.148092552144067,
+          "body_floor_mm": -26.148092552144067,
+          "sword_floor_mm": 743.1133891243569,
+          "grip_to_hand_vertex_mm": 4.244653943681442,
+          "sword_to_body_vertex_mm": 22.37105637695822
+        },
+        {
+          "t": 0.35000000000000003,
+          "sole_floor_mm": -23.471750506696697,
+          "body_floor_mm": -23.471750506696697,
+          "sword_floor_mm": 764.966315546978,
+          "grip_to_hand_vertex_mm": 4.236762675983143,
+          "sword_to_body_vertex_mm": 11.172780557527526
+        },
+        {
+          "t": 0.36250000000000004,
+          "sole_floor_mm": -20.141548780112412,
+          "body_floor_mm": -20.141548780112412,
+          "sword_floor_mm": 785.5403776825657,
+          "grip_to_hand_vertex_mm": 4.228173674627393,
+          "sword_to_body_vertex_mm": 10.530526919742636
+        },
+        {
+          "t": 0.375,
+          "sole_floor_mm": -15.35448842277326,
+          "body_floor_mm": -15.35448842277326,
+          "sword_floor_mm": 798.0921695112061,
+          "grip_to_hand_vertex_mm": 4.219287128019974,
+          "sword_to_body_vertex_mm": 9.019364517255775
+        },
+        {
+          "t": 0.3875,
+          "sole_floor_mm": -8.804847634836836,
+          "body_floor_mm": -8.804847634836836,
+          "sword_floor_mm": 811.3931964884704,
+          "grip_to_hand_vertex_mm": 4.2106599223827645,
+          "sword_to_body_vertex_mm": 17.70566850662761
+        },
+        {
+          "t": 0.4,
+          "sole_floor_mm": -0.2556974224315759,
+          "body_floor_mm": -0.2556974224315759,
+          "sword_floor_mm": 823.0759047945256,
+          "grip_to_hand_vertex_mm": 4.202880605228725,
+          "sword_to_body_vertex_mm": 5.830273415642508
+        },
+        {
+          "t": 0.41250000000000003,
+          "sole_floor_mm": 10.421985425643227,
+          "body_floor_mm": 10.421985425643227,
+          "sword_floor_mm": 831.6381573982305,
+          "grip_to_hand_vertex_mm": 4.197607771199085,
+          "sword_to_body_vertex_mm": 8.35985168765193
+        },
+        {
+          "t": 0.42500000000000004,
+          "sole_floor_mm": 22.603587282032862,
+          "body_floor_mm": 22.603587282032862,
+          "sword_floor_mm": 839.4123825476112,
+          "grip_to_hand_vertex_mm": 4.1943962249243425,
+          "sword_to_body_vertex_mm": 4.922628528658075
+        },
+        {
+          "t": 0.4375,
+          "sole_floor_mm": 28.97863677640644,
+          "body_floor_mm": 28.97863677640644,
+          "sword_floor_mm": 846.1101416595989,
+          "grip_to_hand_vertex_mm": 4.193507242364046,
+          "sword_to_body_vertex_mm": 4.145484073359482
+        },
+        {
+          "t": 0.45,
+          "sole_floor_mm": 30.197579077380187,
+          "body_floor_mm": 30.197579077380187,
+          "sword_floor_mm": 851.4433399303076,
+          "grip_to_hand_vertex_mm": 4.195115830364776,
+          "sword_to_body_vertex_mm": 9.444077438286579
+        },
+        {
+          "t": 0.4625,
+          "sole_floor_mm": 26.145102231876855,
+          "body_floor_mm": 26.145102231876855,
+          "sword_floor_mm": 854.1844227258528,
+          "grip_to_hand_vertex_mm": 4.200208842294505,
+          "sword_to_body_vertex_mm": 13.011842906845025
+        },
+        {
+          "t": 0.47500000000000003,
+          "sole_floor_mm": 25.087088775460952,
+          "body_floor_mm": 25.087088775460952,
+          "sword_floor_mm": 855.034378948477,
+          "grip_to_hand_vertex_mm": 4.207482000854416,
+          "sword_to_body_vertex_mm": 11.938465541072306
+        },
+        {
+          "t": 0.48750000000000004,
+          "sole_floor_mm": 26.503032994154232,
+          "body_floor_mm": 26.503032994154232,
+          "sword_floor_mm": 853.9558777449893,
+          "grip_to_hand_vertex_mm": 4.216699907710786,
+          "sword_to_body_vertex_mm": 10.371582643346358
+        },
+        {
+          "t": 0.5,
+          "sole_floor_mm": 26.163408986848964,
+          "body_floor_mm": 26.163408986848964,
+          "sword_floor_mm": 850.9382391586726,
+          "grip_to_hand_vertex_mm": 4.22759290655011,
+          "sword_to_body_vertex_mm": 10.62289969205547
+        },
+        {
+          "t": 0.5125000000000001,
+          "sole_floor_mm": 24.123036033719583,
+          "body_floor_mm": 24.123036033719583,
+          "sword_floor_mm": 845.2575215978209,
+          "grip_to_hand_vertex_mm": 4.24004347635604,
+          "sword_to_body_vertex_mm": 11.630869416484158
+        },
+        {
+          "t": 0.525,
+          "sole_floor_mm": 22.167094480564877,
+          "body_floor_mm": 22.167094480564877,
+          "sword_floor_mm": 838.1114325293012,
+          "grip_to_hand_vertex_mm": 4.2528697748315505,
+          "sword_to_body_vertex_mm": 12.529309956741775
+        },
+        {
+          "t": 0.5375,
+          "sole_floor_mm": 19.439518142753172,
+          "body_floor_mm": 19.439518142753172,
+          "sword_floor_mm": 829.7431110809651,
+          "grip_to_hand_vertex_mm": 4.265625630662131,
+          "sword_to_body_vertex_mm": 13.755623432903374
+        },
+        {
+          "t": 0.55,
+          "sole_floor_mm": 15.387186931211785,
+          "body_floor_mm": 15.387186931211785,
+          "sword_floor_mm": 820.4036050089917,
+          "grip_to_hand_vertex_mm": 4.277872595373446,
+          "sword_to_body_vertex_mm": 12.414076635374883
+        },
+        {
+          "t": 0.5625,
+          "sole_floor_mm": 9.042913058624356,
+          "body_floor_mm": 9.042913058624356,
+          "sword_floor_mm": 810.3566486219785,
+          "grip_to_hand_vertex_mm": 4.288260858702595,
+          "sword_to_body_vertex_mm": 9.711973345469028
+        },
+        {
+          "t": 0.5750000000000001,
+          "sole_floor_mm": 1.7164931395478726,
+          "body_floor_mm": 1.7164931395478726,
+          "sword_floor_mm": 800.4464049166868,
+          "grip_to_hand_vertex_mm": 4.296630745539604,
+          "sword_to_body_vertex_mm": 5.072569940826383
+        },
+        {
+          "t": 0.5875,
+          "sole_floor_mm": -6.117422272324674,
+          "body_floor_mm": -6.117422272324674,
+          "sword_floor_mm": 790.951469583782,
+          "grip_to_hand_vertex_mm": 4.302727535660765,
+          "sword_to_body_vertex_mm": 7.869536552111976
+        },
+        {
+          "t": 0.6000000000000001,
+          "sole_floor_mm": -13.890804271046358,
+          "body_floor_mm": -13.890804271046358,
+          "sword_floor_mm": 782.1419208741112,
+          "grip_to_hand_vertex_mm": 4.3063372970382865,
+          "sword_to_body_vertex_mm": 7.39065156294761
+        },
+        {
+          "t": 0.6125,
+          "sole_floor_mm": -20.932360667637997,
+          "body_floor_mm": -20.932360667637997,
+          "sword_floor_mm": 774.9630122498683,
+          "grip_to_hand_vertex_mm": 4.305972093734763,
+          "sword_to_body_vertex_mm": 7.858529380822602
+        },
+        {
+          "t": 0.625,
+          "sole_floor_mm": -26.474222523649505,
+          "body_floor_mm": -26.474222523649505,
+          "sword_floor_mm": 769.3082190306662,
+          "grip_to_hand_vertex_mm": 4.303016720891369,
+          "sword_to_body_vertex_mm": 12.094504086387944
+        },
+        {
+          "t": 0.6375000000000001,
+          "sole_floor_mm": -30.248106434657196,
+          "body_floor_mm": -30.248106434657196,
+          "sword_floor_mm": 765.3108615126587,
+          "grip_to_hand_vertex_mm": 4.29776257043298,
+          "sword_to_body_vertex_mm": 13.228882279836574
+        },
+        {
+          "t": 0.65,
+          "sole_floor_mm": -32.08525859036509,
+          "body_floor_mm": -32.08525859036509,
+          "sword_floor_mm": 763.1049078995502,
+          "grip_to_hand_vertex_mm": 4.290551642227111,
+          "sword_to_body_vertex_mm": 8.419330790040968
+        },
+        {
+          "t": 0.6625000000000001,
+          "sole_floor_mm": -32.026387397514135,
+          "body_floor_mm": -32.026387397514135,
+          "sword_floor_mm": 762.145507731998,
+          "grip_to_hand_vertex_mm": 4.281164799649704,
+          "sword_to_body_vertex_mm": 5.547881456966354
+        },
+        {
+          "t": 0.675,
+          "sole_floor_mm": -30.3607998866426,
+          "body_floor_mm": -30.3607998866426,
+          "sword_floor_mm": 763.1349432806691,
+          "grip_to_hand_vertex_mm": 4.2713051221756695,
+          "sword_to_body_vertex_mm": 5.006046701838298
+        },
+        {
+          "t": 0.6875,
+          "sole_floor_mm": -28.35899578552223,
+          "body_floor_mm": -28.35899578552223,
+          "sword_floor_mm": 766.287938046299,
+          "grip_to_hand_vertex_mm": 4.261525529783004,
+          "sword_to_body_vertex_mm": 9.575502339625823
+        },
+        {
+          "t": 0.7000000000000001,
+          "sole_floor_mm": -25.820950565342102,
+          "body_floor_mm": -25.820950565342102,
+          "sword_floor_mm": 771.5696284429044,
+          "grip_to_hand_vertex_mm": 4.252342151156351,
+          "sword_to_body_vertex_mm": 6.847214546302383
+        },
+        {
+          "t": 0.7125,
+          "sole_floor_mm": -22.66162914513324,
+          "body_floor_mm": -22.66162914513324,
+          "sword_floor_mm": 779.326903585014,
+          "grip_to_hand_vertex_mm": 4.244395003457373,
+          "sword_to_body_vertex_mm": 13.222787234838755
+        },
+        {
+          "t": 0.7250000000000001,
+          "sole_floor_mm": -18.426445361661102,
+          "body_floor_mm": -18.426445361661102,
+          "sword_floor_mm": 788.5965544587052,
+          "grip_to_hand_vertex_mm": 4.238193240633016,
+          "sword_to_body_vertex_mm": 22.40972087957205
+        },
+        {
+          "t": 0.7375,
+          "sole_floor_mm": -12.885528179354358,
+          "body_floor_mm": -12.885528179354358,
+          "sword_floor_mm": 794.1719888370577,
+          "grip_to_hand_vertex_mm": 4.23380142624152,
+          "sword_to_body_vertex_mm": 19.926129431476983
+        },
+        {
+          "t": 0.75,
+          "sole_floor_mm": -6.819758447970429,
+          "body_floor_mm": -6.819758447970429,
+          "sword_floor_mm": 800.7630502488655,
+          "grip_to_hand_vertex_mm": 4.231152048832476,
+          "sword_to_body_vertex_mm": 13.375060045909402
+        }
+      ],
+      "sole_floor_min_mm": -32.08525859036509,
+      "minimum_sword_body_vertex_mm": 1.4554959963530274,
+      "max_grip_hand_vertex_mm": 4.3063372970382865
+    },
+    "walk": {
+      "duration": 1.0833333730697632,
+      "samples": [
+        {
+          "t": 0.0,
+          "sole_floor_mm": -17.565463441614167,
+          "body_floor_mm": -17.565463441614167,
+          "sword_floor_mm": 608.441550262319,
+          "grip_to_hand_vertex_mm": 4.253308180930985,
+          "sword_to_body_vertex_mm": 35.79352620510838
+        },
+        {
+          "t": 0.018055556217829387,
+          "sole_floor_mm": -16.189449952768083,
+          "body_floor_mm": -16.189449952768083,
+          "sword_floor_mm": 593.9282917684316,
+          "grip_to_hand_vertex_mm": 4.25294204682443,
+          "sword_to_body_vertex_mm": 32.704512731828025
+        },
+        {
+          "t": 0.036111112435658774,
+          "sole_floor_mm": -14.770465055479562,
+          "body_floor_mm": -14.770465055479562,
+          "sword_floor_mm": 580.9529102688529,
+          "grip_to_hand_vertex_mm": 4.2516191343990135,
+          "sword_to_body_vertex_mm": 25.87694975134846
+        },
+        {
+          "t": 0.05416666865348816,
+          "sole_floor_mm": -13.351954374610079,
+          "body_floor_mm": -13.351954374610079,
+          "sword_floor_mm": 569.8513717717444,
+          "grip_to_hand_vertex_mm": 4.2497760955289605,
+          "sword_to_body_vertex_mm": 8.876222365173696
+        },
+        {
+          "t": 0.07222222487131755,
+          "sole_floor_mm": -11.933853977335554,
+          "body_floor_mm": -11.933853977335554,
+          "sword_floor_mm": 560.8481839453219,
+          "grip_to_hand_vertex_mm": 4.247877769457747,
+          "sword_to_body_vertex_mm": 12.306420569312507
+        },
+        {
+          "t": 0.09027778108914694,
+          "sole_floor_mm": -10.468907282102451,
+          "body_floor_mm": -10.468907282102451,
+          "sword_floor_mm": 553.9855982957262,
+          "grip_to_hand_vertex_mm": 4.246267700827201,
+          "sword_to_body_vertex_mm": 17.21730949844902
+        },
+        {
+          "t": 0.10833333730697632,
+          "sole_floor_mm": -8.874081254614572,
+          "body_floor_mm": -8.874081254614572,
+          "sword_floor_mm": 549.1007007772869,
+          "grip_to_hand_vertex_mm": 4.245104709024174,
+          "sword_to_body_vertex_mm": 6.1818296399809975
+        },
+        {
+          "t": 0.1263888935248057,
+          "sole_floor_mm": -7.047133963800856,
+          "body_floor_mm": -7.047133963800856,
+          "sword_floor_mm": 545.8435283967065,
+          "grip_to_hand_vertex_mm": 4.244375601714631,
+          "sword_to_body_vertex_mm": 9.865705354180266
+        },
+        {
+          "t": 0.1444444497426351,
+          "sole_floor_mm": -4.878352495215246,
+          "body_floor_mm": -4.878352495215246,
+          "sword_floor_mm": 543.7467769773891,
+          "grip_to_hand_vertex_mm": 4.243970414820923,
+          "sword_to_body_vertex_mm": 8.650946267027278
+        },
+        {
+          "t": 0.1625000059604645,
+          "sole_floor_mm": -2.2515846843754463,
+          "body_floor_mm": -2.2515846843754463,
+          "sword_floor_mm": 542.3106548489061,
+          "grip_to_hand_vertex_mm": 4.243764681333477,
+          "sword_to_body_vertex_mm": 5.020942493589539
+        },
+        {
+          "t": 0.18055556217829388,
+          "sole_floor_mm": 0.9628580576958451,
+          "body_floor_mm": 0.9628580576958451,
+          "sword_floor_mm": 541.0751584760147,
+          "grip_to_hand_vertex_mm": 4.243668335754104,
+          "sword_to_body_vertex_mm": 9.54014867401606
+        },
+        {
+          "t": 0.19861111839612325,
+          "sole_floor_mm": -0.24231677206906777,
+          "body_floor_mm": -0.24231677206906777,
+          "sword_floor_mm": 539.6726971041919,
+          "grip_to_hand_vertex_mm": 4.243642053709833,
+          "sword_to_body_vertex_mm": 1.8263219038067806
+        },
+        {
+          "t": 0.21666667461395264,
+          "sole_floor_mm": -5.900770762008109,
+          "body_floor_mm": -5.900770762008109,
+          "sword_floor_mm": 537.8486108797701,
+          "grip_to_hand_vertex_mm": 4.243680383378942,
+          "sword_to_body_vertex_mm": 8.9313212296692
+        },
+        {
+          "t": 0.23472223083178204,
+          "sole_floor_mm": -8.45642742244336,
+          "body_floor_mm": -8.45642742244336,
+          "sword_floor_mm": 535.4319467629831,
+          "grip_to_hand_vertex_mm": 4.243806503028196,
+          "sword_to_body_vertex_mm": 4.172904469725737
+        },
+        {
+          "t": 0.2527777870496114,
+          "sole_floor_mm": -9.220950250499405,
+          "body_floor_mm": -9.220950250499405,
+          "sword_floor_mm": 532.5220978292305,
+          "grip_to_hand_vertex_mm": 4.244052312363643,
+          "sword_to_body_vertex_mm": 8.61727106126715
+        },
+        {
+          "t": 0.2708333432674408,
+          "sole_floor_mm": -9.550443453035948,
+          "body_floor_mm": -9.550443453035948,
+          "sword_floor_mm": 529.2994310538136,
+          "grip_to_hand_vertex_mm": 4.244455532156942,
+          "sword_to_body_vertex_mm": 11.795911062075007
+        },
+        {
+          "t": 0.2888888994852702,
+          "sole_floor_mm": -10.517777327825842,
+          "body_floor_mm": -10.517777327825842,
+          "sword_floor_mm": 526.0317700671036,
+          "grip_to_hand_vertex_mm": 4.245040593403563,
+          "sword_to_body_vertex_mm": 12.724632727182183
+        },
+        {
+          "t": 0.3069444557030996,
+          "sole_floor_mm": -12.666382791256703,
+          "body_floor_mm": -12.666382791256703,
+          "sword_floor_mm": 523.0351784231585,
+          "grip_to_hand_vertex_mm": 4.245815904061488,
+          "sword_to_body_vertex_mm": 10.636989604005167
+        },
+        {
+          "t": 0.325000011920929,
+          "sole_floor_mm": -15.861291960205914,
+          "body_floor_mm": -15.861291960205914,
+          "sword_floor_mm": 520.6319652330558,
+          "grip_to_hand_vertex_mm": 4.246770415870513,
+          "sword_to_body_vertex_mm": 9.453492675941375
+        },
+        {
+          "t": 0.34305556813875837,
+          "sole_floor_mm": -19.368522913001186,
+          "body_floor_mm": -19.368522913001186,
+          "sword_floor_mm": 519.1276898981321,
+          "grip_to_hand_vertex_mm": 4.2478758777406185,
+          "sword_to_body_vertex_mm": 8.946806172079475
+        },
+        {
+          "t": 0.36111112435658776,
+          "sole_floor_mm": -22.218845149779565,
+          "body_floor_mm": -22.218845149779565,
+          "sword_floor_mm": 518.8179874692978,
+          "grip_to_hand_vertex_mm": 4.249096440206272,
+          "sword_to_body_vertex_mm": 9.471908963720521
+        },
+        {
+          "t": 0.3791666805744171,
+          "sole_floor_mm": -23.669924490691912,
+          "body_floor_mm": -23.669924490691912,
+          "sword_floor_mm": 519.9863031009615,
+          "grip_to_hand_vertex_mm": 4.250391649060154,
+          "sword_to_body_vertex_mm": 11.513776097843907
+        },
+        {
+          "t": 0.3972222367922465,
+          "sole_floor_mm": -23.49470364700225,
+          "body_floor_mm": -23.49470364700225,
+          "sword_floor_mm": 522.8752451183225,
+          "grip_to_hand_vertex_mm": 4.251707997916214,
+          "sword_to_body_vertex_mm": 5.338174928767453
+        },
+        {
+          "t": 0.4152777930100759,
+          "sole_floor_mm": -21.985834355165697,
+          "body_floor_mm": -21.985834355165697,
+          "sword_floor_mm": 527.6631601637204,
+          "grip_to_hand_vertex_mm": 4.2529738854721,
+          "sword_to_body_vertex_mm": 5.5712367177241395
+        },
+        {
+          "t": 0.4333333492279053,
+          "sole_floor_mm": -19.73976739549636,
+          "body_floor_mm": -19.73976739549636,
+          "sword_floor_mm": 534.4207015911784,
+          "grip_to_hand_vertex_mm": 4.254089409455513,
+          "sword_to_body_vertex_mm": 7.927853479803947
+        },
+        {
+          "t": 0.4513889054457347,
+          "sole_floor_mm": -18.058580676627745,
+          "body_floor_mm": -18.058580676627745,
+          "sword_floor_mm": 543.1642320349931,
+          "grip_to_hand_vertex_mm": 4.25489994169569,
+          "sword_to_body_vertex_mm": 8.10544107281009
+        },
+        {
+          "t": 0.46944446166356407,
+          "sole_floor_mm": -16.537203133362794,
+          "body_floor_mm": -16.537203133362794,
+          "sword_floor_mm": 553.5538351236282,
+          "grip_to_hand_vertex_mm": 4.25528287839722,
+          "sword_to_body_vertex_mm": 3.5791974184218454
+        },
+        {
+          "t": 0.48750001788139347,
+          "sole_floor_mm": -15.179056111199005,
+          "body_floor_mm": -15.179056111199005,
+          "sword_floor_mm": 565.2268298341961,
+          "grip_to_hand_vertex_mm": 4.255133215158556,
+          "sword_to_body_vertex_mm": 4.559474652049909
+        },
+        {
+          "t": 0.5055555740992228,
+          "sole_floor_mm": -13.90546345117799,
+          "body_floor_mm": -13.90546345117799,
+          "sword_floor_mm": 577.7462915833427,
+          "grip_to_hand_vertex_mm": 4.254425840691743,
+          "sword_to_body_vertex_mm": 7.0688598814342285
+        },
+        {
+          "t": 0.5236111303170522,
+          "sole_floor_mm": -12.603001354551779,
+          "body_floor_mm": -12.603001354551779,
+          "sword_floor_mm": 590.6719628022902,
+          "grip_to_hand_vertex_mm": 4.253250748044008,
+          "sword_to_body_vertex_mm": 2.685942809844715
+        },
+        {
+          "t": 0.5416666865348816,
+          "sole_floor_mm": -11.20786562831641,
+          "body_floor_mm": -11.20786562831641,
+          "sword_floor_mm": 603.6505622572832,
+          "grip_to_hand_vertex_mm": 4.251821472180158,
+          "sword_to_body_vertex_mm": 11.502450432853804
+        },
+        {
+          "t": 0.559722242752711,
+          "sole_floor_mm": -9.721270935289294,
+          "body_floor_mm": -9.721270935289294,
+          "sword_floor_mm": 616.493090133345,
+          "grip_to_hand_vertex_mm": 4.250439542917567,
+          "sword_to_body_vertex_mm": 15.364085163147818
+        },
+        {
+          "t": 0.5777777989705404,
+          "sole_floor_mm": -8.179636272665796,
+          "body_floor_mm": -8.179636272665796,
+          "sword_floor_mm": 629.2046359728317,
+          "grip_to_hand_vertex_mm": 4.2494111086747575,
+          "sword_to_body_vertex_mm": 29.977026872172672
+        },
+        {
+          "t": 0.5958333551883698,
+          "sole_floor_mm": -6.61395634284434,
+          "body_floor_mm": -6.61395634284434,
+          "sword_floor_mm": 641.9382023405268,
+          "grip_to_hand_vertex_mm": 4.248947766656789,
+          "sword_to_body_vertex_mm": 34.616696089513454
+        },
+        {
+          "t": 0.6138889114061992,
+          "sole_floor_mm": -5.022206376488605,
+          "body_floor_mm": -5.022206376488605,
+          "sword_floor_mm": 654.9054964107274,
+          "grip_to_hand_vertex_mm": 4.2491087527051645,
+          "sword_to_body_vertex_mm": 42.31668229120893
+        },
+        {
+          "t": 0.6319444676240286,
+          "sole_floor_mm": -3.9093531035391678,
+          "body_floor_mm": -3.9093531035391678,
+          "sword_floor_mm": 668.2738074772385,
+          "grip_to_hand_vertex_mm": 4.2498067594971225,
+          "sword_to_body_vertex_mm": 42.767366521021444
+        },
+        {
+          "t": 0.650000023841858,
+          "sole_floor_mm": -2.8296744454436724,
+          "body_floor_mm": -2.8296744454436724,
+          "sword_floor_mm": 682.0886360571848,
+          "grip_to_hand_vertex_mm": 4.250872914752919,
+          "sword_to_body_vertex_mm": 38.83852895542024
+        },
+        {
+          "t": 0.6680555800596873,
+          "sole_floor_mm": -1.6459563642926973,
+          "body_floor_mm": -1.6459563642926973,
+          "sword_floor_mm": 696.1716917630558,
+          "grip_to_hand_vertex_mm": 4.252132684008555,
+          "sword_to_body_vertex_mm": 36.89410825612295
+        },
+        {
+          "t": 0.6861111362775167,
+          "sole_floor_mm": -0.23041995003009186,
+          "body_floor_mm": -0.23041995003009186,
+          "sword_floor_mm": 709.8420209015108,
+          "grip_to_hand_vertex_mm": 4.253497726669921,
+          "sword_to_body_vertex_mm": 27.61675968134222
+        },
+        {
+          "t": 0.7041666924953461,
+          "sole_floor_mm": 1.5069701793480745,
+          "body_floor_mm": 1.5069701793480745,
+          "sword_floor_mm": 722.1506138335013,
+          "grip_to_hand_vertex_mm": 4.254935770494879,
+          "sword_to_body_vertex_mm": 25.714221027819082
+        },
+        {
+          "t": 0.7222222487131755,
+          "sole_floor_mm": 3.661386871501207,
+          "body_floor_mm": 3.661386871501207,
+          "sword_floor_mm": 733.7651263378108,
+          "grip_to_hand_vertex_mm": 4.256439298919622,
+          "sword_to_body_vertex_mm": 16.260044113532633
+        },
+        {
+          "t": 0.7402778049310048,
+          "sole_floor_mm": 1.561293713132933,
+          "body_floor_mm": 1.561293713132933,
+          "sword_floor_mm": 743.7491972448099,
+          "grip_to_hand_vertex_mm": 4.2579770327611755,
+          "sword_to_body_vertex_mm": 13.0486764268473
+        },
+        {
+          "t": 0.7583333611488342,
+          "sole_floor_mm": -4.862216790860185,
+          "body_floor_mm": -4.862216790860185,
+          "sword_floor_mm": 752.1328371067567,
+          "grip_to_hand_vertex_mm": 4.259462277438836,
+          "sword_to_body_vertex_mm": 10.229113822701615
+        },
+        {
+          "t": 0.7763889173666636,
+          "sole_floor_mm": -8.088033840854491,
+          "body_floor_mm": -8.088033840854491,
+          "sword_floor_mm": 758.9269400280904,
+          "grip_to_hand_vertex_mm": 4.260734875846508,
+          "sword_to_body_vertex_mm": 10.175628517360265
+        },
+        {
+          "t": 0.794444473584493,
+          "sole_floor_mm": -9.351417789311672,
+          "body_floor_mm": -9.351417789311672,
+          "sword_floor_mm": 763.9203775603381,
+          "grip_to_hand_vertex_mm": 4.2615553675310665,
+          "sword_to_body_vertex_mm": 13.680893312818489
+        },
+        {
+          "t": 0.8125000298023224,
+          "sole_floor_mm": -9.92517474583196,
+          "body_floor_mm": -9.92517474583196,
+          "sword_floor_mm": 766.3315925335265,
+          "grip_to_hand_vertex_mm": 4.261647769884106,
+          "sword_to_body_vertex_mm": 15.08462867376549
+        },
+        {
+          "t": 0.8305555860201518,
+          "sole_floor_mm": -10.853624529142596,
+          "body_floor_mm": -10.853624529142596,
+          "sword_floor_mm": 764.6904057574603,
+          "grip_to_hand_vertex_mm": 4.260773967543773,
+          "sword_to_body_vertex_mm": 10.544567943385639
+        },
+        {
+          "t": 0.8486111422379812,
+          "sole_floor_mm": -12.738088797141833,
+          "body_floor_mm": -12.738088797141833,
+          "sword_floor_mm": 763.4986909268544,
+          "grip_to_hand_vertex_mm": 4.25882160626073,
+          "sword_to_body_vertex_mm": 8.681644949569947
+        },
+        {
+          "t": 0.8666666984558106,
+          "sole_floor_mm": -15.56653952132818,
+          "body_floor_mm": -15.56653952132818,
+          "sword_floor_mm": 762.882841134692,
+          "grip_to_hand_vertex_mm": 4.255898133984703,
+          "sword_to_body_vertex_mm": 8.109666475530622
+        },
+        {
+          "t": 0.88472225467364,
+          "sole_floor_mm": -18.73791108564868,
+          "body_floor_mm": -18.73791108564868,
+          "sword_floor_mm": 758.6216644954619,
+          "grip_to_hand_vertex_mm": 4.252274199789568,
+          "sword_to_body_vertex_mm": 6.915204738490332
+        },
+        {
+          "t": 0.9027778108914694,
+          "sole_floor_mm": -21.27125978315314,
+          "body_floor_mm": -21.27125978315314,
+          "sword_floor_mm": 751.4553757671498,
+          "grip_to_hand_vertex_mm": 4.248500005636284,
+          "sword_to_body_vertex_mm": 5.9114438006504635
+        },
+        {
+          "t": 0.9208333671092988,
+          "sole_floor_mm": -22.778351810490594,
+          "body_floor_mm": -22.778351810490594,
+          "sword_floor_mm": 742.5716007153322,
+          "grip_to_hand_vertex_mm": 4.24509181292186,
+          "sword_to_body_vertex_mm": 9.202638881329394
+        },
+        {
+          "t": 0.9388889233271281,
+          "sole_floor_mm": -23.472127697303808,
+          "body_floor_mm": -23.472127697303808,
+          "sword_floor_mm": 732.2335966279289,
+          "grip_to_hand_vertex_mm": 4.242523814227091,
+          "sword_to_body_vertex_mm": 7.920975332702472
+        },
+        {
+          "t": 0.9569444795449575,
+          "sole_floor_mm": -24.243072546535988,
+          "body_floor_mm": -24.243072546535988,
+          "sword_floor_mm": 719.874139891533,
+          "grip_to_hand_vertex_mm": 4.241159270164816,
+          "sword_to_body_vertex_mm": 3.378545390338597
+        },
+        {
+          "t": 0.9750000357627869,
+          "sole_floor_mm": -24.027948819037316,
+          "body_floor_mm": -24.027948819037316,
+          "sword_floor_mm": 706.2862317194509,
+          "grip_to_hand_vertex_mm": 4.24117583251949,
+          "sword_to_body_vertex_mm": 5.784382305640073
+        },
+        {
+          "t": 0.9930555919806163,
+          "sole_floor_mm": -23.208615741054718,
+          "body_floor_mm": -23.208615741054718,
+          "sword_floor_mm": 690.8586181838743,
+          "grip_to_hand_vertex_mm": 4.242515747079292,
+          "sword_to_body_vertex_mm": 8.878713003782472
+        },
+        {
+          "t": 1.0111111481984456,
+          "sole_floor_mm": -22.197474356352693,
+          "body_floor_mm": -22.197474356352693,
+          "sword_floor_mm": 674.1832143608065,
+          "grip_to_hand_vertex_mm": 4.244870287160438,
+          "sword_to_body_vertex_mm": 17.62422970464807
+        },
+        {
+          "t": 1.0291667044162751,
+          "sole_floor_mm": -21.160786321670884,
+          "body_floor_mm": -21.160786321670884,
+          "sword_floor_mm": 657.3056801009659,
+          "grip_to_hand_vertex_mm": 4.24772185110772,
+          "sword_to_body_vertex_mm": 27.617258457579958
+        },
+        {
+          "t": 1.0472222606341044,
+          "sole_floor_mm": -20.082648510952748,
+          "body_floor_mm": -20.082648510952748,
+          "sword_floor_mm": 640.5161112689849,
+          "grip_to_hand_vertex_mm": 4.250442202490792,
+          "sword_to_body_vertex_mm": 30.584014181768254
+        },
+        {
+          "t": 1.065277816851934,
+          "sole_floor_mm": -18.893585893381694,
+          "body_floor_mm": -18.893585893381694,
+          "sword_floor_mm": 624.1154601753811,
+          "grip_to_hand_vertex_mm": 4.252437697988857,
+          "sword_to_body_vertex_mm": 39.67634032278369
+        },
+        {
+          "t": 1.0833333730697632,
+          "sole_floor_mm": -17.565463441614177,
+          "body_floor_mm": -17.565463441614177,
+          "sword_floor_mm": 608.441550262319,
+          "grip_to_hand_vertex_mm": 4.253308180931024,
+          "sword_to_body_vertex_mm": 35.79352620510841
+        }
+      ],
+      "sole_floor_min_mm": -24.243072546535988,
+      "minimum_sword_body_vertex_mm": 1.8263219038067806,
+      "max_grip_hand_vertex_mm": 4.261647769884106
+    }
+  },
+  "measurement_limit": "nearest vertex distance is proxy, not signed collision; original sword geometry/hand vertex weights and exact source motions retained; root scale source preserved"
+}

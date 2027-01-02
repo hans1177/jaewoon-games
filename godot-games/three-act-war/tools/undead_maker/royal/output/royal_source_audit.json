@@ -1,0 +1,63 @@
+{
+  "candidate_sha256": "e111dbece671d58eeb5333b4bc7c385fa1c649db8874ed4f12e27bc49b641086",
+  "actual_rig_nodes_inverse_binds_exact": true,
+  "joints": 75,
+  "source_motion_exact": {
+    "attack": {
+      "channels_exact": 79,
+      "all_keys_and_times_exact": true
+    },
+    "block": {
+      "channels_exact": 79,
+      "all_keys_and_times_exact": true
+    },
+    "death": {
+      "channels_exact": 79,
+      "all_keys_and_times_exact": true
+    },
+    "hit": {
+      "channels_exact": 79,
+      "all_keys_and_times_exact": true
+    },
+    "idle": {
+      "channels_exact": 79,
+      "all_keys_and_times_exact": true
+    },
+    "run": {
+      "channels_exact": 79,
+      "all_keys_and_times_exact": true
+    },
+    "walk": {
+      "channels_exact": 79,
+      "all_keys_and_times_exact": true
+    }
+  },
+  "base_retained_components": {
+    "sword": {
+      "source_unique_vertices": 211,
+      "actual_exact_position_joints_weights_retained": 211,
+      "ratio": 1.0
+    },
+    "left_hand": {
+      "source_unique_vertices": 183,
+      "actual_exact_position_joints_weights_retained": 183,
+      "ratio": 1.0
+    },
+    "right_hand": {
+      "source_unique_vertices": 182,
+      "actual_exact_position_joints_weights_retained": 182,
+      "ratio": 1.0
+    },
+    "boots": {
+      "source_unique_vertices": 472,
+      "actual_exact_position_joints_weights_retained": 472,
+      "ratio": 1.0
+    }
+  },
+  "texture_size": [
+    2048,
+    2048
+  ],
+  "triangles": 15198,
+  "mixed_atlas_triangles": 0
+}

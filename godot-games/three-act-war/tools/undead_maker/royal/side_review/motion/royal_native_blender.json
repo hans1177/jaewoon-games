@@ -1,0 +1,162 @@
+{
+  "model": "royal_side.glb",
+  "bones": [
+    "Root",
+    "pelvis",
+    "spine_01",
+    "spine_02",
+    "spine_03",
+    "clavicle_l",
+    "upperarm_l",
+    "lowerarm_l",
+    "hand_l",
+    "index_01_l",
+    "index_02_l",
+    "index_03_l",
+    "middle_01_l",
+    "middle_02_l",
+    "middle_03_l",
+    "pinky_01_l",
+    "pinky_02_l",
+    "pinky_03_l",
+    "ring_01_l",
+    "ring_02_l",
+    "ring_03_l",
+    "thumb_01_l",
+    "thumb_02_l",
+    "thumb_03_l",
+    "wrist_h_l",
+    "forearm_tw_l",
+    "elbow_h_l",
+    "shoulder_h_l",
+    "upperarm_tw_l",
+    "clavicle_r",
+    "upperarm_r",
+    "lowerarm_r",
+    "hand_r",
+    "index_01_r",
+    "index_02_r",
+    "index_03_r",
+    "middle_01_r",
+    "middle_02_r",
+    "middle_03_r",
+    "pinky_01_r",
+    "pinky_02_r",
+    "pinky_03_r",
+    "ring_01_r",
+    "ring_02_r",
+    "ring_03_r",
+    "thumb_01_r",
+    "thumb_02_r",
+    "thumb_03_r",
+    "wrist_h_r",
+    "forearm_tw_r",
+    "elbow_h_r",
+    "shoulder_h_r",
+    "upperarm_tw_r",
+    "neck_01",
+    "head",
+    "thigh_l",
+    "calf_l",
+    "foot_l",
+    "ball_l",
+    "ankle_h_l",
+    "knee_h_l",
+    "thigh_r",
+    "calf_r",
+    "foot_r",
+    "ball_r",
+    "ankle_h_r",
+    "knee_h_r",
+    "hip_h_l",
+    "hip_h_r",
+    "tab_f_1",
+    "tab_f_2",
+    "tab_f_3",
+    "tab_b_1",
+    "tab_b_2",
+    "tab_b_3"
+  ],
+  "triangles": 15614,
+  "actions": [
+    "attack_a_sword",
+    "block_a_sword",
+    "death_a_sword",
+    "hit_a_sword",
+    "idle_a_sword",
+    "run_a_sword",
+    "walk_a_sword"
+  ],
+  "frames": {
+    "idle": {
+      "frame": 16.260001373291015,
+      "bounds_min": [
+        -0.3101092278957367,
+        -0.8908552527427673,
+        -0.009641679003834724
+      ],
+      "bounds_max": [
+        0.4753793179988861,
+        0.21720564365386963,
+        1.94601309299469
+      ],
+      "views": [
+        "side",
+        "threequarter"
+      ]
+    },
+    "walk": {
+      "frame": 9.1,
+      "bounds_min": [
+        -0.4991571009159088,
+        -0.7413710951805115,
+        -0.023669980466365814
+      ],
+      "bounds_max": [
+        0.26687532663345337,
+        0.5798274278640747,
+        1.9328302145004272
+      ],
+      "views": [
+        "side",
+        "threequarter"
+      ]
+    },
+    "attack": {
+      "frame": 16.2,
+      "bounds_min": [
+        -0.3958088755607605,
+        -0.3992162346839905,
+        -0.018539534881711006
+      ],
+      "bounds_max": [
+        0.39250731468200684,
+        0.6595383286476135,
+        2.102215051651001
+      ],
+      "views": [
+        "front",
+        "side",
+        "threequarter"
+      ]
+    },
+    "block": {
+      "frame": 5.760000514984131,
+      "bounds_min": [
+        -0.3824518322944641,
+        -0.8081012964248657,
+        -0.02037931978702545
+      ],
+      "bounds_max": [
+        0.5876772403717041,
+        0.506213903427124,
+        1.6033719778060913
+      ],
+      "views": [
+        "front",
+        "side",
+        "threequarter"
+      ]
+    }
+  }
+}
