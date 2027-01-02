@@ -480413,6 +480413,84 @@
       "impactComponents": null,
       "createdAt": "2027-01-02T17:37:29.351Z",
       "updatedAt": "2027-01-02T17:37:29.351Z"
+    },
+    {
+      "id": "sys-qa-source-sync-48cdcbc214b6b38c470a388b",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "three-act-war",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/three-act-war/scripts/main.gd",
+        "godot-games/three-act-war/scripts/sfx_preview.gd",
+        "godot-games/three-act-war/tools/generate_sfx_preview.py",
+        "godot-games/three-act-war/tools/sfx_preview_smoke.gd"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:1a9e77e38fac47751c99b78efeb75eeb5d5dba8b",
+        "qa-auto-source-head:8fa689a0358812176e0c8953ae8267248baae501",
+        "qa-auto-source-blob:110d59977ae08997ca7d39340c7fcdd373c632c5:godot-games/three-act-war/scripts/main.gd",
+        "qa-auto-source-blob:4355c03e5b3f523c2fe31b615df7183ef66cb625:godot-games/three-act-war/scripts/sfx_preview.gd",
+        "qa-auto-source-blob:e1d58e1e04721bc2d4c4a24c252abf068c94c5e9:godot-games/three-act-war/tools/generate_sfx_preview.py",
+        "qa-auto-source-blob:74c73c79a4bc41b061b955ef777fed0cd4b8378b:godot-games/three-act-war/tools/sfx_preview_smoke.gd"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:three-act-war"
+    },
+    {
+      "id": "sys-qa-source-sync-ee4a293960ac5e10e3868664",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "mare-essentia",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/ResidentSpeechNation.luau"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:8fa689a0358812176e0c8953ae8267248baae501",
+        "qa-auto-source-head:2c5db4e295737777c681c6d23c92be1ff66d708c",
+        "qa-auto-source-blob:c27af9ae5c17ef4bd233b4bb3193eff6b1d8eb17:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/ResidentSpeechNation.luau"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:mare-essentia"
     }
   ],
   "qaAssignmentReceipts": [
@@ -482660,6 +482738,16 @@
       "runId": "53328943762",
       "head": "1a9e77e38fac47751c99b78efeb75eeb5d5dba8b",
       "createdAt": "2027-01-02T17:03:03.000Z"
+    },
+    {
+      "runId": "53329419668",
+      "head": "8fa689a0358812176e0c8953ae8267248baae501",
+      "createdAt": "2027-01-02T17:06:57.000Z"
+    },
+    {
+      "runId": "53329523897",
+      "head": "2c5db4e295737777c681c6d23c92be1ff66d708c",
+      "createdAt": "2027-01-02T17:07:46.000Z"
     }
   ]
 }
