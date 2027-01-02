@@ -1,0 +1,296 @@
+{
+  "schema_version": 1,
+  "status": "AUXILIARY_SIDE_TORSO_SOURCE_REVIEW_ONLY",
+  "card_id": "priest",
+  "director_issue": 20742,
+  "director_comment": 8313182387,
+  "base_main": "6c16dfe2cd2a98af5e10d1a15e1aa2358fec8c62",
+  "original": {
+    "path": "godot-games/three-act-war/art/characters/maker-input/priest-v1/priest_body_clear_collar.png",
+    "git_blob_sha": "6189c9df5e2c30a13fb73ecb1e41e7bde6e26299",
+    "name": "priest_orig",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "sha256": "129e7b188f06a69eadfbf754a8c55031709b919dd82abd65a7c8bf0b3a8287cc",
+    "bytes": 1588558,
+    "preserved": true,
+    "notes": "Latest authoritative priest_body_clear_collar.png updo, clear neck/collar."
+  },
+  "imagegen_edit_candidate": {
+    "source": "Built-in ImageGen exact original reference local object-removal. Generated working image not added separately.",
+    "sha256": "806128d3d65e643015950d618ab998f9229a379cab4ba50ec52aecccb6d5ec86",
+    "prompt": "Precise local object-removal image edit of the selected exact 1536×1024 RGB three-view technical body turnaround. This is an auxiliary SIDE torso reference for 3D maker, NOT a new character or armor. Keep the original front and rear views unchanged pixel-accurately; middle view same exact pixel positions, dimensions, profile angle, head, collar, shoulder armor, clothing, posture, leg armor, feet, background and scale. Change only region occupied by the visible side-view arm/hand below shoulder, approximately x675–800 y260–590 as appropriate to the specific character, reconstruct occluded body side surface with physically continuous shapes exactly matching the visible torso, waist, hip, tunic and front/rear material. Inpainting seam must align literally to prior belt, armor hem, trim edges, body width and existing silhouette, no arbitrary redesign, no extra symbols, no shift in location, no body size change. Keep all three views at 1536×1024 and identical original background, no text or labels. Use Image 2, the adult female combat priest in cream/navy/gold coat with tied-up brown hair and gold sun emblem. Edit MIDDLE profile only. Remove the cream sleeve below its upper shoulder/arm attachment and entire bracer and bare hand. Do not remove, alter or redraw original neckline, bun, cheek, shoulder gold edging, shoulder cap outline or visible chest/sun emblem. Reveal plausible exact side torso fitted cream/navy cloth and gold side seam, brown horizontal waist belt, side coat skirt navy panel with gold edges and existing gold laurel embroidery where the hand formerly occluded. Match the existing front/back panels and side belt height exactly. No hollow arm socket, no hanging sleeve, no skin or new ornament. Arm silhouette outside torso must become same gray background."
+  },
+  "final": {
+    "path": "godot-games/three-act-war/art/characters/maker-input/priest-v1/priest_body_side_clear.png",
+    "git_blob_sha": "c9ad5747c40f3283c75ba688d75eaa8684e0bd52",
+    "name": "priest",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "sha256": "90fd01069cc9ac1a680c33f3a0bad48c19d51c20707d27a993bf1db0f28e6787",
+    "bytes": 1444300,
+    "base64_len": 1925736,
+    "mask_pixels": 19555,
+    "initial_mask_pixels": 16147,
+    "guard_radius": 5,
+    "changed_pixels": 19470,
+    "outside_mask_changed": 0,
+    "front_changed": 0,
+    "rear_changed": 0,
+    "mask_bounds": [
+      687,
+      250,
+      795,
+      577
+    ],
+    "changed_bounds": [
+      687,
+      250,
+      795,
+      577
+    ],
+    "polygon": [
+      [
+        698,
+        257
+      ],
+      [
+        705,
+        266
+      ],
+      [
+        716,
+        271
+      ],
+      [
+        730,
+        272
+      ],
+      [
+        745,
+        267
+      ],
+      [
+        759,
+        258
+      ],
+      [
+        770,
+        250
+      ],
+      [
+        778,
+        252
+      ],
+      [
+        776,
+        266
+      ],
+      [
+        768,
+        280
+      ],
+      [
+        765,
+        298
+      ],
+      [
+        761,
+        320
+      ],
+      [
+        756,
+        345
+      ],
+      [
+        756,
+        368
+      ],
+      [
+        759,
+        394
+      ],
+      [
+        759,
+        420
+      ],
+      [
+        758,
+        434
+      ],
+      [
+        762,
+        449
+      ],
+      [
+        764,
+        466
+      ],
+      [
+        767,
+        480
+      ],
+      [
+        776,
+        491
+      ],
+      [
+        782,
+        505
+      ],
+      [
+        785,
+        519
+      ],
+      [
+        789,
+        532
+      ],
+      [
+        788,
+        539
+      ],
+      [
+        779,
+        541
+      ],
+      [
+        773,
+        533
+      ],
+      [
+        773,
+        551
+      ],
+      [
+        766,
+        564
+      ],
+      [
+        754,
+        571
+      ],
+      [
+        743,
+        563
+      ],
+      [
+        735,
+        552
+      ],
+      [
+        728,
+        536
+      ],
+      [
+        723,
+        518
+      ],
+      [
+        722,
+        498
+      ],
+      [
+        724,
+        477
+      ],
+      [
+        719,
+        466
+      ],
+      [
+        717,
+        452
+      ],
+      [
+        716,
+        433
+      ],
+      [
+        713,
+        417
+      ],
+      [
+        711,
+        396
+      ],
+      [
+        710,
+        374
+      ],
+      [
+        708,
+        353
+      ],
+      [
+        708,
+        330
+      ],
+      [
+        704,
+        312
+      ],
+      [
+        696,
+        301
+      ],
+      [
+        692,
+        286
+      ],
+      [
+        692,
+        271
+      ],
+      [
+        695,
+        260
+      ]
+    ],
+    "protected_shoulder_boundary_topline": [
+      [
+        698,
+        257
+      ],
+      [
+        705,
+        266
+      ],
+      [
+        716,
+        271
+      ],
+      [
+        730,
+        272
+      ],
+      [
+        745,
+        267
+      ],
+      [
+        759,
+        258
+      ],
+      [
+        770,
+        250
+      ],
+      [
+        778,
+        252
+      ]
+    ],
+    "harmonic_clip": 15,
+    "method": "ImageGen local side-arm edit, unmodified outside clipped guard polygon, robust harmonic RGB boundary correction with bounded input to suppress color transfer from neighboring gold seam."
+  },
+  "visual_review": "Actual full 3-view and enlarged side crop inspected. Near arm sleeve, cuff, forearm and bare hand removed. Fitted navy/cream/gold side body panel, waist belt, and laurel-trimmed skirt now visible. Collar and tied-up hair untouched. The priest has cloth shoulder rather than plate; inferred rounded gold-bordered armhole in the formerly occluded region, upper shoulder contour/neck remain original outside traced boundary. Two local compositing refinements eliminated visible dark color transfer and stray outer edge line. A subtle gold piping transition notch at back side of the skirt remains inferred; not hidden geometry ground truth. No recognizable arm/hand residue. Need maker fit review.",
+  "inference": "Previously covered side cloth/motif/seam geometry is visual inference from source and exact visible adjacent design, not recovered original pixels. Outside explicit traced side arm/hand polygon and clipped 5px guard all original RGB restored; no original head/collar/feet/front/rear changes. No new face/props, no maker/runtime/3D.",
+  "scope": "One side-clear PNG and receipt added, unchanged source input."
+}
