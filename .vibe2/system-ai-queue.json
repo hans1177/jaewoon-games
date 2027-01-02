@@ -478050,14 +478050,99 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "repairRisk": 2,
       "blastRadius": "game-qa:three-act-war"
+    },
+    {
+      "id": "sys-qa-source-sync-225e54b7efc5cec7602e69b5",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "three-act-war",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/three-act-war/tools/undead_maker/archer/archer_geometry.py",
+        "godot-games/three-act-war/tools/undead_maker/archer/archer_source.py",
+        "godot-games/three-act-war/tools/undead_maker/archer/bone_archer_maker.py",
+        "godot-games/three-act-war/tools/undead_maker/archer/make_archer_sheets.py",
+        "godot-games/three-act-war/tools/undead_maker/archer/native_archer_test.gd",
+        "godot-games/three-act-war/tools/undead_maker/archer/render_archer.py",
+        "godot-games/three-act-war/tools/undead_maker/archer/validate_archer.py",
+        "godot-games/three-act-war/tools/undead_maker/art_projection.py",
+        "godot-games/three-act-war/tools/undead_maker/audit_medial_invariance.py",
+        "godot-games/three-act-war/tools/undead_maker/audit_native_lods.py",
+        "godot-games/three-act-war/tools/undead_maker/audit_pose_clearance.py",
+        "godot-games/three-act-war/tools/undead_maker/audit_repairs.py",
+        "godot-games/three-act-war/tools/undead_maker/inspect_supplied_head.py",
+        "godot-games/three-act-war/tools/undead_maker/make_contact_sheets.py",
+        "godot-games/three-act-war/tools/undead_maker/maker_qa.py",
+        "godot-games/three-act-war/tools/undead_maker/measure_silhouette.py",
+        "godot-games/three-act-war/tools/undead_maker/native_test.gd",
+        "godot-games/three-act-war/tools/undead_maker/optimize_shoulder_clearance.py",
+        "godot-games/three-act-war/tools/undead_maker/render_bones.py",
+        "godot-games/three-act-war/tools/undead_maker/repair_config.py",
+        "godot-games/three-act-war/tools/undead_maker/structural_review/audit_repair_motion.py",
+        "godot-games/three-act-war/tools/undead_maker/structural_review/diagnose_components.py",
+        "godot-games/three-act-war/tools/undead_maker/structural_review/make_structural_sheets.py",
+        "godot-games/three-act-war/tools/undead_maker/structural_review/render_structural_compare.py",
+        "godot-games/three-act-war/tools/undead_maker/structural_review/repair_structural.py",
+        "godot-games/three-act-war/tools/undead_maker/structural_review/validate_structural_repair.py",
+        "godot-games/three-act-war/tools/undead_maker/undead_maker.py",
+        "godot-games/three-act-war/tools/undead_maker/validate_bones.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:e3bcc3204d0b0f0ceddf667b4d1b6e17437caa39",
+        "qa-auto-source-head:bc02e70db8207cfad83123dcb0c53b77f3446ce2",
+        "qa-auto-source-blob:0fe1c4dc922419c5e71329751c0f0c6f9ede4163:godot-games/three-act-war/tools/undead_maker/archer/archer_geometry.py",
+        "qa-auto-source-blob:1e1bede61fad5210803bac900c292681994cd66a:godot-games/three-act-war/tools/undead_maker/archer/archer_source.py",
+        "qa-auto-source-blob:ca9cd64785a79c42197a64a462612c8c78051619:godot-games/three-act-war/tools/undead_maker/archer/bone_archer_maker.py",
+        "qa-auto-source-blob:927048f676c470512e0051dc9a9c6338f6a72f5d:godot-games/three-act-war/tools/undead_maker/archer/make_archer_sheets.py",
+        "qa-auto-source-blob:39e9e9d62ceae6581a2355fbca779decea411529:godot-games/three-act-war/tools/undead_maker/archer/native_archer_test.gd",
+        "qa-auto-source-blob:e92fc1e8aba4a0c7933399507447545dc30e1068:godot-games/three-act-war/tools/undead_maker/archer/render_archer.py",
+        "qa-auto-source-blob:a86a96654e75c97f193de4121111f58ca7ca5970:godot-games/three-act-war/tools/undead_maker/archer/validate_archer.py",
+        "qa-auto-source-blob:358b28b57afe94326e088e70418c3f88fa05eaf9:godot-games/three-act-war/tools/undead_maker/art_projection.py",
+        "qa-auto-source-blob:32869d04d58b6d17a875d2a55d03b68ceba27708:godot-games/three-act-war/tools/undead_maker/audit_medial_invariance.py",
+        "qa-auto-source-blob:6e8bf65618d6eaacfa5308a0575879888e150c88:godot-games/three-act-war/tools/undead_maker/audit_native_lods.py",
+        "qa-auto-source-blob:9a7bb82d5615701a26b5fe67154e0d601d0c832d:godot-games/three-act-war/tools/undead_maker/audit_pose_clearance.py",
+        "qa-auto-source-blob:281002137ee1e1595c8ae63eae4d660d2cbd64e5:godot-games/three-act-war/tools/undead_maker/audit_repairs.py",
+        "qa-auto-source-blob:3a89b8706012dde088d176051a3290d9a47f6a3d:godot-games/three-act-war/tools/undead_maker/inspect_supplied_head.py",
+        "qa-auto-source-blob:7dd99f141fa6c296004786150b75c5004ddec8bf:godot-games/three-act-war/tools/undead_maker/make_contact_sheets.py",
+        "qa-auto-source-blob:fe1546b7d757331c7924bc6dbe6ace05178950ba:godot-games/three-act-war/tools/undead_maker/maker_qa.py",
+        "qa-auto-source-blob:27c9aef0bdf1d79f63765f16750a5da635f9d81d:godot-games/three-act-war/tools/undead_maker/measure_silhouette.py",
+        "qa-auto-source-blob:934f45df347c6ee4a4b4c972992e01d67eb4fe74:godot-games/three-act-war/tools/undead_maker/native_test.gd",
+        "qa-auto-source-blob:d3db50981b556318f76dc9a179b919098507f86c:godot-games/three-act-war/tools/undead_maker/optimize_shoulder_clearance.py",
+        "qa-auto-source-blob:019c4e1249e28fae136fdd98b06f069540913c02:godot-games/three-act-war/tools/undead_maker/render_bones.py",
+        "qa-auto-source-blob:d198c921580d8069facb8b2514662c89da287b64:godot-games/three-act-war/tools/undead_maker/repair_config.py",
+        "qa-auto-source-blob:eb1776a672a2dbe617952c5140e2caf1b2175444:godot-games/three-act-war/tools/undead_maker/structural_review/audit_repair_motion.py",
+        "qa-auto-source-blob:5f750c52a9e450c5f084d4619344fd4e867a5150:godot-games/three-act-war/tools/undead_maker/structural_review/diagnose_components.py",
+        "qa-auto-source-blob:ab2196483fcc9cda43675e59d67f1f39d82a783b:godot-games/three-act-war/tools/undead_maker/structural_review/make_structural_sheets.py",
+        "qa-auto-source-blob:af6da750fc31c140f83171d8ca008a3550e126b7:godot-games/three-act-war/tools/undead_maker/structural_review/render_structural_compare.py",
+        "qa-auto-source-blob:4270a106d356f5ca3f82b7e2363a8b46a4eb0060:godot-games/three-act-war/tools/undead_maker/structural_review/repair_structural.py",
+        "qa-auto-source-blob:f9e9bc0871e447e59be3c4a7234686de7958f05a:godot-games/three-act-war/tools/undead_maker/structural_review/validate_structural_repair.py",
+        "qa-auto-source-blob:6d50fd5f01ed387b7787574760ca30be572877d1:godot-games/three-act-war/tools/undead_maker/undead_maker.py",
+        "qa-auto-source-blob:ad416565c9088c3d4a5c88f8dcd9699c5398f884:godot-games/three-act-war/tools/undead_maker/validate_bones.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:three-act-war"
     }
   ],
   "qaAssignmentReceipts": [
-    {
-      "runId": "51941020518",
-      "head": "171089acec08bc8daa5ea2709ee8d9e07344e423",
-      "createdAt": "2026-12-26T11:26:46.000Z"
-    },
     {
       "runId": "51942823875",
       "head": "15d3d011bcfcabf03b27367afd86cc4533a0f613",
@@ -480019,6 +480104,11 @@
       "createdAt": "2027-01-01T18:14:56.000Z"
     },
     {
+      "runId": "53179764141",
+      "head": "d226c644724e0164e34d12ed46ce8f9129759f36",
+      "createdAt": "2027-01-01T18:21:15.000Z"
+    },
+    {
       "runId": "53179848923",
       "head": "86d15011231f4c438e3ab5d6e03a94afba6ba193",
       "createdAt": "2027-01-01T18:21:57.000Z"
@@ -480152,6 +480242,11 @@
       "runId": "53281333155",
       "head": "f78a089c311ffd6a0d0782a6c33a04af0b2174f3",
       "createdAt": "2027-01-02T09:56:22.000Z"
+    },
+    {
+      "runId": "53290660281",
+      "head": "bc02e70db8207cfad83123dcb0c53b77f3446ce2",
+      "createdAt": "2027-01-02T11:25:20.000Z"
     }
   ]
 }
