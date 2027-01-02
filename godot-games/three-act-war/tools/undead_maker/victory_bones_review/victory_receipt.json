@@ -1,0 +1,2643 @@
+{
+  "source_main_git": "187d83e7d67b6a1a1d0b7cacc1cd496cae10cfbc",
+  "source_motion_git": "8c4c5315a13498b591b8ce2ca5f348bae2566304",
+  "source_victory_duration": 2.4000000953674316,
+  "source_victory_hold_frame_sec": 1.2,
+  "candidate_git": "6f97a7e088afebff8fad4b38c863de8498d45165",
+  "candidate_sha256": "a9dffdc7b7c791ecd6ac55c34185b224cb2c81f9037314cf684a19cd5d261b92",
+  "original_binary_mesh_skin_other_clips_exact": true,
+  "duration_s": 2.4,
+  "max_joint_speed_deg_s": 187.98454557963072,
+  "loop_endpoint_exact": true,
+  "foot_pose_frozen": true,
+  "source_derived_note": "Actual source victory clip 2.4s contains fast turns; direct source idle\u2192victory held upperbody pose eased 1.05s rise, .30s hold, 1.05s return; source lowerbody preserved from exact main idle. No full raw source clone. Blade nearest vertex is distance proxy only.",
+  "ranges": {
+    "floor_mm": [
+      4.000025871399049,
+      4.000025871399049
+    ],
+    "sole_mm": [
+      4.000025871399049,
+      4.000025871399049
+    ],
+    "sole_drift_max_mm": [
+      0.0,
+      0.0
+    ],
+    "blade_to_head_surface_nn_mm": [
+      600.5239411287289,
+      1003.8461788134108
+    ],
+    "hand_above_head_mm": [
+      -748.8823183973135,
+      381.7206159434898
+    ],
+    "sword_tip_y_mm": [
+      591.782208632439,
+      2674.5917332696185
+    ]
+  },
+  "samples": [
+    {
+      "t": 0.0,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 1003.8461788134108,
+      "hand_above_head_mm": -748.8823183973135,
+      "sword_tip_y_mm": 591.7822086324392
+    },
+    {
+      "t": 0.008333333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 1003.7169963269541,
+      "hand_above_head_mm": -748.5755101788368,
+      "sword_tip_y_mm": 592.8656693147248
+    },
+    {
+      "t": 0.016666666666666666,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 1003.5876572664348,
+      "hand_above_head_mm": -748.2666852397917,
+      "sword_tip_y_mm": 593.952389483517
+    },
+    {
+      "t": 0.025,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 1003.458162314153,
+      "hand_above_head_mm": -747.9558446671409,
+      "sword_tip_y_mm": 595.0423652376836
+    },
+    {
+      "t": 0.03333333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 1003.328512153036,
+      "hand_above_head_mm": -747.6429895555078,
+      "sword_tip_y_mm": 596.1355926637536
+    },
+    {
+      "t": 0.041666666666666664,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 1002.9498942502653,
+      "hand_above_head_mm": -746.720005248334,
+      "sword_tip_y_mm": 599.339225334608
+    },
+    {
+      "t": 0.05,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 1002.5699815723525,
+      "hand_above_head_mm": -745.779957403679,
+      "sword_tip_y_mm": 602.5703289277087
+    },
+    {
+      "t": 0.058333333333333334,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 1002.1887910989733,
+      "hand_above_head_mm": -744.8228742026402,
+      "sword_tip_y_mm": 605.8288048765369
+    },
+    {
+      "t": 0.06666666666666667,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 1001.8063398538939,
+      "hand_above_head_mm": -743.8487843752799,
+      "sword_tip_y_mm": 609.1145537369042
+    },
+    {
+      "t": 0.075,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 1001.187122215897,
+      "hand_above_head_mm": -742.2425759928486,
+      "sword_tip_y_mm": 614.469166780809
+    },
+    {
+      "t": 0.08333333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 1000.5647435775267,
+      "hand_above_head_mm": -740.5923636880199,
+      "sword_tip_y_mm": 619.8939850818725
+    },
+    {
+      "t": 0.09166666666666666,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 999.9392759906084,
+      "hand_above_head_mm": -738.8982768279321,
+      "sword_tip_y_mm": 625.388577656601
+    },
+    {
+      "t": 0.1,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 999.3107917919909,
+      "hand_above_head_mm": -737.1604484467638,
+      "sword_tip_y_mm": 630.9525077441865
+    },
+    {
+      "t": 0.10833333333333334,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 998.456333856474,
+      "hand_above_head_mm": -734.7413634456608,
+      "sword_tip_y_mm": 638.5851327374512
+    },
+    {
+      "t": 0.11666666666666667,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 997.5966738730183,
+      "hand_above_head_mm": -732.2429066225795,
+      "sword_tip_y_mm": 646.3426043162483
+    },
+    {
+      "t": 0.125,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 996.731993063716,
+      "hand_above_head_mm": -729.6654385477877,
+      "sword_tip_y_mm": 654.2237933786258
+    },
+    {
+      "t": 0.13333333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 995.8624735371283,
+      "hand_above_head_mm": -727.0093318244517,
+      "sword_tip_y_mm": 662.2275522857886
+    },
+    {
+      "t": 0.14166666666666666,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 994.7778216543873,
+      "hand_above_head_mm": -723.6071282879357,
+      "sword_tip_y_mm": 672.3206846573253
+    },
+    {
+      "t": 0.15,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 993.6863618599461,
+      "hand_above_head_mm": -720.0853608495789,
+      "sword_tip_y_mm": 682.598224612309
+    },
+    {
+      "t": 0.15833333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 992.5884467601862,
+      "hand_above_head_mm": -716.4448160162622,
+      "sword_tip_y_mm": 693.057868551882
+    },
+    {
+      "t": 0.16666666666666666,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 991.4844308394039,
+      "hand_above_head_mm": -712.6863079791723,
+      "sword_tip_y_mm": 703.6972715365207
+    },
+    {
+      "t": 0.175,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 990.1775905908761,
+      "hand_above_head_mm": -708.1122538122938,
+      "sword_tip_y_mm": 716.4477411433819
+    },
+    {
+      "t": 0.18333333333333332,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 988.8633754622886,
+      "hand_above_head_mm": -703.3773487812058,
+      "sword_tip_y_mm": 729.4400002793855
+    },
+    {
+      "t": 0.19166666666666665,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 987.5423728248844,
+      "hand_above_head_mm": -698.4830654919159,
+      "sword_tip_y_mm": 742.6700127581081
+    },
+    {
+      "t": 0.2,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 986.2151731022104,
+      "hand_above_head_mm": -693.4309277012369,
+      "sword_tip_y_mm": 756.1336691193962
+    },
+    {
+      "t": 0.20833333333333334,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 984.7001139600378,
+      "hand_above_head_mm": -687.4998294977693,
+      "sword_tip_y_mm": 771.7126841669401
+    },
+    {
+      "t": 0.21666666666666667,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 982.8043617580995,
+      "hand_above_head_mm": -681.3692855335083,
+      "sword_tip_y_mm": 787.5818031608017
+    },
+    {
+      "t": 0.225,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 980.4445448979387,
+      "hand_above_head_mm": -675.0417669586116,
+      "sword_tip_y_mm": 803.7346670195857
+    },
+    {
+      "t": 0.23333333333333334,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 978.0786557849385,
+      "hand_above_head_mm": -668.5198259138285,
+      "sword_tip_y_mm": 820.1648068487892
+    },
+    {
+      "t": 0.24166666666666667,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 975.4521436423545,
+      "hand_above_head_mm": -661.0713743543278,
+      "sword_tip_y_mm": 838.6809877003768
+    },
+    {
+      "t": 0.25,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 972.6068058095533,
+      "hand_above_head_mm": -653.3912674718013,
+      "sword_tip_y_mm": 857.520258866357
+    },
+    {
+      "t": 0.2583333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 969.6263617964731,
+      "hand_above_head_mm": -645.483311201791,
+      "sword_tip_y_mm": 876.6733859959238
+    },
+    {
+      "t": 0.26666666666666666,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 966.6234072645251,
+      "hand_above_head_mm": -637.3514252490045,
+      "sword_tip_y_mm": 896.1309914391547
+    },
+    {
+      "t": 0.275,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 963.3612857185306,
+      "hand_above_head_mm": -628.26997096516,
+      "sword_tip_y_mm": 917.5987598679261
+    },
+    {
+      "t": 0.2833333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 960.1008879670594,
+      "hand_above_head_mm": -618.9344100735914,
+      "sword_tip_y_mm": 939.402134133897
+    },
+    {
+      "t": 0.2916666666666667,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 956.8444845787639,
+      "hand_above_head_mm": -609.3502018862846,
+      "sword_tip_y_mm": 961.5285733996666
+    },
+    {
+      "t": 0.3,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 953.5943599521661,
+      "hand_above_head_mm": -599.5229501987436,
+      "sword_tip_y_mm": 983.9653725398593
+    },
+    {
+      "t": 0.30833333333333335,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 950.1292570153346,
+      "hand_above_head_mm": -588.7544968913007,
+      "sword_tip_y_mm": 1008.2808779923412
+    },
+    {
+      "t": 0.31666666666666665,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 946.676776477696,
+      "hand_above_head_mm": -577.7220191479051,
+      "sword_tip_y_mm": 1032.9205082240778
+    },
+    {
+      "t": 0.325,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 943.2397516610456,
+      "hand_above_head_mm": -566.4328818595905,
+      "sword_tip_y_mm": 1057.868189192906
+    },
+    {
+      "t": 0.3333333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 939.8210264209174,
+      "hand_above_head_mm": -554.8946172948157,
+      "sword_tip_y_mm": 1083.1076833327136
+    },
+    {
+      "t": 0.3416666666666667,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 936.2370966272235,
+      "hand_above_head_mm": -542.4596373335979,
+      "sword_tip_y_mm": 1110.0347704490189
+    },
+    {
+      "t": 0.35,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 932.6800682070611,
+      "hand_above_head_mm": -529.7651373139705,
+      "sword_tip_y_mm": 1137.249028188175
+    },
+    {
+      "t": 0.35833333333333334,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 929.153302326183,
+      "hand_above_head_mm": -516.8205255107132,
+      "sword_tip_y_mm": 1164.7308946218857
+    },
+    {
+      "t": 0.36666666666666664,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 925.6601612028674,
+      "hand_above_head_mm": -503.63538721579346,
+      "sword_tip_y_mm": 1192.4606736979645
+    },
+    {
+      "t": 0.375,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 922.0086725762139,
+      "hand_above_head_mm": -489.6362114666526,
+      "sword_tip_y_mm": 1221.628367871063
+    },
+    {
+      "t": 0.3833333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 918.1173990344714,
+      "hand_above_head_mm": -475.3971999436075,
+      "sword_tip_y_mm": 1251.0216470535293
+    },
+    {
+      "t": 0.39166666666666666,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 914.2729338973215,
+      "hand_above_head_mm": -460.9297891179338,
+      "sword_tip_y_mm": 1280.6178156746282
+    },
+    {
+      "t": 0.4,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 910.4793185839809,
+      "hand_above_head_mm": -446.2455848771758,
+      "sword_tip_y_mm": 1310.3941047093049
+    },
+    {
+      "t": 0.4083333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 906.6196016684868,
+      "hand_above_head_mm": -430.86734106147514,
+      "sword_tip_y_mm": 1341.3065198919453
+    },
+    {
+      "t": 0.4166666666666667,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 902.8228150686267,
+      "hand_above_head_mm": -415.2835945809823,
+      "sword_tip_y_mm": 1372.3615030318958
+    },
+    {
+      "t": 0.425,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 899.0933449307491,
+      "hand_above_head_mm": -399.5076207900299,
+      "sword_tip_y_mm": 1403.5338837179156
+    },
+    {
+      "t": 0.43333333333333335,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 895.435542776395,
+      "hand_above_head_mm": -383.55283801728876,
+      "sword_tip_y_mm": 1434.7985073072423
+    },
+    {
+      "t": 0.44166666666666665,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 891.771672005668,
+      "hand_above_head_mm": -367.0575136951133,
+      "sword_tip_y_mm": 1466.8566883325107
+    },
+    {
+      "t": 0.45,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 888.1919033929805,
+      "hand_above_head_mm": -350.4038225822714,
+      "sword_tip_y_mm": 1498.9583151606964
+    },
+    {
+      "t": 0.4583333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 884.7007385513605,
+      "hand_above_head_mm": -333.6065170768656,
+      "sword_tip_y_mm": 1531.0766570041033
+    },
+    {
+      "t": 0.4666666666666667,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 881.2957944283532,
+      "hand_above_head_mm": -316.68044857900423,
+      "sword_tip_y_mm": 1563.1851085579967
+    },
+    {
+      "t": 0.475,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 875.9803446821586,
+      "hand_above_head_mm": -299.3942695281011,
+      "sword_tip_y_mm": 1595.718932091567
+    },
+    {
+      "t": 0.48333333333333334,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 868.6029072791808,
+      "hand_above_head_mm": -282.00662289979306,
+      "sword_tip_y_mm": 1628.1879320621001
+    },
+    {
+      "t": 0.49166666666666664,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 861.3185031561891,
+      "hand_above_head_mm": -264.5332298227585,
+      "sword_tip_y_mm": 1660.5648990210532
+    },
+    {
+      "t": 0.5,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 854.1357381240849,
+      "hand_above_head_mm": -246.98985311668588,
+      "sword_tip_y_mm": 1692.8228669842417
+    },
+    {
+      "t": 0.5083333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 847.0205908466564,
+      "hand_above_head_mm": -229.28503684131107,
+      "sword_tip_y_mm": 1725.1301071068497
+    },
+    {
+      "t": 0.5166666666666666,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 840.0259987995485,
+      "hand_above_head_mm": -211.5414525189181,
+      "sword_tip_y_mm": 1757.2629897837662
+    },
+    {
+      "t": 0.525,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 833.1608988553617,
+      "hand_above_head_mm": -193.77518261995075,
+      "sword_tip_y_mm": 1789.1949610621225
+    },
+    {
+      "t": 0.5333333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 826.4342550805833,
+      "hand_above_head_mm": -176.00228711633582,
+      "sword_tip_y_mm": 1820.8998224267132
+    },
+    {
+      "t": 0.5416666666666666,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 819.8681575197105,
+      "hand_above_head_mm": -158.27458374821512,
+      "sword_tip_y_mm": 1852.2886047729223
+    },
+    {
+      "t": 0.55,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 813.4578042708935,
+      "hand_above_head_mm": -140.57210834361376,
+      "sword_tip_y_mm": 1883.4002177236612
+    },
+    {
+      "t": 0.5583333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 807.212072679862,
+      "hand_above_head_mm": -122.91066085461489,
+      "sword_tip_y_mm": 1914.2098259934412
+    },
+    {
+      "t": 0.5666666666666667,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 801.0827159077633,
+      "hand_above_head_mm": -105.30595532264941,
+      "sword_tip_y_mm": 1944.6930419600144
+    },
+    {
+      "t": 0.575,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 794.5467190673731,
+      "hand_above_head_mm": -87.9503476054233,
+      "sword_tip_y_mm": 1974.5232968738603
+    },
+    {
+      "t": 0.5833333333333334,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 788.1386526462701,
+      "hand_above_head_mm": -70.68067108767973,
+      "sword_tip_y_mm": 2003.9875578606266
+    },
+    {
+      "t": 0.5916666666666667,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 781.8949483871907,
+      "hand_above_head_mm": -53.511830381955505,
+      "sword_tip_y_mm": 2033.063588965675
+    },
+    {
+      "t": 0.6,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 775.8232864543036,
+      "hand_above_head_mm": -36.45858908583022,
+      "sword_tip_y_mm": 2061.7296636166166
+    },
+    {
+      "t": 0.6083333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 770.0378414131625,
+      "hand_above_head_mm": -19.845235824802245,
+      "sword_tip_y_mm": 2089.449810536205
+    },
+    {
+      "t": 0.6166666666666667,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 764.4325286158792,
+      "hand_above_head_mm": -3.3710097010950513,
+      "sword_tip_y_mm": 2116.7349566378284
+    },
+    {
+      "t": 0.625,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 759.0142616962905,
+      "hand_above_head_mm": 12.950599068905388,
+      "sword_tip_y_mm": 2143.5660803646792
+    },
+    {
+      "t": 0.6333333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 753.7897937687351,
+      "hand_above_head_mm": 29.10628195704712,
+      "sword_tip_y_mm": 2169.9246947739084
+    },
+    {
+      "t": 0.6416666666666666,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 748.8988326811609,
+      "hand_above_head_mm": 44.653446225854545,
+      "sword_tip_y_mm": 2195.100097227655
+    },
+    {
+      "t": 0.65,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 743.9087416162511,
+      "hand_above_head_mm": 60.019226191367906,
+      "sword_tip_y_mm": 2219.795196205261
+    },
+    {
+      "t": 0.6583333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 737.5865441735549,
+      "hand_above_head_mm": 75.19192320809576,
+      "sword_tip_y_mm": 2243.994491317476
+    },
+    {
+      "t": 0.6666666666666666,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 731.33176760782,
+      "hand_above_head_mm": 90.16004282213407,
+      "sword_tip_y_mm": 2267.6830050772946
+    },
+    {
+      "t": 0.675,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 725.4916409960385,
+      "hand_above_head_mm": 104.38013913958733,
+      "sword_tip_y_mm": 2290.0139303600845
+    },
+    {
+      "t": 0.6833333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 719.8421316649684,
+      "hand_above_head_mm": 118.38988009416673,
+      "sword_tip_y_mm": 2311.844652216712
+    },
+    {
+      "t": 0.6916666666666667,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 714.3897433662421,
+      "hand_above_head_mm": 132.17956693659417,
+      "sword_tip_y_mm": 2333.163191293395
+    },
+    {
+      "t": 0.7,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 709.1408215384571,
+      "hand_above_head_mm": 145.73970856970476,
+      "sword_tip_y_mm": 2353.9580471798517
+    },
+    {
+      "t": 0.7083333333333334,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 704.3315200608413,
+      "hand_above_head_mm": 158.44596266992684,
+      "sword_tip_y_mm": 2373.286517548074
+    },
+    {
+      "t": 0.7166666666666667,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 699.7179425266762,
+      "hand_above_head_mm": 170.92727237365835,
+      "sword_tip_y_mm": 2392.119804888528
+    },
+    {
+      "t": 0.725,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 695.3050654104651,
+      "hand_above_head_mm": 183.17597478988512,
+      "sword_tip_y_mm": 2410.4491844978893
+    },
+    {
+      "t": 0.7333333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 691.0976546575024,
+      "hand_above_head_mm": 195.18460101768386,
+      "sword_tip_y_mm": 2428.266342985959
+    },
+    {
+      "t": 0.7416666666666667,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 687.3269104443671,
+      "hand_above_head_mm": 206.2687116287245,
+      "sword_tip_y_mm": 2444.5717232573
+    },
+    {
+      "t": 0.75,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 683.7460384133358,
+      "hand_above_head_mm": 217.1275020768084,
+      "sword_tip_y_mm": 2460.4094612552517
+    },
+    {
+      "t": 0.7583333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 680.3584130734861,
+      "hand_above_head_mm": 227.75522791916435,
+      "sword_tip_y_mm": 2475.773624590265
+    },
+    {
+      "t": 0.7666666666666666,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 677.1671828166661,
+      "hand_above_head_mm": 238.14631203903414,
+      "sword_tip_y_mm": 2490.6586114569614
+    },
+    {
+      "t": 0.775,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 674.382893527974,
+      "hand_above_head_mm": 247.57649543240578,
+      "sword_tip_y_mm": 2504.043802123836
+    },
+    {
+      "t": 0.7833333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 671.7725112584034,
+      "hand_above_head_mm": 256.7938724645256,
+      "sword_tip_y_mm": 2517.0075021962434
+    },
+    {
+      "t": 0.7916666666666666,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 669.1894888294181,
+      "hand_above_head_mm": 265.79438221774643,
+      "sword_tip_y_mm": 2529.545998417793
+    },
+    {
+      "t": 0.8,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 665.816597052182,
+      "hand_above_head_mm": 274.5740968410526,
+      "sword_tip_y_mm": 2541.655824923366
+    },
+    {
+      "t": 0.8083333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 662.8876382586852,
+      "hand_above_head_mm": 282.38712513025433,
+      "sword_tip_y_mm": 2552.3257475189316
+    },
+    {
+      "t": 0.8166666666666667,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 659.4755512936682,
+      "hand_above_head_mm": 290.01049265720246,
+      "sword_tip_y_mm": 2562.6340302470267
+    },
+    {
+      "t": 0.825,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 655.7170984725296,
+      "hand_above_head_mm": 297.4415154886485,
+      "sword_tip_y_mm": 2572.5785806764598
+    },
+    {
+      "t": 0.8333333333333334,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 652.1268446353189,
+      "hand_above_head_mm": 304.6776065324468,
+      "sword_tip_y_mm": 2582.157477129635
+    },
+    {
+      "t": 0.8416666666666667,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 649.0686867356981,
+      "hand_above_head_mm": 310.96621060018646,
+      "sword_tip_y_mm": 2590.3925619725496
+    },
+    {
+      "t": 0.85,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 645.6810711371833,
+      "hand_above_head_mm": 317.0960050264275,
+      "sword_tip_y_mm": 2598.334134564646
+    },
+    {
+      "t": 0.8583333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 642.3160382846002,
+      "hand_above_head_mm": 323.0653520240081,
+      "sword_tip_y_mm": 2605.9811731219074
+    },
+    {
+      "t": 0.8666666666666667,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 639.099650147884,
+      "hand_above_head_mm": 328.87267734731785,
+      "sword_tip_y_mm": 2613.332762842048
+    },
+    {
+      "t": 0.875,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 635.9986861528182,
+      "hand_above_head_mm": 333.7694132146254,
+      "sword_tip_y_mm": 2619.4594853721774
+    },
+    {
+      "t": 0.8833333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 632.376734334999,
+      "hand_above_head_mm": 338.54258133300476,
+      "sword_tip_y_mm": 2625.363596098056
+    },
+    {
+      "t": 0.8916666666666666,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 628.8593496694831,
+      "hand_above_head_mm": 343.1912764843026,
+      "sword_tip_y_mm": 2631.044694036734
+    },
+    {
+      "t": 0.9,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 625.4485924459304,
+      "hand_above_head_mm": 347.7146300572602,
+      "sword_tip_y_mm": 2636.5024374318455
+    },
+    {
+      "t": 0.9083333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 622.6998310301917,
+      "hand_above_head_mm": 351.3735772360933,
+      "sword_tip_y_mm": 2640.862948730508
+    },
+    {
+      "t": 0.9166666666666666,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 620.0270638184572,
+      "hand_above_head_mm": 354.9451296154025,
+      "sword_tip_y_mm": 2645.0692345377356
+    },
+    {
+      "t": 0.9249999999999999,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 617.431399505945,
+      "hand_above_head_mm": 358.428848357641,
+      "sword_tip_y_mm": 2649.1211915868025
+    },
+    {
+      "t": 0.9333333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 614.9139217542091,
+      "hand_above_head_mm": 361.82431228300806,
+      "sword_tip_y_mm": 2653.0187442384117
+    },
+    {
+      "t": 0.9416666666666667,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 613.0122280607533,
+      "hand_above_head_mm": 364.4017500321648,
+      "sword_tip_y_mm": 2655.940912165895
+    },
+    {
+      "t": 0.95,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 611.1588735639216,
+      "hand_above_head_mm": 366.9254652615215,
+      "sword_tip_y_mm": 2658.769795314085
+    },
+    {
+      "t": 0.9583333333333334,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 609.3543312665131,
+      "hand_above_head_mm": 369.3952825203388,
+      "sword_tip_y_mm": 2661.5053924513036
+    },
+    {
+      "t": 0.9666666666666667,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 607.599062615803,
+      "hand_above_head_mm": 371.81103286042315,
+      "sword_tip_y_mm": 2664.1477122496617
+    },
+    {
+      "t": 0.975,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 606.4173183096407,
+      "hand_above_head_mm": 373.4457120832082,
+      "sword_tip_y_mm": 2665.9159100695256
+    },
+    {
+      "t": 0.9833333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 605.259374468697,
+      "hand_above_head_mm": 375.0545395107301,
+      "sword_tip_y_mm": 2667.6397477189903
+    },
+    {
+      "t": 0.9916666666666667,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 604.1253721398438,
+      "hand_above_head_mm": 376.6374651262943,
+      "sword_tip_y_mm": 2669.3192362230434
+    },
+    {
+      "t": 1.0,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 603.0154493509565,
+      "hand_above_head_mm": 378.194440393141,
+      "sword_tip_y_mm": 2670.9543888163175
+    },
+    {
+      "t": 1.0083333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 602.4518983143803,
+      "hand_above_head_mm": 378.9880829627887,
+      "sword_tip_y_mm": 2671.781217239119
+    },
+    {
+      "t": 1.0166666666666666,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 601.8948194908328,
+      "hand_above_head_mm": 379.7747900547854,
+      "sword_tip_y_mm": 2672.596235164587
+    },
+    {
+      "t": 1.025,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 601.3442308882228,
+      "hand_above_head_mm": 380.55455545422467,
+      "sword_tip_y_mm": 2673.3994451017456
+    },
+    {
+      "t": 1.0333333333333332,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 600.800150282716,
+      "hand_above_head_mm": 381.3273730516167,
+      "sword_tip_y_mm": 2674.190849715078
+    },
+    {
+      "t": 1.0416666666666667,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 600.7309373266395,
+      "hand_above_head_mm": 381.4258549189429,
+      "sword_tip_y_mm": 2674.291361017834
+    },
+    {
+      "t": 1.05,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 600.6618314579533,
+      "hand_above_head_mm": 381.52422269833374,
+      "sword_tip_y_mm": 2674.3916787070666
+    },
+    {
+      "t": 1.0583333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 600.5928327131676,
+      "hand_above_head_mm": 381.6224763773266,
+      "sword_tip_y_mm": 2674.4918027889303
+    },
+    {
+      "t": 1.0666666666666667,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 600.5239411287289,
+      "hand_above_head_mm": 381.7206159434898,
+      "sword_tip_y_mm": 2674.5917332696185
+    },
+    {
+      "t": 1.075,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 600.523941128729,
+      "hand_above_head_mm": 381.7206159434898,
+      "sword_tip_y_mm": 2674.591733269618
+    },
+    {
+      "t": 1.0833333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 600.523941128729,
+      "hand_above_head_mm": 381.7206159434898,
+      "sword_tip_y_mm": 2674.591733269618
+    },
+    {
+      "t": 1.0916666666666666,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 600.523941128729,
+      "hand_above_head_mm": 381.7206159434898,
+      "sword_tip_y_mm": 2674.591733269618
+    },
+    {
+      "t": 1.1,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 600.523941128729,
+      "hand_above_head_mm": 381.7206159434898,
+      "sword_tip_y_mm": 2674.591733269618
+    },
+    {
+      "t": 1.1083333333333334,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 600.523941128729,
+      "hand_above_head_mm": 381.7206159434898,
+      "sword_tip_y_mm": 2674.591733269618
+    },
+    {
+      "t": 1.1166666666666667,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 600.523941128729,
+      "hand_above_head_mm": 381.7206159434898,
+      "sword_tip_y_mm": 2674.591733269618
+    },
+    {
+      "t": 1.125,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 600.523941128729,
+      "hand_above_head_mm": 381.7206159434898,
+      "sword_tip_y_mm": 2674.591733269618
+    },
+    {
+      "t": 1.1333333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 600.523941128729,
+      "hand_above_head_mm": 381.7206159434898,
+      "sword_tip_y_mm": 2674.591733269618
+    },
+    {
+      "t": 1.1416666666666666,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 600.523941128729,
+      "hand_above_head_mm": 381.7206159434898,
+      "sword_tip_y_mm": 2674.591733269618
+    },
+    {
+      "t": 1.15,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 600.523941128729,
+      "hand_above_head_mm": 381.7206159434898,
+      "sword_tip_y_mm": 2674.591733269618
+    },
+    {
+      "t": 1.1583333333333332,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 600.523941128729,
+      "hand_above_head_mm": 381.7206159434898,
+      "sword_tip_y_mm": 2674.591733269618
+    },
+    {
+      "t": 1.1666666666666667,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 600.523941128729,
+      "hand_above_head_mm": 381.7206159434898,
+      "sword_tip_y_mm": 2674.591733269618
+    },
+    {
+      "t": 1.175,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 600.523941128729,
+      "hand_above_head_mm": 381.7206159434898,
+      "sword_tip_y_mm": 2674.591733269618
+    },
+    {
+      "t": 1.1833333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 600.523941128729,
+      "hand_above_head_mm": 381.7206159434898,
+      "sword_tip_y_mm": 2674.591733269618
+    },
+    {
+      "t": 1.1916666666666667,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 600.523941128729,
+      "hand_above_head_mm": 381.7206159434898,
+      "sword_tip_y_mm": 2674.591733269618
+    },
+    {
+      "t": 1.2,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 600.523941128729,
+      "hand_above_head_mm": 381.7206159434898,
+      "sword_tip_y_mm": 2674.591733269618
+    },
+    {
+      "t": 1.2083333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 600.523941128729,
+      "hand_above_head_mm": 381.7206159434898,
+      "sword_tip_y_mm": 2674.591733269618
+    },
+    {
+      "t": 1.2166666666666666,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 600.523941128729,
+      "hand_above_head_mm": 381.7206159434898,
+      "sword_tip_y_mm": 2674.591733269618
+    },
+    {
+      "t": 1.225,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 600.523941128729,
+      "hand_above_head_mm": 381.7206159434898,
+      "sword_tip_y_mm": 2674.591733269618
+    },
+    {
+      "t": 1.2333333333333334,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 600.523941128729,
+      "hand_above_head_mm": 381.7206159434898,
+      "sword_tip_y_mm": 2674.591733269618
+    },
+    {
+      "t": 1.2416666666666667,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 600.523941128729,
+      "hand_above_head_mm": 381.7206159434898,
+      "sword_tip_y_mm": 2674.591733269618
+    },
+    {
+      "t": 1.25,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 600.523941128729,
+      "hand_above_head_mm": 381.7206159434898,
+      "sword_tip_y_mm": 2674.591733269618
+    },
+    {
+      "t": 1.2583333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 600.523941128729,
+      "hand_above_head_mm": 381.7206159434898,
+      "sword_tip_y_mm": 2674.591733269618
+    },
+    {
+      "t": 1.2666666666666666,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 600.523941128729,
+      "hand_above_head_mm": 381.7206159434898,
+      "sword_tip_y_mm": 2674.591733269618
+    },
+    {
+      "t": 1.275,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 600.523941128729,
+      "hand_above_head_mm": 381.7206159434898,
+      "sword_tip_y_mm": 2674.591733269618
+    },
+    {
+      "t": 1.2833333333333332,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 600.523941128729,
+      "hand_above_head_mm": 381.7206159434898,
+      "sword_tip_y_mm": 2674.591733269618
+    },
+    {
+      "t": 1.2916666666666667,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 600.523941128729,
+      "hand_above_head_mm": 381.7206159434898,
+      "sword_tip_y_mm": 2674.591733269618
+    },
+    {
+      "t": 1.3,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 600.523941128729,
+      "hand_above_head_mm": 381.7206159434898,
+      "sword_tip_y_mm": 2674.591733269618
+    },
+    {
+      "t": 1.3083333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 600.523941128729,
+      "hand_above_head_mm": 381.7206159434898,
+      "sword_tip_y_mm": 2674.591733269618
+    },
+    {
+      "t": 1.3166666666666667,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 600.523941128729,
+      "hand_above_head_mm": 381.7206159434898,
+      "sword_tip_y_mm": 2674.591733269618
+    },
+    {
+      "t": 1.325,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 600.523941128729,
+      "hand_above_head_mm": 381.7206159434898,
+      "sword_tip_y_mm": 2674.591733269618
+    },
+    {
+      "t": 1.3333333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 600.523941128729,
+      "hand_above_head_mm": 381.7206159434898,
+      "sword_tip_y_mm": 2674.591733269618
+    },
+    {
+      "t": 1.3416666666666666,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 600.5928327131678,
+      "hand_above_head_mm": 381.62247637732685,
+      "sword_tip_y_mm": 2674.4918027889303
+    },
+    {
+      "t": 1.35,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 600.6618314579534,
+      "hand_above_head_mm": 381.52422269833374,
+      "sword_tip_y_mm": 2674.391678707067
+    },
+    {
+      "t": 1.3583333333333334,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 600.7309373266393,
+      "hand_above_head_mm": 381.4258549189431,
+      "sword_tip_y_mm": 2674.2913610178343
+    },
+    {
+      "t": 1.3666666666666667,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 600.8001502827162,
+      "hand_above_head_mm": 381.3273730516169,
+      "sword_tip_y_mm": 2674.1908497150794
+    },
+    {
+      "t": 1.375,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 601.3442308882225,
+      "hand_above_head_mm": 380.5545554542242,
+      "sword_tip_y_mm": 2673.3994451017447
+    },
+    {
+      "t": 1.3833333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 601.8948194908328,
+      "hand_above_head_mm": 379.7747900547854,
+      "sword_tip_y_mm": 2672.5962351645876
+    },
+    {
+      "t": 1.3916666666666666,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 602.4518983143807,
+      "hand_above_head_mm": 378.9880829627887,
+      "sword_tip_y_mm": 2671.781217239119
+    },
+    {
+      "t": 1.4,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 603.0154493509566,
+      "hand_above_head_mm": 378.194440393141,
+      "sword_tip_y_mm": 2670.954388816317
+    },
+    {
+      "t": 1.4083333333333332,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 604.1253721398439,
+      "hand_above_head_mm": 376.6374651262943,
+      "sword_tip_y_mm": 2669.3192362230443
+    },
+    {
+      "t": 1.4166666666666667,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 605.2593744686976,
+      "hand_above_head_mm": 375.0545395107301,
+      "sword_tip_y_mm": 2667.6397477189903
+    },
+    {
+      "t": 1.425,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 606.4173183096406,
+      "hand_above_head_mm": 373.4457120832082,
+      "sword_tip_y_mm": 2665.915910069525
+    },
+    {
+      "t": 1.4333333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 607.5990626158036,
+      "hand_above_head_mm": 371.81103286042315,
+      "sword_tip_y_mm": 2664.1477122496617
+    },
+    {
+      "t": 1.4416666666666667,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 609.3543312665132,
+      "hand_above_head_mm": 369.3952825203388,
+      "sword_tip_y_mm": 2661.5053924513036
+    },
+    {
+      "t": 1.45,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 611.1588735639214,
+      "hand_above_head_mm": 366.9254652615215,
+      "sword_tip_y_mm": 2658.769795314084
+    },
+    {
+      "t": 1.4583333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 613.0122280607535,
+      "hand_above_head_mm": 364.4017500321648,
+      "sword_tip_y_mm": 2655.9409121658946
+    },
+    {
+      "t": 1.4666666666666666,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 614.9139217542096,
+      "hand_above_head_mm": 361.8243122830083,
+      "sword_tip_y_mm": 2653.0187442384126
+    },
+    {
+      "t": 1.475,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 617.4313995059458,
+      "hand_above_head_mm": 358.428848357641,
+      "sword_tip_y_mm": 2649.121191586803
+    },
+    {
+      "t": 1.4833333333333334,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 620.0270638184576,
+      "hand_above_head_mm": 354.94512961540295,
+      "sword_tip_y_mm": 2645.069234537736
+    },
+    {
+      "t": 1.4916666666666667,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 622.6998310301917,
+      "hand_above_head_mm": 351.3735772360933,
+      "sword_tip_y_mm": 2640.8629487305084
+    },
+    {
+      "t": 1.5,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 625.4485924459301,
+      "hand_above_head_mm": 347.7146300572598,
+      "sword_tip_y_mm": 2636.502437431845
+    },
+    {
+      "t": 1.5083333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 628.8593496694829,
+      "hand_above_head_mm": 343.19127648430305,
+      "sword_tip_y_mm": 2631.044694036735
+    },
+    {
+      "t": 1.5166666666666666,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 632.3767343349986,
+      "hand_above_head_mm": 338.5425813330043,
+      "sword_tip_y_mm": 2625.363596098055
+    },
+    {
+      "t": 1.525,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 635.9986861528185,
+      "hand_above_head_mm": 333.7694132146254,
+      "sword_tip_y_mm": 2619.4594853721774
+    },
+    {
+      "t": 1.5333333333333332,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 639.0996501478845,
+      "hand_above_head_mm": 328.8726773473181,
+      "sword_tip_y_mm": 2613.3327628420484
+    },
+    {
+      "t": 1.5416666666666667,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 642.3160382845989,
+      "hand_above_head_mm": 323.06535202400744,
+      "sword_tip_y_mm": 2605.981173121907
+    },
+    {
+      "t": 1.55,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 645.6810711371837,
+      "hand_above_head_mm": 317.0960050264275,
+      "sword_tip_y_mm": 2598.334134564646
+    },
+    {
+      "t": 1.5583333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 649.0686867356977,
+      "hand_above_head_mm": 310.96621060018646,
+      "sword_tip_y_mm": 2590.392561972549
+    },
+    {
+      "t": 1.5666666666666667,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 652.1268446353189,
+      "hand_above_head_mm": 304.6776065324468,
+      "sword_tip_y_mm": 2582.1574771296355
+    },
+    {
+      "t": 1.575,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 655.7170984725293,
+      "hand_above_head_mm": 297.4415154886489,
+      "sword_tip_y_mm": 2572.5785806764598
+    },
+    {
+      "t": 1.5833333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 659.4755512936687,
+      "hand_above_head_mm": 290.0104926572029,
+      "sword_tip_y_mm": 2562.634030247027
+    },
+    {
+      "t": 1.5916666666666666,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 662.8876382586859,
+      "hand_above_head_mm": 282.3871251302548,
+      "sword_tip_y_mm": 2552.3257475189325
+    },
+    {
+      "t": 1.6,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 665.8165970521825,
+      "hand_above_head_mm": 274.57409684105306,
+      "sword_tip_y_mm": 2541.6558249233663
+    },
+    {
+      "t": 1.6083333333333334,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 669.189488829418,
+      "hand_above_head_mm": 265.79438221774643,
+      "sword_tip_y_mm": 2529.545998417793
+    },
+    {
+      "t": 1.6166666666666667,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 671.7725112584034,
+      "hand_above_head_mm": 256.7938724645256,
+      "sword_tip_y_mm": 2517.007502196244
+    },
+    {
+      "t": 1.625,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 674.3828935279738,
+      "hand_above_head_mm": 247.57649543240555,
+      "sword_tip_y_mm": 2504.0438021238356
+    },
+    {
+      "t": 1.6333333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 677.1671828166659,
+      "hand_above_head_mm": 238.14631203903437,
+      "sword_tip_y_mm": 2490.658611456962
+    },
+    {
+      "t": 1.6416666666666666,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 680.358413073486,
+      "hand_above_head_mm": 227.75522791916435,
+      "sword_tip_y_mm": 2475.773624590265
+    },
+    {
+      "t": 1.65,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 683.7460384133358,
+      "hand_above_head_mm": 217.12750207680818,
+      "sword_tip_y_mm": 2460.4094612552512
+    },
+    {
+      "t": 1.6583333333333332,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 687.326910444367,
+      "hand_above_head_mm": 206.2687116287245,
+      "sword_tip_y_mm": 2444.5717232573
+    },
+    {
+      "t": 1.6666666666666667,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 691.097654657502,
+      "hand_above_head_mm": 195.18460101768386,
+      "sword_tip_y_mm": 2428.266342985958
+    },
+    {
+      "t": 1.675,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 695.3050654104652,
+      "hand_above_head_mm": 183.17597478988512,
+      "sword_tip_y_mm": 2410.4491844978884
+    },
+    {
+      "t": 1.6833333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 699.7179425266764,
+      "hand_above_head_mm": 170.92727237365858,
+      "sword_tip_y_mm": 2392.119804888528
+    },
+    {
+      "t": 1.6916666666666667,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 704.3315200608419,
+      "hand_above_head_mm": 158.44596266992684,
+      "sword_tip_y_mm": 2373.286517548074
+    },
+    {
+      "t": 1.7,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 709.1408215384567,
+      "hand_above_head_mm": 145.73970856970453,
+      "sword_tip_y_mm": 2353.9580471798513
+    },
+    {
+      "t": 1.7083333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 714.3897433662424,
+      "hand_above_head_mm": 132.1795669365946,
+      "sword_tip_y_mm": 2333.163191293396
+    },
+    {
+      "t": 1.7166666666666666,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 719.8421316649683,
+      "hand_above_head_mm": 118.38988009416673,
+      "sword_tip_y_mm": 2311.844652216712
+    },
+    {
+      "t": 1.7249999999999999,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 725.4916409960387,
+      "hand_above_head_mm": 104.38013913958777,
+      "sword_tip_y_mm": 2290.0139303600845
+    },
+    {
+      "t": 1.7333333333333334,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 731.33176760782,
+      "hand_above_head_mm": 90.16004282213407,
+      "sword_tip_y_mm": 2267.6830050772946
+    },
+    {
+      "t": 1.7416666666666667,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 737.5865441735544,
+      "hand_above_head_mm": 75.19192320809553,
+      "sword_tip_y_mm": 2243.9944913174754
+    },
+    {
+      "t": 1.75,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 743.9087416162511,
+      "hand_above_head_mm": 60.01922619136768,
+      "sword_tip_y_mm": 2219.79519620526
+    },
+    {
+      "t": 1.7583333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 748.898832681161,
+      "hand_above_head_mm": 44.653446225854545,
+      "sword_tip_y_mm": 2195.1000972276547
+    },
+    {
+      "t": 1.7666666666666666,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 753.7897937687352,
+      "hand_above_head_mm": 29.10628195704712,
+      "sword_tip_y_mm": 2169.9246947739093
+    },
+    {
+      "t": 1.775,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 759.0142616962901,
+      "hand_above_head_mm": 12.950599068905388,
+      "sword_tip_y_mm": 2143.566080364679
+    },
+    {
+      "t": 1.7833333333333332,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 764.4325286158789,
+      "hand_above_head_mm": -3.3710097010952733,
+      "sword_tip_y_mm": 2116.7349566378284
+    },
+    {
+      "t": 1.7916666666666667,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 770.0378414131623,
+      "hand_above_head_mm": -19.845235824802245,
+      "sword_tip_y_mm": 2089.4498105362045
+    },
+    {
+      "t": 1.8,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 775.8232864543037,
+      "hand_above_head_mm": -36.45858908583022,
+      "sword_tip_y_mm": 2061.7296636166166
+    },
+    {
+      "t": 1.8083333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 781.8949483871903,
+      "hand_above_head_mm": -53.511830381955505,
+      "sword_tip_y_mm": 2033.0635889656755
+    },
+    {
+      "t": 1.8166666666666667,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 788.1386526462705,
+      "hand_above_head_mm": -70.68067108767994,
+      "sword_tip_y_mm": 2003.987557860626
+    },
+    {
+      "t": 1.825,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 794.5467190673735,
+      "hand_above_head_mm": -87.9503476054233,
+      "sword_tip_y_mm": 1974.5232968738608
+    },
+    {
+      "t": 1.8333333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 801.0827159077628,
+      "hand_above_head_mm": -105.30595532264941,
+      "sword_tip_y_mm": 1944.6930419600142
+    },
+    {
+      "t": 1.8416666666666666,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 807.2120726798619,
+      "hand_above_head_mm": -122.91066085461489,
+      "sword_tip_y_mm": 1914.209825993441
+    },
+    {
+      "t": 1.8499999999999999,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 813.4578042708931,
+      "hand_above_head_mm": -140.57210834361376,
+      "sword_tip_y_mm": 1883.4002177236616
+    },
+    {
+      "t": 1.8583333333333334,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 819.8681575197108,
+      "hand_above_head_mm": -158.27458374821512,
+      "sword_tip_y_mm": 1852.2886047729226
+    },
+    {
+      "t": 1.8666666666666667,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 826.4342550805832,
+      "hand_above_head_mm": -176.00228711633582,
+      "sword_tip_y_mm": 1820.8998224267127
+    },
+    {
+      "t": 1.875,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 833.1608988553616,
+      "hand_above_head_mm": -193.77518261995098,
+      "sword_tip_y_mm": 1789.1949610621225
+    },
+    {
+      "t": 1.8833333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 840.0259987995487,
+      "hand_above_head_mm": -211.5414525189181,
+      "sword_tip_y_mm": 1757.2629897837662
+    },
+    {
+      "t": 1.8916666666666666,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 847.0205908466563,
+      "hand_above_head_mm": -229.28503684131084,
+      "sword_tip_y_mm": 1725.13010710685
+    },
+    {
+      "t": 1.9,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 854.1357381240852,
+      "hand_above_head_mm": -246.98985311668588,
+      "sword_tip_y_mm": 1692.8228669842417
+    },
+    {
+      "t": 1.9083333333333332,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 861.318503156189,
+      "hand_above_head_mm": -264.5332298227585,
+      "sword_tip_y_mm": 1660.5648990210534
+    },
+    {
+      "t": 1.9166666666666667,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 868.6029072791814,
+      "hand_above_head_mm": -282.0066228997935,
+      "sword_tip_y_mm": 1628.1879320620997
+    },
+    {
+      "t": 1.925,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 875.9803446821588,
+      "hand_above_head_mm": -299.39426952810135,
+      "sword_tip_y_mm": 1595.7189320915668
+    },
+    {
+      "t": 1.9333333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 881.2957944283531,
+      "hand_above_head_mm": -316.68044857900423,
+      "sword_tip_y_mm": 1563.1851085579967
+    },
+    {
+      "t": 1.9416666666666667,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 884.7007385513607,
+      "hand_above_head_mm": -333.6065170768658,
+      "sword_tip_y_mm": 1531.0766570041033
+    },
+    {
+      "t": 1.95,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 888.1919033929805,
+      "hand_above_head_mm": -350.40382258227123,
+      "sword_tip_y_mm": 1498.9583151606967
+    },
+    {
+      "t": 1.9583333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 891.7716720056682,
+      "hand_above_head_mm": -367.0575136951133,
+      "sword_tip_y_mm": 1466.8566883325104
+    },
+    {
+      "t": 1.9666666666666666,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 895.4355427763948,
+      "hand_above_head_mm": -383.55283801728876,
+      "sword_tip_y_mm": 1434.7985073072418
+    },
+    {
+      "t": 1.9749999999999999,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 899.0933449307491,
+      "hand_above_head_mm": -399.5076207900294,
+      "sword_tip_y_mm": 1403.5338837179163
+    },
+    {
+      "t": 1.9833333333333334,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 902.8228150686264,
+      "hand_above_head_mm": -415.28359458098254,
+      "sword_tip_y_mm": 1372.3615030318954
+    },
+    {
+      "t": 1.9916666666666667,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 906.619601668487,
+      "hand_above_head_mm": -430.8673410614754,
+      "sword_tip_y_mm": 1341.3065198919448
+    },
+    {
+      "t": 2.0,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 910.479318583981,
+      "hand_above_head_mm": -446.2455848771758,
+      "sword_tip_y_mm": 1310.394104709305
+    },
+    {
+      "t": 2.0083333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 914.2729338973213,
+      "hand_above_head_mm": -460.9297891179336,
+      "sword_tip_y_mm": 1280.6178156746282
+    },
+    {
+      "t": 2.0166666666666666,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 918.1173990344718,
+      "hand_above_head_mm": -475.3971999436075,
+      "sword_tip_y_mm": 1251.0216470535293
+    },
+    {
+      "t": 2.025,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 922.0086725762139,
+      "hand_above_head_mm": -489.6362114666526,
+      "sword_tip_y_mm": 1221.6283678710627
+    },
+    {
+      "t": 2.033333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 925.6601612028674,
+      "hand_above_head_mm": -503.63538721579346,
+      "sword_tip_y_mm": 1192.4606736979645
+    },
+    {
+      "t": 2.0416666666666665,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 929.1533023261828,
+      "hand_above_head_mm": -516.8205255107132,
+      "sword_tip_y_mm": 1164.7308946218857
+    },
+    {
+      "t": 2.05,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 932.6800682070611,
+      "hand_above_head_mm": -529.7651373139706,
+      "sword_tip_y_mm": 1137.249028188175
+    },
+    {
+      "t": 2.058333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 936.2370966272235,
+      "hand_above_head_mm": -542.4596373335982,
+      "sword_tip_y_mm": 1110.0347704490184
+    },
+    {
+      "t": 2.0666666666666664,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 939.8210264209177,
+      "hand_above_head_mm": -554.8946172948159,
+      "sword_tip_y_mm": 1083.1076833327133
+    },
+    {
+      "t": 2.075,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 943.2397516610457,
+      "hand_above_head_mm": -566.4328818595909,
+      "sword_tip_y_mm": 1057.868189192905
+    },
+    {
+      "t": 2.0833333333333335,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 946.676776477696,
+      "hand_above_head_mm": -577.7220191479054,
+      "sword_tip_y_mm": 1032.9205082240774
+    },
+    {
+      "t": 2.091666666666667,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 950.1292570153348,
+      "hand_above_head_mm": -588.754496891301,
+      "sword_tip_y_mm": 1008.2808779923407
+    },
+    {
+      "t": 2.1,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 953.594359952166,
+      "hand_above_head_mm": -599.5229501987438,
+      "sword_tip_y_mm": 983.965372539859
+    },
+    {
+      "t": 2.1083333333333334,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 956.8444845787643,
+      "hand_above_head_mm": -609.350201886285,
+      "sword_tip_y_mm": 961.5285733996664
+    },
+    {
+      "t": 2.1166666666666667,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 960.1008879670595,
+      "hand_above_head_mm": -618.9344100735916,
+      "sword_tip_y_mm": 939.4021341338968
+    },
+    {
+      "t": 2.125,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 963.3612857185301,
+      "hand_above_head_mm": -628.2699709651596,
+      "sword_tip_y_mm": 917.5987598679262
+    },
+    {
+      "t": 2.1333333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 966.6234072645246,
+      "hand_above_head_mm": -637.3514252490043,
+      "sword_tip_y_mm": 896.1309914391549
+    },
+    {
+      "t": 2.1416666666666666,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 969.6263617964734,
+      "hand_above_head_mm": -645.483311201791,
+      "sword_tip_y_mm": 876.6733859959241
+    },
+    {
+      "t": 2.15,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 972.6068058095531,
+      "hand_above_head_mm": -653.3912674718013,
+      "sword_tip_y_mm": 857.5202588663575
+    },
+    {
+      "t": 2.158333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 975.4521436423545,
+      "hand_above_head_mm": -661.0713743543278,
+      "sword_tip_y_mm": 838.6809877003769
+    },
+    {
+      "t": 2.1666666666666665,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 978.0786557849386,
+      "hand_above_head_mm": -668.5198259138285,
+      "sword_tip_y_mm": 820.164806848789
+    },
+    {
+      "t": 2.175,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 980.4445448979399,
+      "hand_above_head_mm": -675.0417669586121,
+      "sword_tip_y_mm": 803.7346670195855
+    },
+    {
+      "t": 2.183333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 982.8043617580994,
+      "hand_above_head_mm": -681.3692855335081,
+      "sword_tip_y_mm": 787.581803160802
+    },
+    {
+      "t": 2.1916666666666664,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 984.7001139600372,
+      "hand_above_head_mm": -687.4998294977686,
+      "sword_tip_y_mm": 771.7126841669408
+    },
+    {
+      "t": 2.2,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 986.21517310221,
+      "hand_above_head_mm": -693.4309277012364,
+      "sword_tip_y_mm": 756.1336691193962
+    },
+    {
+      "t": 2.2083333333333335,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 987.5423728248845,
+      "hand_above_head_mm": -698.483065491916,
+      "sword_tip_y_mm": 742.6700127581082
+    },
+    {
+      "t": 2.216666666666667,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 988.8633754622879,
+      "hand_above_head_mm": -703.3773487812051,
+      "sword_tip_y_mm": 729.440000279386
+    },
+    {
+      "t": 2.225,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 990.1775905908763,
+      "hand_above_head_mm": -708.1122538122938,
+      "sword_tip_y_mm": 716.4477411433819
+    },
+    {
+      "t": 2.2333333333333334,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 991.4844308394036,
+      "hand_above_head_mm": -712.6863079791722,
+      "sword_tip_y_mm": 703.697271536521
+    },
+    {
+      "t": 2.2416666666666667,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 992.5884467601863,
+      "hand_above_head_mm": -716.4448160162619,
+      "sword_tip_y_mm": 693.0578685518825
+    },
+    {
+      "t": 2.25,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 993.6863618599461,
+      "hand_above_head_mm": -720.0853608495792,
+      "sword_tip_y_mm": 682.598224612309
+    },
+    {
+      "t": 2.2583333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 994.7778216543873,
+      "hand_above_head_mm": -723.6071282879356,
+      "sword_tip_y_mm": 672.3206846573253
+    },
+    {
+      "t": 2.2666666666666666,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 995.8624735371279,
+      "hand_above_head_mm": -727.0093318244514,
+      "sword_tip_y_mm": 662.227552285789
+    },
+    {
+      "t": 2.275,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 996.7319930637165,
+      "hand_above_head_mm": -729.6654385477881,
+      "sword_tip_y_mm": 654.2237933786257
+    },
+    {
+      "t": 2.283333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 997.5966738730185,
+      "hand_above_head_mm": -732.2429066225795,
+      "sword_tip_y_mm": 646.3426043162481
+    },
+    {
+      "t": 2.2916666666666665,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 998.4563338564733,
+      "hand_above_head_mm": -734.7413634456601,
+      "sword_tip_y_mm": 638.5851327374519
+    },
+    {
+      "t": 2.3,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 999.3107917919913,
+      "hand_above_head_mm": -737.1604484467641,
+      "sword_tip_y_mm": 630.9525077441862
+    },
+    {
+      "t": 2.308333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 999.9392759906083,
+      "hand_above_head_mm": -738.898276827932,
+      "sword_tip_y_mm": 625.3885776566015
+    },
+    {
+      "t": 2.3166666666666664,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 1000.5647435775267,
+      "hand_above_head_mm": -740.5923636880198,
+      "sword_tip_y_mm": 619.8939850818725
+    },
+    {
+      "t": 2.325,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 1001.1871222158973,
+      "hand_above_head_mm": -742.2425759928486,
+      "sword_tip_y_mm": 614.4691667808091
+    },
+    {
+      "t": 2.3333333333333335,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 1001.8063398538939,
+      "hand_above_head_mm": -743.8487843752799,
+      "sword_tip_y_mm": 609.1145537369042
+    },
+    {
+      "t": 2.341666666666667,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 1002.1887910989728,
+      "hand_above_head_mm": -744.8228742026399,
+      "sword_tip_y_mm": 605.8288048765372
+    },
+    {
+      "t": 2.35,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 1002.5699815723523,
+      "hand_above_head_mm": -745.779957403679,
+      "sword_tip_y_mm": 602.5703289277087
+    },
+    {
+      "t": 2.3583333333333334,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 1002.9498942502655,
+      "hand_above_head_mm": -746.7200052483342,
+      "sword_tip_y_mm": 599.3392253346078
+    },
+    {
+      "t": 2.3666666666666667,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 1003.328512153036,
+      "hand_above_head_mm": -747.6429895555078,
+      "sword_tip_y_mm": 596.1355926637533
+    },
+    {
+      "t": 2.375,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 1003.4581623141535,
+      "hand_above_head_mm": -747.9558446671413,
+      "sword_tip_y_mm": 595.0423652376832
+    },
+    {
+      "t": 2.3833333333333333,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 1003.5876572664348,
+      "hand_above_head_mm": -748.2666852397917,
+      "sword_tip_y_mm": 593.952389483517
+    },
+    {
+      "t": 2.3916666666666666,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 1003.7169963269544,
+      "hand_above_head_mm": -748.5755101788369,
+      "sword_tip_y_mm": 592.8656693147246
+    },
+    {
+      "t": 2.4,
+      "floor_mm": 4.000025871399049,
+      "sole_mm": 4.000025871399049,
+      "sole_drift_max_mm": 0.0,
+      "blade_to_head_surface_nn_mm": 1003.8461788134108,
+      "hand_above_head_mm": -748.8823183973135,
+      "sword_tip_y_mm": 591.782208632439
+    }
+  ]
+}

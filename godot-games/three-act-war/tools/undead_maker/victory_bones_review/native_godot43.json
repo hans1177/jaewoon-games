@@ -1,0 +1,181 @@
+{
+  "animation_names": [
+    "attack",
+    "attack2",
+    "clash",
+    "death",
+    "death2",
+    "getup",
+    "hit",
+    "idle",
+    "knockdown",
+    "run",
+    "victory",
+    "walk"
+  ],
+  "bone_counts": [
+    69
+  ],
+  "bone_names": [
+    {
+      "bones": [
+        "Root",
+        "pelvis",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "clavicle_l",
+        "upperarm_l",
+        "lowerarm_l",
+        "hand_l",
+        "index_01_l",
+        "index_02_l",
+        "index_03_l",
+        "middle_01_l",
+        "middle_02_l",
+        "middle_03_l",
+        "pinky_01_l",
+        "pinky_02_l",
+        "pinky_03_l",
+        "ring_01_l",
+        "ring_02_l",
+        "ring_03_l",
+        "thumb_01_l",
+        "thumb_02_l",
+        "thumb_03_l",
+        "wrist_h_l",
+        "forearm_tw_l",
+        "elbow_h_l",
+        "shoulder_h_l",
+        "upperarm_tw_l",
+        "clavicle_r",
+        "upperarm_r",
+        "lowerarm_r",
+        "hand_r",
+        "index_01_r",
+        "index_02_r",
+        "index_03_r",
+        "middle_01_r",
+        "middle_02_r",
+        "middle_03_r",
+        "pinky_01_r",
+        "pinky_02_r",
+        "pinky_03_r",
+        "ring_01_r",
+        "ring_02_r",
+        "ring_03_r",
+        "thumb_01_r",
+        "thumb_02_r",
+        "thumb_03_r",
+        "wrist_h_r",
+        "forearm_tw_r",
+        "elbow_h_r",
+        "shoulder_h_r",
+        "upperarm_tw_r",
+        "neck_01",
+        "head",
+        "thigh_l",
+        "calf_l",
+        "foot_l",
+        "ball_l",
+        "ankle_h_l",
+        "knee_h_l",
+        "thigh_r",
+        "calf_r",
+        "foot_r",
+        "ball_r",
+        "ankle_h_r",
+        "knee_h_r",
+        "hip_h_l",
+        "hip_h_r"
+      ],
+      "node": "Skeleton3D"
+    }
+  ],
+  "failures": [],
+  "material_count": 1,
+  "mesh_instances": 1,
+  "motions": {
+    "attack": {
+      "anchor_saddle_distance_min_max_m": [],
+      "duration": 0.977268815040588,
+      "max_joint_motion_m": 1.49929809570312,
+      "tracks": 69
+    },
+    "attack2": {
+      "anchor_saddle_distance_min_max_m": [],
+      "duration": 1.29999995231628,
+      "max_joint_motion_m": 1.37122774124146,
+      "tracks": 69
+    },
+    "clash": {
+      "anchor_saddle_distance_min_max_m": [],
+      "duration": 1,
+      "max_joint_motion_m": 0.00704400241374969,
+      "tracks": 69
+    },
+    "death": {
+      "anchor_saddle_distance_min_max_m": [],
+      "duration": 2.06350564956665,
+      "max_joint_motion_m": 2.92444777488708,
+      "tracks": 69
+    },
+    "death2": {
+      "anchor_saddle_distance_min_max_m": [],
+      "duration": 2.18658256530762,
+      "max_joint_motion_m": 1.65448021888733,
+      "tracks": 69
+    },
+    "getup": {
+      "anchor_saddle_distance_min_max_m": [],
+      "duration": 1.70495474338531,
+      "max_joint_motion_m": 1.755615234375,
+      "tracks": 69
+    },
+    "hit": {
+      "anchor_saddle_distance_min_max_m": [],
+      "duration": 0.716666638851166,
+      "max_joint_motion_m": 0.395091414451599,
+      "tracks": 69
+    },
+    "idle": {
+      "anchor_saddle_distance_min_max_m": [],
+      "duration": 5.19164609909058,
+      "max_joint_motion_m": 0.0458439253270626,
+      "tracks": 69
+    },
+    "knockdown": {
+      "anchor_saddle_distance_min_max_m": [],
+      "duration": 1.05344974994659,
+      "max_joint_motion_m": 2.36754417419434,
+      "tracks": 69
+    },
+    "run": {
+      "anchor_saddle_distance_min_max_m": [],
+      "duration": 0.749997019767761,
+      "max_joint_motion_m": 0.494741559028625,
+      "tracks": 69
+    },
+    "victory": {
+      "anchor_saddle_distance_min_max_m": [],
+      "duration": 2.40000009536743,
+      "max_joint_motion_m": 1.39285814762115,
+      "tracks": 69
+    },
+    "walk": {
+      "anchor_saddle_distance_min_max_m": [],
+      "duration": 1.08332896232605,
+      "max_joint_motion_m": 0.716102421283722,
+      "tracks": 69
+    }
+  },
+  "rider_anchor_exists": false,
+  "saddle_exists": false,
+  "texture_sizes": [
+    [
+      2048,
+      2048
+    ]
+  ],
+  "triangle_count": 13176
+}
