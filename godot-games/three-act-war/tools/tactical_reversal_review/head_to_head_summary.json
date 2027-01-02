@@ -1,0 +1,1355 @@
+{
+  "native_engine": "4.3.stable.official.77dcf97d8",
+  "native_exec_sha256": "6e100966e49c69a2d4c163673f606eec1bafe54b4c6170eec5a6a2ee50756ddd",
+  "fixture_seeds": [
+    20270118,
+    20270119
+  ],
+  "same_faction_mirror": "HOLD: begin() requires side0 human and side1 undead, faction-specific leaders; no engine edits",
+  "prior_head": "750ee6c844d2e1a27b62976b7754fbb98fd78796",
+  "abc": {
+    "0": {
+      "concept": "wall/revive",
+      "leader": [
+        "ironwall",
+        "immortal"
+      ],
+      "fixture_hashes": [
+        "e8e5b1ca634ee779f982c0a194f5490b4c547b287dacdc3b02bfcbc7f9cd1a40",
+        "fe1cdbe8b0a3b269120a0ae612d77f530367509ac4bb71f9ab431100fe6f797d"
+      ],
+      "orientations": {
+        "AB": {
+          "human": {
+            "n": 400,
+            "wins": 139,
+            "losses": 261,
+            "draws": 0,
+            "first_act_wins": 227,
+            "paths": {
+              "2+3": 11,
+              "2:0": 93,
+              "1+3": 35
+            },
+            "win_pct": 34.75,
+            "casts": {
+              "bless": 437,
+              "fire": 222,
+              "ironwall_formation": 327,
+              "silence": 55,
+              "arrow_rain": 173,
+              "cavalry_charge": 201,
+              "order": 247,
+              "earthquake": 116,
+              "cleanse": 68
+            }
+          },
+          "undead": {
+            "n": 400,
+            "wins": 261,
+            "losses": 139,
+            "draws": 0,
+            "first_act_wins": 173,
+            "paths": {
+              "2:0": 162,
+              "2+3": 99
+            },
+            "win_pct": 65.25,
+            "casts": {
+              "revive": 213,
+              "silence": 190,
+              "bone_prison": 100,
+              "earthquake": 124,
+              "fire": 150,
+              "plague_spread": 72,
+              "mist": 167,
+              "skeleton_legion": 64
+            }
+          }
+        },
+        "AC": {
+          "human": {
+            "n": 400,
+            "wins": 94,
+            "losses": 306,
+            "draws": 0,
+            "first_act_wins": 68,
+            "paths": {
+              "2+3": 33,
+              "2:0": 51,
+              "1+3": 10
+            },
+            "win_pct": 23.5,
+            "casts": {
+              "bless": 411,
+              "fire": 208,
+              "ironwall_formation": 264,
+              "silence": 34,
+              "arrow_rain": 137,
+              "earthquake": 167,
+              "order": 221,
+              "cavalry_charge": 185,
+              "cleanse": 22
+            }
+          },
+          "undead": {
+            "n": 400,
+            "wins": 306,
+            "losses": 94,
+            "draws": 0,
+            "first_act_wins": 332,
+            "paths": {
+              "2:0": 299,
+              "2+3": 7
+            },
+            "win_pct": 76.5,
+            "casts": {
+              "bone_prison": 87,
+              "earthquake": 103,
+              "fire": 126,
+              "revive": 296,
+              "skeleton_legion": 130,
+              "plague_spread": 45,
+              "mist": 143,
+              "silence": 164
+            }
+          }
+        },
+        "BA": {
+          "human": {
+            "n": 400,
+            "wins": 288,
+            "losses": 112,
+            "draws": 0,
+            "first_act_wins": 231,
+            "paths": {
+              "2:0": 222,
+              "2+3": 66
+            },
+            "win_pct": 72.0,
+            "casts": {
+              "fire": 177,
+              "ironwall_formation": 283,
+              "silence": 154,
+              "bless": 366,
+              "order": 171,
+              "arrow_rain": 142,
+              "cavalry_charge": 121,
+              "cleanse": 123,
+              "earthquake": 26
+            }
+          },
+          "undead": {
+            "n": 400,
+            "wins": 112,
+            "losses": 288,
+            "draws": 0,
+            "first_act_wins": 169,
+            "paths": {
+              "2:0": 68,
+              "2+3": 9,
+              "1+3": 35
+            },
+            "win_pct": 28.0,
+            "casts": {
+              "revive": 377,
+              "silence": 74,
+              "skeleton_legion": 129,
+              "bone_prison": 104,
+              "earthquake": 163,
+              "fire": 182,
+              "plague_spread": 91,
+              "mist": 205
+            }
+          }
+        },
+        "BC": {
+          "human": {
+            "n": 400,
+            "wins": 152,
+            "losses": 248,
+            "draws": 0,
+            "first_act_wins": 75,
+            "paths": {
+              "2+3": 80,
+              "2:0": 69,
+              "1+3": 3
+            },
+            "win_pct": 38.0,
+            "casts": {
+              "bless": 357,
+              "fire": 179,
+              "ironwall_formation": 280,
+              "silence": 154,
+              "order": 159,
+              "arrow_rain": 110,
+              "earthquake": 127,
+              "cavalry_charge": 118,
+              "cleanse": 112
+            }
+          },
+          "undead": {
+            "n": 400,
+            "wins": 248,
+            "losses": 152,
+            "draws": 0,
+            "first_act_wins": 325,
+            "paths": {
+              "2:0": 235,
+              "1+3": 10,
+              "2+3": 3
+            },
+            "win_pct": 62.0,
+            "casts": {
+              "revive": 423,
+              "silence": 152,
+              "skeleton_legion": 185,
+              "bone_prison": 65,
+              "earthquake": 136,
+              "fire": 139,
+              "plague_spread": 54,
+              "mist": 151
+            }
+          }
+        },
+        "CA": {
+          "human": {
+            "n": 400,
+            "wins": 362,
+            "losses": 38,
+            "draws": 0,
+            "first_act_wins": 381,
+            "paths": {
+              "2:0": 361,
+              "1+3": 1
+            },
+            "win_pct": 90.5,
+            "casts": {
+              "bless": 318,
+              "ironwall_formation": 307,
+              "silence": 152,
+              "fire": 143,
+              "order": 150,
+              "cavalry_charge": 116,
+              "arrow_rain": 119,
+              "cleanse": 85,
+              "earthquake": 9
+            }
+          },
+          "undead": {
+            "n": 400,
+            "wins": 38,
+            "losses": 362,
+            "draws": 0,
+            "first_act_wins": 19,
+            "paths": {
+              "2:0": 17,
+              "2+3": 19,
+              "1+3": 2
+            },
+            "win_pct": 9.5,
+            "casts": {
+              "revive": 448,
+              "skeleton_legion": 149,
+              "earthquake": 196,
+              "fire": 175,
+              "plague_spread": 79,
+              "mist": 188,
+              "bone_prison": 67,
+              "silence": 23
+            }
+          }
+        },
+        "CB": {
+          "human": {
+            "n": 400,
+            "wins": 295,
+            "losses": 105,
+            "draws": 0,
+            "first_act_wins": 374,
+            "paths": {
+              "2:0": 290,
+              "1+3": 5
+            },
+            "win_pct": 73.75,
+            "casts": {
+              "bless": 350,
+              "ironwall_formation": 325,
+              "silence": 152,
+              "arrow_rain": 144,
+              "fire": 172,
+              "order": 164,
+              "cavalry_charge": 129,
+              "earthquake": 92,
+              "cleanse": 77
+            }
+          },
+          "undead": {
+            "n": 400,
+            "wins": 105,
+            "losses": 295,
+            "draws": 0,
+            "first_act_wins": 26,
+            "paths": {
+              "2+3": 79,
+              "2:0": 26
+            },
+            "win_pct": 26.25,
+            "casts": {
+              "revive": 201,
+              "silence": 176,
+              "skeleton_legion": 76,
+              "bone_prison": 41,
+              "earthquake": 152,
+              "fire": 138,
+              "plague_spread": 56,
+              "mist": 156
+            }
+          }
+        }
+      },
+      "symmetric": {
+        "AB": {
+          "win_rate_pct_ci95_of_first_strategy": [
+            31.375,
+            28.649,
+            34.101
+          ],
+          "draw_pct": 0.0,
+          "pair_count": 400,
+          "matches": 800,
+          "first_strategy_wins": 251,
+          "second_strategy_wins": 549
+        },
+        "AC": {
+          "win_rate_pct_ci95_of_first_strategy": [
+            16.5,
+            14.066,
+            18.934
+          ],
+          "draw_pct": 0.0,
+          "pair_count": 400,
+          "matches": 800,
+          "first_strategy_wins": 132,
+          "second_strategy_wins": 668
+        },
+        "BC": {
+          "win_rate_pct_ci95_of_first_strategy": [
+            32.125,
+            29.395,
+            34.855
+          ],
+          "draw_pct": 0.0,
+          "pair_count": 400,
+          "matches": 800,
+          "first_strategy_wins": 257,
+          "second_strategy_wins": 543
+        }
+      }
+    },
+    "4": {
+      "concept": "charge/summon",
+      "leader": [
+        "marshal",
+        "arch_necro"
+      ],
+      "fixture_hashes": [
+        "daa1b922fec972e4ef806bb296c085e50e54fc9765f2d0ede8b33987d3119c16",
+        "a59d3f75d82a7a8f12a906fc54d8f40b791e71b417813300a43a732e2db48e74"
+      ],
+      "orientations": {
+        "AB": {
+          "human": {
+            "n": 400,
+            "wins": 167,
+            "losses": 233,
+            "draws": 0,
+            "first_act_wins": 207,
+            "paths": {
+              "2:0": 136,
+              "1+3": 11,
+              "2+3": 20
+            },
+            "win_pct": 41.75,
+            "casts": {
+              "cavalry_charge": 469,
+              "cleanse": 50,
+              "fire": 161,
+              "order": 423,
+              "silence": 75,
+              "bless": 185,
+              "arrow_rain": 120,
+              "earthquake": 104,
+              "ironwall_formation": 51
+            }
+          },
+          "undead": {
+            "n": 400,
+            "wins": 233,
+            "losses": 167,
+            "draws": 0,
+            "first_act_wins": 193,
+            "paths": {
+              "2+3": 60,
+              "2:0": 173
+            },
+            "win_pct": 58.25,
+            "casts": {
+              "mist": 164,
+              "skeleton_legion": 129,
+              "plague_spread": 62,
+              "silence": 82,
+              "bone_prison": 142,
+              "revive": 67,
+              "fire": 148,
+              "earthquake": 46
+            }
+          }
+        },
+        "AC": {
+          "human": {
+            "n": 400,
+            "wins": 112,
+            "losses": 288,
+            "draws": 0,
+            "first_act_wins": 116,
+            "paths": {
+              "2:0": 82,
+              "2+3": 18,
+              "1+3": 12
+            },
+            "win_pct": 28.0,
+            "casts": {
+              "cavalry_charge": 456,
+              "earthquake": 151,
+              "fire": 158,
+              "arrow_rain": 106,
+              "bless": 184,
+              "order": 397,
+              "silence": 62,
+              "ironwall_formation": 35,
+              "cleanse": 39
+            }
+          },
+          "undead": {
+            "n": 400,
+            "wins": 288,
+            "losses": 112,
+            "draws": 0,
+            "first_act_wins": 284,
+            "paths": {
+              "2:0": 264,
+              "1+3": 2,
+              "2+3": 22
+            },
+            "win_pct": 72.0,
+            "casts": {
+              "mist": 157,
+              "fire": 144,
+              "skeleton_legion": 259,
+              "bone_prison": 144,
+              "plague_spread": 49,
+              "revive": 129,
+              "earthquake": 42,
+              "silence": 73
+            }
+          }
+        },
+        "BA": {
+          "human": {
+            "n": 400,
+            "wins": 266,
+            "losses": 134,
+            "draws": 0,
+            "first_act_wins": 198,
+            "paths": {
+              "2+3": 87,
+              "2:0": 179
+            },
+            "win_pct": 66.5,
+            "casts": {
+              "cavalry_charge": 313,
+              "cleanse": 141,
+              "fire": 156,
+              "ironwall_formation": 73,
+              "order": 286,
+              "silence": 254,
+              "bless": 158,
+              "arrow_rain": 127,
+              "earthquake": 26
+            }
+          },
+          "undead": {
+            "n": 400,
+            "wins": 134,
+            "losses": 266,
+            "draws": 0,
+            "first_act_wins": 202,
+            "paths": {
+              "2:0": 101,
+              "1+3": 14,
+              "2+3": 19
+            },
+            "win_pct": 33.5,
+            "casts": {
+              "mist": 201,
+              "revive": 131,
+              "fire": 187,
+              "plague_spread": 101,
+              "bone_prison": 136,
+              "silence": 37,
+              "skeleton_legion": 212,
+              "earthquake": 77
+            }
+          }
+        },
+        "BC": {
+          "human": {
+            "n": 400,
+            "wins": 148,
+            "losses": 252,
+            "draws": 0,
+            "first_act_wins": 109,
+            "paths": {
+              "2+3": 56,
+              "2:0": 91,
+              "1+3": 1
+            },
+            "win_pct": 37.0,
+            "casts": {
+              "cavalry_charge": 296,
+              "cleanse": 132,
+              "earthquake": 118,
+              "order": 269,
+              "silence": 256,
+              "bless": 151,
+              "fire": 136,
+              "ironwall_formation": 59,
+              "arrow_rain": 86
+            }
+          },
+          "undead": {
+            "n": 400,
+            "wins": 252,
+            "losses": 148,
+            "draws": 0,
+            "first_act_wins": 291,
+            "paths": {
+              "2:0": 231,
+              "1+3": 4,
+              "2+3": 17
+            },
+            "win_pct": 63.0,
+            "casts": {
+              "mist": 162,
+              "fire": 150,
+              "silence": 75,
+              "skeleton_legion": 303,
+              "earthquake": 80,
+              "revive": 175,
+              "bone_prison": 102,
+              "plague_spread": 53
+            }
+          }
+        },
+        "CA": {
+          "human": {
+            "n": 400,
+            "wins": 289,
+            "losses": 111,
+            "draws": 0,
+            "first_act_wins": 311,
+            "paths": {
+              "2:0": 283,
+              "2+3": 5,
+              "1+3": 1
+            },
+            "win_pct": 72.25,
+            "casts": {
+              "cavalry_charge": 265,
+              "order": 252,
+              "silence": 249,
+              "arrow_rain": 101,
+              "cleanse": 117,
+              "fire": 127,
+              "ironwall_formation": 100,
+              "bless": 147,
+              "earthquake": 10
+            }
+          },
+          "undead": {
+            "n": 400,
+            "wins": 111,
+            "losses": 289,
+            "draws": 0,
+            "first_act_wins": 89,
+            "paths": {
+              "2:0": 78,
+              "2+3": 27,
+              "1+3": 6
+            },
+            "win_pct": 27.75,
+            "casts": {
+              "mist": 187,
+              "revive": 131,
+              "skeleton_legion": 250,
+              "fire": 180,
+              "plague_spread": 94,
+              "earthquake": 113,
+              "bone_prison": 118,
+              "silence": 25
+            }
+          }
+        },
+        "CB": {
+          "human": {
+            "n": 400,
+            "wins": 275,
+            "losses": 125,
+            "draws": 0,
+            "first_act_wins": 311,
+            "paths": {
+              "2:0": 267,
+              "2+3": 5,
+              "1+3": 3
+            },
+            "win_pct": 68.75,
+            "casts": {
+              "cavalry_charge": 284,
+              "fire": 136,
+              "order": 264,
+              "silence": 249,
+              "cleanse": 115,
+              "ironwall_formation": 100,
+              "bless": 146,
+              "earthquake": 88,
+              "arrow_rain": 91
+            }
+          },
+          "undead": {
+            "n": 400,
+            "wins": 125,
+            "losses": 275,
+            "draws": 0,
+            "first_act_wins": 88,
+            "paths": {
+              "1+3": 2,
+              "2:0": 81,
+              "2+3": 42
+            },
+            "win_pct": 31.25,
+            "casts": {
+              "plague_spread": 58,
+              "silence": 76,
+              "earthquake": 84,
+              "skeleton_legion": 129,
+              "bone_prison": 67,
+              "mist": 152,
+              "fire": 140,
+              "revive": 61
+            }
+          }
+        }
+      },
+      "symmetric": {
+        "AB": {
+          "win_rate_pct_ci95_of_first_strategy": [
+            37.625,
+            34.717,
+            40.533
+          ],
+          "draw_pct": 0.0,
+          "pair_count": 400,
+          "matches": 800,
+          "first_strategy_wins": 301,
+          "second_strategy_wins": 499
+        },
+        "AC": {
+          "win_rate_pct_ci95_of_first_strategy": [
+            27.875,
+            24.864,
+            30.886
+          ],
+          "draw_pct": 0.0,
+          "pair_count": 400,
+          "matches": 800,
+          "first_strategy_wins": 223,
+          "second_strategy_wins": 577
+        },
+        "BC": {
+          "win_rate_pct_ci95_of_first_strategy": [
+            34.125,
+            31.321,
+            36.929
+          ],
+          "draw_pct": 0.0,
+          "pair_count": 400,
+          "matches": 800,
+          "first_strategy_wins": 273,
+          "second_strategy_wins": 527
+        }
+      }
+    },
+    "8": {
+      "concept": "holy/plague",
+      "leader": [
+        "high_priest",
+        "plague"
+      ],
+      "fixture_hashes": [
+        "6e81b460147a847db69c6f336257c4a13eabeb1b9e44d7d22ce81cef624b2083",
+        "d9898d5782060388729290129e50ee29ecc80b7b0f4ed74887b9103984ec90e4"
+      ],
+      "orientations": {
+        "AB": {
+          "human": {
+            "n": 400,
+            "wins": 151,
+            "losses": 249,
+            "draws": 0,
+            "first_act_wins": 196,
+            "paths": {
+              "2:0": 110,
+              "2+3": 25,
+              "1+3": 16
+            },
+            "win_pct": 37.75,
+            "casts": {
+              "bless": 437,
+              "order": 267,
+              "arrow_rain": 112,
+              "cavalry_charge": 225,
+              "cleanse": 145,
+              "ironwall_formation": 74,
+              "fire": 191,
+              "silence": 45,
+              "earthquake": 39
+            }
+          },
+          "undead": {
+            "n": 400,
+            "wins": 249,
+            "losses": 151,
+            "draws": 0,
+            "first_act_wins": 204,
+            "paths": {
+              "2+3": 70,
+              "2:0": 173,
+              "1+3": 6
+            },
+            "win_pct": 62.25,
+            "casts": {
+              "fire": 182,
+              "mist": 375,
+              "plague_spread": 258,
+              "earthquake": 99,
+              "revive": 88,
+              "silence": 207,
+              "bone_prison": 100,
+              "skeleton_legion": 81
+            }
+          }
+        },
+        "AC": {
+          "human": {
+            "n": 400,
+            "wins": 108,
+            "losses": 292,
+            "draws": 0,
+            "first_act_wins": 113,
+            "paths": {
+              "2:0": 83,
+              "2+3": 16,
+              "1+3": 9
+            },
+            "win_pct": 27.0,
+            "casts": {
+              "bless": 414,
+              "earthquake": 66,
+              "order": 243,
+              "arrow_rain": 111,
+              "cavalry_charge": 204,
+              "fire": 188,
+              "ironwall_formation": 65,
+              "cleanse": 66,
+              "silence": 24
+            }
+          },
+          "undead": {
+            "n": 400,
+            "wins": 292,
+            "losses": 108,
+            "draws": 0,
+            "first_act_wins": 287,
+            "paths": {
+              "2:0": 268,
+              "2+3": 21,
+              "1+3": 3
+            },
+            "win_pct": 73.0,
+            "casts": {
+              "revive": 127,
+              "skeleton_legion": 138,
+              "fire": 144,
+              "mist": 332,
+              "silence": 180,
+              "plague_spread": 245,
+              "bone_prison": 102,
+              "earthquake": 76
+            }
+          }
+        },
+        "BA": {
+          "human": {
+            "n": 400,
+            "wins": 263,
+            "losses": 137,
+            "draws": 0,
+            "first_act_wins": 205,
+            "paths": {
+              "2+3": 80,
+              "2:0": 183
+            },
+            "win_pct": 65.75,
+            "casts": {
+              "arrow_rain": 98,
+              "bless": 340,
+              "cleanse": 424,
+              "order": 175,
+              "silence": 114,
+              "cavalry_charge": 148,
+              "fire": 161,
+              "ironwall_formation": 87,
+              "earthquake": 9
+            }
+          },
+          "undead": {
+            "n": 400,
+            "wins": 137,
+            "losses": 263,
+            "draws": 0,
+            "first_act_wins": 195,
+            "paths": {
+              "2:0": 101,
+              "1+3": 14,
+              "2+3": 22
+            },
+            "win_pct": 34.25,
+            "casts": {
+              "fire": 231,
+              "mist": 470,
+              "plague_spread": 339,
+              "revive": 142,
+              "skeleton_legion": 155,
+              "earthquake": 156,
+              "silence": 82,
+              "bone_prison": 119
+            }
+          }
+        },
+        "BC": {
+          "human": {
+            "n": 400,
+            "wins": 154,
+            "losses": 246,
+            "draws": 0,
+            "first_act_wins": 124,
+            "paths": {
+              "2:0": 113,
+              "2+3": 40,
+              "1+3": 1
+            },
+            "win_pct": 38.5,
+            "casts": {
+              "bless": 307,
+              "cleanse": 433,
+              "earthquake": 43,
+              "silence": 110,
+              "arrow_rain": 83,
+              "cavalry_charge": 140,
+              "order": 148,
+              "fire": 146,
+              "ironwall_formation": 76
+            }
+          },
+          "undead": {
+            "n": 400,
+            "wins": 246,
+            "losses": 154,
+            "draws": 0,
+            "first_act_wins": 276,
+            "paths": {
+              "2:0": 230,
+              "1+3": 6,
+              "2+3": 10
+            },
+            "win_pct": 61.5,
+            "casts": {
+              "revive": 144,
+              "skeleton_legion": 163,
+              "fire": 172,
+              "mist": 334,
+              "plague_spread": 291,
+              "silence": 187,
+              "earthquake": 132,
+              "bone_prison": 61
+            }
+          }
+        },
+        "CA": {
+          "human": {
+            "n": 400,
+            "wins": 296,
+            "losses": 104,
+            "draws": 0,
+            "first_act_wins": 339,
+            "paths": {
+              "2:0": 289,
+              "1+3": 3,
+              "2+3": 4
+            },
+            "win_pct": 74.0,
+            "casts": {
+              "cleanse": 355,
+              "order": 211,
+              "silence": 110,
+              "arrow_rain": 89,
+              "bless": 324,
+              "cavalry_charge": 131,
+              "fire": 136,
+              "ironwall_formation": 125,
+              "earthquake": 5
+            }
+          },
+          "undead": {
+            "n": 400,
+            "wins": 104,
+            "losses": 296,
+            "draws": 0,
+            "first_act_wins": 61,
+            "paths": {
+              "2:0": 54,
+              "2+3": 47,
+              "1+3": 3
+            },
+            "win_pct": 26.0,
+            "casts": {
+              "mist": 467,
+              "plague_spread": 330,
+              "revive": 158,
+              "skeleton_legion": 177,
+              "fire": 220,
+              "earthquake": 205,
+              "bone_prison": 82,
+              "silence": 43
+            }
+          }
+        },
+        "CB": {
+          "human": {
+            "n": 400,
+            "wins": 279,
+            "losses": 121,
+            "draws": 0,
+            "first_act_wins": 337,
+            "paths": {
+              "2:0": 273,
+              "1+3": 3,
+              "2+3": 3
+            },
+            "win_pct": 69.75,
+            "casts": {
+              "order": 207,
+              "silence": 112,
+              "arrow_rain": 91,
+              "bless": 325,
+              "cavalry_charge": 144,
+              "cleanse": 362,
+              "fire": 143,
+              "ironwall_formation": 123,
+              "earthquake": 37
+            }
+          },
+          "undead": {
+            "n": 400,
+            "wins": 121,
+            "losses": 279,
+            "draws": 0,
+            "first_act_wins": 63,
+            "paths": {
+              "2+3": 61,
+              "2:0": 59,
+              "1+3": 1
+            },
+            "win_pct": 30.25,
+            "casts": {
+              "fire": 166,
+              "mist": 336,
+              "earthquake": 150,
+              "plague_spread": 275,
+              "revive": 85,
+              "bone_prison": 46,
+              "silence": 189,
+              "skeleton_legion": 86
+            }
+          }
+        }
+      },
+      "symmetric": {
+        "AB": {
+          "win_rate_pct_ci95_of_first_strategy": [
+            36.0,
+            32.93,
+            39.07
+          ],
+          "draw_pct": 0.0,
+          "pair_count": 400,
+          "matches": 800,
+          "first_strategy_wins": 288,
+          "second_strategy_wins": 512
+        },
+        "AC": {
+          "win_rate_pct_ci95_of_first_strategy": [
+            26.5,
+            23.56,
+            29.44
+          ],
+          "draw_pct": 0.0,
+          "pair_count": 400,
+          "matches": 800,
+          "first_strategy_wins": 212,
+          "second_strategy_wins": 588
+        },
+        "BC": {
+          "win_rate_pct_ci95_of_first_strategy": [
+            34.375,
+            31.579,
+            37.171
+          ],
+          "draw_pct": 0.0,
+          "pair_count": 400,
+          "matches": 800,
+          "first_strategy_wins": 275,
+          "second_strategy_wins": 525
+        }
+      }
+    }
+  },
+  "special": {
+    "9": {
+      "concept": "wall/plague",
+      "side": 1,
+      "off_card": "mist",
+      "on_card": "plague_spread",
+      "fixture_hashes": [
+        "8f7440fa39a37891d64dfe4366c88f75961f1bc35097464c7daf72f0b78fe2b4",
+        "6cd9eb223ec4ec0d8cc872b5b9ed8929ffa72ffd3e16ea7ad28a1969c7fc75f5"
+      ],
+      "off": {
+        "n": 400,
+        "wins": 228,
+        "losses": 172,
+        "draws": 0,
+        "first_act_wins": 195,
+        "paths": {
+          "2+3": 51,
+          "2:0": 171,
+          "1+3": 6
+        },
+        "win_pct": 57.0,
+        "casts": {
+          "fire": 221,
+          "mist": 429,
+          "silence": 158,
+          "earthquake": 186,
+          "skeleton_legion": 188,
+          "revive": 192,
+          "bone_prison": 116
+        }
+      },
+      "on": {
+        "n": 400,
+        "wins": 217,
+        "losses": 183,
+        "draws": 0,
+        "first_act_wins": 188,
+        "paths": {
+          "2+3": 48,
+          "2:0": 164,
+          "1+3": 5
+        },
+        "win_pct": 54.25,
+        "casts": {
+          "fire": 220,
+          "mist": 95,
+          "plague_spread": 251,
+          "silence": 159,
+          "earthquake": 187,
+          "skeleton_legion": 196,
+          "revive": 200,
+          "bone_prison": 116
+        }
+      },
+      "paired_delta_pp_ci95": [
+        -2.75,
+        -4.982,
+        -0.518
+      ],
+      "improved": 5,
+      "worsened": 16
+    },
+    "10": {
+      "concept": "charge/summon",
+      "side": 1,
+      "off_card": "mist",
+      "on_card": "bone_prison",
+      "fixture_hashes": [
+        "1fe019e28b2b4af9cf34f1166a07b7fe556c4e4f3af3b42f0a9e7b67bb96fdeb",
+        "488557e62364699b27a933be17dd9594fb53847e9629f9d5a46d520c73f4f190"
+      ],
+      "off": {
+        "n": 400,
+        "wins": 231,
+        "losses": 169,
+        "draws": 0,
+        "first_act_wins": 224,
+        "paths": {
+          "2:0": 188,
+          "2+3": 38,
+          "1+3": 5
+        },
+        "win_pct": 57.75,
+        "casts": {
+          "earthquake": 70,
+          "mist": 378,
+          "revive": 161,
+          "plague_spread": 56,
+          "skeleton_legion": 234,
+          "fire": 145,
+          "silence": 71
+        }
+      },
+      "on": {
+        "n": 400,
+        "wins": 224,
+        "losses": 176,
+        "draws": 0,
+        "first_act_wins": 223,
+        "paths": {
+          "2:0": 184,
+          "2+3": 32,
+          "1+3": 8
+        },
+        "win_pct": 56.0,
+        "casts": {
+          "earthquake": 71,
+          "mist": 57,
+          "revive": 154,
+          "bone_prison": 261,
+          "plague_spread": 50,
+          "skeleton_legion": 237,
+          "fire": 145,
+          "silence": 69
+        }
+      },
+      "paired_delta_pp_ci95": [
+        -1.75,
+        -4.386,
+        0.886
+      ],
+      "improved": 11,
+      "worsened": 18
+    },
+    "13": {
+      "concept": "wall/summon",
+      "side": 0,
+      "off_card": "bless",
+      "on_card": "fire",
+      "fixture_hashes": [
+        "0f6f780bed1ee334310ecf8eab58dc6d2e9413964a83b777594432e0440ecef7",
+        "7838a70605d953ad868d4cb4e81f2938cd415efd9ed2561c45d33a06fdeaf682"
+      ],
+      "off": {
+        "n": 400,
+        "wins": 201,
+        "losses": 199,
+        "draws": 0,
+        "first_act_wins": 220,
+        "paths": {
+          "2:0": 179,
+          "2+3": 18,
+          "1+3": 4
+        },
+        "win_pct": 50.25,
+        "casts": {
+          "bless": 374,
+          "cavalry_charge": 119,
+          "order": 226,
+          "arrow_rain": 127,
+          "silence": 154,
+          "ironwall_formation": 332,
+          "cleanse": 79,
+          "earthquake": 78
+        }
+      },
+      "on": {
+        "n": 400,
+        "wins": 204,
+        "losses": 196,
+        "draws": 0,
+        "first_act_wins": 222,
+        "paths": {
+          "2:0": 177,
+          "2+3": 22,
+          "1+3": 5
+        },
+        "win_pct": 51.0,
+        "casts": {
+          "cavalry_charge": 115,
+          "fire": 307,
+          "order": 225,
+          "arrow_rain": 123,
+          "bless": 69,
+          "silence": 155,
+          "ironwall_formation": 335,
+          "cleanse": 77,
+          "earthquake": 79
+        }
+      },
+      "paired_delta_pp_ci95": [
+        0.75,
+        -1.981,
+        3.481
+      ],
+      "improved": 17,
+      "worsened": 14
+    },
+    "15": {
+      "concept": "wall/revive",
+      "side": 1,
+      "off_card": "mist",
+      "on_card": "earthquake",
+      "fixture_hashes": [
+        "a1e480d6c1495895730f59f28f4224a7c91746198229eef77c86d8aa136172de",
+        "321494f7083091ac13fd0b471fe1b0e62f7d66562339599fb5e58115eee7968a"
+      ],
+      "off": {
+        "n": 400,
+        "wins": 172,
+        "losses": 228,
+        "draws": 0,
+        "first_act_wins": 161,
+        "paths": {
+          "2:0": 132,
+          "2+3": 34,
+          "1+3": 6
+        },
+        "win_pct": 43.0,
+        "casts": {
+          "fire": 175,
+          "mist": 361,
+          "revive": 423,
+          "skeleton_legion": 143,
+          "plague_spread": 87,
+          "bone_prison": 96,
+          "silence": 101
+        }
+      },
+      "on": {
+        "n": 400,
+        "wins": 163,
+        "losses": 237,
+        "draws": 0,
+        "first_act_wins": 160,
+        "paths": {
+          "2:0": 127,
+          "1+3": 7,
+          "2+3": 29
+        },
+        "win_pct": 40.75,
+        "casts": {
+          "earthquake": 265,
+          "fire": 178,
+          "revive": 402,
+          "skeleton_legion": 138,
+          "plague_spread": 76,
+          "bone_prison": 92,
+          "silence": 102,
+          "mist": 62
+        }
+      },
+      "paired_delta_pp_ci95": [
+        -2.25,
+        -4.973,
+        0.473
+      ],
+      "improved": 11,
+      "worsened": 20
+    },
+    "16": {
+      "concept": "wall/revive",
+      "side": 0,
+      "off_card": "bless",
+      "on_card": "arrow_rain",
+      "fixture_hashes": [
+        "b46319473a8df540d3bcb3ae2504698ee4176e969dded3ccd9a3ddcca3557b4f",
+        "d5b90eb4f46cd6a0680f4c5cd14b67b5f2b68df41c87db2fdcd84b5aa65ab472"
+      ],
+      "off": {
+        "n": 400,
+        "wins": 236,
+        "losses": 164,
+        "draws": 0,
+        "first_act_wins": 239,
+        "paths": {
+          "2:0": 205,
+          "2+3": 28,
+          "1+3": 3
+        },
+        "win_pct": 59.0,
+        "casts": {
+          "bless": 391,
+          "ironwall_formation": 322,
+          "order": 248,
+          "cleanse": 68,
+          "silence": 123,
+          "cavalry_charge": 120,
+          "fire": 200,
+          "earthquake": 90
+        }
+      },
+      "on": {
+        "n": 400,
+        "wins": 221,
+        "losses": 179,
+        "draws": 0,
+        "first_act_wins": 233,
+        "paths": {
+          "2:0": 193,
+          "2+3": 23,
+          "1+3": 5
+        },
+        "win_pct": 55.25,
+        "casts": {
+          "arrow_rain": 204,
+          "ironwall_formation": 324,
+          "order": 246,
+          "cleanse": 71,
+          "bless": 77,
+          "silence": 123,
+          "cavalry_charge": 122,
+          "fire": 203,
+          "earthquake": 90
+        }
+      },
+      "paired_delta_pp_ci95": [
+        -3.75,
+        -6.074,
+        -1.426
+      ],
+      "improved": 4,
+      "worsened": 19
+    }
+  },
+  "native_battles": 11200
+}
