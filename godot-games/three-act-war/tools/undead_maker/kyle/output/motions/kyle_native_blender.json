@@ -1,0 +1,217 @@
+{
+  "bones": [
+    "Root",
+    "pelvis",
+    "spine_01",
+    "spine_02",
+    "spine_03",
+    "clavicle_l",
+    "upperarm_l",
+    "lowerarm_l",
+    "hand_l",
+    "index_01_l",
+    "index_02_l",
+    "index_03_l",
+    "middle_01_l",
+    "middle_02_l",
+    "middle_03_l",
+    "pinky_01_l",
+    "pinky_02_l",
+    "pinky_03_l",
+    "ring_01_l",
+    "ring_02_l",
+    "ring_03_l",
+    "thumb_01_l",
+    "thumb_02_l",
+    "thumb_03_l",
+    "wrist_h_l",
+    "forearm_tw_l",
+    "elbow_h_l",
+    "shoulder_h_l",
+    "upperarm_tw_l",
+    "clavicle_r",
+    "upperarm_r",
+    "lowerarm_r",
+    "hand_r",
+    "index_01_r",
+    "index_02_r",
+    "index_03_r",
+    "middle_01_r",
+    "middle_02_r",
+    "middle_03_r",
+    "pinky_01_r",
+    "pinky_02_r",
+    "pinky_03_r",
+    "ring_01_r",
+    "ring_02_r",
+    "ring_03_r",
+    "thumb_01_r",
+    "thumb_02_r",
+    "thumb_03_r",
+    "wrist_h_r",
+    "forearm_tw_r",
+    "elbow_h_r",
+    "shoulder_h_r",
+    "upperarm_tw_r",
+    "neck_01",
+    "head",
+    "thigh_l",
+    "calf_l",
+    "foot_l",
+    "ball_l",
+    "ankle_h_l",
+    "knee_h_l",
+    "thigh_r",
+    "calf_r",
+    "foot_r",
+    "ball_r",
+    "ankle_h_r",
+    "knee_h_r",
+    "hip_h_l",
+    "hip_h_r",
+    "tab_f_1",
+    "tab_f_2",
+    "tab_f_3",
+    "tab_b_1",
+    "tab_b_2",
+    "tab_b_3"
+  ],
+  "triangles": 15597,
+  "actions": [
+    "attack_a_sword",
+    "block_a_sword",
+    "death_a_sword",
+    "hit_a_sword",
+    "idle_a_sword",
+    "run_a_sword",
+    "walk_a_sword"
+  ],
+  "frames": {
+    "idle": {
+      "frame": 37.37985076904297,
+      "bounds_min": [
+        -0.9510578513145447,
+        -0.9999999403953552,
+        -1.0
+      ],
+      "bounds_max": [
+        0.9510578513145447,
+        0.9999999403953552,
+        1.8394492864608765
+      ],
+      "views": [
+        "front",
+        "side",
+        "threequarter"
+      ]
+    },
+    "walk": {
+      "frame": 9.099963283538818,
+      "bounds_min": [
+        -0.9510578513145447,
+        -0.9999999403953552,
+        -1.0
+      ],
+      "bounds_max": [
+        0.9510578513145447,
+        0.9999999403953552,
+        1.8378251791000366
+      ],
+      "views": [
+        "front",
+        "side",
+        "threequarter"
+      ]
+    },
+    "run": {
+      "frame": 8.09996738433838,
+      "bounds_min": [
+        -0.9510578513145447,
+        -0.9999999403953552,
+        -1.0
+      ],
+      "bounds_max": [
+        0.9510578513145447,
+        0.9999999403953552,
+        1.742206335067749
+      ],
+      "views": [
+        "front",
+        "side",
+        "threequarter"
+      ]
+    },
+    "attack": {
+      "frame": 15.59999942779541,
+      "bounds_min": [
+        -0.9510578513145447,
+        -0.9999999403953552,
+        -1.0
+      ],
+      "bounds_max": [
+        0.9510578513145447,
+        0.9999999403953552,
+        1.3202338218688965
+      ],
+      "views": [
+        "front",
+        "side",
+        "threequarter"
+      ]
+    },
+    "hit": {
+      "frame": 7.739999485015869,
+      "bounds_min": [
+        -0.9510578513145447,
+        -0.9999999403953552,
+        -1.0
+      ],
+      "bounds_max": [
+        0.9510578513145447,
+        0.9999999403953552,
+        1.7951627969741821
+      ],
+      "views": [
+        "front",
+        "side",
+        "threequarter"
+      ]
+    },
+    "death": {
+      "frame": 46.0,
+      "bounds_min": [
+        -0.9510578513145447,
+        -0.9999999403953552,
+        -1.0
+      ],
+      "bounds_max": [
+        0.9510578513145447,
+        2.4832863807678223,
+        1.0
+      ],
+      "views": [
+        "front",
+        "side",
+        "threequarter"
+      ]
+    },
+    "block": {
+      "frame": 9.600000381469727,
+      "bounds_min": [
+        -0.9510578513145447,
+        -0.9999999403953552,
+        -1.0
+      ],
+      "bounds_max": [
+        0.9510578513145447,
+        0.9999999403953552,
+        1.7797094583511353
+      ],
+      "views": [
+        "front",
+        "side",
+        "threequarter"
+      ]
+    }
+  }
+}
