@@ -3,36 +3,36 @@
   "non_finite_normal_warning_count": 0,
   "roles": {
     "cavalry": {
-      "glb_sha256": "26b285f73974ccdf14ed4e32ebb9579d602086a7b18c1c5dbaf1af5f58abc9ee",
+      "glb_sha256": "81a6a6a3296a4edefcb4fb840388a983584bbb11ce45ddd8dd1308bac94fc7df",
       "native_generate_lods": true,
       "mesh_rows": [
         {
           "mesh": "cavalry_0_body.tres",
           "base_triangles": 8785,
-          "vertices": 8131,
+          "vertices": 7992,
           "lod_levels": [
             {
-              "distance_threshold": 0.0194651,
-              "triangle_count": 6151,
-              "index_max": 8130,
+              "distance_threshold": 0.0270367,
+              "triangle_count": 5031,
+              "index_max": 7991,
               "index_degenerate_triangles": 0
             },
             {
-              "distance_threshold": 0.0451075,
-              "triangle_count": 3075,
-              "index_max": 7554,
+              "distance_threshold": 0.0380073,
+              "triangle_count": 2515,
+              "index_max": 7517,
               "index_degenerate_triangles": 0
             },
             {
-              "distance_threshold": 0.0707882,
-              "triangle_count": 1537,
-              "index_max": 6943,
+              "distance_threshold": 0.0511841,
+              "triangle_count": 1257,
+              "index_max": 6973,
               "index_degenerate_triangles": 0
             },
             {
-              "distance_threshold": 0.463983,
-              "triangle_count": 769,
-              "index_max": 6225,
+              "distance_threshold": 0.201513,
+              "triangle_count": 629,
+              "index_max": 6377,
               "index_degenerate_triangles": 0
             }
           ],
@@ -80,13 +80,13 @@
         },
         {
           "mesh": "cavalry_3_source_tack.tres",
-          "base_triangles": 2076,
-          "vertices": 2398,
+          "base_triangles": 2004,
+          "vertices": 2414,
           "lod_levels": [
             {
-              "distance_threshold": 0.42008,
-              "triangle_count": 830,
-              "index_max": 2397,
+              "distance_threshold": 0.521459,
+              "triangle_count": 798,
+              "index_max": 2413,
               "index_degenerate_triangles": 0
             }
           ],
@@ -97,7 +97,7 @@
       "bad_lod_index_degeneracy": 0
     },
     "knight": {
-      "glb_sha256": "5e5cdcb7abf8f1184da06e29e8199fa73cafaf584a630f1c720f72d50986849e",
+      "glb_sha256": "4ec630aa97eb1c2165845d243752d493ef0d515688a6ed9c0e48435cf361554b",
       "native_generate_lods": true,
       "mesh_rows": [
         {
@@ -143,25 +143,25 @@
         },
         {
           "mesh": "knight_3_open_ribs_and_bone_limbs.tres",
-          "base_triangles": 7444,
-          "vertices": 14925,
+          "base_triangles": 7742,
+          "vertices": 15485,
           "lod_levels": [
             {
-              "distance_threshold": 0.0836409,
-              "triangle_count": 4832,
-              "index_max": 14924,
+              "distance_threshold": 0.0894565,
+              "triangle_count": 4696,
+              "index_max": 15484,
               "index_degenerate_triangles": 0
             },
             {
-              "distance_threshold": 0.164052,
-              "triangle_count": 2416,
-              "index_max": 10294,
+              "distance_threshold": 0.164051,
+              "triangle_count": 2348,
+              "index_max": 10570,
               "index_degenerate_triangles": 0
             },
             {
-              "distance_threshold": 0.217027,
-              "triangle_count": 1208,
-              "index_max": 7568,
+              "distance_threshold": 0.23599,
+              "triangle_count": 1174,
+              "index_max": 7784,
               "index_degenerate_triangles": 0
             }
           ],
@@ -169,20 +169,26 @@
         },
         {
           "mesh": "knight_4_source_tack.tres",
-          "base_triangles": 2076,
-          "vertices": 2325,
+          "base_triangles": 2004,
+          "vertices": 2683,
           "lod_levels": [
             {
+              "distance_threshold": 0.210431,
+              "triangle_count": 1204,
+              "index_max": 2682,
+              "index_degenerate_triangles": 0
+            },
+            {
               "distance_threshold": 0.335577,
-              "triangle_count": 842,
-              "index_max": 2324,
+              "triangle_count": 602,
+              "index_max": 2040,
               "index_degenerate_triangles": 0
             }
           ],
-          "lod_count": 1
+          "lod_count": 2
         }
       ],
-      "total_lod_levels": 7,
+      "total_lod_levels": 8,
       "bad_lod_index_degeneracy": 0
     }
   }

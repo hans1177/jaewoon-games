@@ -1,0 +1,134 @@
+{
+  "input_git_blob": "ecaff8d9b0f89688626f1791982bec9d939e9c1e",
+  "output_git_blob": "90cba695e488189bb342a8d9aaaf1d7fad91f208",
+  "output_sha256": "81a6a6a3296a4edefcb4fb840388a983584bbb11ce45ddd8dd1308bac94fc7df",
+  "triangles": 11651,
+  "leg_faces_remapped": 2939,
+  "leg_uv_split_vertices": 2392,
+  "leg_atlas_tiles": {
+    "front_l": [
+      400,
+      1942,
+      184,
+      102
+    ],
+    "front_r": [
+      590,
+      1942,
+      184,
+      102
+    ],
+    "hind_l": [
+      780,
+      1942,
+      184,
+      102
+    ],
+    "hind_r": [
+      970,
+      1942,
+      184,
+      102
+    ]
+  },
+  "old_flat_mane_faces_removed": 492,
+  "new_closed_mane_faces": 420,
+  "mane5_root_and_tip": [
+    {
+      "z": 0.52,
+      "dorsal_y": 1.9623826742172241,
+      "root": [
+        0.018,
+        1.969382674217224,
+        0.52
+      ],
+      "tip": [
+        0.2878990309238434,
+        1.660382674217224,
+        0.405
+      ]
+    },
+    {
+      "z": 0.675,
+      "dorsal_y": 2.0662355422973633,
+      "root": [
+        0.018,
+        2.0732355422973634,
+        0.675
+      ],
+      "tip": [
+        0.29502691197395325,
+        1.7342355422973632,
+        0.56
+      ]
+    },
+    {
+      "z": 0.83,
+      "dorsal_y": 2.172633171081543,
+      "root": [
+        0.018,
+        2.179633171081543,
+        0.83
+      ],
+      "tip": [
+        0.1870737509727478,
+        1.8106331710815429,
+        0.715
+      ]
+    },
+    {
+      "z": 0.985,
+      "dorsal_y": 2.3221356868743896,
+      "root": [
+        0.018,
+        2.3291356868743898,
+        0.985
+      ],
+      "tip": [
+        0.1848825650215149,
+        1.9901356868743896,
+        0.87
+      ]
+    },
+    {
+      "z": 1.14,
+      "dorsal_y": 2.4113059043884277,
+      "root": [
+        0.018,
+        2.418305904388428,
+        1.14
+      ],
+      "tip": [
+        0.12149903047084809,
+        2.099305904388428,
+        1.025
+      ]
+    }
+  ],
+  "tail_vertices_modified": 508,
+  "tail_old_bounds": [
+    [
+      -0.14288543164730072,
+      0.5168522596359253,
+      -1.116874098777771
+    ],
+    [
+      0.15749923884868622,
+      1.7029348611831665,
+      -0.714076578617096
+    ]
+  ],
+  "tail_new_bounds": [
+    [
+      -0.18024210631847382,
+      0.3268522620201111,
+      -1.2491973638534546
+    ],
+    [
+      0.20270264148712158,
+      1.7029348611831665,
+      -0.7145227193832397
+    ]
+  ],
+  "note": "V9 body face geometry/skin exact; only UV seams split for source leg texture. Existing hoof UV and nonhair tack unchanged. Five actual volumetric source-colored mane clumps. Tail root anchored, distal hair enlarged/lengthened; same source rig/motion."
+}

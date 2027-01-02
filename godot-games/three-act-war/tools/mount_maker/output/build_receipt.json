@@ -8,9 +8,9 @@
   },
   "variants": {
     "cavalry": {
-      "triangles": 11723,
+      "triangles": 11651,
       "original_triangles": 9654,
-      "tack_triangles": 2076,
+      "tack_triangles": 2004,
       "skeleton_body_triangles": 0,
       "atlas_size": [
         2048,
@@ -518,9 +518,9 @@
         0.40793999999999997,
         -0.15580000000000002
       ],
-      "git_blob": "ecaff8d9b0f89688626f1791982bec9d939e9c1e",
-      "sha256": "26b285f73974ccdf14ed4e32ebb9579d602086a7b18c1c5dbaf1af5f58abc9ee",
-      "bytes": 6715372,
+      "git_blob": "90cba695e488189bb342a8d9aaaf1d7fad91f208",
+      "sha256": "81a6a6a3296a4edefcb4fb840388a983584bbb11ce45ddd8dd1308bac94fc7df",
+      "bytes": 10525088,
       "intermediate_triangles": 11730,
       "tiny_faces_removed": {
         "body": 7,
@@ -561,13 +561,15 @@
       "v8_neck_smooth_git_blob": "cd59b8dcbd910abc3e973dd6589c6aae1fa788c5",
       "v8_base_git_blob": "2ef499a87811ef892909c85c07fed9df91c65fe8",
       "v9_hindleg_git_blob": "ecaff8d9b0f89688626f1791982bec9d939e9c1e",
-      "v9_base_git_blob": "cd59b8dcbd910abc3e973dd6589c6aae1fa788c5"
+      "v9_base_git_blob": "cd59b8dcbd910abc3e973dd6589c6aae1fa788c5",
+      "final_source_finish": true,
+      "original_rotation_tracks_byte_exact": 728
     },
     "knight": {
-      "triangles": 10587,
+      "triangles": 10813,
       "original_triangles": 1067,
-      "tack_triangles": 2076,
-      "skeleton_body_triangles": 7444,
+      "tack_triangles": 2004,
+      "skeleton_body_triangles": 7742,
       "atlas_size": [
         2048,
         2048
@@ -1108,7 +1110,7 @@
       ],
       "saddle_rest_xyz": [
         0.0,
-        1.914,
+        2.0528840675354,
         0.035
       ],
       "saddle_parent": "horse",
@@ -1116,12 +1118,12 @@
       "saddle_added_channels_per_clip": 2,
       "saddle_source_local_offset": [
         0.0,
-        0.40793999999999997,
+        0.5468240675354004,
         -0.15580000000000002
       ],
-      "git_blob": "7ca1f79076a603dbabd21afb343c1ec54b06cc19",
-      "sha256": "5e5cdcb7abf8f1184da06e29e8199fa73cafaf584a630f1c720f72d50986849e",
-      "bytes": 5763128,
+      "git_blob": "9179dba9e84f73d2c2b877a400f5b82df7850c9e",
+      "sha256": "4ec630aa97eb1c2165845d243752d493ef0d515688a6ed9c0e48435cf361554b",
+      "bytes": 9575636,
       "intermediate_triangles": 10587,
       "tiny_faces_removed": {
         "body": 0,
@@ -1136,7 +1138,10 @@
       "rest_proportion_retarget": true,
       "source_rotation_tracks_exact": 760,
       "source_pelvis_translation_tracks_retargeted": 20,
-      "inverse_bind_matrices_recomputed": true
+      "inverse_bind_matrices_recomputed": true,
+      "final_source_finish": true,
+      "original_rotation_tracks_byte_exact": 760,
+      "saddle_extra_translation_tracks_retargeted": 20
     }
   }
 }

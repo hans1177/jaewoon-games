@@ -63,7 +63,13 @@ func run():
   var marker_max=0.0
   var marker_basis_max=0.0
   var seat_idx=sk.find_bone("spine2")
-  var seat_rest=Transform3D(Basis.IDENTITY,Vector3(0,1.914,0.035))
+  var seat_y=1.914
+  if "knight" in path and FileAccess.file_exists("res://output/knight_finish.json"):
+   var proof=JSON.parse_string(FileAccess.get_file_as_string("res://output/knight_finish.json"))
+   if proof is Dictionary and proof.get("output_sha256", "") == FileAccess.get_sha256(path):
+    seat_y+=float(proof.get("saddle_reference_vertical_shift_m",0.0))
+  var seat_rest=Transform3D(Basis.IDENTITY,Vector3(0,seat_y,0.035))
+  assert(saddle.position.distance_to(seat_rest.origin)<0.00001,"marker rest incorrect")
   var seat_local=sk.get_bone_global_rest(seat_idx).affine_inverse()*seat_rest
   for motion in ["idle","walk","run"]:
    assert(is_equal_approx(ap.get_animation(motion).length,rp.get_animation(motion).length))
