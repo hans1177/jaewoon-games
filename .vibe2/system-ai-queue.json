@@ -316163,7 +316163,7 @@
     },
     {
       "id": "marketing-lost-world-pre-release-v1",
-      "status": "failed",
+      "status": "queued",
       "priority": "critical",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -316192,7 +316192,7 @@
         "marketing-lost-world-pre-release-v1"
       ],
       "blockedTaskIds": [],
-      "retries": 4,
+      "retries": 0,
       "recurrenceCount": 1,
       "failureStage": "system-ai-implementation-failed",
       "failureSignature": "system-ai-implementation-failed",
@@ -316203,7 +316203,7 @@
       "knownGoodRevision": null,
       "repairRisk": 1,
       "sourceMutationRequired": true,
-      "sourceMutationBaseline": "2027-01-02T04:39:07.185Z",
+      "sourceMutationBaseline": "2027-01-02T14:13:07.003Z",
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
       "reservationId": null,
@@ -316211,7 +316211,7 @@
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": "source-mutation-required-before-revalidation",
+      "blocker": null,
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -319772,7 +319772,20 @@
         "repairRisk": 1
       },
       "createdAt": "2026-12-02T13:57:55.240Z",
-      "updatedAt": "2027-01-02T15:53:37.583Z"
+      "updatedAt": "2027-01-02T15:59:39.574Z",
+      "repairMode": "FOCUSED_REPAIR",
+      "userAssistanceRequired": false,
+      "gameRepairContract": {
+        "version": 1,
+        "mode": "FOCUSED_REPAIR",
+        "prePatchReproductionRequired": true,
+        "causalResponsibleSystemRequired": true,
+        "originalScenarioReplayRequired": true,
+        "invariantValidationRequired": true,
+        "impactRegressionRequired": true,
+        "fullRegressionFanInRequired": true,
+        "multiplayerUserAssistanceRequired": false
+      }
     },
     {
       "id": "sys-qa-source-sync-dc00f8d0edbef3f1ab70e8b4",
@@ -480116,6 +480129,52 @@
       "impactComponents": null,
       "createdAt": "2027-01-02T15:43:08.715Z",
       "updatedAt": "2027-01-02T15:43:08.715Z"
+    },
+    {
+      "id": "sys-qa-source-sync-1e056e403c926beba04747bd",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "three-act-war",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/three-act-war/scripts/arena_court.gd",
+        "godot-games/three-act-war/scripts/arena_view.gd",
+        "godot-games/three-act-war/scripts/battle_fx.gd",
+        "godot-games/three-act-war/scripts/main.gd",
+        "godot-games/three-act-war/tools/battle_stage_shot.gd",
+        "godot-games/three-act-war/tools/character_maker/smooth_motion.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:ceab1684adbf3a7542c8f41cc1732aa2ca737112",
+        "qa-auto-source-head:64b1c25b97b94164faefe7ada36f8da7459d5640",
+        "qa-auto-source-blob:cf59e4fa356722c8d30f4dc1ab9a2194a3c451f6:godot-games/three-act-war/scripts/arena_court.gd",
+        "qa-auto-source-blob:0834adcd3f8837bd3a316cf7b52ea1e7dcd9692d:godot-games/three-act-war/scripts/arena_view.gd",
+        "qa-auto-source-blob:4e248f4e4bb541a386ba96ddc39ef4c9cf24eb45:godot-games/three-act-war/scripts/battle_fx.gd",
+        "qa-auto-source-blob:234c3abf16ad1936defaa450816685b3640e3833:godot-games/three-act-war/scripts/main.gd",
+        "qa-auto-source-blob:e8cdc5e5f219924bf06b1c036e6f52c806c8e55e:godot-games/three-act-war/tools/battle_stage_shot.gd",
+        "qa-auto-source-blob:6a016474bde0255cc283c4121e75dd7abaf04b4d:godot-games/three-act-war/tools/character_maker/smooth_motion.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:three-act-war"
     }
   ],
   "qaAssignmentReceipts": [
@@ -482235,6 +482294,11 @@
       "createdAt": "2027-01-01T21:05:11.000Z"
     },
     {
+      "runId": "53200122103",
+      "head": "90f4f3ef725508737c84190d6d849f0c1cc3266d",
+      "createdAt": "2027-01-01T21:10:04.000Z"
+    },
+    {
       "runId": "53200604763",
       "head": "fc4a530eddf3d4560359e90cbd8ea37d654c34ea",
       "createdAt": "2027-01-01T21:13:59.000Z"
@@ -482338,6 +482402,11 @@
       "runId": "53317241952",
       "head": "ceab1684adbf3a7542c8f41cc1732aa2ca737112",
       "createdAt": "2027-01-02T15:25:16.000Z"
+    },
+    {
+      "runId": "53319977472",
+      "head": "64b1c25b97b94164faefe7ada36f8da7459d5640",
+      "createdAt": "2027-01-02T15:48:42.000Z"
     }
   ]
 }
