@@ -1,0 +1,30 @@
+{
+  "glb_sha256": "8b07770d4b4b4dac69206aa57c365970dd8c466b8e15d9b179565bcd82189870",
+  "native_import_default_generate_lods": true,
+  "non_finite_normal_warning_count": 0,
+  "native_vertex_count": 19022,
+  "native_base_triangle_count": 13900,
+  "lod_count": 3,
+  "levels": [
+    {
+      "distance_threshold": 0.076528,
+      "triangle_count": 5928,
+      "index_max": 19021,
+      "index_degenerate_triangles": 0
+    },
+    {
+      "distance_threshold": 0.169616,
+      "triangle_count": 2964,
+      "index_max": 13844,
+      "index_degenerate_triangles": 0
+    },
+    {
+      "distance_threshold": 0.437446,
+      "triangle_count": 1482,
+      "index_max": 10890,
+      "index_degenerate_triangles": 0
+    }
+  ],
+  "serialized_mesh_sha256": "c7529c75fb80ce9f2f8dba6d980d50f4bce56dca51b0e0865e336f6b183373a8",
+  "note": "Actual Godot serialized ArrayMesh LOD index arrays. No index degeneracy or out-of-range indices; not visual LOD quality approval."
+}

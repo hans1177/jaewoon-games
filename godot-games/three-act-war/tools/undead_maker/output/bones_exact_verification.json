@@ -1,0 +1,41 @@
+{
+  "pass": true,
+  "source_normal_all_finite": true,
+  "source_normal_length_min_max": [
+    0.9999999403953552,
+    1.0
+  ],
+  "triangle_double_area_min": 4.860590365751705e-07,
+  "source_joint_names_and_transforms_exact": 69,
+  "inverse_bind_matrices_exact": 69,
+  "clips": {
+    "idle": {
+      "source": "idle_blade",
+      "rotation_keys_exact": 5966,
+      "pelvis_translation_keys_adjusted": 157
+    },
+    "walk": {
+      "source": "walk_blade",
+      "rotation_keys_exact": 1254,
+      "pelvis_translation_keys_adjusted": 33
+    },
+    "run": {
+      "source": "run_blade",
+      "rotation_keys_exact": 874,
+      "pelvis_translation_keys_adjusted": 23
+    },
+    "attack": {
+      "source": "slash1",
+      "rotation_keys_exact": 1140,
+      "pelvis_translation_keys_adjusted": 30
+    }
+  },
+  "triangle_count": 13176,
+  "texture": [
+    2048,
+    2048
+  ],
+  "materials": 1,
+  "weight_sum_max_error": 1.1920928955078125e-07,
+  "sha256": "176da39611e8b09cb86dbe3426fe16d32559bedb51e5a099cfe1372817713dd6"
+}

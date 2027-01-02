@@ -1,0 +1,173 @@
+{
+  "source_git": {
+    "bone_archer.png": "fca4641e915365c48f5ad18241bb5c8f82baf696",
+    "bone_archer_face.png": "d650ca76b72927e4ffcea22917fa50f3fd694bef",
+    "bow.png": "d9fa7859082aeb98ad09577d15e03e3f6922da27",
+    "arrow.png": "3ec903951e98ee04ed46ab3d19497026724eb1e8",
+    "quiver.png": "9230a9065a01ee90a421118b0ea9e06286075e4c",
+    "undead_source.receipt.json": "36eb8052df9dfdbaa9308c89cb4b9fee21dbd4b9",
+    "skeleton_pirate.glb": "2837b320023fc9c7a2a93c872f311fd4d0f5e010",
+    "human_m.glb": "8c4c5315a13498b591b8ce2ca5f348bae2566304",
+    "skeleton_pirate_skin.jpg": "1710c638eada4a2d00cbd5f2f13ac77ee8b0e99c"
+  },
+  "base_bones_git": "12f763b641b0d9d56e46a0520729f049c26d8adc",
+  "sha256": "8b07770d4b4b4dac69206aa57c365970dd8c466b8e15d9b179565bcd82189870",
+  "git_blob": "c6706dcf29c87e59d663de4f4fa7801dc557e5f9",
+  "triangle_count": 14060,
+  "body_triangles": {
+    "head": 2688,
+    "armor": 5350,
+    "body": 3532,
+    "hands": 1242,
+    "prop": 1088
+  },
+  "joint_count": 69,
+  "texture_size": [
+    2048,
+    2048
+  ],
+  "material_count": 1,
+  "motion": {
+    "idle": {
+      "source_clip": "idle_arch",
+      "rotation_keys_unchanged": 5966,
+      "source_channels": 39,
+      "extra_visual_prop_channels": 9,
+      "floor_sample_min_max": [
+        0.0039817466255099776,
+        0.004000029347450373
+      ],
+      "samples": 469,
+      "grip_anchor_error_max": 0.0,
+      "full_draw_nock_error_max": 0
+    },
+    "walk": {
+      "source_clip": "walk_arch",
+      "rotation_keys_unchanged": 1254,
+      "source_channels": 39,
+      "extra_visual_prop_channels": 9,
+      "floor_sample_min_max": [
+        0.0027612198621718154,
+        0.005711017154667292
+      ],
+      "samples": 97,
+      "grip_anchor_error_max": 0.0,
+      "full_draw_nock_error_max": 0
+    },
+    "run": {
+      "source_clip": "run_arch",
+      "rotation_keys_unchanged": 874,
+      "source_channels": 39,
+      "extra_visual_prop_channels": 9,
+      "floor_sample_min_max": [
+        -0.00042489979877929906,
+        0.05995768121674566
+      ],
+      "samples": 67,
+      "grip_anchor_error_max": 0.0,
+      "full_draw_nock_error_max": 0
+    },
+    "fire": {
+      "source_clip": "aim",
+      "rotation_keys_unchanged": 2470,
+      "source_channels": 39,
+      "extra_visual_prop_channels": 9,
+      "floor_sample_min_max": [
+        0.0036219139792350447,
+        0.004168925448514042
+      ],
+      "samples": 196,
+      "grip_anchor_error_max": 0.0,
+      "full_draw_nock_error_max": 8.28740016156598e-08
+    }
+  },
+  "projection_faces": {
+    "helmet": {
+      "front": 78,
+      "side": 132,
+      "rear": 78
+    },
+    "brim": {
+      "front": 46,
+      "side": 29,
+      "rear": 45
+    },
+    "cheek": {
+      "front": 18,
+      "side": 64,
+      "rear": 14
+    },
+    "crest": {
+      "front": 22,
+      "side": 26,
+      "rear": 20
+    },
+    "chest": {
+      "front": 171,
+      "side": 186,
+      "rear": 171
+    },
+    "scarf": {
+      "front": 104,
+      "side": 141,
+      "rear": 89
+    },
+    "belt": {
+      "front": 35,
+      "side": 38,
+      "rear": 35
+    },
+    "buckle": {
+      "front": 22,
+      "side": 6,
+      "rear": 4
+    },
+    "tasset": {
+      "front": 168,
+      "side": 336,
+      "rear": 168
+    },
+    "shoulder": {
+      "front": 235,
+      "side": 524,
+      "rear": 233
+    },
+    "bracer": {
+      "front": 112,
+      "side": 162,
+      "rear": 94
+    },
+    "knee": {
+      "front": 66,
+      "side": 46,
+      "rear": 48
+    },
+    "shin": {
+      "front": 112,
+      "side": 128,
+      "rear": 112
+    },
+    "ankle": {
+      "front": 122,
+      "side": 158,
+      "rear": 72
+    },
+    "boot": {
+      "front": 222,
+      "side": 398,
+      "rear": 132
+    },
+    "cloth": {
+      "front": 50,
+      "side": 28,
+      "rear": 50
+    }
+  },
+  "role": "bone_archer",
+  "review_status": "TECHNICAL_CANDIDATE_VISUAL_HOLD",
+  "limitations": [
+    "equipment art two views only",
+    "source noun aim is runtime longbow attack",
+    "actual visual and body clearance review required"
+  ]
+}
