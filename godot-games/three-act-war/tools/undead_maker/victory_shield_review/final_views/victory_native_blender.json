@@ -1,0 +1,43 @@
+{
+  "actual_armature_counts": [
+    69
+  ],
+  "actual_mesh_triangle_counts": [
+    [
+      "bone_shield_mesh",
+      14132
+    ],
+    [
+      "shield_plate",
+      1616
+    ],
+    [
+      "shield_grip_strap_a",
+      32
+    ],
+    [
+      "shield_grip_strap_b",
+      32
+    ],
+    [
+      "Icosphere",
+      80
+    ]
+  ],
+  "frames": {
+    "victory": {
+      "frame": 28.80000114440918,
+      "actions": {
+        "human": "victory_human",
+        "shield_plate": "victory_shield_plate",
+        "shield_grip_strap_a": "victory_shield_grip_strap_a",
+        "shield_grip_strap_b": "victory_shield_grip_strap_b"
+      },
+      "views": [
+        "front",
+        "side",
+        "threequarter"
+      ]
+    }
+  }
+}
