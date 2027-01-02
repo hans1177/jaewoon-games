@@ -1,0 +1,227 @@
+{
+  "schema": "triwar.vfx-source.v1",
+  "status": "SOURCE_REVIEW_ONLY",
+  "scope": "Human/undead battlefield VFX artwork; no runtime/3D or gameplay edits",
+  "director_comment": 8312211654,
+  "base_main": "8263f46e57ce57b14bb2e22f510d5adb93895aa5",
+  "existing_source_review": "No art/vfx-source on current main; open PR #23644 contains role-specific lich magic_vfx.png (1536x1024 transparent specialist source), preserved and not a duplicate of new general battlefield textures.",
+  "planned_10": [
+    "human_lion_sun_circle",
+    "undead_skull_rune_circle",
+    "slash_gold",
+    "slash_teal",
+    "ghoul_claw_trails",
+    "soul_flame",
+    "healing_light",
+    "protective_dome",
+    "fire_explosion_2x2",
+    "dust_cloud"
+  ],
+  "records": [
+    {
+      "path": "godot-games/three-act-war/art/vfx-source/human_lion_sun_circle.png",
+      "design": "Orthographic directly top-down perfectly round magic ground decal for noble human army: thin warm golden sun disk ring, stylized heraldic lion head facing front in center, eight simple rays and thin concentric circles. Designerly clean magical linework with glowing edge; fine understated sparks inside ring only. Perfectly circular not perspective. Large central empty negative spaces for readability.",
+      "status": "SOURCE_REVIEW_ONLY",
+      "id": "human_lion_sun_circle",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source_mode": "RGB",
+      "source": {
+        "sha256": "5864b001b5672e9fc3175bdc950e914d6d8aeec4d78ae103a762700e0cf78678",
+        "git_blob": "95185b6cbaf4eca1634191ba088bddb90283d7fd",
+        "bytes": 1085597
+      },
+      "final_size": [
+        512,
+        512
+      ],
+      "final_mode": "RGB",
+      "final": {
+        "sha256": "f6205316ddeafd668f8b874969236ed502425e65914c8329d7f28f60bb77df10",
+        "git_blob": "30677f6d52f9c7bbeb4c11d02d344be1f1814b85",
+        "bytes": 166885
+      },
+      "base64_len": 222516,
+      "frames": [
+        {
+          "origin": [
+            0,
+            0
+          ],
+          "box": [
+            71,
+            66,
+            437,
+            431
+          ],
+          "visible_box_gt15": [
+            74,
+            70,
+            433,
+            427
+          ],
+          "visible_area_gt15": 70435,
+          "original_edge_max": 0,
+          "final_edge_max": 0
+        }
+      ],
+      "normalization": "uniform Lanczos resize, low-level additive background<=4 to black; strip 24px border only if original edge max<=8; dust original alpha preserved, RGB zero where alpha zero"
+    },
+    {
+      "path": "godot-games/three-act-war/art/vfx-source/undead_skull_rune_circle.png",
+      "design": "Orthographic directly top-down circular magic ground decal for undead army: cracked broken teal turquoise concentric ring, stylized skull icon in center, abstract angular magical sigils and inward broken fissures, sparse dark-cyan glow. Perfect circular footprint with cracks confined inside, no literal lettering. Thin elegant linework, not busy nor filled.",
+      "status": "SOURCE_REVIEW_ONLY",
+      "id": "undead_skull_rune_circle",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source_mode": "RGB",
+      "source": {
+        "sha256": "e72b1a8c988bbd6fff05d8fddfaa5c3fa291233f1bab41127ee8e6523592a6c0",
+        "git_blob": "1af483a93f0b5400ad1859ef88ca3af05853e5d6",
+        "bytes": 660662
+      },
+      "final_size": [
+        512,
+        512
+      ],
+      "final_mode": "RGB",
+      "final": {
+        "sha256": "2a15511e3a86ad8b84f2b32992ff8a20cd133348d212ad59e7d94921a81e1601",
+        "git_blob": "81704bf8e3102bfecfe0cbeba2fc8f8229ceba67",
+        "bytes": 103579
+      },
+      "base64_len": 138108,
+      "frames": [
+        {
+          "origin": [
+            0,
+            0
+          ],
+          "box": [
+            85,
+            80,
+            426,
+            417
+          ],
+          "visible_box_gt15": [
+            86,
+            81,
+            424,
+            416
+          ],
+          "visible_area_gt15": 27583,
+          "original_edge_max": 0,
+          "final_edge_max": 0
+        }
+      ],
+      "normalization": "uniform Lanczos resize, low-level additive background<=4 to black; strip 24px border only if original edge max<=8; dust original alpha preserved, RGB zero where alpha zero"
+    },
+    {
+      "path": "godot-games/three-act-war/art/vfx-source/slash_gold.png",
+      "design": "Single long tapered CRESCENT fantasy slash trail, golden amber white-hot narrow core with a restrained pale amber fringe, sweeping elegant arc from bottom left to upper right, clearly open crescent not circular ring. One stroke, no blade or character, sparse sparks at most, controlled sharp tip.",
+      "status": "SOURCE_REVIEW_ONLY",
+      "id": "slash_gold",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source_mode": "RGB",
+      "source": {
+        "sha256": "0656bafa49807fc0f4418fc0e91f2ba70cf2e93ca343da5e9c63616c159e4eaa",
+        "git_blob": "1f6e0c7f9bb5d9c1e2eeac07f3529841eac6791f",
+        "bytes": 247282
+      },
+      "final_size": [
+        512,
+        512
+      ],
+      "final_mode": "RGB",
+      "final": {
+        "sha256": "2b79c86b3b281df2e2c868e26b4727fd0e5095d2f4760ff71902419cb8ea1262",
+        "git_blob": "d045f7a4f9361f6286b91294f9ebc2ce7061167c",
+        "bytes": 37773
+      },
+      "base64_len": 50364,
+      "frames": [
+        {
+          "origin": [
+            0,
+            0
+          ],
+          "box": [
+            91,
+            109,
+            430,
+            395
+          ],
+          "visible_box_gt15": [
+            95,
+            111,
+            429,
+            391
+          ],
+          "visible_area_gt15": 15294,
+          "original_edge_max": 0,
+          "final_edge_max": 0
+        }
+      ],
+      "normalization": "uniform Lanczos resize, low-level additive background<=4 to black; strip 24px border only if original edge max<=8; dust original alpha preserved, RGB zero where alpha zero"
+    },
+    {
+      "path": "godot-games/three-act-war/art/vfx-source/slash_teal.png",
+      "design": "Single long tapered CRESCENT fantasy slash trail, spectral teal-cyan glowing narrow luminous core with restrained green-turquoise fringe, sweeping elegant arc from bottom left to upper right, clearly open crescent not circular ring. One stroke, no blade or character, sparse sparks at most, controlled sharp tip.",
+      "status": "SOURCE_REVIEW_ONLY",
+      "id": "slash_teal",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source_mode": "RGB",
+      "source": {
+        "sha256": "fdec7397effda9f2f8649cea8d0407e6d713d1260dbcd9fdee1fc7456e5d1788",
+        "git_blob": "a403fa81830416978eaba2cb3a0a9bfb30f85087",
+        "bytes": 208739
+      },
+      "final_size": [
+        512,
+        512
+      ],
+      "final_mode": "RGB",
+      "final": {
+        "sha256": "9d8eedcd1361f5ba171bcec67dce3c4bf5afcec63337c4f6df2aa63a71c3d678",
+        "git_blob": "2b6b3a9e7cc1b9f60583e20b4d9ae45a3eb2a69d",
+        "bytes": 31700
+      },
+      "base64_len": 42268,
+      "frames": [
+        {
+          "origin": [
+            0,
+            0
+          ],
+          "box": [
+            90,
+            126,
+            423,
+            389
+          ],
+          "visible_box_gt15": [
+            92,
+            129,
+            422,
+            387
+          ],
+          "visible_area_gt15": 12171,
+          "original_edge_max": 0,
+          "final_edge_max": 0
+        }
+      ],
+      "normalization": "uniform Lanczos resize, low-level additive background<=4 to black; strip 24px border only if original edge max<=8; dust original alpha preserved, RGB zero where alpha zero"
+    }
+  ],
+  "provenance": "Original generated artwork, exact source and normalized hashes; authenticated generator model ID unavailable; normalized image bytes verified against GitHub blob SHA; runtime blend/timing and performance remain director responsibility."
+}
