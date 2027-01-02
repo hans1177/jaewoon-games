@@ -1,0 +1,242 @@
+{
+  "scope": "Director #23747 comment8315777509: five launch store pack concept images, no runtime/product listing/payment. Visual examples only, not finalized price, quantities or ownership entitlement. Actual UI must display verified fixed contents/select faction and availability before purchase; no random rewards.",
+  "visual_system": "UI_PRODUCTION_PLAN.md Git4fd9e84f76eefbac2d2003168805f8ef0c987907; deep navy matte presentation case, brass trim, rounded corners, semi-real cartoon, no text/price/number/logos.",
+  "hero_references": [
+    {
+      "path": "assets/card_art/leon.webp",
+      "git": "fa6cb8b1b2d317f5da79dae9a9c414c0fd6fbfc3"
+    },
+    {
+      "path": "assets/card_art/morden.webp",
+      "git": "77e8d25c0bbfb88bdbd5442da3a435ac7c7c1036"
+    }
+  ],
+  "method": "Original ImageGen transparent_background=true, starter then all other four variants referencing starter. Hero additionally references exact existing two cards. Actual native RGBA, removed only alpha1/2 noise, cropped meaningful alpha bounds, resized proportionally to maximum680px and centered on 768×768 transparent canvas. No synthetic alpha/background, no fake product quantity. Independently decoded alpha and SHA verified and neutral navy composite 5/5 visually checked. Five output sources retained, no duplicate raw copy.",
+  "files": [
+    {
+      "path": "godot-games/three-act-war/art/shop-source/start_pack.png",
+      "concept": "스타트팩 — 입문팩의 상징적 입문 카드 예시, 실제 15장 목록/quantity not depicted",
+      "key": "start",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source_sha256": "15aff93854187171f239e2e67bb33d33821d741ea2f117482882f6a3bec69959",
+      "source_git": "22c2faab46cae498aacda47786c263338d87256d",
+      "source_bytes": 2171254,
+      "source_edge_alpha_max": 1,
+      "source_noise_alpha1_2_removed": 15147,
+      "crop_bbox": [
+        41,
+        121,
+        1175,
+        1170
+      ],
+      "content_scaled_size": [
+        680,
+        629
+      ],
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGBA",
+      "bytes": 724752,
+      "b64len": 966336,
+      "sha256": "24750545546c5bd89d64666308ab4728f471b5af7a13bb83436560113a8e997d",
+      "git": "50859a9a4f17e0cd39599ce56e23c9adf5becfb4",
+      "alpha_bbox": [
+        44,
+        69,
+        723,
+        697
+      ],
+      "min_margin": 44,
+      "transparent": 271873,
+      "partial": 316583,
+      "opaque": 1368,
+      "alpha_max": 255,
+      "outer40_zero": true
+    },
+    {
+      "path": "godot-games/three-act-war/art/shop-source/hero_pack.png",
+      "concept": "영웅팩 — existing Leon/Morden actual source portraits visibly referenced, remaining heroes are symbolic card art/back placeholders; 8 new heroes not guaranteed",
+      "key": "hero",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source_sha256": "0933e74120be086e1e0a793ff6d58678c4aadd214d773aae6885bd91e9d02cf8",
+      "source_git": "0fd07b0662cec5c6c699c0862457012006a30d06",
+      "source_bytes": 2054836,
+      "source_edge_alpha_max": 1,
+      "source_noise_alpha1_2_removed": 8030,
+      "crop_bbox": [
+        22,
+        113,
+        1220,
+        979
+      ],
+      "content_scaled_size": [
+        680,
+        492
+      ],
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGBA",
+      "bytes": 643192,
+      "b64len": 857592,
+      "sha256": "6c6bce46b19ec331dda2cc77f12d715306260a38a5cab836db4ae5a3e2653f7e",
+      "git": "64fcd2ad6b03d1afe8e318b7a9832acf54596206",
+      "alpha_bbox": [
+        44,
+        138,
+        723,
+        629
+      ],
+      "min_margin": 44,
+      "transparent": 318792,
+      "partial": 269712,
+      "opaque": 1320,
+      "alpha_max": 255,
+      "outer40_zero": true
+    },
+    {
+      "path": "godot-games/three-act-war/art/shop-source/faction_pack.png",
+      "concept": "종족팩 — equal blue lion / teal skull represent one chosen human OR undead faction, not a mixed pack, quantity/card list not depicted",
+      "key": "faction",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source_sha256": "c44c2d9eb2486bff6c23d19dd7265c779c9735db9b1afd252b4336056dfe5e6a",
+      "source_git": "086d6297fdc1f7609cce9591b2660705f7696d54",
+      "source_bytes": 2073322,
+      "source_edge_alpha_max": 1,
+      "source_noise_alpha1_2_removed": 9655,
+      "crop_bbox": [
+        39,
+        118,
+        1175,
+        1168
+      ],
+      "content_scaled_size": [
+        680,
+        629
+      ],
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGBA",
+      "bytes": 710523,
+      "b64len": 947364,
+      "sha256": "ca26e3fceeeca7138edca1a00e450769d3d64a3558103b2009cfc860a42ab5ba",
+      "git": "2d3c2dc8d81879a1a270e8df0ccc1a17148756a1",
+      "alpha_bbox": [
+        44,
+        69,
+        723,
+        697
+      ],
+      "min_margin": 44,
+      "transparent": 270282,
+      "partial": 318142,
+      "opaque": 1400,
+      "alpha_max": 255,
+      "outer40_zero": true
+    },
+    {
+      "path": "godot-games/three-act-war/art/shop-source/leader_pack.png",
+      "concept": "리더팩 — symbolic leadership crown, standard and laurel only; not specific leader portraits or confirmed count",
+      "key": "leader",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source_sha256": "7788a8d37eb1982502e3dcb9b430e124b79aca0f96e51b0fe9d487dd30fd73e8",
+      "source_git": "0b52218e23239086f246d0667be0aba3fd96502d",
+      "source_bytes": 2031861,
+      "source_edge_alpha_max": 1,
+      "source_noise_alpha1_2_removed": 5619,
+      "crop_bbox": [
+        35,
+        116,
+        1223,
+        1124
+      ],
+      "content_scaled_size": [
+        680,
+        577
+      ],
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGBA",
+      "bytes": 656485,
+      "b64len": 875316,
+      "sha256": "9d256f4685ff5bd5bf0b3099bf0ea0ecc28a19a736982f92dddf856fe8608004",
+      "git": "e76b4f86314fa23452e03ee1e8b4f63bcb1d3f2a",
+      "alpha_bbox": [
+        44,
+        95,
+        723,
+        671
+      ],
+      "min_margin": 44,
+      "transparent": 306762,
+      "partial": 281591,
+      "opaque": 1471,
+      "alpha_max": 255,
+      "outer40_zero": true
+    },
+    {
+      "path": "godot-games/three-act-war/art/shop-source/cosmetic_pack.png",
+      "concept": "꾸미기 — frame, fabric and environment skin examples; cosmetic-only, no gameplay stats/power",
+      "key": "cosmetic",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source_sha256": "3bfd1740341ab357e4bfbf0f9f2142cdc8c14db6fa7d17593ae3cf32ab93f748",
+      "source_git": "c42db652b5e0ec139eae19ff63f330f7752c4892",
+      "source_bytes": 1999160,
+      "source_edge_alpha_max": 1,
+      "source_noise_alpha1_2_removed": 7670,
+      "crop_bbox": [
+        34,
+        130,
+        1217,
+        1046
+      ],
+      "content_scaled_size": [
+        680,
+        527
+      ],
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGBA",
+      "bytes": 618158,
+      "b64len": 824212,
+      "sha256": "ab8225d61f08b132eae384984c7ceb4c429f8242b657f3552307b1144984788d",
+      "git": "12290f107248fe2a934a91f133cbc7b0937bd21c",
+      "alpha_bbox": [
+        44,
+        120,
+        723,
+        646
+      ],
+      "min_margin": 44,
+      "transparent": 301989,
+      "partial": 286428,
+      "opaque": 1407,
+      "alpha_max": 255,
+      "outer40_zero": true
+    }
+  ]
+}
