@@ -6,6 +6,306 @@ const TITLES = ["한국어","English","日本語","简体中文"]
 const FONTS = ["res://assets/fonts/Pretendard-Medium.otf","res://assets/fonts/NotoSansKR-Medium-sub.otf","res://assets/fonts/Triwar-JA.otf","res://assets/fonts/Triwar-ZH.otf"]
 const PREF = "user://language.cfg"
 const DATA = {
+  "막마다 1점 · 먼저 2점이면 승리": {
+    "en": "1 point per act · first to 2 wins",
+    "ja": "1幕1点 · 先に2点で勝利",
+    "zh_CN": "每幕1分 · 先得2分获胜"
+  },
+  "인간 특수": {
+    "en": "Human Specials",
+    "ja": "人間の特殊",
+    "zh_CN": "人类特殊"
+  },
+  "언데드 특수": {
+    "en": "Undead Specials",
+    "ja": "アンデッドの特殊",
+    "zh_CN": "亡灵特殊"
+  },
+  "공통 특수": {
+    "en": "Common Specials",
+    "ja": "共通の特殊",
+    "zh_CN": "通用特殊"
+  },
+  "철벽진형": {
+    "en": "Ironwall Formation",
+    "ja": "鉄壁の陣形",
+    "zh_CN": "铁壁阵形"
+  },
+  "기병돌격": {
+    "en": "Cavalry Charge",
+    "ja": "騎兵突撃",
+    "zh_CN": "骑兵突击"
+  },
+  "화살비": {
+    "en": "Arrow Rain",
+    "ja": "矢の雨",
+    "zh_CN": "箭雨"
+  },
+  "뼈의 감옥": {
+    "en": "Bone Prison",
+    "ja": "骨の牢獄",
+    "zh_CN": "白骨牢笼"
+  },
+  "역병확산": {
+    "en": "Plague Spread",
+    "ja": "疫病拡散",
+    "zh_CN": "瘟疫扩散"
+  },
+  "해골군단": {
+    "en": "Skeleton Legion",
+    "ja": "骸骨軍団",
+    "zh_CN": "骷髅军团"
+  },
+  "지진": {
+    "en": "Earthquake",
+    "ja": "地震",
+    "zh_CN": "地震"
+  },
+  "침묵": {
+    "en": "Silence",
+    "ja": "沈黙",
+    "zh_CN": "沉默"
+  },
+  "5m 내 인간 아군 공격력 25% 증가.": {
+    "en": "Human allies within 5m deal 25% more damage.",
+    "ja": "5m以内の人間の味方の攻撃力が25%増加。",
+    "zh_CN": "5米内人类友军攻击力提高25%。"
+  },
+  "모르덴: 조건 충족 시 최대 3명 집단부활 (전투당 한 번).": {
+    "en": "Once per battle: revives up to 3.",
+    "ja": "モルデン: 条件を満たすと最大3体を復活 (戦闘中1回)。",
+    "zh_CN": "莫尔登：满足条件时复活最多3名友军（每场一次）。"
+  },
+  "영혼 3개로 쓰러진 언데드 1명 부활 (막당 총 3명 상한).": {
+    "en": "Spends 3 souls to revive 1 undead (max 3 per act).",
+    "ja": "魂3個でアンデッド1体を復活 (1幕に最大3体)。",
+    "zh_CN": "消耗3个灵魂复活1名亡灵（每幕最多3名）。"
+  },
+  "아군 3명 이상일 때 인간 공격속도 35% 증가 (10초).": {
+    "en": "With 3+ allies, attack speed +35% for 10s.",
+    "ja": "味方3体以上で攻撃速度35%増加 (10秒)。",
+    "zh_CN": "友军3名以上时攻击速度提高35%（10秒）。"
+  },
+  "영혼 3개씩 사용해 최대 3명 부활 (막당 총 3명 상한).": {
+    "en": "Spends 3 souls each to revive up to 3 (max 3 per act).",
+    "ja": "魂3個ずつで最大3体を復活 (1幕に最大3体)。",
+    "zh_CN": "每3个灵魂复活1名，最多3名（每幕最多3名）。"
+  },
+  "주변 언데드 사망에서 영혼 추가 수집.": {
+    "en": "Gathers extra souls from nearby undead deaths.",
+    "ja": "周囲のアンデッドの死から魂を追加で集める。",
+    "zh_CN": "从附近亡灵死亡中额外收集灵魂。"
+  },
+  "전열 2명 이상, 최대 4명 진형 방어 15초.": {
+    "en": "With 2+ front-liners, up to 4 gain formation defense for 15s.",
+    "ja": "前列2体以上で最大4体の防御を15秒強化。",
+    "zh_CN": "前排2名以上时，最多4名获得15秒阵形防御。"
+  },
+  "기병 최대 2기 다음 공격 강화 60%, 8초 내 한 번.": {
+    "en": "Up to 2 cavalry deal +60% on their next hit within 8s.",
+    "ja": "騎兵最大2騎の次の攻撃を60%強化 (8秒以内に1回)。",
+    "zh_CN": "最多2名骑兵8秒内下一次攻击提高60%。"
+  },
+  "후방 적 2명 이상, 최대 4명 피해 38.": {
+    "en": "With 2+ enemies in the back, deals 38 to up to 4.",
+    "ja": "後方の敵2体以上で最大4体に38ダメージ。",
+    "zh_CN": "后方敌人2名以上时，对最多4名造成38伤害。"
+  },
+  "적 기병 최대 2기 이동 속박 6초, 재돌격 해제.": {
+    "en": "Binds up to 2 enemy cavalry for 6s and cancels Cavalry Charge.",
+    "ja": "敵騎兵最大2騎を6秒足止めし、突撃強化を解除。",
+    "zh_CN": "束缚最多2名敌方骑兵6秒，并解除突击强化。"
+  },
+  "감염자 근처 최대 4명에게 역병 6초 확산.": {
+    "en": "Spreads plague for 6s to up to 4 near the infected.",
+    "ja": "感染者の近くの最大4体に疫病を6秒広げる。",
+    "zh_CN": "将瘟疫扩散给感染者附近最多4名，持续6秒。"
+  },
+  "영혼 3개로 해골검병 3명 소환.": {
+    "en": "Spends 3 souls to summon 3 skeleton swordsmen.",
+    "ja": "魂3個で骸骨剣兵3体を召喚。",
+    "zh_CN": "消耗3个灵魂召唤3名骷髅剑兵。"
+  },
+  "밀집 적 진형 최대 4명 분산·진형 해제.": {
+    "en": "Scatters up to 4 clustered enemies and breaks formation.",
+    "ja": "密集した敵最大4体を散らし、陣形を解除。",
+    "zh_CN": "击散最多4名密集敌人并解除阵形。"
+  },
+  "적 시전자 최대 2명 6초 봉쇄·대기 마법 4초 지연.": {
+    "en": "Locks up to 2 enemy casters for 6s and delays a pending spell 4s.",
+    "ja": "敵の術者最大2体を6秒封じ、待機中の呪文を4秒遅らせる。",
+    "zh_CN": "封锁最多2名敌方施法者6秒，并延迟待发法术4秒。"
+  },
+  "불발": {
+    "en": "Fizzled",
+    "ja": "不発",
+    "zh_CN": "未发动"
+  },
+  "리더 발동": {
+    "en": "Leader Ability",
+    "ja": "リーダー発動",
+    "zh_CN": "领袖发动"
+  },
+  "전력 판정": {
+    "en": "Decided by power",
+    "ja": "戦力判定",
+    "zh_CN": "战力判定"
+  },
+  "리더": {
+    "en": "Leader",
+    "ja": "リーダー",
+    "zh_CN": "领袖"
+  },
+  "리더 선택": {
+    "en": "Choose Leader",
+    "ja": "リーダー選択",
+    "zh_CN": "选择领袖"
+  },
+  "완료": {
+    "en": "Done",
+    "ja": "完了",
+    "zh_CN": "完成"
+  },
+  "지속": {
+    "en": "Passive",
+    "ja": "常時",
+    "zh_CN": "持续"
+  },
+  "조건": {
+    "en": "Trigger",
+    "ja": "条件",
+    "zh_CN": "条件"
+  },
+  "어울리는 전략": {
+    "en": "Best with",
+    "ja": "相性の良い戦略",
+    "zh_CN": "适合战术"
+  },
+  "대원수": {
+    "en": "Grand Marshal",
+    "ja": "大元帥",
+    "zh_CN": "大元帅"
+  },
+  "철벽기사": {
+    "en": "Ironwall Knight",
+    "ja": "鉄壁の騎士",
+    "zh_CN": "铁壁骑士"
+  },
+  "대사제": {
+    "en": "High Priest",
+    "ja": "大司祭",
+    "zh_CN": "大祭司"
+  },
+  "불멸왕": {
+    "en": "Immortal King",
+    "ja": "不滅王",
+    "zh_CN": "不灭王"
+  },
+  "대강령술사": {
+    "en": "Arch Necromancer",
+    "ja": "大死霊術師",
+    "zh_CN": "大死灵法师"
+  },
+  "역병 군주": {
+    "en": "Plague Lord",
+    "ja": "疫病の君主",
+    "zh_CN": "瘟疫君主"
+  },
+  "리더는 덱 15장과 따로 한 명 고릅니다. 지속 능력은 늘, 조건 능력은 전투에서 한 번 발동합니다.": {
+    "en": "Pick one leader apart from the 15 cards. The passive is always on; the trigger fires once per battle.",
+    "ja": "リーダーはデッキ15枚とは別に1人選びます。常時能力はいつも、条件能力は戦闘中1回発動します。",
+    "zh_CN": "领袖在15张卡牌之外另选一名。持续能力始终生效，条件能力每场发动一次。"
+  },
+  "뭉쳐 싸우는 아군의 공격이 강해짐": {
+    "en": "Allies fighting together hit harder",
+    "ja": "固まって戦う味方の攻撃が強くなる",
+    "zh_CN": "并肩作战的友军攻击更强"
+  },
+  "아군 5명 이상이면 8초 동안 공격 속도 상승": {
+    "en": "With 5+ allies, attack speed rises for 8s",
+    "ja": "味方5体以上で8秒間攻撃速度上昇",
+    "zh_CN": "友军5名以上时，8秒内攻击速度提高"
+  },
+  "기병 돌격 · 총공격": {
+    "en": "Cavalry · All-out attack",
+    "ja": "騎兵突撃 · 総攻撃",
+    "zh_CN": "骑兵突击 · 总攻击"
+  },
+  "앞줄 병사가 받는 피해가 줄어듦": {
+    "en": "Front-liners take less damage",
+    "ja": "前列が受けるダメージが減る",
+    "zh_CN": "前排受到的伤害减少"
+  },
+  "앞줄이 크게 다치면 최대 4명에게 보호막": {
+    "en": "When the front is badly hurt, up to 4 gain shields",
+    "ja": "前列が大きく傷つくと最大4体にシールド",
+    "zh_CN": "前排重伤时最多4名获得护盾"
+  },
+  "철벽 수비": {
+    "en": "Ironwall defense",
+    "ja": "鉄壁の守り",
+    "zh_CN": "铁壁防守"
+  },
+  "3초마다 다친 병사 한 명을 치유": {
+    "en": "Heals one wounded ally every 3s",
+    "ja": "3秒ごとに傷ついた味方1体を回復",
+    "zh_CN": "每3秒治疗一名受伤友军"
+  },
+  "2명 이상 다치면 최대 4명을 치유하고 정화": {
+    "en": "With 2+ wounded, heals and cleanses up to 4",
+    "ja": "2体以上傷つくと最大4体を回復し浄化",
+    "zh_CN": "2名以上受伤时治疗并净化最多4名"
+  },
+  "신성 버티기": {
+    "en": "Holy endurance",
+    "ja": "神聖な耐久",
+    "zh_CN": "神圣坚守"
+  },
+  "되살아난 병사의 체력이 늘어남": {
+    "en": "Revived units return with more health",
+    "ja": "復活した兵の体力が増える",
+    "zh_CN": "复活的士兵生命更多"
+  },
+  "영혼이 모이면 쓰러진 병사 2명을 되살림": {
+    "en": "With enough souls, revives 2 fallen allies",
+    "ja": "魂が集まると倒れた味方2体を復活",
+    "zh_CN": "灵魂足够时复活2名倒下的友军"
+  },
+  "끝없는 부활": {
+    "en": "Endless revival",
+    "ja": "終わりなき復活",
+    "zh_CN": "无尽复活"
+  },
+  "더 먼 곳의 영혼까지 거둠": {
+    "en": "Gathers souls from farther away",
+    "ja": "より遠くの魂も集める",
+    "zh_CN": "可收集更远处的灵魂"
+  },
+  "강령술사나 리치 곁에 해골검병을 불러냄": {
+    "en": "Summons a skeleton beside a necromancer or lich",
+    "ja": "死霊術師かリッチの近くに骸骨剣兵を召喚",
+    "zh_CN": "在死灵法师或巫妖身旁召唤骷髅剑兵"
+  },
+  "소환 물량": {
+    "en": "Summoned swarm",
+    "ja": "召喚の物量",
+    "zh_CN": "召唤海"
+  },
+  "역병이 더 오래 이어짐": {
+    "en": "Plague lasts longer",
+    "ja": "疫病が長く続く",
+    "zh_CN": "瘟疫持续更久"
+  },
+  "2명 이상 감염되면 가까운 적 3명에게 번짐": {
+    "en": "With 2+ infected, spreads to 3 nearby enemies",
+    "ja": "2体以上感染すると近くの敵3体に広がる",
+    "zh_CN": "2名以上感染时扩散给附近3名敌人"
+  },
+  "역병 소모전": {
+    "en": "Plague attrition",
+    "ja": "疫病の消耗戦",
+    "zh_CN": "瘟疫消耗战"
+  },
   "방어": {
     "en": "Defense",
     "ja": "防御",
