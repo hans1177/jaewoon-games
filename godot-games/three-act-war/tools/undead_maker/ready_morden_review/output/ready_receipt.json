@@ -1,0 +1,4959 @@
+{
+  "source_git": "7e5e09e022a75fc5653cbbd9cde17b90084dc3a9",
+  "source_sha256": "2950c436ffe8ba3c07aa7d088d975e6588ba2d667fd1376d4be0cae1fbade044",
+  "candidate_git": "36d904464ac7743da59ad1da657fdf6b38a44fe8",
+  "candidate_sha256": "802f3bca065d6f8d7c93834bd3df76128efb3bcb8e81a6dd990f104e476011d4",
+  "existing_BIN_exact_prefix": true,
+  "existing_six_clips_exact": true,
+  "mesh_rig_skin_material_exact": true,
+  "source_idle_anchor_t": 4.542690336704254,
+  "anchor_metrics": {
+    "left_sole_mm": 3.9999999984184855,
+    "right_sole_mm": 4.000174903513817,
+    "body_floor_mm": 3.9999999984184855,
+    "staff_floor_mm": 383.2716404499241,
+    "staff_vertical_deg": 3.6570408758883683,
+    "grip_axis_surface_nearest_mm": 0.09934354477418583,
+    "grip_worst_radial_overlap_mm": 0.23093561194874324,
+    "staff_body_vertex_gap_mm": 18.871949598466358,
+    "staff_grip_center": [
+      -0.24403810927080116,
+      1.1720369893276301,
+      0.33540243403006154
+    ]
+  },
+  "duration_s": 2.4,
+  "authored_fps": 30,
+  "authored_keys": 73,
+  "audit_samples_120Hz": 289,
+  "exact_loop_endpoint_all_channels": true,
+  "endpoint_skin_max_mm": 7.104558665516775e-06,
+  "max_local_deg_s": 7.194580999463889,
+  "max_local_bone": "head",
+  "max_world_deg_s": 7.344901855681895,
+  "max_sole_displacement_mm": 0,
+  "min_body_floor_mm": 4.000031256720447,
+  "min_left_sole_mm": 4.000031256720447,
+  "min_right_sole_mm": 4.000202781249599,
+  "min_staff_floor_mm": 371.92845590190865,
+  "max_staff_vertical_deg": 3.657042974134587,
+  "max_staff_grip_center_displacement_mm": 11.40047870395478,
+  "max_grip_radial_overlap_mm": 0.23093561194907283,
+  "min_staff_body_vertex_gap_mm": 13.402993567368283,
+  "contact_limit": "source grip radial/nearest-vertex proxy not signed volume collision; source original geometry untouched; actual native images required",
+  "samples": [
+    {
+      "t": 0.0,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 383.2716630521082,
+      "staff_vertical_deg": 3.6570412368416902,
+      "grip_axis_surface_nearest_mm": 0.09934354477410257,
+      "grip_worst_radial_overlap_mm": 0.230935611948771,
+      "staff_body_vertex_gap_mm": 18.871944695748994,
+      "staff_grip_center": [
+        -0.24403811310195123,
+        1.17203701163041,
+        0.33540243538967873
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.008333333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 383.0246824428592,
+      "staff_vertical_deg": 3.6570411648292236,
+      "grip_axis_surface_nearest_mm": 0.09934354477424134,
+      "grip_worst_radial_overlap_mm": 0.2309356119487814,
+      "staff_body_vertex_gap_mm": 18.711833363260897,
+      "staff_grip_center": [
+        -0.2440532745819714,
+        1.1717900310667895,
+        0.3354225495345693
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.016666666666666666,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 382.7776930369553,
+      "staff_vertical_deg": 3.657041037550548,
+      "grip_axis_surface_nearest_mm": 0.09934354477420318,
+      "grip_worst_radial_overlap_mm": 0.2309356119486461,
+      "staff_body_vertex_gap_mm": 18.55357522707672,
+      "staff_grip_center": [
+        -0.24406840686035638,
+        1.1715430417545976,
+        0.3354424889255112
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.025,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 382.53069495564694,
+      "staff_vertical_deg": 3.657040852677587,
+      "grip_axis_surface_nearest_mm": 0.09934354477415114,
+      "grip_worst_radial_overlap_mm": 0.23093561194841364,
+      "staff_body_vertex_gap_mm": 18.39721788796836,
+      "staff_grip_center": [
+        -0.2440835099281416,
+        1.1712960438168356,
+        0.3354622535608405
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.03333333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 382.283688320184,
+      "staff_vertical_deg": 3.6570406078816644,
+      "grip_axis_surface_nearest_mm": 0.09934354477407828,
+      "grip_worst_radial_overlap_mm": 0.23093561194851772,
+      "staff_body_vertex_gap_mm": 18.24280999273733,
+      "staff_grip_center": [
+        -0.24409858377636923,
+        1.1710490373765057,
+        0.3354818434389785
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.041666666666666664,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 382.0385508615059,
+      "staff_vertical_deg": 3.657041005510976,
+      "grip_axis_surface_nearest_mm": 0.09934354477414767,
+      "grip_worst_radial_overlap_mm": 0.23093561194867038,
+      "staff_body_vertex_gap_mm": 18.091589530846587,
+      "staff_grip_center": [
+        -0.2441134550865273,
+        1.1708038996030445,
+        0.3355011477012112
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.05,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 381.79340519714634,
+      "staff_vertical_deg": 3.657041347401227,
+      "grip_axis_surface_nearest_mm": 0.09934354477407481,
+      "grip_worst_radial_overlap_mm": 0.23093561194870507,
+      "staff_body_vertex_gap_mm": 17.942388145945564,
+      "staff_grip_center": [
+        -0.24412829760862387,
+        1.170558753672252,
+        0.3355202798529674
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.058333333333333334,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 381.5482514452183,
+      "staff_vertical_deg": 3.65704163127672,
+      "grip_axis_surface_nearest_mm": 0.09934354477410604,
+      "grip_worst_radial_overlap_mm": 0.2309356119486669,
+      "staff_body_vertex_gap_mm": 17.79525639123492,
+      "staff_grip_center": [
+        -0.24414311133396877,
+        1.1703135997039524,
+        0.3355392398929573
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.06666666666666667,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 381.3030897242262,
+      "staff_vertical_deg": 3.6570418548617596,
+      "grip_axis_surface_nearest_mm": 0.09934354477432808,
+      "grip_worst_radial_overlap_mm": 0.23093561194855936,
+      "staff_body_vertex_gap_mm": 17.650245787943078,
+      "staff_grip_center": [
+        -0.24415789625384246,
+        1.170068437818363,
+        0.33555802781995114
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.075,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 381.06166297616363,
+      "staff_vertical_deg": 3.657041711022446,
+      "grip_axis_surface_nearest_mm": 0.09934354477417542,
+      "grip_worst_radial_overlap_mm": 0.23093561194875017,
+      "staff_body_vertex_gap_mm": 17.509607505237692,
+      "staff_grip_center": [
+        -0.24417236918006735,
+        1.169827011173886,
+        0.33557639695858565
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.08333333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 380.8202287106654,
+      "staff_vertical_deg": 3.657041511705799,
+      "grip_axis_surface_nearest_mm": 0.09934354477414073,
+      "grip_worst_radial_overlap_mm": 0.2309356119484761,
+      "staff_body_vertex_gap_mm": 17.371128569178993,
+      "staff_grip_center": [
+        -0.24418681416330962,
+        1.1695855770599382,
+        0.3355945992005124
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.09166666666666666,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 380.57878703932585,
+      "staff_vertical_deg": 3.657041254739019,
+      "grip_axis_surface_nearest_mm": 0.09934354477418583,
+      "grip_worst_radial_overlap_mm": 0.23093561194867038,
+      "staff_body_vertex_gap_mm": 17.23486079385064,
+      "staff_grip_center": [
+        -0.2442012311953878,
+        1.169344135589749,
+        0.335612634544877
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.1,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 380.3373380753018,
+      "staff_vertical_deg": 3.657040937949402,
+      "grip_axis_surface_nearest_mm": 0.09934354477422053,
+      "grip_worst_radial_overlap_mm": 0.23093561194826792,
+      "staff_body_vertex_gap_mm": 17.10085679984777,
+      "staff_grip_center": [
+        -0.24421562026800991,
+        1.16910268687811,
+        0.3356305029907998
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.10833333333333334,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 380.1014627230657,
+      "staff_vertical_deg": 3.6570407848581112,
+      "grip_axis_surface_nearest_mm": 0.09934354477429685,
+      "grip_worst_radial_overlap_mm": 0.2309356119485871,
+      "staff_body_vertex_gap_mm": 16.972221380480104,
+      "staff_grip_center": [
+        -0.2442295947163687,
+        1.1688668116348795,
+        0.33564783151566324
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.11666666666666667,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 379.8655806078491,
+      "staff_vertical_deg": 3.657040577498285,
+      "grip_axis_surface_nearest_mm": 0.099343544774224,
+      "grip_worst_radial_overlap_mm": 0.23093561194888548,
+      "staff_body_vertex_gap_mm": 16.845848254540893,
+      "staff_grip_center": [
+        -0.24424354247263258,
+        1.1686309296754465,
+        0.3356650007701457
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.125,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 379.6296918341416,
+      "staff_vertical_deg": 3.6570403138447216,
+      "grip_axis_surface_nearest_mm": 0.09934354477410257,
+      "grip_worst_radial_overlap_mm": 0.23093561194860793,
+      "staff_body_vertex_gap_mm": 16.72178848171121,
+      "staff_grip_center": [
+        -0.2442574635291647,
+        1.1683950411058248,
+        0.33568201075369186
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.13333333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 379.3937965074286,
+      "staff_vertical_deg": 3.6570399918717174,
+      "grip_axis_surface_nearest_mm": 0.09934354477414073,
+      "grip_worst_radial_overlap_mm": 0.23093561194860793,
+      "staff_body_vertex_gap_mm": 16.60009369412996,
+      "staff_grip_center": [
+        -0.24427135787826437,
+        1.1681591460330234,
+        0.3356988614657498
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.14166666666666666,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 379.1652737386757,
+      "staff_vertical_deg": 3.657040665055592,
+      "grip_axis_surface_nearest_mm": 0.09934354477425869,
+      "grip_worst_radial_overlap_mm": 0.23093561194842752,
+      "staff_body_vertex_gap_mm": 16.48455037455865,
+      "staff_grip_center": [
+        -0.2442847386948444,
+        1.167930622743246,
+        0.33571506483001745
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.15,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 378.93674500615293,
+      "staff_vertical_deg": 3.657041286495159,
+      "grip_axis_surface_nearest_mm": 0.09934354477426216,
+      "grip_worst_radial_overlap_mm": 0.23093561194858364,
+      "staff_body_vertex_gap_mm": 16.371323759469828,
+      "staff_grip_center": [
+        -0.24429809444000936,
+        1.167702093534221,
+        0.3357311187309818
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.15833333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 378.70821039959446,
+      "staff_vertical_deg": 3.6570418543482566,
+      "grip_axis_surface_nearest_mm": 0.09934354477413726,
+      "grip_worst_radial_overlap_mm": 0.23093561194859058,
+      "staff_body_vertex_gap_mm": 16.260462020835647,
+      "staff_grip_center": [
+        -0.24431142510718887,
+        1.167473558497069,
+        0.3357470231687286
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.16666666666666666,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 378.4796700148932,
+      "staff_vertical_deg": 3.6570423667733167,
+      "grip_axis_surface_nearest_mm": 0.0993435447740193,
+      "grip_worst_radial_overlap_mm": 0.2309356119486565,
+      "staff_body_vertex_gap_mm": 16.152013630381326,
+      "staff_grip_center": [
+        -0.24432473068941032,
+        1.1672450177290676,
+        0.3357627781429936
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.175,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 378.26024038542533,
+      "staff_vertical_deg": 3.657042223961728,
+      "grip_axis_surface_nearest_mm": 0.09934354477416155,
+      "grip_worst_radial_overlap_mm": 0.23093561194865303,
+      "staff_body_vertex_gap_mm": 16.05023345201392,
+      "staff_grip_center": [
+        -0.24433743477943537,
+        1.1670255882001033,
+        0.33577779510419037
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.18333333333333332,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 378.04080559251526,
+      "staff_vertical_deg": 3.6570420319782655,
+      "grip_axis_surface_nearest_mm": 0.09934354477428992,
+      "grip_worst_radial_overlap_mm": 0.23093561194847956,
+      "staff_body_vertex_gap_mm": 15.950766461821079,
+      "staff_grip_center": [
+        -0.24435011573723897,
+        1.1668061535498493,
+        0.33579267429133175
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.19166666666666665,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 377.82136571559295,
+      "staff_vertical_deg": 3.6570417891938516,
+      "grip_axis_surface_nearest_mm": 0.09934354477424481,
+      "grip_worst_radial_overlap_mm": 0.23093561194826445,
+      "staff_body_vertex_gap_mm": 15.853655992048525,
+      "staff_grip_center": [
+        -0.24436277355701327,
+        1.1665867138589616,
+        0.33580741570468775
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.2,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 377.60192083952165,
+      "staff_vertical_deg": 3.6570414939788085,
+      "grip_axis_surface_nearest_mm": 0.09934354477433849,
+      "grip_worst_radial_overlap_mm": 0.23093561194860446,
+      "staff_body_vertex_gap_mm": 15.758945400253515,
+      "staff_grip_center": [
+        -0.2443754082326093,
+        1.1663672692135294,
+        0.3358220193442272
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.20833333333333334,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 377.39326132915863,
+      "staff_vertical_deg": 3.657041757235665,
+      "grip_axis_surface_nearest_mm": 0.09934354477416502,
+      "grip_worst_radial_overlap_mm": 0.23093561194850037,
+      "staff_body_vertex_gap_mm": 15.671191661806846,
+      "staff_grip_center": [
+        -0.24438735516232804,
+        1.1661586094969918,
+        0.3358358037385964
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.21666666666666667,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 377.18459744088136,
+      "staff_vertical_deg": 3.6570419753682257,
+      "grip_axis_surface_nearest_mm": 0.09934354477421012,
+      "grip_worst_radial_overlap_mm": 0.23093561194862874,
+      "staff_body_vertex_gap_mm": 15.585684321058354,
+      "staff_grip_center": [
+        -0.2443992811615012,
+        1.1659499454411604,
+        0.33584946357557405
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.225,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 376.97592924377983,
+      "staff_vertical_deg": 3.6570421469753094,
+      "grip_axis_surface_nearest_mm": 0.09934354477410604,
+      "grip_worst_radial_overlap_mm": 0.23093561194859405,
+      "staff_body_vertex_gap_mm": 15.502460364579195,
+      "staff_grip_center": [
+        -0.24441118622509633,
+        1.1657412771161784,
+        0.3358629988555023
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.23333333333333334,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 376.76725681080336,
+      "staff_vertical_deg": 3.6570422706564307,
+      "grip_axis_surface_nearest_mm": 0.09934354477420665,
+      "grip_worst_radial_overlap_mm": 0.2309356119485663,
+      "staff_body_vertex_gap_mm": 15.42155657471721,
+      "staff_grip_center": [
+        -0.24442307034784785,
+        1.1655326045960488,
+        0.3358764095785206
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.24166666666666667,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 376.5709574717479,
+      "staff_vertical_deg": 3.657041877404951,
+      "grip_axis_surface_nearest_mm": 0.09934354477419971,
+      "grip_worst_radial_overlap_mm": 0.23093561194851772,
+      "staff_body_vertex_gap_mm": 15.347624447851674,
+      "staff_grip_center": [
+        -0.24443419265568747,
+        1.1653363055528703,
+        0.33588893572922385
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.25,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 376.3746545000372,
+      "staff_vertical_deg": 3.6570414431635014,
+      "grip_axis_surface_nearest_mm": 0.0993435447740991,
+      "grip_worst_radial_overlap_mm": 0.23093561194860446,
+      "staff_body_vertex_gap_mm": 15.275808116467235,
+      "staff_grip_center": [
+        -0.24444529642693447,
+        1.1651400029120105,
+        0.3359013516638337
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.2583333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 376.1783479549146,
+      "staff_vertical_deg": 3.6570409667663375,
+      "grip_axis_surface_nearest_mm": 0.09934354477416502,
+      "grip_worst_radial_overlap_mm": 0.2309356119484518,
+      "staff_body_vertex_gap_mm": 15.206137399309764,
+      "staff_grip_center": [
+        -0.24445638165730552,
+        1.1649436967335902,
+        0.33591365738265416
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.26666666666666666,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 375.9820378971,
+      "staff_vertical_deg": 3.6570404470475144,
+      "grip_axis_surface_nearest_mm": 0.09934354477409216,
+      "grip_worst_radial_overlap_mm": 0.23093561194835813,
+      "staff_body_vertex_gap_mm": 15.138641759985484,
+      "staff_grip_center": [
+        -0.24446744834243223,
+        1.1647473870792058,
+        0.3359258528859317
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.275,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 375.79960036472886,
+      "staff_vertical_deg": 3.6570408400471335,
+      "grip_axis_surface_nearest_mm": 0.0993435447741893,
+      "grip_worst_radial_overlap_mm": 0.23093561194859405,
+      "staff_body_vertex_gap_mm": 15.069385817033941,
+      "staff_grip_center": [
+        -0.24447768097306402,
+        1.1645649492409211,
+        0.335937108135477
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.2833333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 375.61715991518776,
+      "staff_vertical_deg": 3.657041197255542,
+      "grip_axis_surface_nearest_mm": 0.099343544774224,
+      "grip_worst_radial_overlap_mm": 0.23093561194856976,
+      "staff_body_vertex_gap_mm": 14.972718625300828,
+      "staff_grip_center": [
+        -0.24448789758228856,
+        1.1643825085159705,
+        0.33594826819879553
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.2916666666666667,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 375.4347165740504,
+      "staff_vertical_deg": 3.6570415177353017,
+      "grip_axis_surface_nearest_mm": 0.09934354477412685,
+      "grip_worst_radial_overlap_mm": 0.23093561194876752,
+      "staff_body_vertex_gap_mm": 14.877639213749992,
+      "staff_grip_center": [
+        -0.24449809816797102,
+        1.1642000649306332,
+        0.33595933307755615
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.3,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 375.25227039004704,
+      "staff_vertical_deg": 3.657041800550765,
+      "grip_axis_surface_nearest_mm": 0.09934354477415114,
+      "grip_worst_radial_overlap_mm": 0.2309356119487571,
+      "staff_body_vertex_gap_mm": 14.78417809195802,
+      "staff_grip_center": [
+        -0.24450828272661707,
+        1.164017618534344,
+        0.33597030277205453
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.30833333333333335,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 375.0850833046174,
+      "staff_vertical_deg": 3.657041732204639,
+      "grip_axis_surface_nearest_mm": 0.09934354477408522,
+      "grip_worst_radial_overlap_mm": 0.23093561194844486,
+      "staff_body_vertex_gap_mm": 14.699997949625676,
+      "staff_grip_center": [
+        -0.2445175733608747,
+        1.1638504314955767,
+        0.3359802898694657
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.31666666666666665,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 374.9178939250337,
+      "staff_vertical_deg": 3.6570416330896895,
+      "grip_axis_surface_nearest_mm": 0.09934354477431767,
+      "grip_worst_radial_overlap_mm": 0.2309356119483165,
+      "staff_body_vertex_gap_mm": 14.617226551158513,
+      "staff_grip_center": [
+        -0.24452685053212422,
+        1.163683242188809,
+        0.33599019704220123
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.325,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 374.75070226695755,
+      "staff_vertical_deg": 3.6570415024859724,
+      "grip_axis_surface_nearest_mm": 0.09934354477415114,
+      "grip_worst_radial_overlap_mm": 0.23093561194867732,
+      "staff_body_vertex_gap_mm": 14.535887852190708,
+      "staff_grip_center": [
+        -0.24453611423894084,
+        1.163516050630244,
+        0.3360000242918202
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.3333333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 374.58350836788327,
+      "staff_vertical_deg": 3.657041339673941,
+      "grip_axis_surface_nearest_mm": 0.09934354477420665,
+      "grip_worst_radial_overlap_mm": 0.23093561194871895,
+      "staff_body_vertex_gap_mm": 14.456005937202436,
+      "staff_grip_center": [
+        -0.2445453644786424,
+        1.1633488568579176,
+        0.3360097716186195
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.3416666666666667,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 374.4328514055461,
+      "staff_vertical_deg": 3.6570414126028115,
+      "grip_axis_surface_nearest_mm": 0.09934354477413032,
+      "grip_worst_radial_overlap_mm": 0.23093561194851425,
+      "staff_body_vertex_gap_mm": 14.385314750822575,
+      "staff_grip_center": [
+        -0.24455366400946732,
+        1.1631981998425525,
+        0.3360184998200435
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.35,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 374.28219269701117,
+      "staff_vertical_deg": 3.657041460314559,
+      "grip_axis_surface_nearest_mm": 0.09934354477424134,
+      "grip_worst_radial_overlap_mm": 0.23093561194853854,
+      "staff_body_vertex_gap_mm": 14.31584400032494,
+      "staff_grip_center": [
+        -0.24456195260240474,
+        1.1630475411024042,
+        0.33602716312812364
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.35833333333333334,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 374.13153224999337,
+      "staff_vertical_deg": 3.657041482282417,
+      "grip_axis_surface_nearest_mm": 0.09934354477420665,
+      "grip_worst_radial_overlap_mm": 0.2309356119484518,
+      "staff_body_vertex_gap_mm": 14.247611454004629,
+      "staff_grip_center": [
+        -0.24457023025661662,
+        1.162896880645584,
+        0.3360357615442403
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.36666666666666664,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 373.98087009192227,
+      "staff_vertical_deg": 3.6570414779795186,
+      "grip_axis_surface_nearest_mm": 0.09934354477421012,
+      "grip_worst_radial_overlap_mm": 0.2309356119484518,
+      "staff_body_vertex_gap_mm": 14.18063491013409,
+      "staff_grip_center": [
+        -0.24457849697014633,
+        1.162746218499919,
+        0.33604429506865685
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.375,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 373.8478906533456,
+      "staff_vertical_deg": 3.6570416137245547,
+      "grip_axis_surface_nearest_mm": 0.09934354477408522,
+      "grip_worst_radial_overlap_mm": 0.23093561194865303,
+      "staff_body_vertex_gap_mm": 14.122587917963445,
+      "staff_grip_center": [
+        -0.24458576561774872,
+        1.1626132389516919,
+        0.3360517851566049
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.3833333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 373.7149099352819,
+      "staff_vertical_deg": 3.657041729517946,
+      "grip_axis_surface_nearest_mm": 0.09934354477427951,
+      "grip_worst_radial_overlap_mm": 0.23093561194862527,
+      "staff_body_vertex_gap_mm": 14.065545584275458,
+      "staff_grip_center": [
+        -0.244593025739646,
+        1.162480258140893,
+        0.33605922469263083
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.39166666666666666,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 373.58192793972563,
+      "staff_vertical_deg": 3.6570418249971803,
+      "grip_axis_surface_nearest_mm": 0.09934354477411644,
+      "grip_worst_radial_overlap_mm": 0.23093561194850384,
+      "staff_body_vertex_gap_mm": 14.009520120692137,
+      "staff_grip_center": [
+        -0.24460027733543738,
+        1.162347276069789,
+        0.33606661367787727
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.4,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 373.44894468553775,
+      "staff_vertical_deg": 3.6570418998000442,
+      "grip_axis_surface_nearest_mm": 0.09934354477419624,
+      "grip_worst_radial_overlap_mm": 0.2309356119486322,
+      "staff_body_vertex_gap_mm": 13.954523721805218,
+      "staff_grip_center": [
+        -0.24460752040378156,
+        1.1622142927575128,
+        0.3360739521125528
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.4083333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 373.33465838175204,
+      "staff_vertical_deg": 3.6570416682094793,
+      "grip_axis_surface_nearest_mm": 0.09934354477398114,
+      "grip_worst_radial_overlap_mm": 0.2309356119486669,
+      "staff_body_vertex_gap_mm": 13.908100521183766,
+      "staff_grip_center": [
+        -0.24461372540366927,
+        1.1621000066312015,
+        0.33608022696315343
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.4166666666666667,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 373.2203711853016,
+      "staff_vertical_deg": 3.657041421594658,
+      "grip_axis_surface_nearest_mm": 0.09934354477400889,
+      "grip_worst_radial_overlap_mm": 0.23093561194860446,
+      "staff_body_vertex_gap_mm": 13.862454100941344,
+      "staff_grip_center": [
+        -0.24461992410339645,
+        1.1619857196249364,
+        0.33608646447930923
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.425,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 373.10608309478516,
+      "staff_vertical_deg": 3.6570411597258023,
+      "grip_axis_surface_nearest_mm": 0.09934354477426563,
+      "grip_worst_radial_overlap_mm": 0.23093561194844486,
+      "staff_body_vertex_gap_mm": 13.817592119426958,
+      "staff_grip_center": [
+        -0.24462611650284918,
+        1.1618714317374872,
+        0.3360926646618933
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.43333333333333335,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 372.9917941221701,
+      "staff_vertical_deg": 3.6570408823734337,
+      "grip_axis_surface_nearest_mm": 0.0993435447742344,
+      "grip_worst_radial_overlap_mm": 0.23093561194851425,
+      "staff_body_vertex_gap_mm": 13.773522207066804,
+      "staff_grip_center": [
+        -0.2446323026011784,
+        1.1617571429809959,
+        0.3360988275110547
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.44166666666666665,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 372.89707385685205,
+      "staff_vertical_deg": 3.6570408156063965,
+      "grip_axis_surface_nearest_mm": 0.09934354477419624,
+      "grip_worst_radial_overlap_mm": 0.23093561194870854,
+      "staff_body_vertex_gap_mm": 13.737610001188349,
+      "staff_grip_center": [
+        -0.24463741417816356,
+        1.161662422761652,
+        0.3361039131273895
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.45,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 372.80235300878394,
+      "staff_vertical_deg": 3.657040738451406,
+      "grip_axis_surface_nearest_mm": 0.09934354477415114,
+      "grip_worst_radial_overlap_mm": 0.23093561194865303,
+      "staff_body_vertex_gap_mm": 13.702251390226381,
+      "staff_grip_center": [
+        -0.2446425214261591,
+        1.1615677019683401,
+        0.33610897310057575
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.4583333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 372.70763157544826,
+      "staff_vertical_deg": 3.657040650777718,
+      "grip_axis_surface_nearest_mm": 0.09934354477418236,
+      "grip_worst_radial_overlap_mm": 0.2309356119485767,
+      "staff_body_vertex_gap_mm": 13.66745064717768,
+      "staff_grip_center": [
+        -0.24464762434519152,
+        1.161472980598641,
+        0.3361140074312018
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.4666666666666667,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 372.6129095636582,
+      "staff_vertical_deg": 3.6570405524545855,
+      "grip_axis_surface_nearest_mm": 0.09934354477416502,
+      "grip_worst_radial_overlap_mm": 0.23093561194884732,
+      "staff_body_vertex_gap_mm": 13.633212024093673,
+      "staff_grip_center": [
+        -0.24465272293477774,
+        1.1613782586594668,
+        0.3361190161193598
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.475,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 372.5384779305152,
+      "staff_vertical_deg": 3.657040566001049,
+      "grip_axis_surface_nearest_mm": 0.09934354477421706,
+      "grip_worst_radial_overlap_mm": 0.23093561194847956,
+      "staff_body_vertex_gap_mm": 13.606713363536054,
+      "staff_grip_center": [
+        -0.2446567205397949,
+        1.1613038270187641,
+        0.33612293746214433
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.48333333333333334,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 372.46404595193377,
+      "staff_vertical_deg": 3.6570405730601534,
+      "grip_axis_surface_nearest_mm": 0.09934354477403665,
+      "grip_worst_radial_overlap_mm": 0.23093561194877446,
+      "staff_body_vertex_gap_mm": 13.580566473925996,
+      "staff_grip_center": [
+        -0.24466071547089016,
+        1.1612293950381012,
+        0.3361268429716202
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.49166666666666664,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 372.3896136263833,
+      "staff_vertical_deg": 3.6570405735684712,
+      "grip_axis_surface_nearest_mm": 0.0993435447742344,
+      "grip_worst_radial_overlap_mm": 0.23093561194859405,
+      "staff_body_vertex_gap_mm": 13.554773379343217,
+      "staff_grip_center": [
+        -0.24466470772809135,
+        1.1611549627159945,
+        0.33613073264808824
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.5,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 372.3151809571682,
+      "staff_vertical_deg": 3.657040567462475,
+      "grip_axis_surface_nearest_mm": 0.09934354477407828,
+      "grip_worst_radial_overlap_mm": 0.23093561194876058,
+      "staff_body_vertex_gap_mm": 13.52933609338285,
+      "staff_grip_center": [
+        -0.24466869731116442,
+        1.1610805300557974,
+        0.3361346064915961
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.5083333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 372.2616063738924,
+      "staff_vertical_deg": 3.6570406181106487,
+      "grip_axis_surface_nearest_mm": 0.0993435447743038,
+      "grip_worst_radial_overlap_mm": 0.23093561194860446,
+      "staff_body_vertex_gap_mm": 13.511249595970877,
+      "staff_grip_center": [
+        -0.24467156309079896,
+        1.1610269554322814,
+        0.33613738690735245
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.5166666666666666,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 372.2080316153576,
+      "staff_vertical_deg": 3.6570406654078336,
+      "grip_axis_surface_nearest_mm": 0.09934354477416155,
+      "grip_worst_radial_overlap_mm": 0.23093561194855589,
+      "staff_body_vertex_gap_mm": 13.493349213405226,
+      "staff_grip_center": [
+        -0.2446744274850291,
+        1.1609733806363371,
+        0.3361401591205959
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.525,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 372.15445668279597,
+      "staff_vertical_deg": 3.6570407093301958,
+      "grip_axis_surface_nearest_mm": 0.09934354477409216,
+      "grip_worst_radial_overlap_mm": 0.23093561194886814,
+      "staff_body_vertex_gap_mm": 13.475635683648148,
+      "staff_grip_center": [
+        -0.2446772904937688,
+        1.1609198056692147,
+        0.33614292313134514
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.5333333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 372.1008815774387,
+      "staff_vertical_deg": 3.6570407498540987,
+      "grip_axis_surface_nearest_mm": 0.09934354477417542,
+      "grip_worst_radial_overlap_mm": 0.23093561194847262,
+      "staff_body_vertex_gap_mm": 13.458109740781403,
+      "staff_grip_center": [
+        -0.24468015211693034,
+        1.160866230532164,
+        0.3361456789396185
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.5416666666666666,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 372.0685728055661,
+      "staff_vertical_deg": 3.657040969485344,
+      "grip_axis_surface_nearest_mm": 0.09934354477413726,
+      "grip_worst_radial_overlap_mm": 0.23093561194869813,
+      "staff_body_vertex_gap_mm": 13.447634458350668,
+      "staff_grip_center": [
+        -0.24468187642517122,
+        1.16083392159166,
+        0.3361473377409065
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.55,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 372.0362640424746,
+      "staff_vertical_deg": 3.6570411878778444,
+      "grip_axis_surface_nearest_mm": 0.09934354477414767,
+      "grip_worst_radial_overlap_mm": 0.2309356119483512,
+      "staff_body_vertex_gap_mm": 13.437227848027797,
+      "staff_grip_center": [
+        -0.24468360022566837,
+        1.1608016126609821,
+        0.3361489935555362
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.5583333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 372.0039552174504,
+      "staff_vertical_deg": 3.6570414050261157,
+      "grip_axis_surface_nearest_mm": 0.09934354477421012,
+      "grip_worst_radial_overlap_mm": 0.2309356119487259,
+      "staff_body_vertex_gap_mm": 13.42689004550746,
+      "staff_grip_center": [
+        -0.24468532352219546,
+        1.1607693036694202,
+        0.3361506463871551
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.5666666666666667,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 371.97164634102126,
+      "staff_vertical_deg": 3.657041620924673,
+      "grip_axis_surface_nearest_mm": 0.09934354477416155,
+      "grip_worst_radial_overlap_mm": 0.23093561194884732,
+      "staff_body_vertex_gap_mm": 13.416621212270355,
+      "staff_grip_center": [
+        -0.2446870463141865,
+        1.160736994627506,
+        0.3361522962352438
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.575,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 371.96084874149506,
+      "staff_vertical_deg": 3.657041607994338,
+      "grip_axis_surface_nearest_mm": 0.09934354477419971,
+      "grip_worst_radial_overlap_mm": 0.2309356119485871,
+      "staff_body_vertex_gap_mm": 13.413202707374786,
+      "staff_grip_center": [
+        -0.2446876214374757,
+        1.160726197035175,
+        0.336152846928636
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.5833333333333334,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 371.9500511351277,
+      "staff_vertical_deg": 3.657041594928073,
+      "grip_axis_surface_nearest_mm": 0.09934354477415114,
+      "grip_worst_radial_overlap_mm": 0.23093561194832343,
+      "staff_body_vertex_gap_mm": 13.409791927683683,
+      "staff_grip_center": [
+        -0.24468819650447954,
+        1.1607153994361172,
+        0.3361533972888685
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.5916666666666667,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 371.939253521929,
+      "staff_vertical_deg": 3.657041581725677,
+      "grip_axis_surface_nearest_mm": 0.09934354477414073,
+      "grip_worst_radial_overlap_mm": 0.23093561194841017,
+      "staff_body_vertex_gap_mm": 13.406388879062082,
+      "staff_grip_center": [
+        -0.24468877151519727,
+        1.1607046018303435,
+        0.3361539473159413
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.6,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 371.92845590190865,
+      "staff_vertical_deg": 3.6570415683867528,
+      "grip_axis_surface_nearest_mm": 0.09934354477416502,
+      "grip_worst_radial_overlap_mm": 0.2309356119484171,
+      "staff_body_vertex_gap_mm": 13.402993567368283,
+      "staff_grip_center": [
+        -0.2446893464696278,
+        1.1606938042178634,
+        0.33615449700985467
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.6083333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 371.93925339915506,
+      "staff_vertical_deg": 3.6570415905375127,
+      "grip_axis_surface_nearest_mm": 0.09934354477411991,
+      "grip_worst_radial_overlap_mm": 0.23093561194866344,
+      "staff_body_vertex_gap_mm": 13.406388758988937,
+      "staff_grip_center": [
+        -0.24468877152279958,
+        1.1607046017004974,
+        0.33615394733372805
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.6166666666666667,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 371.9500509513646,
+      "staff_vertical_deg": 3.6570416125520433,
+      "grip_axis_surface_nearest_mm": 0.09934354477425175,
+      "grip_worst_radial_overlap_mm": 0.2309356119484969,
+      "staff_body_vertex_gap_mm": 13.409791706920199,
+      "staff_grip_center": [
+        -0.24468819651639467,
+        1.1607153992382104,
+        0.33615339732130145
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.625,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 371.9608484967433,
+      "staff_vertical_deg": 3.6570416344304437,
+      "grip_axis_surface_nearest_mm": 0.09934354477417542,
+      "grip_worst_radial_overlap_mm": 0.23093561194880222,
+      "staff_body_vertex_gap_mm": 13.413202385897833,
+      "staff_grip_center": [
+        -0.2446876214537041,
+        1.160726196769207,
+        0.3361528469757189
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.6333333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 371.9716460557956,
+      "staff_vertical_deg": 3.6570416561723156,
+      "grip_axis_surface_nearest_mm": 0.09934354477422747,
+      "grip_worst_radial_overlap_mm": 0.23093561194873977,
+      "staff_body_vertex_gap_mm": 13.416620796553094,
+      "staff_grip_center": [
+        -0.24468704633363442,
+        1.1607369943139925,
+        0.3361522962959338
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.6416666666666666,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 372.0039550453031,
+      "staff_vertical_deg": 3.6570414226499883,
+      "grip_axis_surface_nearest_mm": 0.09934354477414073,
+      "grip_worst_radial_overlap_mm": 0.23093561194861487,
+      "staff_body_vertex_gap_mm": 13.426889828116948,
+      "staff_grip_center": [
+        -0.2446853235334957,
+        1.160769303483129,
+        0.336150646419023
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.65,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 372.03626397314713,
+      "staff_vertical_deg": 3.6570411878782436,
+      "grip_axis_surface_nearest_mm": 0.09934354477407828,
+      "grip_worst_radial_overlap_mm": 0.23093561194859405,
+      "staff_body_vertex_gap_mm": 13.437227825770735,
+      "staff_grip_center": [
+        -0.2446836002293668,
+        1.1608016125916543,
+        0.3361489935590861
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.6583333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 372.068572839057,
+      "staff_vertical_deg": 3.6570409518621676,
+      "grip_axis_surface_nearest_mm": 0.099343544774054,
+      "grip_worst_radial_overlap_mm": 0.23093561194877446,
+      "staff_body_vertex_gap_mm": 13.447634631279241,
+      "staff_grip_center": [
+        -0.24468187642126704,
+        1.1608339216392944,
+        0.3361473377161189
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.6666666666666666,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 372.1008816427616,
+      "staff_vertical_deg": 3.6570407146070463,
+      "grip_axis_surface_nearest_mm": 0.09934354477414073,
+      "grip_worst_radial_overlap_mm": 0.23093561194861487,
+      "staff_body_vertex_gap_mm": 13.458110085837836,
+      "staff_grip_center": [
+        -0.24468015210921543,
+        1.160866230625774,
+        0.33614567889011693
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.675,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 372.15445671291826,
+      "staff_vertical_deg": 3.6570406828943827,
+      "grip_axis_surface_nearest_mm": 0.09934354477404359,
+      "grip_worst_radial_overlap_mm": 0.2309356119487571,
+      "staff_body_vertex_gap_mm": 13.475635935917204,
+      "staff_grip_center": [
+        -0.24467729048899345,
+        1.1609198057205532,
+        0.33614292309518135
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.6833333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 372.20803166098494,
+      "staff_vertical_deg": 3.6570406477839588,
+      "grip_axis_surface_nearest_mm": 0.09934354477413379,
+      "grip_worst_radial_overlap_mm": 0.23093561194868079,
+      "staff_body_vertex_gap_mm": 13.493349389820649,
+      "staff_grip_center": [
+        -0.24467442748048143,
+        1.1609733806961084,
+        0.33614015909516326
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.6916666666666667,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 372.26160643502504,
+      "staff_vertical_deg": 3.6570406092987113,
+      "grip_axis_surface_nearest_mm": 0.09934354477427604,
+      "grip_worst_radial_overlap_mm": 0.23093561194882997,
+      "staff_body_vertex_gap_mm": 13.511249696964969,
+      "staff_grip_center": [
+        -0.24467156308647586,
+        1.1610269555004862,
+        0.3361373868926467
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.7,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 372.31518106364524,
+      "staff_vertical_deg": 3.6570405674623756,
+      "grip_axis_surface_nearest_mm": 0.09934354477419277,
+      "grip_worst_radial_overlap_mm": 0.23093561194861487,
+      "staff_body_vertex_gap_mm": 13.529336129516011,
+      "staff_grip_center": [
+        -0.24466869730545915,
+        1.1610805301622742,
+        0.3361346064860659
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.7083333333333334,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 372.38961374660227,
+      "staff_vertical_deg": 3.657040564756534,
+      "grip_axis_surface_nearest_mm": 0.09934354477416502,
+      "grip_worst_radial_overlap_mm": 0.23093561194850384,
+      "staff_body_vertex_gap_mm": 13.554773500783014,
+      "staff_grip_center": [
+        -0.24466470772060014,
+        1.1611549628432853,
+        0.33613073263027765
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.7166666666666667,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 372.46404608589415,
+      "staff_vertical_deg": 3.657040555436477,
+      "grip_axis_surface_nearest_mm": 0.09934354477429685,
+      "grip_worst_radial_overlap_mm": 0.23093561194852466,
+      "staff_body_vertex_gap_mm": 13.58056668033987,
+      "staff_grip_center": [
+        -0.24466071546161489,
+        1.1612293951862054,
+        0.33612684294152273
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.725,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 372.53847807821467,
+      "staff_vertical_deg": 3.657040539565435,
+      "grip_axis_surface_nearest_mm": 0.09934354477415114,
+      "grip_worst_radial_overlap_mm": 0.23093561194872936,
+      "staff_body_vertex_gap_mm": 13.60671365458525,
+      "staff_grip_center": [
+        -0.2446567205287365,
+        1.1613038271876794,
+        0.33612293741975374
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.7333333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 372.61290972025716,
+      "staff_vertical_deg": 3.657040517207133,
+      "grip_axis_surface_nearest_mm": 0.0993435447741442,
+      "grip_worst_radial_overlap_mm": 0.23093561194873977,
+      "staff_body_vertex_gap_mm": 13.633212397698577,
+      "staff_grip_center": [
+        -0.24465272292219956,
+        1.1613782588443535,
+        0.3361190160649239
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.7416666666666667,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 372.7076316174576,
+      "staff_vertical_deg": 3.657040633154042,
+      "grip_axis_surface_nearest_mm": 0.09934354477421706,
+      "grip_worst_radial_overlap_mm": 0.23093561194846915,
+      "staff_body_vertex_gap_mm": 13.667450820616512,
+      "staff_grip_center": [
+        -0.24464762434086149,
+        1.1614729806547945,
+        0.33611400740588226
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.75,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 372.8023529749094,
+      "staff_vertical_deg": 3.657040738451406,
+      "grip_axis_surface_nearest_mm": 0.09934354477404012,
+      "grip_worst_radial_overlap_mm": 0.230935611948882,
+      "staff_body_vertex_gap_mm": 13.702251377681126,
+      "staff_grip_center": [
+        -0.24464252142798482,
+        1.1615677019344655,
+        0.33610897310238064
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.7583333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 372.8970737470978,
+      "staff_vertical_deg": 3.6570408332299715,
+      "grip_axis_surface_nearest_mm": 0.09934354477421706,
+      "grip_worst_radial_overlap_mm": 0.23093561194868426,
+      "staff_body_vertex_gap_mm": 13.73760980297432,
+      "staff_grip_center": [
+        -0.24463741418614554,
+        1.1616624226377543,
+        0.3361039131563611
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.7666666666666666,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 372.9917939645357,
+      "staff_vertical_deg": 3.657040917620982,
+      "grip_axis_surface_nearest_mm": 0.09934354477428992,
+      "grip_worst_radial_overlap_mm": 0.23093561194854548,
+      "staff_body_vertex_gap_mm": 13.773521834228044,
+      "staff_grip_center": [
+        -0.2446323026137876,
+        1.1617571427950737,
+        0.33609882756573917
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.775,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 373.1060830758136,
+      "staff_vertical_deg": 3.657041168537839,
+      "grip_axis_surface_nearest_mm": 0.09934354477422747,
+      "grip_worst_radial_overlap_mm": 0.23093561194862874,
+      "staff_body_vertex_gap_mm": 13.817592034264,
+      "staff_grip_center": [
+        -0.24462611650489494,
+        1.1618714317114438,
+        0.33609266467447246
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.7833333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 373.2203713049855,
+      "staff_vertical_deg": 3.657041403971085,
+      "grip_axis_surface_nearest_mm": 0.09934354477401236,
+      "grip_worst_radial_overlap_mm": 0.23093561194895834,
+      "staff_body_vertex_gap_mm": 13.86245430315126,
+      "staff_grip_center": [
+        -0.2446199240948752,
+        1.1619857197587637,
+        0.3360864644496899
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.7916666666666666,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 373.33465864008156,
+      "staff_vertical_deg": 3.6570416241507,
+      "grip_axis_surface_nearest_mm": 0.09934354477420318,
+      "grip_worst_radial_overlap_mm": 0.2309356119489757,
+      "staff_body_vertex_gap_mm": 13.908101010412999,
+      "staff_grip_center": [
+        -0.2446137253845772,
+        1.1621000069248903,
+        0.33608022689124323
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.8,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 373.4489450691312,
+      "staff_vertical_deg": 3.6570418293063605,
+      "grip_axis_surface_nearest_mm": 0.09934354477413379,
+      "grip_worst_radial_overlap_mm": 0.2309356119485212,
+      "staff_body_vertex_gap_mm": 13.95452449216774,
+      "staff_grip_center": [
+        -0.24460752037485192,
+        1.1622142931976807,
+        0.33607395199898793
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.8083333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 373.5819282032064,
+      "staff_vertical_deg": 3.6570417823985317,
+      "grip_axis_surface_nearest_mm": 0.09934354477414767,
+      "grip_worst_radial_overlap_mm": 0.23093561194879875,
+      "staff_body_vertex_gap_mm": 14.009520819982264,
+      "staff_grip_center": [
+        -0.24460027731563722,
+        1.162347276367905,
+        0.3360666135917493
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.8166666666666667,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 373.71491010540325,
+      "staff_vertical_deg": 3.6570417148141345,
+      "grip_axis_surface_nearest_mm": 0.09934354477420665,
+      "grip_worst_radial_overlap_mm": 0.23093561194876752,
+      "staff_body_vertex_gap_mm": 14.065546222813348,
+      "staff_grip_center": [
+        -0.2445930257275128,
+        1.162480258323711,
+        0.33605922463254756
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.825,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 373.84789073011467,
+      "staff_vertical_deg": 3.6570416269155808,
+      "grip_axis_surface_nearest_mm": 0.09934354477416155,
+      "grip_worst_radial_overlap_mm": 0.23093561194874324,
+      "staff_body_vertex_gap_mm": 14.122588495124647,
+      "staff_grip_center": [
+        -0.24458576561329523,
+        1.162613239019219,
+        0.3360517851226317
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.8333333333333334,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 373.98087010064387,
+      "staff_vertical_deg": 3.657041519065584,
+      "grip_axis_surface_nearest_mm": 0.09934354477425175,
+      "grip_worst_radial_overlap_mm": 0.23093561194853507,
+      "staff_body_vertex_gap_mm": 14.180635436474663,
+      "staff_grip_center": [
+        -0.2445784969719701,
+        1.1627462184774588,
+        0.3360442950594499
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.8416666666666667,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 374.1315323362406,
+      "staff_vertical_deg": 3.657041495474341,
+      "grip_axis_surface_nearest_mm": 0.09934354477413726,
+      "grip_worst_radial_overlap_mm": 0.23093561194843445,
+      "staff_body_vertex_gap_mm": 14.24761203164089,
+      "staff_grip_center": [
+        -0.24457023025166014,
+        1.1628968807225886,
+        0.33603576150964887
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.85,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 374.2821928607774,
+      "staff_vertical_deg": 3.6570414456123417,
+      "grip_axis_surface_nearest_mm": 0.09934354477414073,
+      "grip_worst_radial_overlap_mm": 0.23093561194867038,
+      "staff_body_vertex_gap_mm": 14.315844629570105,
+      "staff_grip_center": [
+        -0.24456195259065655,
+        1.1630475412788657,
+        0.33602716306808655
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.8583333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 374.4328516468236,
+      "staff_vertical_deg": 3.657041370006053,
+      "grip_axis_surface_nearest_mm": 0.09934354477436971,
+      "grip_worst_radial_overlap_mm": 0.23093561194876405,
+      "staff_body_vertex_gap_mm": 14.38531543196679,
+      "staff_grip_center": [
+        -0.24455366399091583,
+        1.163198200118464,
+        0.3360184997344997
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.8666666666666667,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 374.5835086669499,
+      "staff_vertical_deg": 3.6570412691824403,
+      "grip_axis_surface_nearest_mm": 0.09934354477398807,
+      "grip_worst_radial_overlap_mm": 0.2309356119487467,
+      "staff_body_vertex_gap_mm": 14.456006661157588,
+      "staff_grip_center": [
+        -0.24454536445439573,
+        1.163348857213557,
+        0.33600977150863653
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.875,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 374.75070221427995,
+      "staff_vertical_deg": 3.6570414836242677,
+      "grip_axis_surface_nearest_mm": 0.09934354477410257,
+      "grip_worst_radial_overlap_mm": 0.23093561194853854,
+      "staff_body_vertex_gap_mm": 14.535887925386382,
+      "staff_grip_center": [
+        -0.2445361142387909,
+        1.1635160505926505,
+        0.3360000242111688
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.8833333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 374.9178935363817,
+      "staff_vertical_deg": 3.6570416658572764,
+      "grip_axis_surface_nearest_mm": 0.09934354477404359,
+      "grip_worst_radial_overlap_mm": 0.23093561194851425,
+      "staff_body_vertex_gap_mm": 14.617225982695723,
+      "staff_grip_center": [
+        -0.24452685055522674,
+        1.163683241773753,
+        0.33599019699027893
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.8916666666666666,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 375.08508257998966,
+      "staff_vertical_deg": 3.6570418166013137,
+      "grip_axis_surface_nearest_mm": 0.09934354477421706,
+      "grip_worst_radial_overlap_mm": 0.230935611948771,
+      "staff_body_vertex_gap_mm": 14.699996741298163,
+      "staff_grip_center": [
+        -0.2445175734072801,
+        1.1638504307030564,
+        0.33598028984657313
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.9,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 375.2522693512747,
+      "staff_vertical_deg": 3.657041936575229,
+      "grip_axis_surface_nearest_mm": 0.09934354477419277,
+      "grip_worst_radial_overlap_mm": 0.23093561194887854,
+      "staff_body_vertex_gap_mm": 14.784176256838858,
+      "staff_grip_center": [
+        -0.244508282795118,
+        1.1640176173861922,
+        0.3359703027772116
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.9083333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 375.4347156970835,
+      "staff_vertical_deg": 3.657041619753259,
+      "grip_axis_surface_nearest_mm": 0.09934354477409216,
+      "grip_worst_radial_overlap_mm": 0.23093561194884038,
+      "staff_body_vertex_gap_mm": 14.87763778836867,
+      "staff_grip_center": [
+        -0.24449809822489527,
+        1.1642000639716321,
+        0.3359593330877031
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.9166666666666666,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 375.61715920004,
+      "staff_vertical_deg": 3.657041265267288,
+      "grip_axis_surface_nearest_mm": 0.099343544774054,
+      "grip_worst_radial_overlap_mm": 0.23093561194836854,
+      "staff_body_vertex_gap_mm": 14.972717607010722,
+      "staff_grip_center": [
+        -0.2444878976275992,
+        1.1643825077461336,
+        0.3359482682137884
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.9249999999999999,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 375.79959981141536,
+      "staff_vertical_deg": 3.6570408740532585,
+      "grip_axis_surface_nearest_mm": 0.0993435447741893,
+      "grip_worst_radial_overlap_mm": 0.23093561194831996,
+      "staff_body_vertex_gap_mm": 15.069385203094514,
+      "staff_grip_center": [
+        -0.2444776810067247,
+        1.1645649486602627,
+        0.33593710815517175
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.9333333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 375.982037482477,
+      "staff_vertical_deg": 3.6570404470468163,
+      "grip_axis_surface_nearest_mm": 0.09934354477416502,
+      "grip_worst_radial_overlap_mm": 0.23093561194877446,
+      "staff_body_vertex_gap_mm": 15.138641619761751,
+      "staff_grip_center": [
+        -0.24446744836576909,
+        1.1647473866645834,
+        0.33592585291158283
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.9416666666666667,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 376.1783476364927,
+      "staff_vertical_deg": 3.657040984388018,
+      "grip_axis_surface_nearest_mm": 0.09934354477411991,
+      "grip_worst_radial_overlap_mm": 0.230935611948372,
+      "staff_body_vertex_gap_mm": 15.206137071778379,
+      "staff_grip_center": [
+        -0.2444563816770841,
+        1.1649436964010256,
+        0.3359136574257311
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.95,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 376.3746542844366,
+      "staff_vertical_deg": 3.657041478407654,
+      "grip_axis_surface_nearest_mm": 0.09934354477406787,
+      "grip_worst_radial_overlap_mm": 0.230935611948542,
+      "staff_body_vertex_gap_mm": 15.275807608918845,
+      "staff_grip_center": [
+        -0.2444452964427321,
+        1.1651400026681247,
+        0.33590135172382424
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.9583333333333334,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 376.57095735897207,
+      "staff_vertical_deg": 3.657041930271473,
+      "grip_axis_surface_nearest_mm": 0.09934354477419277,
+      "grip_worst_radial_overlap_mm": 0.23093561194865997,
+      "staff_body_vertex_gap_mm": 15.347623765339291,
+      "staff_grip_center": [
+        -0.24443419266747163,
+        1.1653363053976662,
+        0.3358889358060151
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.9666666666666667,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 376.7672568406929,
+      "staff_vertical_deg": 3.657042341143325,
+      "grip_axis_surface_nearest_mm": 0.09934354477417542,
+      "grip_worst_radial_overlap_mm": 0.23093561194846568,
+      "staff_body_vertex_gap_mm": 15.421555737596844,
+      "staff_grip_center": [
+        -0.2444230703531976,
+        1.1655326045693688,
+        0.33587640966953003
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.975,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 376.97592924755196,
+      "staff_vertical_deg": 3.657042199840232,
+      "grip_axis_surface_nearest_mm": 0.0993435447740193,
+      "grip_worst_radial_overlap_mm": 0.23093561194871548,
+      "staff_body_vertex_gap_mm": 15.502459734159002,
+      "staff_grip_center": [
+        -0.24441118623014918,
+        1.1657412770775233,
+        0.3358629989249547
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.9833333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 377.1845974185283,
+      "staff_vertical_deg": 3.657042010611177,
+      "grip_axis_surface_nearest_mm": 0.09934354477418236,
+      "grip_worst_radial_overlap_mm": 0.230935611948542,
+      "staff_body_vertex_gap_mm": 15.58568389378879,
+      "staff_grip_center": [
+        -0.2443992811662758,
+        1.1659499453905229,
+        0.3358494636234978
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 0.9916666666666667,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 377.39326128067455,
+      "staff_vertical_deg": 3.657041774857142,
+      "grip_axis_surface_nearest_mm": 0.09934354477412685,
+      "grip_worst_radial_overlap_mm": 0.23093561194845527,
+      "staff_body_vertex_gap_mm": 15.671191434095867,
+      "staff_grip_center": [
+        -0.2443873551668441,
+        1.166158609434366,
+        0.3358358037650201
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.0,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 377.601920761041,
+      "staff_vertical_deg": 3.657041493978708,
+      "grip_axis_surface_nearest_mm": 0.09934354477411991,
+      "grip_worst_radial_overlap_mm": 0.230935611948601,
+      "staff_body_vertex_gap_mm": 15.758945366816514,
+      "staff_grip_center": [
+        -0.24437540823712367,
+        1.1663672691350486,
+        0.335822019349425
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.0083333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 377.8213656729097,
+      "staff_vertical_deg": 3.6570418068151285,
+      "grip_axis_surface_nearest_mm": 0.09934354477406787,
+      "grip_worst_radial_overlap_mm": 0.2309356119487016,
+      "staff_body_vertex_gap_mm": 15.85365576903783,
+      "staff_grip_center": [
+        -0.24436277356116687,
+        1.1665867138021362,
+        0.3358074157308004
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.0166666666666666,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 378.0408055856363,
+      "staff_vertical_deg": 3.6570420672207176,
+      "grip_axis_surface_nearest_mm": 0.099343544774054,
+      "grip_worst_radial_overlap_mm": 0.230935611948771,
+      "staff_body_vertex_gap_mm": 15.950766053351588,
+      "staff_grip_center": [
+        -0.2443501157410095,
+        1.1668061535146863,
+        0.33579267433831683
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.025,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 378.26024041435693,
+      "staff_vertical_deg": 3.657042276825153,
+      "grip_axis_surface_nearest_mm": 0.09934354477427951,
+      "grip_worst_radial_overlap_mm": 0.23093561194893406,
+      "staff_body_vertex_gap_mm": 16.050232862216298,
+      "staff_grip_center": [
+        -0.24433743478280018,
+        1.167025588186609,
+        0.3357777951720058
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.0333333333333332,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 378.4796701089866,
+      "staff_vertical_deg": 3.6570424372578145,
+      "grip_axis_surface_nearest_mm": 0.09934354477408175,
+      "grip_worst_radial_overlap_mm": 0.23093561194852813,
+      "staff_body_vertex_gap_mm": 16.152012877257658,
+      "staff_grip_center": [
+        -0.24432473069048777,
+        1.1672450177665934,
+        0.33576277822968237
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.0416666666666667,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 378.7082115525329,
+      "staff_vertical_deg": 3.657042535572419,
+      "grip_axis_surface_nearest_mm": 0.09934354477415808,
+      "grip_worst_radial_overlap_mm": 0.23093561194851078,
+      "staff_body_vertex_gap_mm": 16.260464270427654,
+      "staff_grip_center": [
+        -0.24431142467739725,
+        1.1674735591234136,
+        0.3357470227627154
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.05,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 378.9367472173447,
+      "staff_vertical_deg": 3.6570425782900355,
+      "grip_axis_surface_nearest_mm": 0.09934354477412338,
+      "grip_worst_radial_overlap_mm": 0.23093561194872242,
+      "staff_body_vertex_gap_mm": 16.371329013047518,
+      "staff_grip_center": [
+        -0.2442980935788033,
+        1.1677020947489185,
+        0.33573111783179116
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.0583333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 379.16527700752835,
+      "staff_vertical_deg": 3.657042567252156,
+      "grip_axis_surface_nearest_mm": 0.09934354477419277,
+      "grip_worst_radial_overlap_mm": 0.23093561194822282,
+      "staff_body_vertex_gap_mm": 16.484558632170096,
+      "staff_grip_center": [
+        -0.24428473740167808,
+        1.1679306245458296,
+        0.3357150634371733
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.0666666666666667,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 379.3938008271917,
+      "staff_vertical_deg": 3.6570425042998744,
+      "grip_axis_surface_nearest_mm": 0.09934354477427604,
+      "grip_worst_radial_overlap_mm": 0.23093561194860793,
+      "staff_body_vertex_gap_mm": 16.60010495149075,
+      "staff_grip_center": [
+        -0.24427135615300055,
+        1.1681591484168699,
+        0.33569885957918877
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.075,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 379.62969501719095,
+      "staff_vertical_deg": 3.657042180284717,
+      "grip_axis_surface_nearest_mm": 0.09934354477410257,
+      "grip_worst_radial_overlap_mm": 0.2309356119487259,
+      "staff_body_vertex_gap_mm": 16.721797090368522,
+      "staff_grip_center": [
+        -0.244257462236336,
+        1.1683950428512715,
+        0.3356820093185246
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.0833333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 379.86558270402446,
+      "staff_vertical_deg": 3.6570417981237653,
+      "grip_axis_surface_nearest_mm": 0.09934354477410604,
+      "grip_worst_radial_overlap_mm": 0.23093561194862874,
+      "staff_body_vertex_gap_mm": 16.845854232258944,
+      "staff_grip_center": [
+        -0.24424354160959022,
+        1.168630930832205,
+        0.33566499978361103
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.0916666666666666,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 380.10146373296163,
+      "staff_vertical_deg": 3.657041359843889,
+      "grip_axis_surface_nearest_mm": 0.09934354477418583,
+      "grip_worst_radial_overlap_mm": 0.23093561194861834,
+      "staff_body_vertex_gap_mm": 16.97222472078479,
+      "staff_grip_center": [
+        -0.24422959428371352,
+        1.1688668122034132,
+        0.33564783097828454
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.1,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 380.3373379985168,
+      "staff_vertical_deg": 3.657040867470859,
+      "grip_axis_surface_nearest_mm": 0.09934354477426216,
+      "grip_worst_radial_overlap_mm": 0.2309356119485073,
+      "staff_body_vertex_gap_mm": 17.100857496806114,
+      "staff_grip_center": [
+        -0.24421562026641208,
+        1.169102686857888,
+        0.3356305029031674
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.1083333333333334,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 380.5787870021286,
+      "staff_vertical_deg": 3.6570412018787697,
+      "grip_axis_surface_nearest_mm": 0.09934354477428992,
+      "grip_worst_radial_overlap_mm": 0.2309356119483373,
+      "staff_body_vertex_gap_mm": 17.23486132168165,
+      "staff_grip_center": [
+        -0.24420123119312245,
+        1.169344135594975,
+        0.33561263447759826
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.1166666666666667,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 380.82022872903156,
+      "staff_vertical_deg": 3.657041476465835,
+      "grip_axis_surface_nearest_mm": 0.09934354477415461,
+      "grip_worst_radial_overlap_mm": 0.23093561194841364,
+      "staff_body_vertex_gap_mm": 17.371128941617194,
+      "staff_grip_center": [
+        -0.2441868141592377,
+        1.1695855771065862,
+        0.33559459915243395
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.125,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 381.06166305009856,
+      "staff_vertical_deg": 3.657041693402764,
+      "grip_axis_surface_nearest_mm": 0.09934354477413379,
+      "grip_worst_radial_overlap_mm": 0.2309356119488508,
+      "staff_body_vertex_gap_mm": 17.50960772708572,
+      "staff_grip_center": [
+        -0.2441723691741605,
+        1.169827011261962,
+        0.3355763969296339
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.1333333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 381.303089855743,
+      "staff_vertical_deg": 3.6570418548617596,
+      "grip_axis_surface_nearest_mm": 0.09934354477401583,
+      "grip_worst_radial_overlap_mm": 0.23093561194890283,
+      "staff_body_vertex_gap_mm": 17.65024586515433,
+      "staff_grip_center": [
+        -0.24415789624591916,
+        1.1700684379498802,
+        0.33555802780991884
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.1416666666666666,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 381.54825161138854,
+      "staff_vertical_deg": 3.6570416591720574,
+      "grip_axis_surface_nearest_mm": 0.09934354477420665,
+      "grip_worst_radial_overlap_mm": 0.230935611948712,
+      "staff_body_vertex_gap_mm": 17.795256408577448,
+      "staff_grip_center": [
+        -0.24414311132609914,
+        1.1703135998481828,
+        0.3355392399012309
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.15,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 381.7934053979755,
+      "staff_vertical_deg": 3.6570414031919043,
+      "grip_axis_surface_nearest_mm": 0.09934354477408869,
+      "grip_worst_radial_overlap_mm": 0.230935611948601,
+      "staff_body_vertex_gap_mm": 17.94238810637448,
+      "staff_grip_center": [
+        -0.24412829760079938,
+        1.1705587538292015,
+        0.33552027987948907
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.1583333333333332,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 382.03855109700015,
+      "staff_vertical_deg": 3.6570410891970995,
+      "grip_axis_surface_nearest_mm": 0.09934354477423094,
+      "grip_worst_radial_overlap_mm": 0.2309356119485073,
+      "staff_body_vertex_gap_mm": 18.091589437274315,
+      "staff_grip_center": [
+        -0.24411345507874077,
+        1.1708038997727197,
+        0.3355011477459232
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.1666666666666667,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 382.28368859890867,
+      "staff_vertical_deg": 3.6570407194660337,
+      "grip_axis_surface_nearest_mm": 0.09934354477417195,
+      "grip_worst_radial_overlap_mm": 0.23093561194862527,
+      "staff_body_vertex_gap_mm": 18.24280985352019,
+      "staff_grip_center": [
+        -0.24409858376782095,
+        1.1710490375674691,
+        0.3354818435013114
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.175,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 382.5306948630275,
+      "staff_vertical_deg": 3.657040926088456,
+      "grip_axis_surface_nearest_mm": 0.09934354477413032,
+      "grip_worst_radial_overlap_mm": 0.23093561194840323,
+      "staff_body_vertex_gap_mm": 18.39721750817468,
+      "staff_grip_center": [
+        -0.24408350993937655,
+        1.171296043666195,
+        0.3354622536337909
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.1833333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 382.7776925730088,
+      "staff_vertical_deg": 3.6570410727881226,
+      "grip_axis_surface_nearest_mm": 0.09934354477406093,
+      "grip_worst_radial_overlap_mm": 0.2309356119485871,
+      "staff_body_vertex_gap_mm": 18.553574599887703,
+      "staff_grip_center": [
+        -0.24406840689144566,
+        1.1715430412623709,
+        0.3354424890096267
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.1916666666666667,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 383.02468160760486,
+      "staff_vertical_deg": 3.657041161893208,
+      "grip_axis_surface_nearest_mm": 0.09934354477410257,
+      "grip_worst_radial_overlap_mm": 0.2309356119483824,
+      "staff_body_vertex_gap_mm": 18.71183248209265,
+      "staff_grip_center": [
+        -0.24405327463298604,
+        1.1717900302329958,
+        0.3354225496303972
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.2,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 383.2716618455659,
+      "staff_vertical_deg": 3.6570411957324844,
+      "grip_axis_surface_nearest_mm": 0.09934354477418236,
+      "grip_worst_radial_overlap_mm": 0.23093561194837894,
+      "staff_body_vertex_gap_mm": 18.87194355424578,
+      "staff_grip_center": [
+        -0.24403811317296117,
+        1.1720370104550684,
+        0.3354024354977662
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.2083333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 383.5186303339054,
+      "staff_vertical_deg": 3.657041345493116,
+      "grip_axis_surface_nearest_mm": 0.09934354477425522,
+      "grip_worst_radial_overlap_mm": 0.23093561194867038,
+      "staff_body_vertex_gap_mm": 19.033893912156483,
+      "staff_grip_center": [
+        -0.24402286205827647,
+        1.1722839788212494,
+        0.3353821845976235
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.2166666666666666,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 383.76558980390956,
+      "staff_vertical_deg": 3.657041436734884,
+      "grip_axis_surface_nearest_mm": 0.09934354477422053,
+      "grip_worst_radial_overlap_mm": 0.23093561194856976,
+      "staff_body_vertex_gap_mm": 19.197604736154553,
+      "staff_grip_center": [
+        -0.24400758175373016,
+        1.172530938219617,
+        0.33536175894797426
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.225,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 384.01254013434897,
+      "staff_vertical_deg": 3.6570414717849644,
+      "grip_axis_surface_nearest_mm": 0.09934354477403665,
+      "grip_worst_radial_overlap_mm": 0.2309356119485212,
+      "staff_body_vertex_gap_mm": 19.36303158215756,
+      "staff_grip_center": [
+        -0.24399227226866144,
+        1.172777888527191,
+        0.33534115855050106
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.2333333333333334,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 384.2594812039763,
+      "staff_vertical_deg": 3.657041452972127,
+      "grip_axis_surface_nearest_mm": 0.09934354477399154,
+      "grip_worst_radial_overlap_mm": 0.2309356119485663,
+      "staff_body_vertex_gap_mm": 19.530131050407977,
+      "staff_grip_center": [
+        -0.24397693361207146,
+        1.1730248296209722,
+        0.3353203834071883
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.2416666666666667,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 384.5045299742686,
+      "staff_vertical_deg": 3.657041456007671,
+      "grip_axis_surface_nearest_mm": 0.09934354477405746,
+      "grip_worst_radial_overlap_mm": 0.23093561194843099,
+      "staff_body_vertex_gap_mm": 19.69759826258108,
+      "staff_grip_center": [
+        -0.24396162448082792,
+        1.1732698783774271,
+        0.3352996306658275
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.25,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 384.7495694031057,
+      "staff_vertical_deg": 3.657041402970207,
+      "grip_axis_surface_nearest_mm": 0.09934354477419971,
+      "grip_worst_radial_overlap_mm": 0.2309356119487814,
+      "staff_body_vertex_gap_mm": 19.86663001320907,
+      "staff_grip_center": [
+        -0.24394628663260542,
+        1.1735149178410034,
+        0.3352787058339948
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.2583333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 384.99459937558413,
+      "staff_vertical_deg": 3.6570412961348446,
+      "grip_axis_surface_nearest_mm": 0.09934354477425175,
+      "grip_worst_radial_overlap_mm": 0.23093561194859058,
+      "staff_body_vertex_gap_mm": 20.037186902370134,
+      "staff_grip_center": [
+        -0.24393092007611764,
+        1.1737599478950849,
+        0.33525760891348577
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.2666666666666666,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 385.2396197660645,
+      "staff_vertical_deg": 3.6570411377783865,
+      "grip_axis_surface_nearest_mm": 0.09934354477404705,
+      "grip_worst_radial_overlap_mm": 0.23093561194841017,
+      "staff_body_vertex_gap_mm": 20.209230500273925,
+      "staff_grip_center": [
+        -0.24391552482053297,
+        1.1740049684123202,
+        0.33523633990724244
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.275,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 385.4808842865954,
+      "staff_vertical_deg": 3.657041183046982,
+      "grip_axis_surface_nearest_mm": 0.09934354477416502,
+      "grip_worst_radial_overlap_mm": 0.2309356119487467,
+      "staff_body_vertex_gap_mm": 20.380093773642383,
+      "staff_grip_center": [
+        -0.24390027825474234,
+        1.1742462328942598,
+        0.33521526320480516
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.2833333333333332,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 385.72213931326667,
+      "staff_vertical_deg": 3.6570411750811442,
+      "grip_axis_surface_nearest_mm": 0.099343544774054,
+      "grip_worst_radial_overlap_mm": 0.23093561194884732,
+      "staff_body_vertex_gap_mm": 20.552326841235818,
+      "staff_grip_center": [
+        -0.2438850038713039,
+        1.174487487928578,
+        0.3351940196397092
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.2916666666666667,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 385.96338473293747,
+      "staff_vertical_deg": 3.657041116053366,
+      "grip_axis_surface_nearest_mm": 0.09934354477408869,
+      "grip_worst_radial_overlap_mm": 0.23093561194885426,
+      "staff_body_vertex_gap_mm": 20.725895727000932,
+      "staff_grip_center": [
+        -0.2438697016786772,
+        1.174728733400498,
+        0.3351726092143218
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.3,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 386.2046204005318,
+      "staff_vertical_deg": 3.657041008140825,
+      "grip_axis_surface_nearest_mm": 0.09934354477414767,
+      "grip_worst_radial_overlap_mm": 0.23093561194868079,
+      "staff_body_vertex_gap_mm": 20.900767298674978,
+      "staff_grip_center": [
+        -0.24385437168704077,
+        1.1749699691633066,
+        0.33515103193415274
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.3083333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 386.44026523545625,
+      "staff_vertical_deg": 3.657041558351644,
+      "grip_axis_surface_nearest_mm": 0.0993435447741789,
+      "grip_worst_radial_overlap_mm": 0.23093561194877793,
+      "staff_body_vertex_gap_mm": 21.07284857285417,
+      "staff_grip_center": [
+        -0.2438393138077456,
+        1.1752056135654652,
+        0.33512982726662477
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.3166666666666667,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 386.6759005992139,
+      "staff_vertical_deg": 3.6570420589854145,
+      "grip_axis_surface_nearest_mm": 0.09934354477404359,
+      "grip_worst_radial_overlap_mm": 0.2309356119484761,
+      "staff_body_vertex_gap_mm": 21.246112403919255,
+      "staff_grip_center": [
+        -0.24382422940900111,
+        1.1754412485396513,
+        0.33510846337523537
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.325,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 386.9115263863348,
+      "staff_vertical_deg": 3.657042512067448,
+      "grip_axis_surface_nearest_mm": 0.09934354477412685,
+      "grip_worst_radial_overlap_mm": 0.23093561194862527,
+      "staff_body_vertex_gap_mm": 21.420530248006777,
+      "staff_grip_center": [
+        -0.2438091184987244,
+        1.1756768739788728,
+        0.33508694026246144
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.3333333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 387.14714249135625,
+      "staff_vertical_deg": 3.6570429196233527,
+      "grip_axis_surface_nearest_mm": 0.09934354477424134,
+      "grip_worst_radial_overlap_mm": 0.23093561194858364,
+      "staff_body_vertex_gap_mm": 21.596074294216844,
+      "staff_grip_center": [
+        -0.24379398108483652,
+        1.175912489776141,
+        0.3350652579308514
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.3416666666666666,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 387.3753745675829,
+      "staff_vertical_deg": 3.657042677203208,
+      "grip_axis_surface_nearest_mm": 0.09934354477421359,
+      "grip_worst_radial_overlap_mm": 0.23093561194869466,
+      "staff_body_vertex_gap_mm": 21.76719600538478,
+      "staff_grip_center": [
+        -0.24377924032109033,
+        1.176140722030653,
+        0.3350441353307504
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.35,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 387.60359734532403,
+      "staff_vertical_deg": 3.65704238966027,
+      "grip_axis_surface_nearest_mm": 0.09934354477419277,
+      "grip_worst_radial_overlap_mm": 0.2309356119488508,
+      "staff_body_vertex_gap_mm": 21.939324653064507,
+      "staff_grip_center": [
+        -0.24376447469859217,
+        1.1763689450261545,
+        0.33502286332719056
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.3583333333333334,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 387.83181076387405,
+      "staff_vertical_deg": 3.657042058839511,
+      "grip_axis_surface_nearest_mm": 0.09934354477419277,
+      "grip_worst_radial_overlap_mm": 0.2309356119485767,
+      "staff_body_vertex_gap_mm": 22.112436878400544,
+      "staff_grip_center": [
+        -0.2437496842225508,
+        1.1765971587005524,
+        0.3350014419192585
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.3666666666666667,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 388.06001472736415,
+      "staff_vertical_deg": 3.6570416865819135,
+      "grip_axis_surface_nearest_mm": 0.09934354477404359,
+      "grip_worst_radial_overlap_mm": 0.23093561194859405,
+      "staff_body_vertex_gap_mm": 22.286509889717177,
+      "staff_grip_center": [
+        -0.24373486890019425,
+        1.1768253629565941,
+        0.3349798711095082
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.375,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 388.27910080273045,
+      "staff_vertical_deg": 3.6570418265100653,
+      "grip_axis_surface_nearest_mm": 0.09934354477424134,
+      "grip_worst_radial_overlap_mm": 0.23093561194863915,
+      "staff_body_vertex_gap_mm": 22.45454327251392,
+      "staff_grip_center": [
+        -0.24372057303609942,
+        1.177044448919177,
+        0.3349590496284559
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.3833333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 388.4981779945456,
+      "staff_vertical_deg": 3.6570419257330165,
+      "grip_axis_surface_nearest_mm": 0.09934354477409216,
+      "grip_worst_radial_overlap_mm": 0.2309356119484761,
+      "staff_body_vertex_gap_mm": 22.623422226763047,
+      "staff_grip_center": [
+        -0.24370625427870746,
+        1.177263526033921,
+        0.3349380904378674
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.3916666666666666,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 388.71724622665516,
+      "staff_vertical_deg": 3.657041985879239,
+      "grip_axis_surface_nearest_mm": 0.09934354477400889,
+      "grip_worst_radial_overlap_mm": 0.23093561194871548,
+      "staff_body_vertex_gap_mm": 22.793128072865226,
+      "staff_grip_center": [
+        -0.24369191263391546,
+        1.1774825942234468,
+        0.33491699353930116
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.4,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 388.9363053833949,
+      "staff_vertical_deg": 3.657042008578604,
+      "grip_axis_surface_nearest_mm": 0.0993435447743142,
+      "grip_worst_radial_overlap_mm": 0.23093561194847956,
+      "staff_body_vertex_gap_mm": 22.963642561541608,
+      "staff_grip_center": [
+        -0.243677548110041,
+        1.177701653370864,
+        0.3348957589382983
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.4083333333333332,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 389.1445810935106,
+      "staff_vertical_deg": 3.6570419125577485,
+      "grip_axis_surface_nearest_mm": 0.09934354477404705,
+      "grip_worst_radial_overlap_mm": 0.23093561194875017,
+      "staff_body_vertex_gap_mm": 23.126523013285606,
+      "staff_grip_center": [
+        -0.2436638253131841,
+        1.1779099291472162,
+        0.3348754691977231
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.4166666666666667,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 389.3528484905975,
+      "staff_vertical_deg": 3.657041780870288,
+      "grip_axis_surface_nearest_mm": 0.09934354477412338,
+      "grip_worst_radial_overlap_mm": 0.2309356119485663,
+      "staff_body_vertex_gap_mm": 23.290103259128095,
+      "staff_grip_center": [
+        -0.24365008183813852,
+        1.1781181966419698,
+        0.3348550549672944
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.425,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 389.5611075017319,
+      "staff_vertical_deg": 3.6570416149166123,
+      "grip_axis_surface_nearest_mm": 0.0993435447739395,
+      "grip_worst_radial_overlap_mm": 0.2309356119486669,
+      "staff_body_vertex_gap_mm": 23.454368745809305,
+      "staff_grip_center": [
+        -0.24363631769043667,
+        1.1783264557811464,
+        0.3348345162492522
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.4333333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 389.7693579715067,
+      "staff_vertical_deg": 3.657041416100699,
+      "grip_axis_surface_nearest_mm": 0.09934354477399848,
+      "grip_worst_radial_overlap_mm": 0.23093561194850037,
+      "staff_body_vertex_gap_mm": 23.619305198504698,
+      "staff_grip_center": [
+        -0.24362253288081398,
+        1.178534706408283,
+        0.3348138530542456
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.4416666666666667,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 389.9652446321164,
+      "staff_vertical_deg": 3.657041616816147,
+      "grip_axis_surface_nearest_mm": 0.0993435447739846,
+      "grip_worst_radial_overlap_mm": 0.23093561194884038,
+      "staff_body_vertex_gap_mm": 23.775076008164554,
+      "staff_grip_center": [
+        -0.24360950723629893,
+        1.1787305929122531,
+        0.3347943258114019
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.45,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 390.1611236925269,
+      "staff_vertical_deg": 3.6570417865712836,
+      "grip_axis_surface_nearest_mm": 0.09934354477419624,
+      "grip_worst_radial_overlap_mm": 0.2309356119487259,
+      "staff_body_vertex_gap_mm": 23.931416739678667,
+      "staff_grip_center": [
+        -0.24359646331028534,
+        1.1789264718433783,
+        0.3347746884200007
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.4583333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 390.3569950920417,
+      "staff_vertical_deg": 3.657041926532242,
+      "grip_axis_surface_nearest_mm": 0.09934354477421359,
+      "grip_worst_radial_overlap_mm": 0.2309356119486565,
+      "staff_body_vertex_gap_mm": 24.08831636619839,
+      "staff_grip_center": [
+        -0.24358340110739374,
+        1.1791223431400844,
+        0.3347549408820391
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.4666666666666666,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 390.5528587699659,
+      "staff_vertical_deg": 3.6570420378646564,
+      "grip_axis_surface_nearest_mm": 0.09934354477410604,
+      "grip_worst_radial_overlap_mm": 0.2309356119486322,
+      "staff_body_vertex_gap_mm": 24.24576410668235,
+      "staff_grip_center": [
+        -0.2435703206322471,
+        1.1793182067407992,
+        0.33473508319954837
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.475,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 390.73486920954264,
+      "staff_vertical_deg": 3.6570420711263947,
+      "grip_axis_surface_nearest_mm": 0.0993435447741442,
+      "grip_worst_radial_overlap_mm": 0.23093561194876405,
+      "staff_body_vertex_gap_mm": 24.392576550255487,
+      "staff_grip_center": [
+        -0.2435581146503774,
+        1.1795002171476163,
+        0.3347165518527562
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.4833333333333334,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 390.91687283535276,
+      "staff_vertical_deg": 3.6570420783782724,
+      "grip_axis_surface_nearest_mm": 0.09934354477419971,
+      "grip_worst_radial_overlap_mm": 0.23093561194868426,
+      "staff_body_vertex_gap_mm": 24.53984475653577,
+      "staff_grip_center": [
+        -0.2435458928969332,
+        1.1796822207637394,
+        0.3346979253909379
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.4916666666666667,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 391.09886965150264,
+      "staff_vertical_deg": 3.6570420605564413,
+      "grip_axis_surface_nearest_mm": 0.09934354477406093,
+      "grip_worst_radial_overlap_mm": 0.23093561194854548,
+      "staff_body_vertex_gap_mm": 24.687560664552134,
+      "staff_grip_center": [
+        -0.24353365537223326,
+        1.1798642175925713,
+        0.3346792038103459
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.5,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 391.28085960928286,
+      "staff_vertical_deg": 3.65704201859636,
+      "grip_axis_surface_nearest_mm": 0.0993435447739395,
+      "grip_worst_radial_overlap_mm": 0.23093561194893406,
+      "staff_body_vertex_gap_mm": 24.83571633880031,
+      "staff_grip_center": [
+        -0.24352140207999845,
+        1.180046207584698,
+        0.33466038711270774
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.5083333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 391.4476144025558,
+      "staff_vertical_deg": 3.6570416116456084,
+      "grip_axis_surface_nearest_mm": 0.09934354477408869,
+      "grip_worst_radial_overlap_mm": 0.23093561194863568,
+      "staff_body_vertex_gap_mm": 24.971865298804538,
+      "staff_grip_center": [
+        -0.2435101318994298,
+        1.1802129626861961,
+        0.33464307966703905
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.5166666666666666,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 391.6143633657913,
+      "staff_vertical_deg": 3.6570411834819994,
+      "grip_axis_surface_nearest_mm": 0.09934354477408522,
+      "grip_worst_radial_overlap_mm": 0.23093561194858017,
+      "staff_body_vertex_gap_mm": 25.10837097440469,
+      "staff_grip_center": [
+        -0.24349884848388817,
+        1.1803797119765571,
+        0.3346256923584869
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.525,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 391.7811064615147,
+      "staff_vertical_deg": 3.657040734825965,
+      "grip_axis_surface_nearest_mm": 0.09934354477411644,
+      "grip_worst_radial_overlap_mm": 0.23093561194888895,
+      "staff_body_vertex_gap_mm": 25.24522761847163,
+      "staff_grip_center": [
+        -0.24348755183624254,
+        1.1805464554177636,
+        0.3346082251884323
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.5333333333333332,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 391.94784358933583,
+      "staff_vertical_deg": 3.657040266401729,
+      "grip_axis_surface_nearest_mm": 0.09934354477407828,
+      "grip_worst_radial_overlap_mm": 0.23093561194869466,
+      "staff_body_vertex_gap_mm": 25.382429541093547,
+      "staff_grip_center": [
+        -0.24347624196354134,
+        1.1807131929088808,
+        0.3345906781649606
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.5416666666666667,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 392.09808291796696,
+      "staff_vertical_deg": 3.657040968384936,
+      "grip_axis_surface_nearest_mm": 0.09934354477412338,
+      "grip_worst_radial_overlap_mm": 0.2309356119487016,
+      "staff_body_vertex_gap_mm": 25.506365720788374,
+      "staff_grip_center": [
+        -0.2434660152204595,
+        1.1808634316965767,
+        0.33457481181153814
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.55,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 392.2483173982092,
+      "staff_vertical_deg": 3.6570416533014227,
+      "grip_axis_surface_nearest_mm": 0.09934354477413032,
+      "grip_worst_radial_overlap_mm": 0.23093561194859752,
+      "staff_body_vertex_gap_mm": 25.63057369169996,
+      "staff_grip_center": [
+        -0.2434557777384746,
+        1.1810136656511072,
+        0.33455888061776606
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.5583333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 392.3985470026461,
+      "staff_vertical_deg": 3.657042321678065,
+      "grip_axis_surface_nearest_mm": 0.09934354477426216,
+      "grip_worst_radial_overlap_mm": 0.23093561194856976,
+      "staff_body_vertex_gap_mm": 25.755049549214316,
+      "staff_grip_center": [
+        -0.24344552951969184,
+        1.1811638947446597,
+        0.33454288458470255
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.5666666666666667,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 392.5487717038607,
+      "staff_vertical_deg": 3.6570429740414405,
+      "grip_axis_surface_nearest_mm": 0.0993435447741789,
+      "grip_worst_radial_overlap_mm": 0.2309356119486565,
+      "staff_body_vertex_gap_mm": 25.879789455289,
+      "staff_grip_center": [
+        -0.24343527056621583,
+        1.1813141189494203,
+        0.3345268237134169
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.575,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 392.6813551106195,
+      "staff_vertical_deg": 3.6570425957777717,
+      "grip_axis_surface_nearest_mm": 0.09934354477422053,
+      "grip_worst_radial_overlap_mm": 0.2309356119487814,
+      "staff_body_vertex_gap_mm": 25.99010396011113,
+      "staff_grip_center": [
+        -0.24342618908599178,
+        1.1814467026419446,
+        0.3345126070398241
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.5833333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 392.81393454391656,
+      "staff_vertical_deg": 3.657042204667503,
+      "grip_axis_surface_nearest_mm": 0.09934354477423094,
+      "grip_worst_radial_overlap_mm": 0.2309356119486218,
+      "staff_body_vertex_gap_mm": 26.100618519820774,
+      "staff_grip_center": [
+        -0.24341709925381655,
+        1.1815792823725284,
+        0.33449833987191424
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.5916666666666666,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 392.94651010264033,
+      "staff_vertical_deg": 3.657041801079527,
+      "grip_axis_surface_nearest_mm": 0.09934354477406787,
+      "grip_worst_radial_overlap_mm": 0.2309356119486461,
+      "staff_body_vertex_gap_mm": 26.2113307188589,
+      "staff_grip_center": [
+        -0.24340800106321614,
+        1.1817118582397845,
+        0.3344840221977473
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.6,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 393.07908176794206,
+      "staff_vertical_deg": 3.6570413853761545,
+      "grip_axis_surface_nearest_mm": 0.09934354477409563,
+      "grip_worst_radial_overlap_mm": 0.23093561194875017,
+      "staff_body_vertex_gap_mm": 26.322238081528237,
+      "staff_grip_center": [
+        -0.24339889451564126,
+        1.18184443022459,
+        0.33446965401808637
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.6083333333333334,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 393.19300981596984,
+      "staff_vertical_deg": 3.657041494911173,
+      "grip_axis_surface_nearest_mm": 0.09934354477413032,
+      "grip_worst_radial_overlap_mm": 0.23093561194867385,
+      "staff_body_vertex_gap_mm": 26.417713780491702,
+      "staff_grip_center": [
+        -0.2433910475901378,
+        1.1819583581894064,
+        0.334457273923887
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.6166666666666667,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 393.3069349112181,
+      "staff_vertical_deg": 3.657041595086043,
+      "grip_axis_surface_nearest_mm": 0.09934354477421359,
+      "grip_worst_radial_overlap_mm": 0.23093561194866344,
+      "staff_body_vertex_gap_mm": 26.51333018283817,
+      "staff_grip_center": [
+        -0.24338319449745272,
+        1.1820722832098556,
+        0.334444856535449
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.625,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 393.42085709505426,
+      "staff_vertical_deg": 3.6570416861293444,
+      "grip_axis_surface_nearest_mm": 0.09934354477408175,
+      "grip_worst_radial_overlap_mm": 0.23093561194893752,
+      "staff_body_vertex_gap_mm": 26.609085827162346,
+      "staff_grip_center": [
+        -0.24337533523488422,
+        1.1821862053271324,
+        0.334432401847455
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.6333333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 393.53477633690994,
+      "staff_vertical_deg": 3.6570417682703553,
+      "grip_axis_surface_nearest_mm": 0.09934354477410257,
+      "grip_worst_radial_overlap_mm": 0.23093561194860446,
+      "staff_body_vertex_gap_mm": 26.704979211116314,
+      "staff_grip_center": [
+        -0.2433674698046311,
+        1.1823001245104963,
+        0.33441990986245396
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.6416666666666666,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 393.62918485151835,
+      "staff_vertical_deg": 3.657041472514581,
+      "grip_axis_surface_nearest_mm": 0.09934354477429339,
+      "grip_worst_radial_overlap_mm": 0.2309356119485212,
+      "staff_body_vertex_gap_mm": 26.784555555652496,
+      "staff_grip_center": [
+        -0.24336093738543924,
+        1.1823945332483137,
+        0.33440953524844286
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.65,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 393.7235913446792,
+      "staff_vertical_deg": 3.657041170513865,
+      "grip_axis_surface_nearest_mm": 0.0993435447740193,
+      "grip_worst_radial_overlap_mm": 0.2309356119487571,
+      "staff_body_vertex_gap_mm": 26.864224670605967,
+      "staff_grip_center": [
+        -0.24335440073009945,
+        1.1824889399703231,
+        0.33439913501639557
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.6583333333333332,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 393.81799580958284,
+      "staff_vertical_deg": 3.6570408623992505,
+      "grip_axis_surface_nearest_mm": 0.09934354477406093,
+      "grip_worst_radial_overlap_mm": 0.23093561194857323,
+      "staff_body_vertex_gap_mm": 26.943985739281633,
+      "staff_grip_center": [
+        -0.24334785983913637,
+        1.1825833446696161,
+        0.3343887091666021
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.6666666666666667,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 393.91239814299644,
+      "staff_vertical_deg": 3.6570405483037733,
+      "grip_axis_surface_nearest_mm": 0.09934354477411991,
+      "grip_worst_radial_overlap_mm": 0.23093561194866344,
+      "staff_body_vertex_gap_mm": 27.023837872071745,
+      "staff_grip_center": [
+        -0.2433413147197313,
+        1.1826777472428598,
+        0.33437825771006
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.675,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 393.98657744858434,
+      "staff_vertical_deg": 3.6570407077048155,
+      "grip_axis_surface_nearest_mm": 0.09934354477419971,
+      "grip_worst_radial_overlap_mm": 0.23093561194863568,
+      "staff_body_vertex_gap_mm": 27.086653090995437,
+      "staff_grip_center": [
+        -0.24333616174065895,
+        1.1827519264251876,
+        0.3343700305209062
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.6833333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 394.06075549053867,
+      "staff_vertical_deg": 3.6570408632449505,
+      "grip_axis_surface_nearest_mm": 0.0993435447740644,
+      "grip_worst_radial_overlap_mm": 0.23093561194850384,
+      "staff_body_vertex_gap_mm": 27.14952369143386,
+      "staff_grip_center": [
+        -0.24333100614684566,
+        1.1828261043473665,
+        0.3343617875141885
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.6916666666666667,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 394.1349322655552,
+      "staff_vertical_deg": 3.657041014987306,
+      "grip_axis_surface_nearest_mm": 0.0993435447741893,
+      "grip_worst_radial_overlap_mm": 0.2309356119487814,
+      "staff_body_vertex_gap_mm": 27.21244929248932,
+      "staff_grip_center": [
+        -0.24332584793854678,
+        1.1829002810060458,
+        0.33435352869005064
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.7,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 394.2091077703313,
+      "staff_vertical_deg": 3.6570411629954114,
+      "grip_axis_surface_nearest_mm": 0.09934354477413032,
+      "grip_worst_radial_overlap_mm": 0.23093561194862874,
+      "staff_body_vertex_gap_mm": 27.27542951643742,
+      "staff_grip_center": [
+        -0.24332068711601768,
+        1.1829744563978735,
+        0.3343452540486374
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.7083333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 394.26249613302434,
+      "staff_vertical_deg": 3.6570409673819633,
+      "grip_axis_surface_nearest_mm": 0.09934354477403318,
+      "grip_worst_radial_overlap_mm": 0.23093561194877793,
+      "staff_body_vertex_gap_mm": 27.32079519097147,
+      "staff_grip_center": [
+        -0.2433169679538127,
+        1.1830278449126284,
+        0.3343392908668764
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.7166666666666666,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 394.3158837161176,
+      "staff_vertical_deg": 3.6570407698265863,
+      "grip_axis_surface_nearest_mm": 0.09934354477416155,
+      "grip_worst_radial_overlap_mm": 0.23093561194838588,
+      "staff_body_vertex_gap_mm": 27.366188724824376,
+      "staff_grip_center": [
+        -0.24331324744570132,
+        1.1830812326495446,
+        0.3343333195040823
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.7249999999999999,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 394.3692706373185,
+      "staff_vertical_deg": 3.6570405703549103,
+      "grip_axis_surface_nearest_mm": 0.09934354477408869,
+      "grip_worst_radial_overlap_mm": 0.23093561194866344,
+      "staff_body_vertex_gap_mm": 27.411610081198205,
+      "staff_grip_center": [
+        -0.24330952558351854,
+        1.1831346197263106,
+        0.3343273399470146
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.7333333333333334,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 394.422656895395,
+      "staff_vertical_deg": 3.6570403689907685,
+      "grip_axis_surface_nearest_mm": 0.09934354477410257,
+      "grip_worst_radial_overlap_mm": 0.23093561194873977,
+      "staff_body_vertex_gap_mm": 27.457059123092826,
+      "staff_grip_center": [
+        -0.2433058023673593,
+        1.1831880061416773,
+        0.33432135219572795
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.7416666666666667,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 394.4548527936795,
+      "staff_vertical_deg": 3.657041021387801,
+      "grip_axis_surface_nearest_mm": 0.09934354477411644,
+      "grip_worst_radial_overlap_mm": 0.23093561194873977,
+      "staff_body_vertex_gap_mm": 27.48448462272,
+      "staff_grip_center": [
+        -0.2433035543068579,
+        1.1832202015393303,
+        0.3343177368450281
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.75,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 394.48704840954446,
+      "staff_vertical_deg": 3.6570416730417374,
+      "grip_axis_surface_nearest_mm": 0.09934354477417542,
+      "grip_worst_radial_overlap_mm": 0.23093561194869466,
+      "staff_body_vertex_gap_mm": 27.51192007435449,
+      "staff_grip_center": [
+        -0.24330130575671235,
+        1.1832523966552313,
+        0.334314118518759
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.7583333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 394.5192437831371,
+      "staff_vertical_deg": 3.657042323956069,
+      "grip_axis_surface_nearest_mm": 0.0993435447740193,
+      "grip_worst_radial_overlap_mm": 0.2309356119485871,
+      "staff_body_vertex_gap_mm": 27.53936548279984,
+      "staff_grip_center": [
+        -0.2432990567141281,
+        1.1832845915295256,
+        0.3343104972123968
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.7666666666666666,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 394.5514388732998,
+      "staff_vertical_deg": 3.657042974134587,
+      "grip_axis_surface_nearest_mm": 0.09934354477422053,
+      "grip_worst_radial_overlap_mm": 0.23093561194907283,
+      "staff_body_vertex_gap_mm": 27.566820783676274,
+      "staff_grip_center": [
+        -0.2432968071819835,
+        1.1833167861210525,
+        0.33430687293056005
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.775,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 394.56219756388055,
+      "staff_vertical_deg": 3.6570428325580626,
+      "grip_axis_surface_nearest_mm": 0.09934354477406787,
+      "grip_worst_radial_overlap_mm": 0.2309356119484067,
+      "staff_body_vertex_gap_mm": 27.575996790479074,
+      "staff_grip_center": [
+        -0.2432960555158754,
+        1.1833275449206297,
+        0.3343056617661071
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.7833333333333332,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 394.57295622736507,
+      "staff_vertical_deg": 3.6570426909073346,
+      "grip_axis_surface_nearest_mm": 0.09934354477409563,
+      "grip_worst_radial_overlap_mm": 0.23093561194868426,
+      "staff_body_vertex_gap_mm": 27.585173901918914,
+      "staff_grip_center": [
+        -0.24329530379478098,
+        1.183338303693179,
+        0.3343044502688474
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.7916666666666667,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 394.5837148637417,
+      "staff_vertical_deg": 3.6570425491826017,
+      "grip_axis_surface_nearest_mm": 0.0993435447740991,
+      "grip_worst_radial_overlap_mm": 0.2309356119486461,
+      "staff_body_vertex_gap_mm": 27.594352116901366,
+      "staff_grip_center": [
+        -0.24329455201870104,
+        1.1833490624386882,
+        0.3343032384387815
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.8,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 394.59447334987925,
+      "staff_vertical_deg": 3.6570424073857604,
+      "grip_axis_surface_nearest_mm": 0.09934354477395685,
+      "grip_worst_radial_overlap_mm": 0.2309356119487363,
+      "staff_body_vertex_gap_mm": 27.6035313292798,
+      "staff_grip_center": [
+        -0.24329380019624078,
+        1.1833598210340248,
+        0.33430202628978434
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.8083333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 394.58371477909486,
+      "staff_vertical_deg": 3.6570425491837986,
+      "grip_axis_surface_nearest_mm": 0.09934354477413379,
+      "grip_worst_radial_overlap_mm": 0.23093561194868426,
+      "staff_body_vertex_gap_mm": 27.594352044684534,
+      "staff_grip_center": [
+        -0.24329455202461628,
+        1.1833490623540404,
+        0.33430323844831744
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.8166666666666667,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 394.5729561811932,
+      "staff_vertical_deg": 3.6570426909080327,
+      "grip_axis_surface_nearest_mm": 0.09934354477413032,
+      "grip_worst_radial_overlap_mm": 0.23093561194877446,
+      "staff_body_vertex_gap_mm": 27.58517386253212,
+      "staff_grip_center": [
+        -0.2432953037980071,
+        1.183338303647007,
+        0.3343044502740473
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.825,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 394.5621975561851,
+      "staff_vertical_deg": 3.6570428325582625,
+      "grip_axis_surface_nearest_mm": 0.09934354477406093,
+      "grip_worst_radial_overlap_mm": 0.2309356119484969,
+      "staff_body_vertex_gap_mm": 27.575996783915343,
+      "staff_grip_center": [
+        -0.24329605551641295,
+        1.1833275449129346,
+        0.3343056617669735
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.8333333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 394.5514389040799,
+      "staff_vertical_deg": 3.657042974134288,
+      "grip_axis_surface_nearest_mm": 0.0993435447740644,
+      "grip_worst_radial_overlap_mm": 0.23093561194873283,
+      "staff_body_vertex_gap_mm": 27.5668208099267,
+      "staff_grip_center": [
+        -0.2432968071798333,
+        1.1833167861518334,
+        0.3343068729270956
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.8416666666666666,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 394.5192438752477,
+      "staff_vertical_deg": 3.657042323957964,
+      "grip_axis_surface_nearest_mm": 0.09934354477415808,
+      "grip_worst_radial_overlap_mm": 0.23093561194842058,
+      "staff_body_vertex_gap_mm": 27.53936556133521,
+      "staff_grip_center": [
+        -0.24329905670769297,
+        1.1832845916216352,
+        0.3343104972020321
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.8499999999999999,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 394.4870485016565,
+      "staff_vertical_deg": 3.657041673043533,
+      "grip_axis_surface_nearest_mm": 0.09934354477417542,
+      "grip_worst_radial_overlap_mm": 0.2309356119488612,
+      "staff_body_vertex_gap_mm": 27.511920152862217,
+      "staff_grip_center": [
+        -0.2433013057502786,
+        1.1832523967473423,
+        0.33431411850840265
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.8583333333333334,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 394.45485288579243,
+      "staff_vertical_deg": 3.6570410213895954,
+      "grip_axis_surface_nearest_mm": 0.09934354477419971,
+      "grip_worst_radial_overlap_mm": 0.23093561194845874,
+      "staff_body_vertex_gap_mm": 27.484484701199356,
+      "staff_grip_center": [
+        -0.2433035543004255,
+        1.1832202016314417,
+        0.3343177368346803
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.8666666666666667,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 394.4226570279255,
+      "staff_vertical_deg": 3.6570403689911677,
+      "grip_axis_surface_nearest_mm": 0.09934354477408175,
+      "grip_worst_radial_overlap_mm": 0.23093561194875364,
+      "staff_body_vertex_gap_mm": 27.45705923595673,
+      "staff_grip_center": [
+        -0.24330580235811303,
+        1.1831880062742073,
+        0.3343213521808529
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.875,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 394.3692707900587,
+      "staff_vertical_deg": 3.657040570354411,
+      "grip_axis_surface_nearest_mm": 0.09934354477422747,
+      "grip_worst_radial_overlap_mm": 0.23093561194859405,
+      "staff_body_vertex_gap_mm": 27.411610211189394,
+      "staff_grip_center": [
+        -0.2433095255728681,
+        1.1831346198790516,
+        0.33432733992989494
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.8833333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 394.3158838688601,
+      "staff_vertical_deg": 3.6570407698259886,
+      "grip_axis_surface_nearest_mm": 0.0993435447741893,
+      "grip_worst_radial_overlap_mm": 0.23093561194871895,
+      "staff_body_vertex_gap_mm": 27.366188854736468,
+      "staff_grip_center": [
+        -0.2433132474350549,
+        1.183081232802287,
+        0.33433331948698625
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.8916666666666666,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 394.2624962857683,
+      "staff_vertical_deg": 3.6570409673813655,
+      "grip_axis_surface_nearest_mm": 0.09934354477408175,
+      "grip_worst_radial_overlap_mm": 0.23093561194889242,
+      "staff_body_vertex_gap_mm": 27.32079532080347,
+      "staff_grip_center": [
+        -0.24331696794317006,
+        1.1830278450653726,
+        0.33433929084980385
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.9,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 394.20910798254755,
+      "staff_vertical_deg": 3.6570411629957102,
+      "grip_axis_surface_nearest_mm": 0.09934354477428645,
+      "grip_worst_radial_overlap_mm": 0.23093561194850037,
+      "staff_body_vertex_gap_mm": 27.275429696704027,
+      "staff_grip_center": [
+        -0.24332068710124896,
+        1.18297445661009,
+        0.3343452540249407
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.9083333333333332,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 394.134932720059,
+      "staff_vertical_deg": 3.6570409576208074,
+      "grip_axis_surface_nearest_mm": 0.09934354477419971,
+      "grip_worst_radial_overlap_mm": 0.23093561194871548,
+      "staff_body_vertex_gap_mm": 27.212449949565617,
+      "staff_grip_center": [
+        -0.24332584790460304,
+        1.1829002815063925,
+        0.33435352860047873
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.9166666666666667,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 394.0607561873389,
+      "staff_vertical_deg": 3.657040748511549,
+      "grip_axis_surface_nearest_mm": 0.09934354477416502,
+      "grip_worst_radial_overlap_mm": 0.23093561194884385,
+      "staff_body_vertex_gap_mm": 27.149524826988234,
+      "staff_grip_center": [
+        -0.24333100609373848,
+        1.182826105135853,
+        0.3343617873588397
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.925,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 393.9865783876919,
+      "staff_vertical_deg": 3.657040535604705,
+      "grip_axis_surface_nearest_mm": 0.09934354477412685,
+      "grip_worst_radial_overlap_mm": 0.2309356119488508,
+      "staff_body_vertex_gap_mm": 27.08665470670484,
+      "staff_grip_center": [
+        -0.2433361616683998,
+        1.1827519275018243,
+        0.33437003029987866
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.9333333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 393.91239918942335,
+      "staff_vertical_deg": 3.6570403188404375,
+      "grip_axis_surface_nearest_mm": 0.09934354477420318,
+      "grip_worst_radial_overlap_mm": 0.2309356119485663,
+      "staff_body_vertex_gap_mm": 27.023839855388097,
+      "staff_grip_center": [
+        -0.2433413146376486,
+        1.182677748472656,
+        0.33437825743843985
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.9416666666666667,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 393.81799641419826,
+      "staff_vertical_deg": 3.6570407098756124,
+      "grip_axis_surface_nearest_mm": 0.09934354477401236,
+      "grip_worst_radial_overlap_mm": 0.23093561194871548,
+      "staff_body_vertex_gap_mm": 26.943986981224597,
+      "staff_grip_center": [
+        -0.24334785979108847,
+        1.1825833453961352,
+        0.33438870897502837
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.95,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 393.7235916038945,
+      "staff_vertical_deg": 3.657041094928015,
+      "grip_axis_surface_nearest_mm": 0.09934354477424481,
+      "grip_worst_radial_overlap_mm": 0.2309356119485212,
+      "staff_body_vertex_gap_mm": 26.864225249916583,
+      "staff_grip_center": [
+        -0.24335440070940395,
+        1.1824889402899776,
+        0.33439913489398965
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.9583333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 393.6291847653223,
+      "staff_vertical_deg": 3.6570414738667036,
+      "grip_axis_surface_nearest_mm": 0.09934354477419624,
+      "grip_worst_radial_overlap_mm": 0.2309356119486565,
+      "staff_body_vertex_gap_mm": 26.784555469469993,
+      "staff_grip_center": [
+        -0.24336093739206927,
+        1.182394533161092,
+        0.3344095351950321
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.9666666666666666,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 393.53477590529116,
+      "staff_vertical_deg": 3.657041846560536,
+      "grip_axis_surface_nearest_mm": 0.09934354477416502,
+      "grip_worst_radial_overlap_mm": 0.23093561194830955,
+      "staff_body_vertex_gap_mm": 26.704978456565645,
+      "staff_grip_center": [
+        -0.24336746983855834,
+        1.182300124016387,
+        0.33441990987786524
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.9749999999999999,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 393.4208568817846,
+      "staff_vertical_deg": 3.6570417474180648,
+      "grip_axis_surface_nearest_mm": 0.09934354477427951,
+      "grip_worst_radial_overlap_mm": 0.23093561194835466,
+      "staff_body_vertex_gap_mm": 26.60908536910977,
+      "staff_grip_center": [
+        -0.2433753352529508,
+        1.1821862050650436,
+        0.3344324018461836
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.9833333333333334,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 393.30693486048847,
+      "staff_vertical_deg": 3.6570416393718053,
+      "grip_axis_surface_nearest_mm": 0.09934354477425869,
+      "grip_worst_radial_overlap_mm": 0.23093561194869466,
+      "staff_body_vertex_gap_mm": 26.513329975097157,
+      "staff_grip_center": [
+        -0.24338319450350687,
+        1.1820722831239785,
+        0.3344448565237409
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 1.9916666666666667,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 393.19300992778204,
+      "staff_vertical_deg": 3.6570415221939765,
+      "grip_axis_surface_nearest_mm": 0.09934354477415114,
+      "grip_worst_radial_overlap_mm": 0.23093561194834078,
+      "staff_body_vertex_gap_mm": 26.417713823888004,
+      "staff_grip_center": [
+        -0.2433910475841995,
+        1.1819583582797437,
+        0.3344572739018407
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 2.0,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 393.07908209562845,
+      "staff_vertical_deg": 3.6570413956543026,
+      "grip_axis_surface_nearest_mm": 0.0993435447740991,
+      "grip_worst_radial_overlap_mm": 0.23093561194838935,
+      "staff_body_vertex_gap_mm": 26.32223842152116,
+      "staff_grip_center": [
+        -0.24339889449410645,
+        1.181844430544475,
+        0.3344696539799865
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 2.0083333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 392.9465103689475,
+      "staff_vertical_deg": 3.657041645027524,
+      "grip_axis_surface_nearest_mm": 0.09934354477409216,
+      "grip_worst_radial_overlap_mm": 0.23093561194867038,
+      "staff_body_vertex_gap_mm": 26.211331156421206,
+      "staff_grip_center": [
+        -0.24340800086179498,
+        1.18171185862889,
+        0.33448402198398924
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 2.0166666666666666,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 392.8139347489188,
+      "staff_vertical_deg": 3.6570418823098114,
+      "grip_axis_surface_nearest_mm": 0.09934354477412338,
+      "grip_worst_radial_overlap_mm": 0.2309356119488265,
+      "staff_body_vertex_gap_mm": 26.100619059478422,
+      "staff_grip_center": [
+        -0.24341709887249574,
+        1.1815792828309108,
+        0.33449833948247354
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 2.025,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 392.6813552543926,
+      "staff_vertical_deg": 3.6570421071388526,
+      "grip_axis_surface_nearest_mm": 0.09934354477419277,
+      "grip_worst_radial_overlap_mm": 0.23093561194871548,
+      "staff_body_vertex_gap_mm": 25.990104606434258,
+      "staff_grip_center": [
+        -0.24342618852475773,
+        1.18144670316966,
+        0.33451260647467596
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 2.033333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 392.54877183693895,
+      "staff_vertical_deg": 3.6570423191500403,
+      "grip_axis_surface_nearest_mm": 0.09934354477433849,
+      "grip_worst_radial_overlap_mm": 0.2309356119484414,
+      "staff_body_vertex_gap_mm": 25.879790254824123,
+      "staff_grip_center": [
+        -0.2434352698216612,
+        1.1813141195969827,
+        0.33452682296709724
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 2.0416666666666665,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 392.3985472805134,
+      "staff_vertical_deg": 3.6570419317383838,
+      "grip_axis_surface_nearest_mm": 0.09934354477430726,
+      "grip_worst_radial_overlap_mm": 0.23093561194838588,
+      "staff_body_vertex_gap_mm": 25.755050391960427,
+      "staff_grip_center": [
+        -0.24344552912988157,
+        1.1811638953295045,
+        0.33454288415147526
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 2.05,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 392.24831782069816,
+      "staff_vertical_deg": 3.657041528258085,
+      "grip_axis_surface_nearest_mm": 0.09934354477409563,
+      "grip_worst_radial_overlap_mm": 0.23093561194868079,
+      "staff_body_vertex_gap_mm": 25.63057457098338,
+      "staff_grip_center": [
+        -0.24345577770344234,
+        1.181013666173109,
+        0.33455888049768806
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 2.058333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 392.0980834849118,
+      "staff_vertical_deg": 3.657041108182072,
+      "grip_axis_surface_nearest_mm": 0.09934354477429685,
+      "grip_worst_radial_overlap_mm": 0.2309356119486114,
+      "staff_body_vertex_gap_mm": 25.506366629862598,
+      "staff_grip_center": [
+        -0.2434660155402367,
+        1.1808634321556113,
+        0.3345748120046662
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 2.0666666666666664,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 391.94784417473863,
+      "staff_vertical_deg": 3.657040670990054,
+      "grip_axis_surface_nearest_mm": 0.09934354477424134,
+      "grip_worst_radial_overlap_mm": 0.23093561194869466,
+      "staff_body_vertex_gap_mm": 25.382430369572607,
+      "staff_grip_center": [
+        -0.24347624264651166,
+        1.1807131931789874,
+        0.3345906786847227
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 2.075,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 391.7811065903577,
+      "staff_vertical_deg": 3.657041010942905,
+      "grip_axis_surface_nearest_mm": 0.09934354477409563,
+      "grip_worst_radial_overlap_mm": 0.23093561194876058,
+      "staff_body_vertex_gap_mm": 25.245228038046363,
+      "staff_grip_center": [
+        -0.24348755236766448,
+        1.1805464553316403,
+        0.3346082256208333
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 2.0833333333333335,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 391.61436310104637,
+      "staff_vertical_deg": 3.657041331154111,
+      "grip_axis_surface_nearest_mm": 0.09934354477411644,
+      "grip_worst_radial_overlap_mm": 0.23093561194861487,
+      "staff_body_vertex_gap_mm": 25.108371040903492,
+      "staff_grip_center": [
+        -0.24349884885953382,
+        1.1803797115971557,
+        0.3346256926964881
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 2.091666666666667,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 391.44761374428055,
+      "staff_vertical_deg": 3.657041630903535,
+      "grip_axis_surface_nearest_mm": 0.09934354477411644,
+      "grip_worst_radial_overlap_mm": 0.23093561194875364,
+      "staff_body_vertex_gap_mm": 24.97186501634254,
+      "staff_grip_center": [
+        -0.24351013211924938,
+        1.1802129620135517,
+        0.3346430799102885
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 2.1,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 391.28085838326433,
+      "staff_vertical_deg": 3.6570419094678512,
+      "grip_axis_surface_nearest_mm": 0.09934354477424134,
+      "grip_worst_radial_overlap_mm": 0.23093561194843792,
+      "staff_body_vertex_gap_mm": 24.835715569610926,
+      "staff_grip_center": [
+        -0.2435214021553574,
+        1.1800462064445767,
+        0.3346603872791257
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 2.1083333333333334,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 391.09886870417466,
+      "staff_vertical_deg": 3.6570419023841167,
+      "grip_axis_surface_nearest_mm": 0.09934354477411297,
+      "grip_worst_radial_overlap_mm": 0.23093561194880916,
+      "staff_body_vertex_gap_mm": 24.68755990981427,
+      "staff_grip_center": [
+        -0.24353365525159823,
+        1.1798642167688838,
+        0.33467920378300636
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 2.1166666666666667,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 390.9168721668621,
+      "staff_vertical_deg": 3.657041871196535,
+      "grip_axis_surface_nearest_mm": 0.099343544774054,
+      "grip_worst_radial_overlap_mm": 0.2309356119487918,
+      "staff_body_vertex_gap_mm": 24.539844013219966,
+      "staff_grip_center": [
+        -0.24354589258031994,
+        1.1796822202566073,
+        0.33469792517022345
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 2.125,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 390.73486882003726,
+      "staff_vertical_deg": 3.6570418149692525,
+      "grip_axis_surface_nearest_mm": 0.09934354477416502,
+      "grip_worst_radial_overlap_mm": 0.23093561194855242,
+      "staff_body_vertex_gap_mm": 24.392575815274427,
+      "staff_grip_center": [
+        -0.24355811413780104,
+        1.179500216957161,
+        0.33471655143904905
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 2.1333333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 390.55285871240966,
+      "staff_vertical_deg": 3.6570417327665115,
+      "grip_axis_surface_nearest_mm": 0.09934354477404012,
+      "grip_worst_radial_overlap_mm": 0.23093561194870854,
+      "staff_body_vertex_gap_mm": 24.24576341936937,
+      "staff_grip_center": [
+        -0.2435703199203225,
+        1.1793182069199588,
+        0.3347350825877808
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 2.1416666666666666,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 390.35699530199844,
+      "staff_vertical_deg": 3.6570417029021303,
+      "grip_axis_surface_nearest_mm": 0.09934354477430032,
+      "grip_worst_radial_overlap_mm": 0.23093561194856282,
+      "staff_body_vertex_gap_mm": 24.088316088673626,
+      "staff_grip_center": [
+        -0.2435834005573379,
+        1.1791223435236367,
+        0.3347549403962746
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 2.15,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 390.1611239850133,
+      "staff_vertical_deg": 3.6570416443740017,
+      "grip_axis_surface_nearest_mm": 0.09934354477419277,
+      "grip_worst_radial_overlap_mm": 0.23093561194864956,
+      "staff_body_vertex_gap_mm": 23.93141672355117,
+      "staff_grip_center": [
+        -0.2435964629340328,
+        1.1789264722463664,
+        0.3347746880793462
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 2.158333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 389.96524500701634,
+      "staff_vertical_deg": 3.657041556014799,
+      "grip_axis_surface_nearest_mm": 0.09934354477415808,
+      "grip_worst_radial_overlap_mm": 0.23093561194868772,
+      "staff_body_vertex_gap_mm": 23.775076253726045,
+      "staff_grip_center": [
+        -0.24360950703387593,
+        1.1787305933345884,
+        0.33479432561588085
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 2.1666666666666665,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 389.7693584287032,
+      "staff_vertical_deg": 3.6570414366586914,
+      "grip_axis_surface_nearest_mm": 0.09934354477417195,
+      "grip_worst_radial_overlap_mm": 0.2309356119484761,
+      "staff_body_vertex_gap_mm": 23.619305706042585,
+      "staff_grip_center": [
+        -0.2436225328522473,
+        1.1785347068498757,
+        0.33481385300388156
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 2.175,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 389.56110819083983,
+      "staff_vertical_deg": 3.6570416366515035,
+      "grip_axis_surface_nearest_mm": 0.09934354477415114,
+      "grip_worst_radial_overlap_mm": 0.23093561194848303,
+      "staff_body_vertex_gap_mm": 23.454370142431987,
+      "staff_grip_center": [
+        -0.24363631772741204,
+        1.1783264564558233,
+        0.33483451621929505
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 2.183333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 389.3528493762221,
+      "staff_vertical_deg": 3.657041803765522,
+      "grip_axis_surface_nearest_mm": 0.09934354477412338,
+      "grip_worst_radial_overlap_mm": 0.23093561194853854,
+      "staff_body_vertex_gap_mm": 23.290105526916534,
+      "staff_grip_center": [
+        -0.24365008194294707,
+        1.178118197514348,
+        0.33485505496140855
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 2.1916666666666664,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 389.1445821756061,
+      "staff_vertical_deg": 3.657041936596671,
+      "grip_axis_surface_nearest_mm": 0.09934354477408869,
+      "grip_worst_radial_overlap_mm": 0.23093561194861834,
+      "staff_body_vertex_gap_mm": 23.12652616243504,
+      "staff_grip_center": [
+        -0.2436638254858907,
+        1.1779099302172635,
+        0.33487546921598815
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 2.2,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 388.93630666191564,
+      "staff_vertical_deg": 3.6570420337441627,
+      "grip_axis_surface_nearest_mm": 0.09934354477414767,
+      "grip_worst_radial_overlap_mm": 0.2309356119484622,
+      "staff_body_vertex_gap_mm": 22.96364660237057,
+      "staff_grip_center": [
+        -0.24367754835070948,
+        1.1777016546385466,
+        0.33489575898079393
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 2.2083333333333335,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 388.7172473394839,
+      "staff_vertical_deg": 3.657042009866701,
+      "grip_axis_surface_nearest_mm": 0.09934354477420665,
+      "grip_worst_radial_overlap_mm": 0.2309356119484865,
+      "staff_body_vertex_gap_mm": 22.793131276113627,
+      "staff_grip_center": [
+        -0.24369191280499708,
+        1.1774825953242662,
+        0.3349169935553783
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 2.216666666666667,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 388.4981789108998,
+      "staff_vertical_deg": 3.6570419485595362,
+      "grip_axis_surface_nearest_mm": 0.09934354477413032,
+      "grip_worst_radial_overlap_mm": 0.23093561194872936,
+      "staff_body_vertex_gap_mm": 22.62342455759862,
+      "staff_grip_center": [
+        -0.24370625438203175,
+        1.1772635269370815,
+        0.3349380904305207
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 2.225,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 388.2791015226595,
+      "staff_vertical_deg": 3.657041848193595,
+      "grip_axis_surface_nearest_mm": 0.09934354477430032,
+      "grip_worst_radial_overlap_mm": 0.23093561194845527,
+      "staff_body_vertex_gap_mm": 22.454544719974603,
+      "staff_grip_center": [
+        -0.24372057307159903,
+        1.1770444496247132,
+        0.33495904959760137
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 2.2333333333333334,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 388.06001525960056,
+      "staff_vertical_deg": 3.6570417071394066,
+      "grip_axis_surface_nearest_mm": 0.09934354477412685,
+      "grip_worst_radial_overlap_mm": 0.23093561194848997,
+      "staff_body_vertex_gap_mm": 22.286510449322222,
+      "staff_grip_center": [
+        -0.24373486886728346,
+        1.1768253634732266,
+        0.3349798710542108
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 2.2416666666666667,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 387.8318113135072,
+      "staff_vertical_deg": 3.657042079396104,
+      "grip_axis_surface_nearest_mm": 0.09934354477418236,
+      "grip_worst_radial_overlap_mm": 0.23093561194867732,
+      "staff_body_vertex_gap_mm": 22.112437450050617,
+      "staff_grip_center": [
+        -0.24374968418864784,
+        1.1765971592345834,
+        0.33500144186262965
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 2.25,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 387.60359789498114,
+      "staff_vertical_deg": 3.65704241021696,
+      "grip_axis_surface_nearest_mm": 0.09934354477419971,
+      "grip_worst_radial_overlap_mm": 0.2309356119486218,
+      "staff_body_vertex_gap_mm": 21.939325223477674,
+      "staff_grip_center": [
+        -0.24376447466473355,
+        1.1763689455602089,
+        0.335022863270933
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 2.2583333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 387.3753751172637,
+      "staff_vertical_deg": 3.6570426977596973,
+      "grip_axis_surface_nearest_mm": 0.09934354477407481,
+      "grip_worst_radial_overlap_mm": 0.2309356119487259,
+      "staff_body_vertex_gap_mm": 21.767196574516348,
+      "staff_grip_center": [
+        -0.24377924028727618,
+        1.176140722564731,
+        0.3350441352748641
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 2.2666666666666666,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 387.14714306215865,
+      "staff_vertical_deg": 3.657042940181936,
+      "grip_axis_surface_nearest_mm": 0.09934354477426563,
+      "grip_worst_radial_overlap_mm": 0.2309356119485212,
+      "staff_body_vertex_gap_mm": 21.596074877720586,
+      "staff_grip_center": [
+        -0.24379398104985878,
+        1.1759124903313396,
+        0.3350652578732943
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 2.275,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 386.9115266233763,
+      "staff_vertical_deg": 3.657042637330455,
+      "grip_axis_surface_nearest_mm": 0.099343544774054,
+      "grip_worst_radial_overlap_mm": 0.2309356119486461,
+      "staff_body_vertex_gap_mm": 21.420530396741196,
+      "staff_grip_center": [
+        -0.2438091186649762,
+        1.1756768741180186,
+        0.3350869403766119
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 2.283333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 386.6759005023427,
+      "staff_vertical_deg": 3.6570422889093877,
+      "grip_axis_surface_nearest_mm": 0.09934354477424481,
+      "grip_worst_radial_overlap_mm": 0.2309356119484171,
+      "staff_body_vertex_gap_mm": 21.246112114075505,
+      "staff_grip_center": [
+        -0.24382422977642565,
+        1.175441248262626,
+        0.3351084636605812
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 2.2916666666666665,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 386.44026480452493,
+      "staff_vertical_deg": 3.6570418928930293,
+      "grip_axis_surface_nearest_mm": 0.09934354477419624,
+      "grip_worst_radial_overlap_mm": 0.2309356119484865,
+      "staff_body_vertex_gap_mm": 21.072847840632758,
+      "staff_grip_center": [
+        -0.2438393143762853,
+        1.175205612872153,
+        0.33512982772265343
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 2.3,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 386.2046196034528,
+      "staff_vertical_deg": 3.657041447258266,
+      "grip_axis_surface_nearest_mm": 0.09934354477431767,
+      "grip_worst_radial_overlap_mm": 0.23093561194860793,
+      "staff_body_vertex_gap_mm": 20.900766097213147,
+      "staff_grip_center": [
+        -0.24385437245834746,
+        1.1749699680216517,
+        0.33515103256341516
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 2.308333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 385.96338364543743,
+      "staff_vertical_deg": 3.657041388357945,
+      "grip_axis_surface_nearest_mm": 0.09934354477409563,
+      "grip_worst_radial_overlap_mm": 0.23093561194873977,
+      "staff_body_vertex_gap_mm": 20.725893887847832,
+      "staff_grip_center": [
+        -0.243869702039589,
+        1.1747287320972901,
+        0.33517260977572416
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 2.3166666666666664,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 385.7221379674324,
+      "staff_vertical_deg": 3.65704128064088,
+      "grip_axis_surface_nearest_mm": 0.0993435447741442,
+      "grip_worst_radial_overlap_mm": 0.23093561194882303,
+      "staff_body_vertex_gap_mm": 20.552324387719025,
+      "staff_grip_center": [
+        -0.24388500382001332,
+        1.1744874864958532,
+        0.33519402013005495
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 2.325,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 385.4808826825779,
+      "staff_vertical_deg": 3.657041121933775,
+      "grip_axis_surface_nearest_mm": 0.09934354477419971,
+      "grip_worst_radial_overlap_mm": 0.230935611948771,
+      "staff_body_vertex_gap_mm": 20.380090706115872,
+      "staff_grip_center": [
+        -0.24390027779115456,
+        1.1742462313321156,
+        0.33521526362396237
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 2.3333333333333335,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 385.2396178682938,
+      "staff_vertical_deg": 3.657040910069717,
+      "grip_axis_surface_nearest_mm": 0.0993435447740193,
+      "grip_worst_radial_overlap_mm": 0.23093561194859405,
+      "staff_body_vertex_gap_mm": 20.209226794340818,
+      "staff_grip_center": [
+        -0.24391552394624916,
+        1.174004966685127,
+        0.3352363402585311
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 2.341666666666667,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 384.99459772860547,
+      "staff_vertical_deg": 3.6570412350192463,
+      "grip_axis_surface_nearest_mm": 0.09934354477423094,
+      "grip_worst_radial_overlap_mm": 0.23093561194861834,
+      "staff_body_vertex_gap_mm": 20.037183788416684,
+      "staff_grip_center": [
+        -0.243930919614111,
+        1.1737599462899826,
+        0.3352576093349523
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 2.35,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 384.7495680139126,
+      "staff_vertical_deg": 3.6570415083738603,
+      "grip_axis_surface_nearest_mm": 0.09934354477420665,
+      "grip_worst_radial_overlap_mm": 0.2309356119485212,
+      "staff_body_vertex_gap_mm": 19.866627495788784,
+      "staff_grip_center": [
+        -0.24394628658263462,
+        1.1735149163650398,
+        0.3352787063250827
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 2.3583333333333334,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 384.50452884270874,
+      "staff_vertical_deg": 3.6570417278577607,
+      "grip_axis_surface_nearest_mm": 0.09934354477432461,
+      "grip_worst_radial_overlap_mm": 0.2309356119485316,
+      "staff_body_vertex_gap_mm": 19.697596341166424,
+      "staff_grip_center": [
+        -0.24396162484298817,
+        1.173269877030505,
+        0.33529963122667034
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 2.3666666666666667,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 384.25948030836025,
+      "staff_vertical_deg": 3.657041891192654,
+      "grip_axis_surface_nearest_mm": 0.09934354477418583,
+      "grip_worst_radial_overlap_mm": 0.23093561194869813,
+      "staff_body_vertex_gap_mm": 19.530129710056897,
+      "staff_grip_center": [
+        -0.24397693438711898,
+        1.1730248283814588,
+        0.3353203840401565
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 2.375,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 384.01254047053067,
+      "staff_vertical_deg": 3.657041810659872,
+      "grip_axis_surface_nearest_mm": 0.09934354477419971,
+      "grip_worst_radial_overlap_mm": 0.23093561194854548,
+      "staff_body_vertex_gap_mm": 19.36303133557442,
+      "staff_grip_center": [
+        -0.24399227278812102,
+        1.1727778885977003,
+        0.335341158937852
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 2.3833333333333333,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 383.7655913721105,
+      "staff_vertical_deg": 3.6570416763098494,
+      "grip_axis_surface_nearest_mm": 0.09934354477431073,
+      "grip_worst_radial_overlap_mm": 0.2309356119485212,
+      "staff_body_vertex_gap_mm": 19.19760557538001,
+      "staff_grip_center": [
+        -0.2440075820178651,
+        1.1725309396003363,
+        0.33536175909152144
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 2.3916666666666666,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 383.5186331343433,
+      "staff_vertical_deg": 3.6570414858142115,
+      "grip_axis_surface_nearest_mm": 0.0993435447741442,
+      "grip_worst_radial_overlap_mm": 0.23093561194846915,
+      "staff_body_vertex_gap_mm": 19.033895828697194,
+      "staff_grip_center": [
+        -0.24402286206735155,
+        1.1722839815123614,
+        0.3353821844991799
+      ],
+      "foot_displacement_mm": 0.0
+    },
+    {
+      "t": 2.4,
+      "left_sole_mm": 4.000031256720447,
+      "right_sole_mm": 4.000202781249599,
+      "body_floor_mm": 4.000031256720447,
+      "staff_floor_mm": 383.2716658784758,
+      "staff_vertical_deg": 3.6570412368448815,
+      "grip_axis_surface_nearest_mm": 0.09934354477405746,
+      "grip_worst_radial_overlap_mm": 0.23093561194877793,
+      "staff_body_vertex_gap_mm": 18.871946538865696,
+      "staff_grip_center": [
+        -0.24403811292758595,
+        1.1720370144567747,
+        0.3354024351589282
+      ],
+      "foot_displacement_mm": 0.0
+    }
+  ]
+}
