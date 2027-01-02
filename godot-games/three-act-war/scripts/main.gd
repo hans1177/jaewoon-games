@@ -9,6 +9,7 @@ const ArenaView = preload("res://scripts/arena_view.gd")
 const Icons = preload("res://scripts/ui_icons.gd")
 const LocaleUI = preload("res://scripts/ui_locale.gd")
 const DeckStore = preload("res://scripts/deck_store.gd")
+const CardLinks = preload("res://scripts/card_links.gd")
 const GOLD := Color("#ffe2a0")
 const INK := Color("#203249")
 const PANEL := Color("#2d4761")
@@ -135,6 +136,13 @@ var detail_art_notice: Label
 var detail_replace_button: Button
 var detail_replace_status: Label
 var detail_motion_strip: HBoxContainer
+var detail_links_panel: PanelContainer
+var detail_links_title: Label
+var detail_links_note: Label
+var detail_link_rows: Array[VBoxContainer]=[]
+var detail_link_buttons: Array[Button]=[]
+var detail_link_reasons: Array[Label]=[]
+var detail_link_ids: Array[String]=[]
 
 func _ready() -> void:
 	LocaleUI.install()
@@ -1203,6 +1211,30 @@ func _build_card_detail() -> void:
 	_label(effect_box,"현재 구현 효과",14,GOLD)
 	detail_effect=_label(effect_box,"",17)
 	detail_effect.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	detail_links_panel=PanelContainer.new()
+	detail_links_panel.add_theme_stylebox_override("panel",_panel(Color("#2b475f"),Color("#8298ae")))
+	model_box.add_child(detail_links_panel)
+	var links:=VBoxContainer.new()
+	links.add_theme_constant_override("separation",4)
+	detail_links_panel.add_child(links)
+	detail_links_title=_label(links,"추천 연계",18,GOLD)
+	detail_links_note=_label(links,"",15)
+	detail_links_note.autowrap_mode=TextServer.AUTOWRAP_OFF
+	for i in range(2):
+		var link_row:=VBoxContainer.new()
+		link_row.add_theme_constant_override("separation",1)
+		links.add_child(link_row)
+		detail_link_rows.append(link_row)
+		var button:=_button(link_row,"",_open_link_detail.bind(i))
+		button.custom_minimum_size.y=48
+		button.expand_icon=true
+		button.add_theme_constant_override("icon_max_width",40)
+		button.alignment=HORIZONTAL_ALIGNMENT_LEFT
+		detail_link_buttons.append(button)
+		var reason:=_label(link_row,"",13,Color("#e5e8eb"))
+		reason.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		detail_link_reasons.append(reason)
+	detail_links_panel.hide()
 	var filler:=Control.new()
 	filler.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	box.add_child(filler)
@@ -1239,7 +1271,7 @@ func _filter_catalog(which: int) -> void:
 	if catalog_replace_mode and which<2 and which!=side:return
 	catalog_filter=which
 	catalog_grid.columns=(4 if catalog_replace_mode else 3) if which==2 else 5
-	catalog_grid.custom_minimum_size=Vector2((720 if catalog_replace_mode else 540) if which==2 else 900,474)
+	catalog_grid.custom_minimum_size=Vector2(1000,340) if catalog_replace_mode and which==2 else Vector2(540 if which==2 else 900,474)
 	catalog_ids.clear()
 	for id in Cards.CARDS:
 		var c: Array=Cards.CARDS[id]
@@ -1250,6 +1282,7 @@ func _filter_catalog(which: int) -> void:
 	for i in range(catalog_tabs.size()): catalog_tabs[i].modulate=GOLD if i==which else Color.WHITE
 	for i in range(catalog_tiles.size()):
 		var tile=catalog_tiles[i]
+		tile.custom_minimum_size=Vector2(220,320) if catalog_replace_mode and which==2 else Vector2(160,220)
 		tile.visible=i<catalog_ids.size()
 		if tile.visible:
 			var id:String=catalog_ids[i]
@@ -1298,11 +1331,35 @@ func _open_card_detail(id:String, source:String)->void:
 		var report:=Models.inspect(id)
 		detail_model.text=tr("%s\n실제 외형·모션 승인 대기")%tr(str(report.reason))
 		detail_motion_strip.show()
+	_refresh_card_links(id)
 	_refresh_detail_replace()
 	deck_page.hide()
 	catalog_page.hide()
 	battle_page.hide()
 	card_detail_page.show()
+
+func _refresh_card_links(id:String)->void:
+	# Korean UI design first. The approved existing translations remain intact.
+	detail_link_ids.clear()
+	var advice:=CardLinks.advice(id)
+	detail_links_panel.visible=current_locale=="ko" and not advice.is_empty()
+	if not detail_links_panel.visible:return
+	detail_links_title.text=str(advice.heading)
+	detail_links_note.text=str(advice.get("note",""))
+	detail_links_note.visible=not detail_links_note.text.is_empty()
+	var rows:Array=advice.get("rows",[])
+	for i in range(detail_link_rows.size()):
+		detail_link_rows[i].visible=i<rows.size()
+		if i>=rows.size():continue
+		var link_id:String=rows[i][0]
+		detail_link_ids.append(link_id)
+		detail_link_buttons[i].text=str(Cards.CARDS[link_id][1])
+		detail_link_buttons[i].icon=_card_art(link_id)
+		detail_link_reasons[i].text=str(rows[i][1])
+
+func _open_link_detail(i:int)->void:
+	if i>=0 and i<detail_link_ids.size():
+		_open_card_detail(detail_link_ids[i],detail_source)
 
 func _refresh_detail_replace()->void:
 	if detail_id.is_empty() or not Cards.CARDS.has(detail_id):return
@@ -1591,6 +1648,11 @@ func _capture_ui()->void:
 	_catalog_select(0)
 	await get_tree().process_frame
 	ok=(await _capture_frame(folder,"06_card_detail")) and ok
+	if current_locale=="ko":
+		ok=(await _capture_frame(folder,"15_card_links_human")) and ok and detail_links_panel.visible
+		_open_card_detail("bones","catalog")
+		await get_tree().process_frame
+		ok=(await _capture_frame(folder,"16_card_links_undead")) and ok and detail_links_panel.visible
 	_close_card_detail()
 	_close_catalog()
 	_start()
@@ -1706,6 +1768,26 @@ func _smoke() -> void:
 	_close_catalog()
 	valid=valid and seen.size()==Cards.CARDS.size() and decks==deck_copy and side==before_side and selected==before_slot and deck_page.visible
 	print("CATALOG_DETAIL=", detail_checks," UNIQUE=",seen.size()," VERIFIED=",valid)
+	if current_locale=="ko":
+		var links_seen:=0
+		for id in Cards.CARDS:
+			_open_card_detail(id,"deck")
+			await get_tree().process_frame
+			valid=valid and detail_links_panel.visible and viewport_rect.encloses(detail_links_panel.get_global_rect()) and viewport_rect.encloses(detail_replace_button.get_global_rect())
+			for text in [detail_links_title.text,detail_links_note.text]:
+				for ch in text:
+					if ch.unicode_at(0)>=32:valid=valid and theme.default_font.has_char(ch.unicode_at(0))
+			for i in range(detail_link_ids.size()):
+				valid=valid and Cards.CARDS.has(detail_link_ids[i]) and detail_link_buttons[i].icon!=null and viewport_rect.encloses(detail_link_buttons[i].get_global_rect()) and viewport_rect.encloses(detail_link_reasons[i].get_global_rect())
+				for ch in detail_link_reasons[i].text:
+					if ch.unicode_at(0)>=32:valid=valid and theme.default_font.has_char(ch.unicode_at(0))
+			links_seen+=1
+			_close_card_detail()
+		_open_card_detail("shield","deck")
+		detail_link_buttons[0].pressed.emit()
+		valid=valid and detail_id=="priest" and decks==deck_copy
+		_close_card_detail()
+		print("CARD_TACTICAL_LINKS=",links_seen,"/26 PASS=",valid)
 	var top_crop_checks:=0
 	for i in range(15):
 		var tile=slots[i]
