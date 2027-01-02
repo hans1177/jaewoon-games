@@ -15,6 +15,273 @@
   "round": 1,
   "score": 83.2
  },
+ "pac_giant_tortoise": {
+  "base": {
+   "ears": 0.004,
+   "girth": 0.16,
+   "head": 0.14,
+   "leg": 0.1,
+   "limb": 0.6,
+   "muzzle": 0.2,
+   "neck_up": 0.06,
+   "shoulder": 0.35,
+   "snout": 0.05
+  },
+  "donor": null,
+  "gemini": {
+   "after": 3,
+   "before": 3,
+   "issues": [
+    "Head resembles a bear or mammal rather than a tortoise",
+    "Snout shape is incorrect for Chelonoidis niger",
+    "Proportions of the shell and limbs look mammal-like"
+   ]
+  },
+  "history": [
+   {
+    "after": 88.1,
+    "before": 86.3
+   }
+  ],
+  "params": {
+   "leg": 0.1106,
+   "neck_up": 0.0549
+  },
+  "plan": "quad",
+  "round": 1,
+  "score": 88.1,
+  "tabu": [
+   [
+    "snout",
+    -1
+   ],
+   [
+    "head",
+    -1
+   ],
+   [
+    "snout",
+    -1
+   ],
+   [
+    "neck_up",
+    -1
+   ],
+   [
+    "leg",
+    -1
+   ],
+   [
+    "neck_up",
+    -1
+   ],
+   [
+    "limb",
+    1
+   ],
+   [
+    "snout",
+    -1
+   ],
+   [
+    "neck_up",
+    1
+   ],
+   [
+    "ears",
+    -1
+   ],
+   [
+    "girth",
+    -1
+   ],
+   [
+    "snout",
+    1
+   ]
+  ]
+ },
+ "pac_great_barrier_fish": {
+  "base": {
+   "hw": 1.25
+  },
+  "donor": null,
+  "gemini": {
+   "after": 6,
+   "before": 6,
+   "issues": [
+    "Body is too rounded and bulky compared to the elongate, robust shape of a parrotfish",
+    "Head profile lacks the characteristic steep blunt snout of Scarus ghobban",
+    "Fins are stubby and lack characteristic parrotfish dorsal and anal fin elongation"
+   ]
+  },
+  "history": [
+   {
+    "after": 76.0,
+    "before": 76.0
+   }
+  ],
+  "params": {},
+  "plan": "swim",
+  "round": 1,
+  "score": 76.0,
+  "tabu": [
+   [
+    "hw",
+    -1
+   ],
+   [
+    "hw",
+    -1
+   ],
+   [
+    "hw",
+    1
+   ],
+   [
+    "hw",
+    -1
+   ],
+   [
+    "hw",
+    -1
+   ],
+   [
+    "hw",
+    -1
+   ]
+  ]
+ },
+ "pac_humpback": {
+  "base": {
+   "hw": 0.92
+  },
+  "donor": null,
+  "gemini": {
+   "after": 6,
+   "before": 6,
+   "issues": [
+    "Missing signature extremely long pectoral fins",
+    "Body proportions too stout and rounded"
+   ]
+  },
+  "history": [
+   {
+    "after": 92.7,
+    "before": 92.7
+   }
+  ],
+  "params": {},
+  "plan": "swim",
+  "round": 1,
+  "score": 92.7,
+  "tabu": [
+   [
+    "hw",
+    1
+   ],
+   [
+    "hw",
+    1
+   ],
+   [
+    "hw",
+    -1
+   ],
+   [
+    "hw",
+    -1
+   ],
+   [
+    "hw",
+    1
+   ],
+   [
+    "hw",
+    -1
+   ]
+  ]
+ },
+ "pac_sea_otter": {
+  "base": {
+   "ears": 0.015,
+   "girth": 0.12,
+   "head": 0.2,
+   "leg": 0.08,
+   "limb": 0.4,
+   "snout": 0.05
+  },
+  "donor": null,
+  "gemini": {
+   "after": 5,
+   "before": 5,
+   "issues": [
+    "body is too long and cylindrical like a weasel",
+    "limbs are too long and spindly for a sea otter",
+    "ears are placed too high and look like small horns"
+   ]
+  },
+  "history": [
+   {
+    "after": 93.4,
+    "before": 93.4
+   }
+  ],
+  "params": {},
+  "plan": "quad",
+  "round": 1,
+  "score": 93.4,
+  "tabu": [
+   [
+    "limb",
+    -1
+   ],
+   [
+    "ears",
+    -1
+   ],
+   [
+    "head",
+    1
+   ],
+   [
+    "ears",
+    1
+   ],
+   [
+    "ears",
+    -1
+   ],
+   [
+    "leg",
+    1
+   ],
+   [
+    "head",
+    -1
+   ],
+   [
+    "leg",
+    1
+   ],
+   [
+    "ears",
+    1
+   ],
+   [
+    "girth",
+    -1
+   ],
+   [
+    "head",
+    1
+   ],
+   [
+    "leg",
+    1
+   ]
+  ]
+ },
  "pred_grey_wolf": {
   "gemini": null,
   "history": [
