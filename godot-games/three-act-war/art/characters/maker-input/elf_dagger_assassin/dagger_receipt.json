@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "status": "PROVISIONAL_GEAR_SOURCE_REVIEW_ONLY",
+  "director_comments": [
+    8314213474,
+    8314261947
+  ],
+  "related_body": {
+    "path": "godot-games/three-act-war/art/characters/elf_dagger_assassin.png",
+    "git_blob": "27585503407862eae021fc7d551b11dcd8d3decd",
+    "ref": "a9235ff689420f8ab93ab4745239047032c09330",
+    "source_pr": 23695
+  },
+  "output": {
+    "path": "godot-games/three-act-war/art/characters/maker-input/elf_dagger_assassin/dagger.png",
+    "git_blob": "77c054c2b2667598c7a256539f65b5d37f7fd548",
+    "id": "assassin_dagger",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "bytes": 831711,
+    "sha256": "c0b5c31f19c4c9fbd33ed92b3a3f9c43d7df1669d63b5c23c9e7954f51db81bc",
+    "bg": [
+      135,
+      134,
+      134
+    ],
+    "tests": [
+      {
+        "threshold": 30,
+        "boxes": [
+          [
+            488,
+            44,
+            648,
+            978
+          ],
+          [
+            932,
+            45,
+            995,
+            979
+          ]
+        ],
+        "gaps": [
+          284
+        ],
+        "baseline": 1
+      },
+      {
+        "threshold": 42,
+        "boxes": [
+          [
+            488,
+            45,
+            647,
+            978
+          ],
+          [
+            932,
+            45,
+            995,
+            979
+          ]
+        ],
+        "gaps": [
+          285
+        ],
+        "baseline": 1
+      }
+    ]
+  },
+  "imagegen_prompt": "Generate one original stylized semi-realistic fantasy game prop source sheet, matching the existing elf faction and referenced costume identity. A single compact fantasy dagger for the deep-olive-skinned black-haired elf assassin reference. Narrow matte dark steel pointed blade, elegant small subtle asymmetrical angular silver contour, moss green dark leather wrapped hilt, no glow, no jewel, minimal gray-silver trim. Distinct small silhouette, not a sword. Orthographic front view left and exact right side profile right, same vertical orientation of the exact same object, aligned baseline and top, full silhouette, no cropped edges, generous margins, identical scale, flat mid-gray RGB145 background, no shadows, no text, no icons, no hand/human, no extra item or stand. Realistic material shading, readable mobile silhouette. 1536×1024 landscape. Concept prop reference only, not a technical manufacture diagram.",
+  "visual_review": "Two distinct full blade views, dark steel/green grip, point downward orientation; actual maker rotation and scale to confirm.",
+  "limitations": "Concept source original design matching role; body unarmed and thus prop design is inferred, not exact historical item. No technical construction, model, gameplay, or native parser claims. Existing sources preserved."
+}

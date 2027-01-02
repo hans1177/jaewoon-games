@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "status": "PROVISIONAL_GEAR_SOURCE_REVIEW_ONLY",
+  "director_comments": [
+    8314213474,
+    8314261947
+  ],
+  "related_body": {
+    "path": "godot-games/three-act-war/art/characters/elf_moon_priest.png",
+    "git_blob": "02d219d3449bada594a65a63acefd73d5f6eef54",
+    "ref": "a9235ff689420f8ab93ab4745239047032c09330",
+    "source_pr": 23695
+  },
+  "output": {
+    "path": "godot-games/three-act-war/art/characters/maker-input/elf_moon_priest/staff.png",
+    "git_blob": "848aaad07f28bcf397861c1c2a4e7610c57860de",
+    "id": "moon_staff",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "bytes": 863195,
+    "sha256": "a4d709c4c2cc9e23dbd0c39c57f270af622152ddfb23db970047ef7c438fa49f",
+    "bg": [
+      133,
+      133,
+      132
+    ],
+    "tests": [
+      {
+        "threshold": 30,
+        "boxes": [
+          [
+            456,
+            20,
+            631,
+            1008
+          ],
+          [
+            950,
+            20,
+            1011,
+            1004
+          ]
+        ],
+        "gaps": [
+          319
+        ],
+        "baseline": 4
+      },
+      {
+        "threshold": 42,
+        "boxes": [
+          [
+            457,
+            20,
+            631,
+            1005
+          ],
+          [
+            951,
+            20,
+            1010,
+            970
+          ],
+          [
+            964,
+            973,
+            986,
+            1004
+          ]
+        ],
+        "gaps": [
+          320,
+          -46
+        ],
+        "baseline": 35
+      }
+    ]
+  },
+  "imagegen_prompt": "Generate one original stylized semi-realistic fantasy game prop source sheet, matching the existing elf faction and referenced costume identity. A single moonlight priest's staff for the lavender bob adult female priest in ivory sage embroidered outfit. Slender straight pale ivory shaft with muted silver bands, sage cloth wrap, clean silver crescent moon finial enclosing a small pale milky pearl, airy plant-like line design. No glow, no particle effects, silver/white and pale sage, not the druid wood staff. Orthographic front view left and exact right side profile right, same vertical orientation of the exact same object, aligned baseline and top, full silhouette, no cropped edges, generous margins, identical scale, flat mid-gray RGB145 background, no shadows, no text, no icons, no hand/human, no extra item or stand. Realistic material shading, readable mobile silhouette. 1536×1024 landscape. Concept prop reference only, not a technical manufacture diagram.",
+  "visual_review": "Two distinct ivory crescent staff full views, pale pearl/sage wrap; low-contrast near tip breaks one component at threshold42, intact at 30 and visually. Narrow bottom margin16px; maker normalization pending.",
+  "limitations": "Concept source original design matching role; body unarmed and thus prop design is inferred, not exact historical item. No technical construction, model, gameplay, or native parser claims. Existing sources preserved."
+}

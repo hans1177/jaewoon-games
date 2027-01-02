@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "status": "SOURCE_REVIEW_ONLY",
+  "director_comments": [
+    8314213474,
+    8314261947
+  ],
+  "source_body": {
+    "path": "godot-games/three-act-war/art/characters/maker-input/elf-v1/revision-candidates/forest_shield_guard_body_v3.png",
+    "git_blob": "a79b85f2db59d58563aa637911a6ec8a00801887",
+    "ref": "a9235ff689420f8ab93ab4745239047032c09330",
+    "source_pr": 23695
+  },
+  "output": {
+    "path": "godot-games/three-act-war/art/characters/elf_forest_shield_face.png",
+    "git_blob": "1d1b56aeb35ac9eb53c18e828aec31c531fa5af2",
+    "id": "shield",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "bytes": 1826886,
+    "sha256": "d5a260b37a82bc644b7845acf32bcf1e7598c00220bcfc0af938d4594046afe1",
+    "bg": [
+      132,
+      130,
+      129
+    ],
+    "tests": [
+      {
+        "threshold": 30,
+        "boxes": [
+          [
+            51,
+            188,
+            472,
+            803
+          ],
+          [
+            513,
+            189,
+            1010,
+            801
+          ],
+          [
+            1073,
+            188,
+            1494,
+            784
+          ]
+        ],
+        "gaps": [
+          41,
+          63
+        ],
+        "baseline": 19
+      },
+      {
+        "threshold": 42,
+        "boxes": [
+          [
+            51,
+            189,
+            472,
+            803
+          ],
+          [
+            515,
+            189,
+            1010,
+            801
+          ],
+          [
+            1073,
+            188,
+            1494,
+            784
+          ]
+        ],
+        "gaps": [
+          43,
+          63
+        ],
+        "baseline": 19
+      }
+    ]
+  },
+  "imagegen_prompt": "Create only an individual head technical turnaround for the exact matching character in the provided reference artwork: adult female with warm fair skin, dark auburn low braided bun and loose temple strands, downturned almond hazel eyes, sturdy high dark green silver-edged collar, bark and oak leaf armor (the specific female oak-leaf armored character reference). Do not combine or borrow identity from any other character. Original existing source is authoritative; zoom that exact face, hair, skin tone, elf ear shape, eyebrows, eye color, hairstyle, facial expression and neck/costume collar. Three equal-sized distinct orthographic head-and-neck views face forward (left), exact right profile facing right (center), back of head (right). No shoulders except small necessary base of exact same collar, do not include weapon/body. Even lighting, no shadows on a uniform middle neutral gray RGB145 backdrop, no text, no panel border. Full hair, ear tips and collar visible with generous margin. Maintain exact face identity in front/profile; natural realistic semi-cartoon game 3D style, neutral expression; not chibi, no make-up variation, no new decorations. 1536x1024 landscape. This is a maker input head sheet only.",
+  "visual_review": "Actual three views reviewed. Front/right-profile/rear, visible pointed ears, hair and collar match source identity by visual comparison. Exact hidden geometry and neck anchor fit not verified; no game activation.",
+  "limitations": "Middle-gray backdrop as requested. Independent 2D thresholds and component boxes; native maker head normalization/neck ratio QA pending. No claim exact face-pixel identity because this is an enlarged generated reference."
+}

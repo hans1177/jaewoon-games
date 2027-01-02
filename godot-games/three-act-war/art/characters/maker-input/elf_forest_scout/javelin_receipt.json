@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "status": "PROVISIONAL_GEAR_SOURCE_REVIEW_ONLY",
+  "director_issue": 20742,
+  "director_comment": 8314709185,
+  "role": "숲의 척후병",
+  "related_body": {
+    "path": "godot-games/three-act-war/art/characters/elf_forest_scout.png",
+    "git_blob": "3f487706909f265b0dcb130f66c7665800c35623",
+    "ref": "a9235ff689420f8ab93ab4745239047032c09330",
+    "unchanged": true
+  },
+  "output": {
+    "path": "godot-games/three-act-war/art/characters/maker-input/elf_forest_scout/javelin.png",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "bytes": 888303,
+    "sha256": "d0a2f8c89a7fc43134cea12462ef9bac225b53e35d049fd79e2794f9a9675e45",
+    "git_blob": "e95f8f763ad22f6fd3a930ac1308a1475b5d51a4",
+    "bg": [
+      127,
+      126,
+      126
+    ],
+    "tests": [
+      {
+        "threshold": 30,
+        "boxes": [
+          [
+            479,
+            33,
+            650,
+            979
+          ],
+          [
+            971,
+            31,
+            1049,
+            979
+          ]
+        ],
+        "gap": 321,
+        "baseline": 0
+      },
+      {
+        "threshold": 42,
+        "boxes": [
+          [
+            480,
+            33,
+            650,
+            979
+          ],
+          [
+            971,
+            31,
+            1049,
+            979
+          ]
+        ],
+        "gap": 321,
+        "baseline": 0
+      }
+    ]
+  },
+  "imagegen_prompt": "Create a single original fantasy video-game visual prop sheet for a woodland elf scout, using the exact provided original body character as style/color inspiration only. Do not depict the character, only the short javelin-style symbolic forest scout prop, with a small green marker pennant below the tip as the role's game icon motif. In the game this prop is approximately half the character's height, distinctly shorter and lighter-looking than a full-length forest thorn spearman polearm; concept art proportions only, no measurement callouts or technical information. Warm brown weathered wood appearance, muted olive green fabric and antique silver fantasy leaf motif at the top, consistent with the scout's olive leather and bronze-gray trim. On a uniform medium neutral gray backdrop, two separate full object views, front on left and exact side on right, same orientation and apparent scale, with full margins, no labels, UI, construction schematic, shadow or hands. Semi-realistic stylized 3D cartoon game source reference; 1536x1024 horizontal image. Decorative video game art, not real-life manufacturing instructions.",
+  "visual_review": "Two actual distinct complete views on neutral gray, front and side, matching brown wood/olive cloth/antique metallic fantasy look of scout uniform. Small green marker cloth visible below spearhead. Pointed shape and short visually compact prop distinct from full-size thorn spearman spear; image independent object scale, half-character-height target from director is a game presentation intent only, not measured from isolated image. Native preview or fit pending.",
+  "limitations": "Original fantasy visual source only, not a physical construction guide; no maker/game/3D, no runtime activation. Exact source body and previous 14 image/receipt assets kept unchanged."
+}

@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "status": "PROVISIONAL_GEAR_SOURCE_REVIEW_ONLY",
+  "director_comments": [
+    8314213474,
+    8314261947
+  ],
+  "related_body": {
+    "path": "godot-games/three-act-war/art/characters/elf_druid.png",
+    "git_blob": "919a163bec4a74bb82fa034d2b1a58163664a94c",
+    "ref": "a9235ff689420f8ab93ab4745239047032c09330",
+    "source_pr": 23695
+  },
+  "output": {
+    "path": "godot-games/three-act-war/art/characters/maker-input/elf_druid/staff.png",
+    "git_blob": "dbfbc2637360af8a640ca140923630bffed19182",
+    "id": "druid_staff",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "bytes": 900513,
+    "sha256": "a96b36db7f4c744fe098e5347fbe0db14a5c5f990106d31345045d2ee481cf65",
+    "bg": [
+      136,
+      136,
+      135
+    ],
+    "tests": [
+      {
+        "threshold": 30,
+        "boxes": [
+          [
+            464,
+            11,
+            679,
+            1006
+          ],
+          [
+            905,
+            12,
+            1007,
+            1007
+          ]
+        ],
+        "gaps": [
+          226
+        ],
+        "baseline": 1
+      },
+      {
+        "threshold": 42,
+        "boxes": [
+          [
+            464,
+            11,
+            679,
+            1006
+          ],
+          [
+            905,
+            12,
+            1007,
+            1007
+          ]
+        ],
+        "gaps": [
+          226
+        ],
+        "baseline": 1
+      }
+    ]
+  },
+  "imagegen_prompt": "Generate one original stylized semi-realistic fantasy game prop source sheet, matching the existing elf faction and referenced costume identity. A single rustic forest druid staff for the long brown-haired bearded druid of the reference. Tall warm-brown naturally curved robust carved wood with root twist crown and one muted moss-green leaf/fern sprig integrated into the top, small amber stone nested in the wood, rugged bark and ochre cord wraps. No glowing effects, no large ornate crystal, not a ceremonial leader staff. Orthographic front view left and exact right side profile right, same vertical orientation of the exact same object, aligned baseline and top, full silhouette, no cropped edges, generous margins, identical scale, flat mid-gray RGB145 background, no shadows, no text, no icons, no hand/human, no extra item or stand. Realistic material shading, readable mobile silhouette. 1536×1024 landscape. Concept prop reference only, not a technical manufacture diagram.",
+  "visual_review": "Two distinct wood/root staff full views, fern and amber stone, top margin11px narrow.",
+  "limitations": "Concept source original design matching role; body unarmed and thus prop design is inferred, not exact historical item. No technical construction, model, gameplay, or native parser claims. Existing sources preserved."
+}
