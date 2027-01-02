@@ -1,0 +1,118 @@
+{
+  "base": [
+    {
+      "name": "body",
+      "triangles": 9000,
+      "area_zero_under_1e_9": 0,
+      "weight_sum_max_error": 1.1920928955078125e-07,
+      "max_joint_index": 37
+    },
+    {
+      "name": "ears",
+      "triangles": 960,
+      "area_zero_under_1e_9": 0,
+      "weight_sum_max_error": 0.0,
+      "max_joint_index": 27
+    },
+    {
+      "name": "mouth",
+      "triangles": 252,
+      "area_zero_under_1e_9": 28,
+      "weight_sum_max_error": 0.0,
+      "max_joint_index": 7
+    }
+  ],
+  "variants": {
+    "cavalry": {
+      "triangles": 11994,
+      "joint_count": 39,
+      "original_animation_channels": 780,
+      "extra_saddle_channels": 40,
+      "original_BINARY_prefix_byte_exact": true,
+      "original_skin_exact": true,
+      "mesh_rows": [
+        {
+          "name": "body",
+          "triangles": 9000,
+          "area_zero_under_1e_9": 0,
+          "weight_sum_max_error": 1.1920928955078125e-07,
+          "max_joint_index": 37
+        },
+        {
+          "name": "ears",
+          "triangles": 960,
+          "area_zero_under_1e_9": 0,
+          "weight_sum_max_error": 0.0,
+          "max_joint_index": 27
+        },
+        {
+          "name": "mouth",
+          "triangles": 252,
+          "area_zero_under_1e_9": 28,
+          "weight_sum_max_error": 0.0,
+          "max_joint_index": 7
+        },
+        {
+          "name": "source_tack",
+          "triangles": 1782,
+          "area_zero_under_1e_9": 0,
+          "weight_sum_max_error": 0.0,
+          "max_joint_index": 14
+        }
+      ],
+      "images": 1,
+      "materials": 1,
+      "sha256": "aed146c23eb660b714aaa6cf85266c985bac39e728ff4efc304269b8b038b858",
+      "git_blob": "808079fc6cd6d1f173e4e044b4ce04448364a37e"
+    },
+    "knight": {
+      "triangles": 9777,
+      "joint_count": 39,
+      "original_animation_channels": 780,
+      "extra_saddle_channels": 40,
+      "original_BINARY_prefix_byte_exact": true,
+      "original_skin_exact": true,
+      "mesh_rows": [
+        {
+          "name": "body",
+          "triangles": 1303,
+          "area_zero_under_1e_9": 0,
+          "weight_sum_max_error": 1.1920928955078125e-07,
+          "max_joint_index": 37
+        },
+        {
+          "name": "ears",
+          "triangles": 960,
+          "area_zero_under_1e_9": 0,
+          "weight_sum_max_error": 0.0,
+          "max_joint_index": 27
+        },
+        {
+          "name": "mouth",
+          "triangles": 252,
+          "area_zero_under_1e_9": 28,
+          "weight_sum_max_error": 0.0,
+          "max_joint_index": 7
+        },
+        {
+          "name": "open_ribs_and_bone_limbs",
+          "triangles": 5480,
+          "area_zero_under_1e_9": 0,
+          "weight_sum_max_error": 0.0,
+          "max_joint_index": 37
+        },
+        {
+          "name": "source_tack",
+          "triangles": 1782,
+          "area_zero_under_1e_9": 0,
+          "weight_sum_max_error": 0.0,
+          "max_joint_index": 14
+        }
+      ],
+      "images": 1,
+      "materials": 1,
+      "sha256": "364550c477e9303e8de247f0db2392a45bd67cc34e6d871a4e286961686be677",
+      "git_blob": "d17d2ea52d74b567ffb67f9ce8deb4af190722a3"
+    }
+  }
+}

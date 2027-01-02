@@ -1,0 +1,113 @@
+{
+  "source_git": {
+    "horse.glb": "b2528b9d8218a2ad1f594d2ba7266f2f7464db33",
+    "cavalry_horse.png": "8b6a62e4e6b6046d17513d72088f665cb073a1ed",
+    "knight_horse.png": "0364a4b26fcb3d8e018713dfcb7ac36b6ae4b2d6",
+    "cavalry_horse_tack.png": "a2a146d24834122a68a1f1512daa75dbb7b7057a",
+    "knight_horse_tack.png": "79985f5a9d5829143d06fbfaca44823490384fcc"
+  },
+  "variants": {
+    "cavalry": {
+      "triangles": 11994,
+      "original_triangles": 10212,
+      "tack_triangles": 1782,
+      "skeleton_body_triangles": 0,
+      "atlas_size": [
+        2048,
+        2048
+      ],
+      "embedded_images": 1,
+      "materials": 1,
+      "joints": 39,
+      "animations": [
+        "idle",
+        "walk",
+        "trot",
+        "run",
+        "guard",
+        "bite",
+        "snap",
+        "claw",
+        "pounce",
+        "howl",
+        "growl",
+        "hit",
+        "stagger",
+        "knock_down",
+        "get_up",
+        "die",
+        "sit",
+        "sniff",
+        "graze",
+        "lie"
+      ],
+      "saddle_rest_xyz": [
+        0.0,
+        1.734,
+        0.035
+      ],
+      "saddle_parent": "horse",
+      "saddle_source_bone": "spine2",
+      "saddle_added_channels_per_clip": 2,
+      "saddle_source_local_offset": [
+        0.0,
+        0.40793999999999997,
+        -0.15580000000000002
+      ],
+      "git_blob": "808079fc6cd6d1f173e4e044b4ce04448364a37e",
+      "sha256": "aed146c23eb660b714aaa6cf85266c985bac39e728ff4efc304269b8b038b858",
+      "bytes": 5192196
+    },
+    "knight": {
+      "triangles": 9777,
+      "original_triangles": 2515,
+      "tack_triangles": 1782,
+      "skeleton_body_triangles": 5480,
+      "atlas_size": [
+        2048,
+        2048
+      ],
+      "embedded_images": 1,
+      "materials": 1,
+      "joints": 39,
+      "animations": [
+        "idle",
+        "walk",
+        "trot",
+        "run",
+        "guard",
+        "bite",
+        "snap",
+        "claw",
+        "pounce",
+        "howl",
+        "growl",
+        "hit",
+        "stagger",
+        "knock_down",
+        "get_up",
+        "die",
+        "sit",
+        "sniff",
+        "graze",
+        "lie"
+      ],
+      "saddle_rest_xyz": [
+        0.0,
+        1.734,
+        0.035
+      ],
+      "saddle_parent": "horse",
+      "saddle_source_bone": "spine2",
+      "saddle_added_channels_per_clip": 2,
+      "saddle_source_local_offset": [
+        0.0,
+        0.40793999999999997,
+        -0.15580000000000002
+      ],
+      "git_blob": "d17d2ea52d74b567ffb67f9ce8deb4af190722a3",
+      "sha256": "364550c477e9303e8de247f0db2392a45bd67cc34e6d871a4e286961686be677",
+      "bytes": 4997220
+    }
+  }
+}
