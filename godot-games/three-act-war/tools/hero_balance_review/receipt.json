@@ -1,0 +1,1606 @@
+{
+  "engine": "Godot 4.3.stable.official.77dcf97d8",
+  "holdout": {
+    "baseline_wins_h_u_tie": [
+      151,
+      849,
+      0
+    ],
+    "chunks": [
+      {
+        "elapsed_s": 87.618975,
+        "fixture_sha256": "4b0bcc058d6f092d8b3f68c55ff55883769cf9783f2b0ca31506e8870e6c2124",
+        "n": 125,
+        "offset": 0,
+        "sha256": "80823539fb142cf572f7f6743135fdb148f9d08924b18ba5317990ec60f056e5"
+      },
+      {
+        "elapsed_s": 84.23773,
+        "fixture_sha256": "0db667271cc7149568404ab0dfc72ae5ea9b3a065b4e610061ae565c0bdbb2bc",
+        "n": 125,
+        "offset": 125,
+        "sha256": "bf2ef550a0e757f9807469638b94134bf5c48c664fe20725215bdd74a3664114"
+      },
+      {
+        "elapsed_s": 87.503505,
+        "fixture_sha256": "010f7fbc4673f744c7287f6afd2cbd6849891bd423c64c002e3bc8a87b3f426f",
+        "n": 125,
+        "offset": 250,
+        "sha256": "54fcb5153d503232b170cc197beeec2dbe4149545ea2ae2c3bc2b97438dbf209"
+      },
+      {
+        "elapsed_s": 86.023852,
+        "fixture_sha256": "9cb5e5fac9f5f646441b92ea5d2f93a5a72eb71f4ce418373e8db5503573b314",
+        "n": 125,
+        "offset": 375,
+        "sha256": "511da0c26529afc1c53c216de38c5c28b194a7ae4649760506d4dc086339cf25"
+      },
+      {
+        "elapsed_s": 83.916497,
+        "fixture_sha256": "c7faf8d356973461ec29104279957cd4453970210dbafeb6726604479c59613f",
+        "n": 125,
+        "offset": 500,
+        "sha256": "0d6e75b7381d0a65b9615e0e68ea5481ab28babdd4a87637f5cddd74ecd744cb"
+      },
+      {
+        "elapsed_s": 86.522044,
+        "fixture_sha256": "da8d09e9934ec305ff795830b6ba4daf6cefe8c108247b80cc62860fe1a3898f",
+        "n": 125,
+        "offset": 625,
+        "sha256": "de9ce38a13dd51306d9181a3f8cc7a8bac7ca3f76c836b208229a47a9bfa02c5"
+      },
+      {
+        "elapsed_s": 82.281228,
+        "fixture_sha256": "bdfb44e92fc7f1d6cdea91797fb2bf33b111be0a3c53288b21451ba435ad4642",
+        "n": 125,
+        "offset": 750,
+        "sha256": "6a1fbffa413666c7b73c68f828ae110a420ce73a4a1e28ff8c1e40015cb642dd"
+      },
+      {
+        "elapsed_s": 89.287126,
+        "fixture_sha256": "1157114d798d29171f6d45f1dc3fb2c89b30952277ac9af0dd29b203a61c0d99",
+        "n": 125,
+        "offset": 875,
+        "sha256": "13d5083ab0af0683682982776fbfb914738c1ee3022473f7577b9d6cd19f9f45"
+      }
+    ],
+    "failures": 0,
+    "heroes": {
+      "arden": {
+        "avg_score_margin_delta": 91.08327,
+        "baseline_wilson_ci95_percent": [
+          13.0146,
+          17.4525
+        ],
+        "by_hero_deploy_act": [
+          {
+            "baseline_win_percent": 15.015974440894569,
+            "candidate_win_percent": 22.68370607028754,
+            "ci_wholly_within_5pp": false,
+            "delta_pp": 7.6677,
+            "loss_loss": 228,
+            "loss_win": 38,
+            "n": 313,
+            "paired_normal_ci95_pp": [
+              3.2257,
+              12.1098
+            ],
+            "point_within_5pp": false,
+            "win_loss": 14,
+            "win_win": 33
+          },
+          {
+            "baseline_win_percent": 17.56756756756757,
+            "candidate_win_percent": 18.10810810810811,
+            "ci_wholly_within_5pp": true,
+            "delta_pp": 0.5405,
+            "loss_loss": 290,
+            "loss_win": 15,
+            "n": 370,
+            "paired_normal_ci95_pp": [
+              -2.2658,
+              3.3469
+            ],
+            "point_within_5pp": true,
+            "win_loss": 13,
+            "win_win": 52
+          },
+          {
+            "baseline_win_percent": 12.302839116719243,
+            "candidate_win_percent": 11.987381703470032,
+            "ci_wholly_within_5pp": true,
+            "delta_pp": -0.3155,
+            "loss_loss": 276,
+            "loss_win": 2,
+            "n": 317,
+            "paired_normal_ci95_pp": [
+              -1.6998,
+              1.0688
+            ],
+            "point_within_5pp": true,
+            "win_loss": 3,
+            "win_win": 36
+          }
+        ],
+        "candidate_wilson_ci95_percent": [
+          15.3649,
+          20.0831
+        ],
+        "metrics": {
+          "arden_fire": 1462,
+          "arden_frost": 1050,
+          "arden_lightning": 782,
+          "arden_lightning_hits": 1166
+        },
+        "metrics_games": {
+          "arden_fire": 889,
+          "arden_frost": 632,
+          "arden_lightning": 470,
+          "arden_lightning_hits": 438
+        },
+        "paired": {
+          "baseline_win_percent": 15.1,
+          "candidate_win_percent": 17.6,
+          "ci_wholly_within_5pp": true,
+          "delta_pp": 2.5,
+          "loss_loss": 794,
+          "loss_win": 55,
+          "n": 1000,
+          "paired_normal_ci95_pp": [
+            0.6987,
+            4.3013
+          ],
+          "point_within_5pp": true,
+          "win_loss": 30,
+          "win_win": 121
+        },
+        "peak": 32,
+        "wins": [
+          176,
+          824,
+          0
+        ]
+      },
+      "elysia": {
+        "avg_score_margin_delta": 128.57401,
+        "baseline_wilson_ci95_percent": [
+          13.0146,
+          17.4525
+        ],
+        "by_hero_deploy_act": [
+          {
+            "baseline_win_percent": 15.015974440894569,
+            "candidate_win_percent": 28.75399361022364,
+            "ci_wholly_within_5pp": false,
+            "delta_pp": 13.738,
+            "loss_loss": 213,
+            "loss_win": 53,
+            "n": 313,
+            "paired_normal_ci95_pp": [
+              8.9989,
+              18.4771
+            ],
+            "point_within_5pp": false,
+            "win_loss": 10,
+            "win_win": 37
+          },
+          {
+            "baseline_win_percent": 17.56756756756757,
+            "candidate_win_percent": 19.18918918918919,
+            "ci_wholly_within_5pp": true,
+            "delta_pp": 1.6216,
+            "loss_loss": 289,
+            "loss_win": 16,
+            "n": 370,
+            "paired_normal_ci95_pp": [
+              -1.0781,
+              4.3213
+            ],
+            "point_within_5pp": true,
+            "win_loss": 10,
+            "win_win": 55
+          },
+          {
+            "baseline_win_percent": 12.302839116719243,
+            "candidate_win_percent": 11.35646687697161,
+            "ci_wholly_within_5pp": true,
+            "delta_pp": -0.9464,
+            "loss_loss": 278,
+            "loss_win": 0,
+            "n": 317,
+            "paired_normal_ci95_pp": [
+              -2.0139,
+              0.1212
+            ],
+            "point_within_5pp": true,
+            "win_loss": 3,
+            "win_win": 36
+          }
+        ],
+        "candidate_wilson_ci95_percent": [
+          17.3528,
+          22.2791
+        ],
+        "metrics": {
+          "elysia_aoe_hp": 146763.9,
+          "elysia_cast": 3913,
+          "elysia_cleanse": 1543,
+          "elysia_normal_heal": 383452.908
+        },
+        "metrics_games": {
+          "elysia_aoe_hp": 985,
+          "elysia_cast": 1000,
+          "elysia_cleanse": 724,
+          "elysia_normal_heal": 1000
+        },
+        "paired": {
+          "baseline_win_percent": 15.1,
+          "candidate_win_percent": 19.7,
+          "ci_wholly_within_5pp": false,
+          "delta_pp": 4.6,
+          "loss_loss": 780,
+          "loss_win": 69,
+          "n": 1000,
+          "paired_normal_ci95_pp": [
+            2.7408,
+            6.4592
+          ],
+          "point_within_5pp": true,
+          "win_loss": 23,
+          "win_win": 128
+        },
+        "peak": 33,
+        "wins": [
+          197,
+          803,
+          0
+        ]
+      },
+      "karmoth": {
+        "avg_score_margin_delta": 111.16362,
+        "baseline_wilson_ci95_percent": [
+          82.5475,
+          86.9854
+        ],
+        "by_hero_deploy_act": [
+          {
+            "baseline_win_percent": 86.84210526315789,
+            "candidate_win_percent": 91.81286549707602,
+            "ci_wholly_within_5pp": false,
+            "delta_pp": 4.9708,
+            "loss_loss": 18,
+            "loss_win": 27,
+            "n": 342,
+            "paired_normal_ci95_pp": [
+              1.5197,
+              8.4218
+            ],
+            "point_within_5pp": true,
+            "win_loss": 10,
+            "win_win": 287
+          },
+          {
+            "baseline_win_percent": 85.18518518518519,
+            "candidate_win_percent": 87.17948717948718,
+            "ci_wholly_within_5pp": true,
+            "delta_pp": 1.9943,
+            "loss_loss": 39,
+            "loss_win": 13,
+            "n": 351,
+            "paired_normal_ci95_pp": [
+              -0.4342,
+              4.4228
+            ],
+            "point_within_5pp": true,
+            "win_loss": 6,
+            "win_win": 293
+          },
+          {
+            "baseline_win_percent": 82.41042345276873,
+            "candidate_win_percent": 83.71335504885994,
+            "ci_wholly_within_5pp": true,
+            "delta_pp": 1.3029,
+            "loss_loss": 45,
+            "loss_win": 9,
+            "n": 307,
+            "paired_normal_ci95_pp": [
+              -1.0853,
+              3.6912
+            ],
+            "point_within_5pp": true,
+            "win_loss": 5,
+            "win_win": 248
+          }
+        ],
+        "candidate_wilson_ci95_percent": [
+          85.5188,
+          89.5926
+        ],
+        "metrics": {
+          "karmoth_layer": 4836
+        },
+        "metrics_games": {
+          "karmoth_layer": 996
+        },
+        "paired": {
+          "baseline_win_percent": 84.9,
+          "candidate_win_percent": 87.7,
+          "ci_wholly_within_5pp": true,
+          "delta_pp": 2.8,
+          "loss_loss": 102,
+          "loss_win": 49,
+          "n": 1000,
+          "paired_normal_ci95_pp": [
+            1.1685,
+            4.4315
+          ],
+          "point_within_5pp": true,
+          "win_loss": 21,
+          "win_win": 828
+        },
+        "peak": 32,
+        "wins": [
+          123,
+          877,
+          0
+        ]
+      },
+      "kyle": {
+        "avg_score_margin_delta": 76.82778,
+        "baseline_wilson_ci95_percent": [
+          13.0146,
+          17.4525
+        ],
+        "by_hero_deploy_act": [
+          {
+            "baseline_win_percent": 15.015974440894569,
+            "candidate_win_percent": 16.93290734824281,
+            "ci_wholly_within_5pp": false,
+            "delta_pp": 1.9169,
+            "loss_loss": 246,
+            "loss_win": 20,
+            "n": 313,
+            "paired_normal_ci95_pp": [
+              -1.7341,
+              5.5679
+            ],
+            "point_within_5pp": true,
+            "win_loss": 14,
+            "win_win": 33
+          },
+          {
+            "baseline_win_percent": 17.56756756756757,
+            "candidate_win_percent": 16.216216216216218,
+            "ci_wholly_within_5pp": true,
+            "delta_pp": -1.3514,
+            "loss_loss": 296,
+            "loss_win": 9,
+            "n": 370,
+            "paired_normal_ci95_pp": [
+              -3.8915,
+              1.1888
+            ],
+            "point_within_5pp": true,
+            "win_loss": 14,
+            "win_win": 51
+          },
+          {
+            "baseline_win_percent": 12.302839116719243,
+            "candidate_win_percent": 11.987381703470032,
+            "ci_wholly_within_5pp": true,
+            "delta_pp": -0.3155,
+            "loss_loss": 277,
+            "loss_win": 1,
+            "n": 317,
+            "paired_normal_ci95_pp": [
+              -1.3875,
+              0.7566
+            ],
+            "point_within_5pp": true,
+            "win_loss": 2,
+            "win_win": 37
+          }
+        ],
+        "candidate_wilson_ci95_percent": [
+          13.0146,
+          17.4525
+        ],
+        "metrics": {
+          "kyle_counter": 881,
+          "kyle_immunity_damage": 106887.262,
+          "kyle_survive": 905
+        },
+        "metrics_games": {
+          "kyle_counter": 881,
+          "kyle_immunity_damage": 899,
+          "kyle_survive": 905
+        },
+        "paired": {
+          "baseline_win_percent": 15.1,
+          "candidate_win_percent": 15.1,
+          "ci_wholly_within_5pp": true,
+          "delta_pp": 0.0,
+          "loss_loss": 819,
+          "loss_win": 30,
+          "n": 1000,
+          "paired_normal_ci95_pp": [
+            -1.519,
+            1.519
+          ],
+          "point_within_5pp": true,
+          "win_loss": 30,
+          "win_win": 121
+        },
+        "peak": 32,
+        "wins": [
+          151,
+          849,
+          0
+        ]
+      },
+      "mortia": {
+        "avg_score_margin_delta": 48.76626,
+        "baseline_wilson_ci95_percent": [
+          82.5475,
+          86.9854
+        ],
+        "by_hero_deploy_act": [
+          {
+            "baseline_win_percent": 86.84210526315789,
+            "candidate_win_percent": 90.05847953216374,
+            "ci_wholly_within_5pp": false,
+            "delta_pp": 3.2164,
+            "loss_loss": 25,
+            "loss_win": 20,
+            "n": 342,
+            "paired_normal_ci95_pp": [
+              0.1445,
+              6.2882
+            ],
+            "point_within_5pp": true,
+            "win_loss": 9,
+            "win_win": 288
+          },
+          {
+            "baseline_win_percent": 85.18518518518519,
+            "candidate_win_percent": 84.33048433048432,
+            "ci_wholly_within_5pp": true,
+            "delta_pp": -0.8547,
+            "loss_loss": 44,
+            "loss_win": 8,
+            "n": 351,
+            "paired_normal_ci95_pp": [
+              -3.2906,
+              1.5812
+            ],
+            "point_within_5pp": true,
+            "win_loss": 11,
+            "win_win": 288
+          },
+          {
+            "baseline_win_percent": 82.41042345276873,
+            "candidate_win_percent": 80.45602605863192,
+            "ci_wholly_within_5pp": true,
+            "delta_pp": -1.9544,
+            "loss_loss": 51,
+            "loss_win": 3,
+            "n": 307,
+            "paired_normal_ci95_pp": [
+              -4.1588,
+              0.25
+            ],
+            "point_within_5pp": true,
+            "win_loss": 9,
+            "win_win": 244
+          }
+        ],
+        "candidate_wilson_ci95_percent": [
+          82.7588,
+          87.1726
+        ],
+        "metrics": {
+          "mortia_soul": 3384
+        },
+        "metrics_games": {
+          "mortia_soul": 895
+        },
+        "paired": {
+          "baseline_win_percent": 84.9,
+          "candidate_win_percent": 85.1,
+          "ci_wholly_within_5pp": true,
+          "delta_pp": 0.2,
+          "loss_loss": 120,
+          "loss_win": 31,
+          "n": 1000,
+          "paired_normal_ci95_pp": [
+            -1.3189,
+            1.7189
+          ],
+          "point_within_5pp": true,
+          "win_loss": 29,
+          "win_win": 820
+        },
+        "peak": 32,
+        "wins": [
+          149,
+          851,
+          0
+        ]
+      },
+      "nechron": {
+        "avg_score_margin_delta": 182.27796,
+        "baseline_wilson_ci95_percent": [
+          82.5475,
+          86.9854
+        ],
+        "by_hero_deploy_act": [
+          {
+            "baseline_win_percent": 86.84210526315789,
+            "candidate_win_percent": 93.5672514619883,
+            "ci_wholly_within_5pp": false,
+            "delta_pp": 6.7251,
+            "loss_loss": 13,
+            "loss_win": 32,
+            "n": 342,
+            "paired_normal_ci95_pp": [
+              3.1201,
+              10.3302
+            ],
+            "point_within_5pp": false,
+            "win_loss": 9,
+            "win_win": 288
+          },
+          {
+            "baseline_win_percent": 85.18518518518519,
+            "candidate_win_percent": 88.31908831908832,
+            "ci_wholly_within_5pp": false,
+            "delta_pp": 3.1339,
+            "loss_loss": 38,
+            "loss_win": 14,
+            "n": 351,
+            "paired_normal_ci95_pp": [
+              0.8518,
+              5.4161
+            ],
+            "point_within_5pp": true,
+            "win_loss": 3,
+            "win_win": 296
+          },
+          {
+            "baseline_win_percent": 82.41042345276873,
+            "candidate_win_percent": 85.66775244299674,
+            "ci_wholly_within_5pp": false,
+            "delta_pp": 3.2573,
+            "loss_loss": 41,
+            "loss_win": 13,
+            "n": 307,
+            "paired_normal_ci95_pp": [
+              0.7256,
+              5.7891
+            ],
+            "point_within_5pp": true,
+            "win_loss": 3,
+            "win_win": 250
+          }
+        ],
+        "candidate_wilson_ci95_percent": [
+          87.2315,
+          91.0677
+        ],
+        "metrics": {
+          "nechron_summon": 1385
+        },
+        "metrics_games": {
+          "nechron_summon": 813
+        },
+        "paired": {
+          "baseline_win_percent": 84.9,
+          "candidate_win_percent": 89.3,
+          "ci_wholly_within_5pp": false,
+          "delta_pp": 4.4,
+          "loss_loss": 92,
+          "loss_win": 59,
+          "n": 1000,
+          "paired_normal_ci95_pp": [
+            2.7353,
+            6.0647
+          ],
+          "point_within_5pp": true,
+          "win_loss": 15,
+          "win_win": 834
+        },
+        "peak": 32,
+        "wins": [
+          107,
+          893,
+          0
+        ]
+      },
+      "valen": {
+        "avg_score_margin_delta": 172.7179,
+        "baseline_wilson_ci95_percent": [
+          13.0146,
+          17.4525
+        ],
+        "by_hero_deploy_act": [
+          {
+            "baseline_win_percent": 15.015974440894569,
+            "candidate_win_percent": 25.559105431309906,
+            "ci_wholly_within_5pp": false,
+            "delta_pp": 10.5431,
+            "loss_loss": 223,
+            "loss_win": 43,
+            "n": 313,
+            "paired_normal_ci95_pp": [
+              6.1295,
+              14.9568
+            ],
+            "point_within_5pp": false,
+            "win_loss": 10,
+            "win_win": 37
+          },
+          {
+            "baseline_win_percent": 17.56756756756757,
+            "candidate_win_percent": 21.89189189189189,
+            "ci_wholly_within_5pp": false,
+            "delta_pp": 4.3243,
+            "loss_loss": 282,
+            "loss_win": 23,
+            "n": 370,
+            "paired_normal_ci95_pp": [
+              1.4526,
+              7.196
+            ],
+            "point_within_5pp": true,
+            "win_loss": 7,
+            "win_win": 58
+          },
+          {
+            "baseline_win_percent": 12.302839116719243,
+            "candidate_win_percent": 11.987381703470032,
+            "ci_wholly_within_5pp": true,
+            "delta_pp": -0.3155,
+            "loss_loss": 277,
+            "loss_win": 1,
+            "n": 317,
+            "paired_normal_ci95_pp": [
+              -1.3875,
+              0.7566
+            ],
+            "point_within_5pp": true,
+            "win_loss": 2,
+            "win_win": 37
+          }
+        ],
+        "candidate_wilson_ci95_percent": [
+          17.5427,
+          22.4877
+        ],
+        "metrics": {
+          "valen_counter": 1838,
+          "valen_shield_cast": 3640,
+          "valen_shield_hp": 189605.59
+        },
+        "metrics_games": {
+          "valen_counter": 778,
+          "valen_shield_cast": 951,
+          "valen_shield_hp": 951
+        },
+        "paired": {
+          "baseline_win_percent": 15.1,
+          "candidate_win_percent": 19.9,
+          "ci_wholly_within_5pp": false,
+          "delta_pp": 4.8,
+          "loss_loss": 782,
+          "loss_win": 67,
+          "n": 1000,
+          "paired_normal_ci95_pp": [
+            3.006,
+            6.594
+          ],
+          "point_within_5pp": true,
+          "win_loss": 19,
+          "win_win": 132
+        },
+        "peak": 32,
+        "wins": [
+          199,
+          801,
+          0
+        ]
+      },
+      "vermos": {
+        "avg_score_margin_delta": -8.38994,
+        "baseline_wilson_ci95_percent": [
+          82.5475,
+          86.9854
+        ],
+        "by_hero_deploy_act": [
+          {
+            "baseline_win_percent": 86.84210526315789,
+            "candidate_win_percent": 90.64327485380117,
+            "ci_wholly_within_5pp": false,
+            "delta_pp": 3.8012,
+            "loss_loss": 19,
+            "loss_win": 26,
+            "n": 342,
+            "paired_normal_ci95_pp": [
+              0.2397,
+              7.3626
+            ],
+            "point_within_5pp": true,
+            "win_loss": 13,
+            "win_win": 284
+          },
+          {
+            "baseline_win_percent": 85.18518518518519,
+            "candidate_win_percent": 86.8945868945869,
+            "ci_wholly_within_5pp": true,
+            "delta_pp": 1.7094,
+            "loss_loss": 41,
+            "loss_win": 11,
+            "n": 351,
+            "paired_normal_ci95_pp": [
+              -0.5202,
+              3.939
+            ],
+            "point_within_5pp": true,
+            "win_loss": 5,
+            "win_win": 294
+          },
+          {
+            "baseline_win_percent": 82.41042345276873,
+            "candidate_win_percent": 80.78175895765472,
+            "ci_wholly_within_5pp": true,
+            "delta_pp": -1.6287,
+            "loss_loss": 52,
+            "loss_win": 2,
+            "n": 307,
+            "paired_normal_ci95_pp": [
+              -3.5384,
+              0.2811
+            ],
+            "point_within_5pp": true,
+            "win_loss": 7,
+            "win_win": 246
+          }
+        ],
+        "candidate_wilson_ci95_percent": [
+          84.0294,
+          88.2927
+        ],
+        "metrics": {
+          "vermos_hit": 12397,
+          "vermos_spread": 1622
+        },
+        "metrics_games": {
+          "vermos_hit": 931,
+          "vermos_spread": 857
+        },
+        "paired": {
+          "baseline_win_percent": 84.9,
+          "candidate_win_percent": 86.3,
+          "ci_wholly_within_5pp": true,
+          "delta_pp": 1.4,
+          "loss_loss": 112,
+          "loss_win": 39,
+          "n": 1000,
+          "paired_normal_ci95_pp": [
+            -0.1664,
+            2.9664
+          ],
+          "point_within_5pp": true,
+          "win_loss": 25,
+          "win_win": 824
+        },
+        "peak": 33,
+        "wins": [
+          137,
+          863,
+          0
+        ]
+      }
+    },
+    "mode": "holdout",
+    "n": 1000,
+    "params": {
+      "nechron": {
+        "elite_dmg_factor": 1.15,
+        "elite_hp_factor": 1.15
+      }
+    },
+    "seed": 20270102
+  },
+  "paired_method": "D_i = candidate win indicator minus same seed control win indicator; tie counts as not a win. CI normal paired difference ±1.96 * sqrt(sample var(D)/n), not independent/Wilson. Individual rates Wilson 95%. No multiplicity adjustment. All data are simulated fixed default card composition, not PvP.",
+  "phase_groups": "Hero deployment slot stratification (1/2/3 act), not per-act winner; paired CI subgroup sizes differ by faction.",
+  "pilot": {
+    "baseline_wins_h_u_tie": [
+      33,
+      167,
+      0
+    ],
+    "chunks": [
+      {
+        "elapsed_s": 27.498977,
+        "fixture_sha256": null,
+        "n": 40,
+        "offset": 0,
+        "sha256": "4a093d9a0e6e546e36930d565058869d6f34cc6ee3c32de99f50e1c18a45d40f"
+      },
+      {
+        "elapsed_s": 26.540319,
+        "fixture_sha256": null,
+        "n": 40,
+        "offset": 40,
+        "sha256": "3c4476ead7ec2b283912d32d8da1edcb80e61d251f77643e2ed1f4c5368e838c"
+      },
+      {
+        "elapsed_s": 27.109515,
+        "fixture_sha256": null,
+        "n": 40,
+        "offset": 80,
+        "sha256": "b64285ff92af8619d03c41538a803c3ece5d72d0edac74c85a2a77ca1b6355dd"
+      },
+      {
+        "elapsed_s": 26.603982,
+        "fixture_sha256": null,
+        "n": 40,
+        "offset": 120,
+        "sha256": "62cf93aec1a96c8674c40517b33c71b02a756cf78032744ac867676f10147356"
+      },
+      {
+        "elapsed_s": 27.828648,
+        "fixture_sha256": null,
+        "n": 40,
+        "offset": 160,
+        "sha256": "544dd75f6431454ee0e2e2c66875b9c00bb19d1ea84ae6030b88e37a0d70f4b6"
+      }
+    ],
+    "failures": 0,
+    "heroes": {
+      "arden": {
+        "avg_score_margin_delta": 98.67779,
+        "baseline_wilson_ci95_percent": [
+          11.9968,
+          22.2659
+        ],
+        "by_hero_deploy_act": [
+          {
+            "baseline_win_percent": 20.338983050847457,
+            "candidate_win_percent": 27.11864406779661,
+            "ci_wholly_within_5pp": false,
+            "delta_pp": 6.7797,
+            "loss_loss": 40,
+            "loss_win": 7,
+            "n": 59,
+            "paired_normal_ci95_pp": [
+              -3.6711,
+              17.2304
+            ],
+            "point_within_5pp": false,
+            "win_loss": 3,
+            "win_win": 9
+          },
+          {
+            "baseline_win_percent": 18.333333333333332,
+            "candidate_win_percent": 18.333333333333332,
+            "ci_wholly_within_5pp": false,
+            "delta_pp": 0.0,
+            "loss_loss": 46,
+            "loss_win": 3,
+            "n": 60,
+            "paired_normal_ci95_pp": [
+              -8.0692,
+              8.0692
+            ],
+            "point_within_5pp": true,
+            "win_loss": 3,
+            "win_win": 8
+          },
+          {
+            "baseline_win_percent": 12.345679012345679,
+            "candidate_win_percent": 14.814814814814815,
+            "ci_wholly_within_5pp": false,
+            "delta_pp": 2.4691,
+            "loss_loss": 69,
+            "loss_win": 2,
+            "n": 81,
+            "paired_normal_ci95_pp": [
+              -0.9315,
+              5.8697
+            ],
+            "point_within_5pp": true,
+            "win_loss": 0,
+            "win_win": 10
+          }
+        ],
+        "candidate_wilson_ci95_percent": [
+          14.6054,
+          25.5442
+        ],
+        "metrics": {
+          "arden_fire": 261,
+          "arden_frost": 190,
+          "arden_lightning": 133,
+          "arden_lightning_hits": 190
+        },
+        "metrics_games": {
+          "arden_fire": 170,
+          "arden_frost": 124,
+          "arden_lightning": 88,
+          "arden_lightning_hits": 78
+        },
+        "paired": {
+          "baseline_win_percent": 16.5,
+          "candidate_win_percent": 19.5,
+          "ci_wholly_within_5pp": false,
+          "delta_pp": 3.0,
+          "loss_loss": 155,
+          "loss_win": 12,
+          "n": 200,
+          "paired_normal_ci95_pp": [
+            -1.1473,
+            7.1473
+          ],
+          "point_within_5pp": true,
+          "win_loss": 6,
+          "win_win": 27
+        },
+        "peak": 30,
+        "wins": [
+          39,
+          161,
+          0
+        ]
+      },
+      "elysia": {
+        "avg_score_margin_delta": 106.40523,
+        "baseline_wilson_ci95_percent": [
+          11.9968,
+          22.2659
+        ],
+        "by_hero_deploy_act": [
+          {
+            "baseline_win_percent": 20.338983050847457,
+            "candidate_win_percent": 30.508474576271187,
+            "ci_wholly_within_5pp": false,
+            "delta_pp": 10.1695,
+            "loss_loss": 38,
+            "loss_win": 9,
+            "n": 59,
+            "paired_normal_ci95_pp": [
+              -1.1382,
+              21.4772
+            ],
+            "point_within_5pp": false,
+            "win_loss": 3,
+            "win_win": 9
+          },
+          {
+            "baseline_win_percent": 18.333333333333332,
+            "candidate_win_percent": 15.0,
+            "ci_wholly_within_5pp": false,
+            "delta_pp": -3.3333,
+            "loss_loss": 48,
+            "loss_win": 1,
+            "n": 60,
+            "paired_normal_ci95_pp": [
+              -9.8667,
+              3.2
+            ],
+            "point_within_5pp": true,
+            "win_loss": 3,
+            "win_win": 8
+          },
+          {
+            "baseline_win_percent": 12.345679012345679,
+            "candidate_win_percent": 14.814814814814815,
+            "ci_wholly_within_5pp": false,
+            "delta_pp": 2.4691,
+            "loss_loss": 69,
+            "loss_win": 2,
+            "n": 81,
+            "paired_normal_ci95_pp": [
+              -0.9315,
+              5.8697
+            ],
+            "point_within_5pp": true,
+            "win_loss": 0,
+            "win_win": 10
+          }
+        ],
+        "candidate_wilson_ci95_percent": [
+          14.6054,
+          25.5442
+        ],
+        "metrics": {
+          "elysia_aoe_hp": 27888.55,
+          "elysia_cast": 746,
+          "elysia_cleanse": 283,
+          "elysia_normal_heal": 71814.814
+        },
+        "metrics_games": {
+          "elysia_aoe_hp": 192,
+          "elysia_cast": 200,
+          "elysia_cleanse": 145,
+          "elysia_normal_heal": 200
+        },
+        "paired": {
+          "baseline_win_percent": 16.5,
+          "candidate_win_percent": 19.5,
+          "ci_wholly_within_5pp": false,
+          "delta_pp": 3.0,
+          "loss_loss": 155,
+          "loss_win": 12,
+          "n": 200,
+          "paired_normal_ci95_pp": [
+            -1.1473,
+            7.1473
+          ],
+          "point_within_5pp": true,
+          "win_loss": 6,
+          "win_win": 27
+        },
+        "peak": 31,
+        "wins": [
+          39,
+          161,
+          0
+        ]
+      },
+      "karmoth": {
+        "avg_score_margin_delta": 92.08477,
+        "baseline_wilson_ci95_percent": [
+          77.7341,
+          88.0032
+        ],
+        "by_hero_deploy_act": [
+          {
+            "baseline_win_percent": 90.0,
+            "candidate_win_percent": 90.0,
+            "ci_wholly_within_5pp": false,
+            "delta_pp": 0.0,
+            "loss_loss": 5,
+            "loss_win": 2,
+            "n": 70,
+            "paired_normal_ci95_pp": [
+              -5.6404,
+              5.6404
+            ],
+            "point_within_5pp": true,
+            "win_loss": 2,
+            "win_win": 61
+          },
+          {
+            "baseline_win_percent": 76.5625,
+            "candidate_win_percent": 84.375,
+            "ci_wholly_within_5pp": false,
+            "delta_pp": 7.8125,
+            "loss_loss": 9,
+            "loss_win": 6,
+            "n": 64,
+            "paired_normal_ci95_pp": [
+              -0.123,
+              15.748
+            ],
+            "point_within_5pp": false,
+            "win_loss": 1,
+            "win_win": 48
+          },
+          {
+            "baseline_win_percent": 83.33333333333333,
+            "candidate_win_percent": 84.84848484848484,
+            "ci_wholly_within_5pp": false,
+            "delta_pp": 1.5152,
+            "loss_loss": 9,
+            "loss_win": 2,
+            "n": 66,
+            "paired_normal_ci95_pp": [
+              -3.6548,
+              6.6851
+            ],
+            "point_within_5pp": true,
+            "win_loss": 1,
+            "win_win": 54
+          }
+        ],
+        "candidate_wilson_ci95_percent": [
+          81.0707,
+          90.5535
+        ],
+        "metrics": {
+          "karmoth_layer": 971
+        },
+        "metrics_games": {
+          "karmoth_layer": 200
+        },
+        "paired": {
+          "baseline_win_percent": 83.5,
+          "candidate_win_percent": 86.5,
+          "ci_wholly_within_5pp": false,
+          "delta_pp": 3.0,
+          "loss_loss": 23,
+          "loss_win": 10,
+          "n": 200,
+          "paired_normal_ci95_pp": [
+            -0.6523,
+            6.6523
+          ],
+          "point_within_5pp": true,
+          "win_loss": 4,
+          "win_win": 163
+        },
+        "peak": 31,
+        "wins": [
+          27,
+          173,
+          0
+        ]
+      },
+      "kyle": {
+        "avg_score_margin_delta": 123.4349,
+        "baseline_wilson_ci95_percent": [
+          11.9968,
+          22.2659
+        ],
+        "by_hero_deploy_act": [
+          {
+            "baseline_win_percent": 20.338983050847457,
+            "candidate_win_percent": 23.728813559322035,
+            "ci_wholly_within_5pp": false,
+            "delta_pp": 3.3898,
+            "loss_loss": 43,
+            "loss_win": 4,
+            "n": 59,
+            "paired_normal_ci95_pp": [
+              -4.7708,
+              11.5505
+            ],
+            "point_within_5pp": true,
+            "win_loss": 2,
+            "win_win": 10
+          },
+          {
+            "baseline_win_percent": 18.333333333333332,
+            "candidate_win_percent": 13.333333333333334,
+            "ci_wholly_within_5pp": false,
+            "delta_pp": -5.0,
+            "loss_loss": 48,
+            "loss_win": 1,
+            "n": 60,
+            "paired_normal_ci95_pp": [
+              -12.2548,
+              2.2548
+            ],
+            "point_within_5pp": true,
+            "win_loss": 4,
+            "win_win": 7
+          },
+          {
+            "baseline_win_percent": 12.345679012345679,
+            "candidate_win_percent": 16.049382716049383,
+            "ci_wholly_within_5pp": false,
+            "delta_pp": 3.7037,
+            "loss_loss": 68,
+            "loss_win": 3,
+            "n": 81,
+            "paired_normal_ci95_pp": [
+              -0.4347,
+              7.8421
+            ],
+            "point_within_5pp": true,
+            "win_loss": 0,
+            "win_win": 10
+          }
+        ],
+        "candidate_wilson_ci95_percent": [
+          12.8604,
+          23.3645
+        ],
+        "metrics": {
+          "kyle_counter": 176,
+          "kyle_immunity_damage": 23364.556,
+          "kyle_survive": 180
+        },
+        "metrics_games": {
+          "kyle_counter": 176,
+          "kyle_immunity_damage": 180,
+          "kyle_survive": 180
+        },
+        "paired": {
+          "baseline_win_percent": 16.5,
+          "candidate_win_percent": 17.5,
+          "ci_wholly_within_5pp": true,
+          "delta_pp": 1.0,
+          "loss_loss": 159,
+          "loss_win": 8,
+          "n": 200,
+          "paired_normal_ci95_pp": [
+            -2.6734,
+            4.6734
+          ],
+          "point_within_5pp": true,
+          "win_loss": 6,
+          "win_win": 27
+        },
+        "peak": 29,
+        "wins": [
+          35,
+          165,
+          0
+        ]
+      },
+      "mortia": {
+        "avg_score_margin_delta": 24.62841,
+        "baseline_wilson_ci95_percent": [
+          77.7341,
+          88.0032
+        ],
+        "by_hero_deploy_act": [
+          {
+            "baseline_win_percent": 90.0,
+            "candidate_win_percent": 85.71428571428571,
+            "ci_wholly_within_5pp": false,
+            "delta_pp": -4.2857,
+            "loss_loss": 6,
+            "loss_win": 1,
+            "n": 70,
+            "paired_normal_ci95_pp": [
+              -10.5103,
+              1.9389
+            ],
+            "point_within_5pp": true,
+            "win_loss": 4,
+            "win_win": 59
+          },
+          {
+            "baseline_win_percent": 76.5625,
+            "candidate_win_percent": 76.5625,
+            "ci_wholly_within_5pp": false,
+            "delta_pp": 0.0,
+            "loss_loss": 12,
+            "loss_win": 3,
+            "n": 64,
+            "paired_normal_ci95_pp": [
+              -7.5609,
+              7.5609
+            ],
+            "point_within_5pp": true,
+            "win_loss": 3,
+            "win_win": 46
+          },
+          {
+            "baseline_win_percent": 83.33333333333333,
+            "candidate_win_percent": 81.81818181818181,
+            "ci_wholly_within_5pp": true,
+            "delta_pp": -1.5152,
+            "loss_loss": 11,
+            "loss_win": 0,
+            "n": 66,
+            "paired_normal_ci95_pp": [
+              -4.4848,
+              1.4545
+            ],
+            "point_within_5pp": true,
+            "win_loss": 1,
+            "win_win": 54
+          }
+        ],
+        "candidate_wilson_ci95_percent": [
+          75.5428,
+          86.2699
+        ],
+        "metrics": {
+          "mortia_soul": 705
+        },
+        "metrics_games": {
+          "mortia_soul": 185
+        },
+        "paired": {
+          "baseline_win_percent": 83.5,
+          "candidate_win_percent": 81.5,
+          "ci_wholly_within_5pp": false,
+          "delta_pp": -2.0,
+          "loss_loss": 29,
+          "loss_win": 4,
+          "n": 200,
+          "paired_normal_ci95_pp": [
+            -5.392,
+            1.392
+          ],
+          "point_within_5pp": true,
+          "win_loss": 8,
+          "win_win": 159
+        },
+        "peak": 31,
+        "wins": [
+          37,
+          163,
+          0
+        ]
+      },
+      "nechron": {
+        "avg_score_margin_delta": 256.51901,
+        "baseline_wilson_ci95_percent": [
+          77.7341,
+          88.0032
+        ],
+        "by_hero_deploy_act": [
+          {
+            "baseline_win_percent": 90.0,
+            "candidate_win_percent": 95.71428571428571,
+            "ci_wholly_within_5pp": false,
+            "delta_pp": 5.7143,
+            "loss_loss": 3,
+            "loss_win": 4,
+            "n": 70,
+            "paired_normal_ci95_pp": [
+              0.2374,
+              11.1912
+            ],
+            "point_within_5pp": false,
+            "win_loss": 0,
+            "win_win": 63
+          },
+          {
+            "baseline_win_percent": 76.5625,
+            "candidate_win_percent": 85.9375,
+            "ci_wholly_within_5pp": false,
+            "delta_pp": 9.375,
+            "loss_loss": 9,
+            "loss_win": 6,
+            "n": 64,
+            "paired_normal_ci95_pp": [
+              2.1773,
+              16.5727
+            ],
+            "point_within_5pp": false,
+            "win_loss": 0,
+            "win_win": 49
+          },
+          {
+            "baseline_win_percent": 83.33333333333333,
+            "candidate_win_percent": 86.36363636363636,
+            "ci_wholly_within_5pp": false,
+            "delta_pp": 3.0303,
+            "loss_loss": 8,
+            "loss_win": 3,
+            "n": 66,
+            "paired_normal_ci95_pp": [
+              -2.9091,
+              8.9697
+            ],
+            "point_within_5pp": true,
+            "win_loss": 1,
+            "win_win": 54
+          }
+        ],
+        "candidate_wilson_ci95_percent": [
+          84.4819,
+          93.0293
+        ],
+        "metrics": {
+          "nechron_summon": 281
+        },
+        "metrics_games": {
+          "nechron_summon": 166
+        },
+        "paired": {
+          "baseline_win_percent": 83.5,
+          "candidate_win_percent": 89.5,
+          "ci_wholly_within_5pp": false,
+          "delta_pp": 6.0,
+          "loss_loss": 20,
+          "loss_win": 13,
+          "n": 200,
+          "paired_normal_ci95_pp": [
+            2.4197,
+            9.5803
+          ],
+          "point_within_5pp": false,
+          "win_loss": 1,
+          "win_win": 166
+        },
+        "peak": 32,
+        "wins": [
+          21,
+          179,
+          0
+        ]
+      },
+      "valen": {
+        "avg_score_margin_delta": 131.17749,
+        "baseline_wilson_ci95_percent": [
+          11.9968,
+          22.2659
+        ],
+        "by_hero_deploy_act": [
+          {
+            "baseline_win_percent": 20.338983050847457,
+            "candidate_win_percent": 27.11864406779661,
+            "ci_wholly_within_5pp": false,
+            "delta_pp": 6.7797,
+            "loss_loss": 42,
+            "loss_win": 5,
+            "n": 59,
+            "paired_normal_ci95_pp": [
+              -1.2399,
+              14.7992
+            ],
+            "point_within_5pp": false,
+            "win_loss": 1,
+            "win_win": 11
+          },
+          {
+            "baseline_win_percent": 18.333333333333332,
+            "candidate_win_percent": 15.0,
+            "ci_wholly_within_5pp": false,
+            "delta_pp": -3.3333,
+            "loss_loss": 47,
+            "loss_win": 2,
+            "n": 60,
+            "paired_normal_ci95_pp": [
+              -11.3576,
+              4.6909
+            ],
+            "point_within_5pp": true,
+            "win_loss": 4,
+            "win_win": 7
+          },
+          {
+            "baseline_win_percent": 12.345679012345679,
+            "candidate_win_percent": 14.814814814814815,
+            "ci_wholly_within_5pp": false,
+            "delta_pp": 2.4691,
+            "loss_loss": 69,
+            "loss_win": 2,
+            "n": 81,
+            "paired_normal_ci95_pp": [
+              -0.9315,
+              5.8697
+            ],
+            "point_within_5pp": true,
+            "win_loss": 0,
+            "win_win": 10
+          }
+        ],
+        "candidate_wilson_ci95_percent": [
+          13.7301,
+          24.4572
+        ],
+        "metrics": {
+          "valen_counter": 335,
+          "valen_shield_cast": 662,
+          "valen_shield_hp": 34747.764
+        },
+        "metrics_games": {
+          "valen_counter": 147,
+          "valen_shield_cast": 181,
+          "valen_shield_hp": 181
+        },
+        "paired": {
+          "baseline_win_percent": 16.5,
+          "candidate_win_percent": 18.5,
+          "ci_wholly_within_5pp": false,
+          "delta_pp": 2.0,
+          "loss_loss": 158,
+          "loss_win": 9,
+          "n": 200,
+          "paired_normal_ci95_pp": [
+            -1.6655,
+            5.6655
+          ],
+          "point_within_5pp": true,
+          "win_loss": 5,
+          "win_win": 28
+        },
+        "peak": 32,
+        "wins": [
+          37,
+          163,
+          0
+        ]
+      },
+      "vermos": {
+        "avg_score_margin_delta": 7.77845,
+        "baseline_wilson_ci95_percent": [
+          77.7341,
+          88.0032
+        ],
+        "by_hero_deploy_act": [
+          {
+            "baseline_win_percent": 90.0,
+            "candidate_win_percent": 90.0,
+            "ci_wholly_within_5pp": false,
+            "delta_pp": 0.0,
+            "loss_loss": 5,
+            "loss_win": 2,
+            "n": 70,
+            "paired_normal_ci95_pp": [
+              -5.6404,
+              5.6404
+            ],
+            "point_within_5pp": true,
+            "win_loss": 2,
+            "win_win": 61
+          },
+          {
+            "baseline_win_percent": 76.5625,
+            "candidate_win_percent": 81.25,
+            "ci_wholly_within_5pp": false,
+            "delta_pp": 4.6875,
+            "loss_loss": 11,
+            "loss_win": 4,
+            "n": 64,
+            "paired_normal_ci95_pp": [
+              -2.1168,
+              11.4918
+            ],
+            "point_within_5pp": true,
+            "win_loss": 1,
+            "win_win": 48
+          },
+          {
+            "baseline_win_percent": 83.33333333333333,
+            "candidate_win_percent": 83.33333333333333,
+            "ci_wholly_within_5pp": true,
+            "delta_pp": 0.0,
+            "loss_loss": 10,
+            "loss_win": 1,
+            "n": 66,
+            "paired_normal_ci95_pp": [
+              -4.232,
+              4.232
+            ],
+            "point_within_5pp": true,
+            "win_loss": 1,
+            "win_win": 54
+          }
+        ],
+        "candidate_wilson_ci95_percent": [
+          79.3943,
+          89.2865
+        ],
+        "metrics": {
+          "vermos_hit": 2494,
+          "vermos_spread": 324
+        },
+        "metrics_games": {
+          "vermos_hit": 185,
+          "vermos_spread": 172
+        },
+        "paired": {
+          "baseline_win_percent": 83.5,
+          "candidate_win_percent": 85.0,
+          "ci_wholly_within_5pp": true,
+          "delta_pp": 1.5,
+          "loss_loss": 26,
+          "loss_win": 7,
+          "n": 200,
+          "paired_normal_ci95_pp": [
+            -1.7518,
+            4.7518
+          ],
+          "point_within_5pp": true,
+          "win_loss": 4,
+          "win_win": 163
+        },
+        "peak": 32,
+        "wins": [
+          30,
+          170,
+          0
+        ]
+      }
+    },
+    "mode": "pilot",
+    "n": 200,
+    "params": {},
+    "seed": 20270103
+  },
+  "pilot_aliases": {
+    "ellysia": "elysia",
+    "necron": "nechron"
+  },
+  "source_commit": "f9671ce05368f02fabf4a192f33b89582d443e8f"
+}
