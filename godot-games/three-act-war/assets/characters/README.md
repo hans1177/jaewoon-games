@@ -10,6 +10,8 @@
 | `bone_archer.glb` | `tools/undead_maker/structural_review/bone_archer_structural.glb` | 최종 외형 승인(#20742, 게임 거리), 구조 검수 통과 |
 | `bone_shield.glb` | `tools/undead_maker/bone_shield/output/bone_shield.glb` | 최종 외형 승인(#20742, 게임 거리), 구조 검수 통과 |
 | `knight.glb` | `tools/undead_maker/knight/output/knight.glb` (#23674) | 최종 외형 승인(#20742, 게임 거리), 구조 검수 통과. 탄 사람의 몸통 길이로 크기를 맞춘다 |
+| `ghoul.glb` | `tools/undead_maker/ghoul/output/ghoul_v4_final.glb` (#23694, 45c2d3c) | 전장 촬영으로 게임 거리 합격, 구조 검수 통과. 남은 흠: 원화보다 다리가 조금 짧음 |
+| `zombie.glb` | `tools/undead_maker/zombie/output/zombie_v7.glb` (#23683, b4f1024) | 전장 촬영으로 게임 거리 합격, 구조 검수 통과. 남은 흠: 숙일 때 등판이 조금 떠 보임, 가져올 때 먼 거리용 면 경고 1회 |
 
 - 만드는 법: `tools/character_maker/game_models.py`. 해골 병사들의 `hit` `death` 는 같은 뼈대인 인간 병사에서 옮겼다
 - 2027-01-02 오너 지시로 합격한 모델만 넣음. 실제 휴대폰 속도는 아직 재지 않았다
