@@ -16,7 +16,9 @@ var camera: Camera3D
 var focus_enabled := false
 var camera_center := Vector3(0,0.9,0)
 var target_center := Vector3(0,0.9,0)
-const VIEW_OFFSET := Vector3(0,18,24)
+const VIEW_OFFSET := Vector3(0,12.5,24) # only the direction; distance follows view_size
+const FOV := 34.0
+var view_size := 16.0 # world height visible at the focus point
 const UNIT_HEIGHT := 2.4 # every approved 3D model is fitted inside this height.
 const MODEL_HEIGHT := 2.15
 const STEP := 0.25 # matches battle.gd fixed step
@@ -48,20 +50,6 @@ func _plane(size_:Vector2,pos:Vector3,mat:Material)->void:
 	add_child(n)
 	static_instances+=1
 
-func _boxes(size_:Vector3,positions:Array[Vector3],mat:Material)->void:
-	var mesh:=BoxMesh.new()
-	mesh.size=size_
-	mesh.material=mat
-	var mm:=MultiMesh.new()
-	mm.transform_format=MultiMesh.TRANSFORM_3D
-	mm.mesh=mesh
-	mm.instance_count=positions.size()
-	for i in range(positions.size()): mm.set_instance_transform(i,Transform3D(Basis.IDENTITY,positions[i]))
-	var n:=MultiMeshInstance3D.new()
-	n.multimesh=mm
-	add_child(n)
-	static_instances+=positions.size()
-
 func _disc_batch(side:int)->MultiMeshInstance3D:
 	var mesh:=CylinderMesh.new()
 	mesh.top_radius=0.25
@@ -83,87 +71,108 @@ func _disc_batch(side:int)->MultiMeshInstance3D:
 	add_child(n)
 	return n
 
+# 원화에서 오려 낸 세움판. 카메라가 한 방향이라 전장 쪽으로 살짝 돌려 세우면 입체로 보인다.
+func _stand(name_:String,pos:Vector3,height:float,turn:=0.0,tint:=Color.WHITE)->void:
+	var tex:=load(ROOT+name_+".webp") as Texture2D
+	if tex==null:return
+	var mesh:=QuadMesh.new()
+	mesh.size=Vector2(height*tex.get_width()/float(tex.get_height()),height)
+	var mat:=StandardMaterial3D.new()
+	mat.albedo_texture=tex
+	mat.albedo_color=tint
+	mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	mat.alpha_scissor_threshold=0.5
+	mat.cull_mode=BaseMaterial3D.CULL_DISABLED
+	mesh.material=mat
+	var n:=MeshInstance3D.new()
+	n.mesh=mesh
+	n.position=pos+Vector3(0,height*0.5-0.05,0)
+	n.rotation.y=turn
+	n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(n)
+	static_instances+=1
+
+func _glow(pos:Vector3,color:Color,size_:float)->void:
+	var ramp:=Gradient.new()
+	ramp.set_color(0,Color(color,0.85));ramp.set_color(1,Color(color,0.0))
+	var tex:=GradientTexture2D.new()
+	tex.gradient=ramp;tex.fill=GradientTexture2D.FILL_RADIAL;tex.fill_from=Vector2(0.5,0.5);tex.fill_to=Vector2(0.5,0.0);tex.width=64;tex.height=64
+	var s:=Sprite3D.new()
+	s.texture=tex;s.pixel_size=size_/64.0;s.billboard=BaseMaterial3D.BILLBOARD_ENABLED;s.position=pos;s.shaded=false
+	add_child(s)
+
 func _ready()->void:
-	floor_texture=load(ROOT+"stone.webp") as Texture2D
-	medallion_texture=load(ROOT+"medallion.webp") as Texture2D
-	var floor_mat:=_material(Color("#c6c3b9"),floor_texture,Vector3(3,2,1))
-	var stone:=_material(Color("#b5ad9e"),floor_texture)
-	var trim:=_material(Color("#b8a47b"))
-	_plane(Vector2(43,27),Vector3(0,-0.31,0),_material(Color("#515965")))
-	_plane(Vector2(34,20),Vector3(0,0,0),floor_mat)
-	_plane(Vector2(11,11),Vector3(0,0.012,0),_material(Color("#c5beaa"),medallion_texture))
-	# Surrounding stepped platform and low stone parapet: all gameplay positions remain inside the open court.
-	var bases:Array[Vector3]=[]
-	var crowns:Array[Vector3]=[]
-	var towers:Array[Vector3]=[]
-	var plinths:Array[Vector3]=[]
-	var caps:Array[Vector3]=[]
-	for x in range(-16,17,2):
-		for z in [-10.0,10.0]:
-			bases.append(Vector3(x,0.4,z));crowns.append(Vector3(x,0.87,z))
-	for z in range(-8,9,2):
-		if abs(z)<4: continue # open left/right deployment entries
-		for x in [-17.0,17.0]:
-			bases.append(Vector3(x,0.4,z));crowns.append(Vector3(x,0.87,z))
-	for x in [-15.0,-9.0,-3.0,3.0,9.0,15.0]:
-		for z in [-10.0]: # tall structures only behind units, never across the near sightline.
-			towers.append(Vector3(x,1.25,z));plinths.append(Vector3(x,0.16,z));caps.append(Vector3(x,2.55,z))
-	_boxes(Vector3(1.94,0.8,0.8),bases,stone)
-	_boxes(Vector3(2.0,0.14,1.0),crowns,trim)
-	_boxes(Vector3(0.82,2.45,0.86),towers,stone)
-	_boxes(Vector3(1.28,0.24,1.3),plinths,trim)
-	_boxes(Vector3(1.2,0.22,1.2),caps,trim)
-	# Raised rear gallery accents and quiet deployment inlays, outside the simulated lanes.
-	var rear_piers:Array[Vector3]=[]
-	var rear_architraves:Array[Vector3]=[]
-	for x in [-12.0,-6.0,0.0,6.0,12.0]:
-		rear_piers.append(Vector3(x,1.8,-12.0))
-		rear_architraves.append(Vector3(x,3.7,-12.0))
-	_boxes(Vector3(1.1,3.6,1.25),rear_piers,stone)
-	_boxes(Vector3(5.9,0.38,1.1),rear_architraves,trim)
-	for side in range(2):
-		var x:float = -13.5 if side==0 else 13.5
-		var edge:=_material(Color("#344d70") if side==0 else Color("#355b58"))
-		_plane(Vector2(0.22,12),Vector3(x,0.016,0),edge)
-		_plane(Vector2(2.4,0.16),Vector3(x,0.017,-6.0),edge)
-		_plane(Vector2(2.4,0.16),Vector3(x,0.017,6.0),edge)
-	var steps:Array[Vector3]=[Vector3(-18.0,-0.16,0),Vector3(18.0,-0.16,0)]
-	_boxes(Vector3(2.0,0.30,7.0),steps,stone)
-	# Layered architectural silhouette behind the arena. Geometry remains outside the play area.
-	var rear_base:Array[Vector3]=[]
-	var rear_molding:Array[Vector3]=[]
-	for x in range(-16,17,4):
-		rear_base.append(Vector3(x,0.22,-12.0))
-		rear_molding.append(Vector3(x,3.98,-12.0))
-	_boxes(Vector3(3.92,0.44,2.1),rear_base,stone)
-	_boxes(Vector3(3.98,0.21,1.4),rear_molding,trim)
-	var plinth_edge:Array[Vector3]=[]
-	for x in range(-16,17,2):
-		plinth_edge.append(Vector3(x,-0.25,10.0))
-	_boxes(Vector3(1.98,0.2,1.8),plinth_edge,trim)
+	floor_texture=load(ROOT+"floor.webp") as Texture2D
+	medallion_texture=load(ROOT+"crest.webp") as Texture2D
+	# 바닥: 시안처럼 어두운 돌. 문양은 병사를 가리지 않게 옅게.
+	_plane(Vector2(90,42.2),Vector3(0,-0.02,10.2),_material(Color("#cfc6cc"),floor_texture,Vector3(6.4,3.0,1))) # 담장에서 끝난다
+	var crest:=_material(Color(0.86,0.80,0.72,0.48),medallion_texture)
+	crest.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+	_plane(Vector2(11,11),Vector3(0,0.012,0),crest)
+	for side in range(2): # 진영 출전선
+		var x:float=-14.5 if side==0 else 14.5
+		var edge:=_material(Color("#3f5f95") if side==0 else Color("#2f7d73"))
+		_plane(Vector2(0.16,15),Vector3(x,0.014,0),edge)
+	# 뒤쪽: 하늘과 산
+	var sky:=load(ROOT+"backdrop.webp") as Texture2D
+	var sky_mat:=StandardMaterial3D.new()
+	sky_mat.albedo_texture=sky
+	sky_mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+	sky_mat.disable_fog=true
+	var sky_mesh:=QuadMesh.new()
+	sky_mesh.size=Vector2(104,39);sky_mesh.material=sky_mat
+	var sky_node:=MeshInstance3D.new()
+	sky_node.mesh=sky_mesh
+	sky_node.position=Vector3(0,-16.5,-46)
+	sky_node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(sky_node)
+	static_instances+=1
+	# 경계 담장
+	for i in range(11):
+		var x:=-18.5+i*3.7
+		_stand("low_wall",Vector3(x,0,-10.6),1.35,0.0,Color("#a79a94") if x<0 else Color("#8c9a9b"))
+	# 왼쪽은 인간의 성, 오른쪽은 언데드의 폐허
+	_stand("gate",Vector3(-15.5,0,-12.2),7.6,0.16,Color("#ecd9c6"))
+	_stand("castle_wall",Vector3(-22.0,0,-11.2),4.6,0.30,Color("#dcc8ba"))
+	_stand("castle_wall",Vector3(-9.3,0,-12.4),4.0,0.0,Color("#dcc8ba"))
+	_stand("ruin_arch",Vector3(15.2,0,-12.2),7.8,-0.16,Color("#a9bfc4"))
+	_stand("ruin_arch",Vector3(20.2,0,-11.0),6.2,-0.34,Color("#93a9b0"))
+	_stand("broken_pillar",Vector3(10.6,0,-12.0),3.6,0.0,Color("#a3b6ba"))
+	_stand("dead_tree",Vector3(23.6,0,-13.6),9.0,-0.2,Color("#7f9098"))
+	for z in [-7.2]:
+		_stand("flag",Vector3(-17.6,0,z),4.4,0.35)
+		_stand("graves",Vector3(17.9,0,z),2.3,-0.35,Color("#a8bcc0"))
+	for x in [6.6,12.6]:
+		_stand("brazier",Vector3(-x,0,-9.9),1.9)
+		_glow(Vector3(-x,2.15,-9.8),Color("#ffb04a"),2.2)
+		_stand("soul_lantern",Vector3(x,0,-9.9),3.0)
+		_glow(Vector3(x,2.2,-9.95),Color("#4fe0cf"),2.0)
 	var env:=WorldEnvironment.new()
 	env.environment=Environment.new()
 	env.environment.background_mode=Environment.BG_COLOR
-	env.environment.background_color=Color("#263444")
+	env.environment.background_color=Color("#8e8796")
 	env.environment.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
-	env.environment.ambient_light_color=Color("#c7d5ed")
-	env.environment.ambient_light_energy=0.55
+	env.environment.ambient_light_color=Color("#b9c4de")
+	env.environment.ambient_light_energy=0.62
 	add_child(env)
 	var sun:=DirectionalLight3D.new()
-	sun.rotation_degrees=Vector3(-55,-30,0)
-	sun.light_color=Color("#ffe1b6")
-	sun.light_energy=1.25
+	sun.rotation_degrees=Vector3(-42,-58,0) # 왼쪽 노을에서 들어오는 빛
+	sun.light_color=Color("#ffd2a0")
+	sun.light_energy=1.15
 	sun.shadow_enabled=true
+	sun.directional_shadow_max_distance=60.0
 	add_child(sun)
 	var fill:=DirectionalLight3D.new()
-	fill.rotation_degrees=Vector3(-45,140,0)
-	fill.light_color=Color("#83bec4")
-	fill.light_energy=0.36
+	fill.rotation_degrees=Vector3(-35,125,0)
+	fill.light_color=Color("#7fc9cf")
+	fill.light_energy=0.40
 	add_child(fill)
 	camera=Camera3D.new()
-	camera.projection=Camera3D.PROJECTION_ORTHOGONAL
+	camera.projection=Camera3D.PROJECTION_PERSPECTIVE # 시안처럼 먼 병사는 작게, 가까운 병사는 크게
 	camera.keep_aspect=Camera3D.KEEP_HEIGHT
-	camera.size=16.0
+	camera.fov=FOV
+	camera.far=140.0
 	add_child(camera)
 	camera.current=true
 	_frame_camera(0.0)
@@ -334,24 +343,32 @@ func _frame_camera(delta:float)->void:
 	var blend:=1.0-exp(-delta*8.0)
 	camera_center=camera_center.lerp(target_center,blend)
 	if not focus_enabled:camera_center=target_center
-	camera.position=camera_center+VIEW_OFFSET
-	camera.look_at(camera_center,Vector3.UP)
+	_place_camera()
 	# Full view includes the court. Focus view reserves all live units' entire model bounds,
 	# expanding immediately rather than cutting off units, then easing in.
-	var required:=maxf(14.0,35.0/aspect)
+	var required:=maxf(13.0,30.0/aspect)
 	if focus_enabled and not last_positions.is_empty():
 		var horizontal:=0.0
 		var vertical:=0.0
 		var right:=camera.global_basis.x
 		var up:=camera.global_basis.y
+		var ahead:=-camera.global_basis.z
+		var slope:=tan(deg_to_rad(FOV*0.5))
 		for p:Vector3 in last_positions.values():
 			for h in [0.0,UNIT_HEIGHT]:
 				var d:=p+Vector3(0,h,0)-camera_center
-				horizontal=maxf(horizontal,absf(d.dot(right))+1.1)
-				vertical=maxf(vertical,absf(d.dot(up))+1.1)
+				# 카메라에 가까운 병사일수록 화면 가장자리에 먼저 닿는다
+				var near:=-d.dot(ahead)*slope
+				horizontal=maxf(horizontal,absf(d.dot(right))+1.1+maxf(0.0,near)*aspect)
+				vertical=maxf(vertical,absf(d.dot(up))+1.1+maxf(0.0,near))
 		required=maxf(7.8,maxf(2.0*horizontal/aspect,2.0*vertical))
-	if required>camera.size:camera.size=required
-	else:camera.size=lerpf(camera.size,required,blend)
+	if required>view_size:view_size=required
+	else:view_size=lerpf(view_size,required,blend)
+	_place_camera()
+
+func _place_camera()->void:
+	camera.position=camera_center+VIEW_OFFSET.normalized()*(view_size*0.5/tan(deg_to_rad(FOV*0.5)))
+	camera.look_at(camera_center,Vector3.UP)
 
 func check_camera_bounds()->bool:
 	if camera==null:return false
