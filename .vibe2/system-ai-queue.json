@@ -475914,14 +475914,85 @@
       "impactComponents": null,
       "createdAt": "2027-01-02T01:06:26.050Z",
       "updatedAt": "2027-01-02T01:06:26.050Z"
+    },
+    {
+      "id": "sys-qa-source-sync-38b603f5257374cc061382c3",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "three-act-war",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/three-act-war/tools/character_maker/cast.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:d95c74610352cb22850cbef0075180f75f95f59c",
+        "qa-auto-source-head:ef48743237c301306e0353d69c40ad1dd4345993",
+        "qa-auto-source-blob:d235fc8bb76817de1eb66d76b5171eb5d1fbf17c:godot-games/three-act-war/tools/character_maker/cast.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:three-act-war"
+    },
+    {
+      "id": "sys-qa-source-sync-410e6f3635c451d784864083",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "three-act-war",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/three-act-war/art/review/source-profile-maker/shield_full/eye_material_split/native-proof.gd",
+        "godot-games/three-act-war/art/review/source-profile-maker/shield_full/eye_material_split/render_eye_compare.py",
+        "godot-games/three-act-war/art/review/source-profile-maker/shield_full/eye_material_split/split_eye_materials.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:3d51fa655540a3a87d31db456f7a9193f76f137f",
+        "qa-auto-source-head:69ef59cdc7590bcb33822b934a1a2dd307d78a66",
+        "qa-auto-source-blob:63540721c25e45c0ef551926127f73978110ce20:godot-games/three-act-war/art/review/source-profile-maker/shield_full/eye_material_split/native-proof.gd",
+        "qa-auto-source-blob:05035fd7d5838c6e12ef55b56f6b300d18059b99:godot-games/three-act-war/art/review/source-profile-maker/shield_full/eye_material_split/render_eye_compare.py",
+        "qa-auto-source-blob:773ee082ed18be23d17c14e8071bd53630215eee:godot-games/three-act-war/art/review/source-profile-maker/shield_full/eye_material_split/split_eye_materials.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:three-act-war"
     }
   ],
   "qaAssignmentReceipts": [
-    {
-      "runId": "51878301027",
-      "head": "afc4bbec46fa47ffd145cbd402d328ad3d200b53",
-      "createdAt": "2026-12-26T01:35:08.000Z"
-    },
     {
       "runId": "51886181075",
       "head": "4a7df5d45228e9d40e5560238a10271417895708",
@@ -477843,6 +477914,11 @@
       "createdAt": "2027-01-01T05:34:36.000Z"
     },
     {
+      "runId": "53096300011",
+      "head": "69ef59cdc7590bcb33822b934a1a2dd307d78a66",
+      "createdAt": "2027-01-01T05:45:29.000Z"
+    },
+    {
       "runId": "53096870003",
       "head": "92364488ea64c4189ca94668296d3ca93ce7149e",
       "createdAt": "2027-01-01T05:51:12.000Z"
@@ -477996,6 +478072,11 @@
       "runId": "53211866732",
       "head": "6ddbb2cc0aac0c3cc5f359bc362f5543541f28cf",
       "createdAt": "2027-01-01T22:49:26.000Z"
+    },
+    {
+      "runId": "53230927043",
+      "head": "ef48743237c301306e0353d69c40ad1dd4345993",
+      "createdAt": "2027-01-02T01:41:11.000Z"
     }
   ]
 }
