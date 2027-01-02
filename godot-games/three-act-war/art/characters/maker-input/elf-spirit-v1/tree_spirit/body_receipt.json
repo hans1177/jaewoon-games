@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "source_id": "tree_spirit",
+  "source_id_status": "provisional maker-input only; not a registered runtime card ID",
+  "display_name_ko": "나무정령",
+  "game_design_effect_ko": "방어",
+  "design_section": "GAME_DESIGN.md §4 엘프 50종",
+  "design_blob_sha": "5f1e3f5de5962b6683240f51d33f5746f1ed234e",
+  "base_commit": "64b1c25b97b94164faefe7ada36f8da7459d5640",
+  "file": "body.png",
+  "git_blob_sha": "6bc94b237989039179bef2edbdf621349a877c18",
+  "source_receipt": "Original built-in ChatGPT ImageGen raster result, exact unmodified returned PNG bytes, no third-party image input, no authenticated exact model/version receipt.",
+  "prompt": "Use case: stylized-concept. Asset type: production-ready orthographic three-view character model sheet for the original fantasy indie mobile game Three Act War (elf faction elemental spirit unit); no card illustration. Strict technical character turnaround: wide 1536x1024 canvas (3:2), neutral featureless flat medium-light gray RGB background (#B8B8B8), THREE separate orthographic views of ONLY ONE identical creature at exactly the same scale. LEFT panel = front, CENTER = right-facing side profile (facing screen right), RIGHT = direct back. Arrange entire creature fully within each of three equally spaced columns, separated by at least 35 px blank gray, 60 px top and bottom minimum blank gray, no cropping, center each view horizontally, align common lower silhouette at same y. Choose a compact silhouette that fits each column, not wide stretched, each panel body width ideally <=420px, each panel lower y≈920px top y≈100px only if anatomy tall; otherwise center compact body all 3 same scale/height. Matching shape, parts, thickness, material, geometry and neutral rest pose from all viewpoints: front and rear have equivalent silhouettes appropriately mirrored. No isometric or 3/4 view, no perspective foreshortening, no pose variation. Stylized semi-realistic cartoon 3D-model-friendly original fantasy design, crisp precise silhouettes and materials, premium crafted readable form, restrained material emissivity; clear shading turning on surface, no bloom/aura, background strictly clean gray, no ground or horizon, no cast shadow, no decorations or glyphs, no labels/text, no borders or watermark. Creature design: An ancient forest elemental, non-humanoid squat four-root walker. A thick asymmetrical rounded gnarled oak stump trunk forming an integrated central body; four short substantial individually countable tapered walking roots splayed under it; two sturdy curved boughs extend out left and right like rounded shoulderless antler-like shield arches with one small leafy cluster each. Faint warm sage-green light visible deep in two knothole eyes on front wood, sculptural bark grain, mossy top and patches of restrained fern-like leaves, practical dark brown bark, moss-green and warm muted emerald. Stable heavy shape for a trunk core and four root limbs; NO human arms/hands, face not human, no weapons, no floating debris. Front face, side clear blocky bark trunk/root structure, rear bark texture and branching limbs; same root count and leaf clusters. Grounded baseline no illustrated floor.",
+  "view_order": [
+    "front",
+    "right-facing side profile",
+    "rear"
+  ],
+  "bound_convention": "Half-open [x0,y0,x1,y1,area] pixel bounds from connected foreground; threshold=max channel absolute difference from median RGB4corner background. Primary component criterion area >1.5% of image.",
+  "pixel_verification": {
+    "id": "tree_spirit",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "format": "PNG",
+    "sha256": "fd1cbce7594ea030ec1cf4425f02fdd8ac5956daaa278633139240c21d702368",
+    "bytes": 1737920,
+    "corner_bg_rgb": [
+      179,
+      179,
+      178
+    ],
+    "corner_max_delta": 5,
+    "thresholds": {
+      "12": {
+        "major_components": [
+          [
+            30,
+            256,
+            507,
+            755,
+            140222
+          ],
+          [
+            556,
+            258,
+            919,
+            756,
+            110871
+          ],
+          [
+            1032,
+            257,
+            1508,
+            755,
+            139609
+          ]
+        ],
+        "gaps_x": [
+          49,
+          113
+        ],
+        "margins_LTRB": [
+          30,
+          256,
+          28,
+          268
+        ],
+        "baseline_span": 1,
+        "secondary_components_ge100px": 0
+      },
+      "18": {
+        "major_components": [
+          [
+            30,
+            256,
+            507,
+            754,
+            139360
+          ],
+          [
+            556,
+            258,
+            918,
+            755,
+            110390
+          ],
+          [
+            1032,
+            257,
+            1508,
+            754,
+            138808
+          ]
+        ],
+        "gaps_x": [
+          49,
+          114
+        ],
+        "margins_LTRB": [
+          30,
+          256,
+          28,
+          269
+        ],
+        "baseline_span": 1,
+        "secondary_components_ge100px": 0
+      },
+      "24": {
+        "major_components": [
+          [
+            30,
+            257,
+            507,
+            754,
+            138936
+          ],
+          [
+            556,
+            258,
+            918,
+            755,
+            110220
+          ],
+          [
+            1032,
+            257,
+            1508,
+            754,
+            138458
+          ]
+        ],
+        "gaps_x": [
+          49,
+          114
+        ],
+        "margins_LTRB": [
+          30,
+          257,
+          28,
+          269
+        ],
+        "baseline_span": 1,
+        "secondary_components_ge100px": 0
+      }
+    }
+  },
+  "visual_review": {
+    "summary": "Gnarled squat trunk with four root support limbs, curved side boughs with leafy clusters, moss and embedded eyes, rear trunk/bough silhouette aligned. No humanoid hands or effects.",
+    "modeling": "Heavy central trunk, four root leg chains, two broad boughs as defensive branch silhouette, limited leaf-cluster sway. Root feet align to baseline; no humanoid joints.",
+    "review_note": "Side profile naturally occludes far branches/root limbs; leaf edges and wood shapes visually continuous. Body silhouette compact and actual outer left/right margin below ideal 60 px (fully retained, no crop)."
+  },
+  "status": "SOURCE_ART_VISUAL_REVIEW_WAITING_DIRECTOR_3D_MAKER"
+}
