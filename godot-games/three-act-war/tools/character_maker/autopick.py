@@ -3,7 +3,7 @@
 import sys,json,os,shutil,subprocess,time
 H=os.path.dirname(os.path.abspath(__file__));ID=sys.argv[1];LIM=int(sys.argv[2]) if len(sys.argv)>2 else 14;REC=H+'/recipes/%s.json'%ID;OUT='sl/taw/%s/'%ID;BASE='/dev/shm/pick_%s/'%ID;LOG='pick_%s.json'%ID
 # 해 볼 방식: 이름 → 바꿀 값들
-TRY=[('shoulder_loft',[False]),('shoulder_deep',[.65,.95]),('shoulder_in',[.045,.11]),('arm_loft',[False]),('hip_loft',[False]),('hip_square',[2.1,2.8]),('leg_loft',[False]),('tuck',[False]),('clean_pauldron',[True]),('trim',[True]),('belly',[False]),('soft',[.7,1.3]),('snap',[.03,.06]),('fill_art',[False]),('collar_wide',[1.08]),('neck_auto',[False])]
+TRY=[('chest_loft',[True]),('shoulder_loft',[False]),('shoulder_deep',[.65,.95]),('shoulder_in',[.045,.11]),('arm_loft',[False]),('hip_loft',[False]),('hip_square',[2.1,2.8]),('leg_loft',[False]),('tuck',[False]),('clean_pauldron',[True]),('trim',[True]),('belly',[False]),('soft',[.7,1.3]),('snap',[.03,.06]),('fill_art',[False]),('collar_wide',[1.08]),('neck_auto',[False])]
 def run(c):
     R=json.load(open(REC));R['cast']={**R0.get('cast',{}),**c};tmp=H+'/recipes/%s.json'%ID;json.dump(R,open(tmp,'w'),ensure_ascii=False,indent=1)
     for f in os.listdir(OUT): os.remove(OUT+f)

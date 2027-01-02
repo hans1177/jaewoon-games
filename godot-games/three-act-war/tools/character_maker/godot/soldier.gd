@@ -53,6 +53,7 @@ static func mesh(p: String, sk: Skeleton3D, M: Dictionary, X := Transform3D()) -
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DIR + p)); var out := ArrayMesh.new()
 	for k0 in d:
 		var k: String = k0
+		if OS.has_environment("KEY") and (k.begins_with("quiver") or k.begins_with("arrow")): continue   # 검사 사진: 몸 원화에 없는 소품은 뺀다(따로 그린 원화가 있다)
 		if d[k0].v.size() < 9 or d[k0].i.size() < 3: continue   # 빈 조각은 건너뛴다(재질이 한 칸씩 밀리는 것 방지)
 		if k.begins_with("cloth#"): 
 			k = "under_"
@@ -99,7 +100,7 @@ static func dress(H) -> void:
 			for bn: String in ["bow_str", "bow_arrow"]:
 				if sk.find_bone(bn) < 0: sk.add_bone(bn)
 				var bi := sk.find_bone(bn); sk.set_bone_parent(bi, hl); sk.set_bone_rest(bi, gl.transform * Transform3D(Basis(), Vector3(sg, 0, 0))); sk.reset_bone_pose(bi)
-			sk.force_update_all_bone_transforms(); var wb := MeshInstance3D.new(); wb.name = "Bow"; wb.mesh = mesh("bow.json", sk, M, sk.get_bone_global_rest(hl) * gl.transform)
+			sk.force_update_all_bone_transforms(); var wb := MeshInstance3D.new(); wb.name = "Bow"; wb.visible = not OS.has_environment("KEY"); wb.mesh = mesh("bow.json", sk, M, sk.get_bone_global_rest(hl) * gl.transform)
 			var sb := Skin.new()
 			for bi in sk.get_bone_count(): sb.add_bind(bi, sk.get_bone_global_rest(bi).affine_inverse())
 			wb.skin = sb; sk.add_child(wb); wb.skeleton = NodePath(".."); wb.extra_cull_margin = 1

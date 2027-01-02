@@ -21,6 +21,7 @@ const FOV := 34.0
 var view_size := 16.0 # world height visible at the focus point
 const UNIT_HEIGHT := 2.4 # every approved 3D model is fitted inside this height.
 const MODEL_HEIGHT := 2.15
+const RIDER_TORSO := 0.355 # head-to-pelvis length relative to MODEL_HEIGHT on the shared skeleton
 const STEP := 0.25 # matches battle.gd fixed step
 const LOOPS := ["idle","walk","run"]
 const BODY_GAP := 1.0
@@ -205,6 +206,12 @@ func _spawn_actor(u:Dictionary,p:Vector3)->Dictionary:
 		if not skel.is_empty():head=(skel[0] as Skeleton3D).find_bone("head")
 		var top:float=(skel[0] as Skeleton3D).get_bone_global_rest(head).origin.y+0.28 if head>0 else 1.9
 		model_scales[u.card]=clampf(MODEL_HEIGHT/top,0.5,2.0)
+		for sk:Skeleton3D in skel: # mounted units: match the rider's body to foot soldiers, not the total height
+			var rh:=sk.find_bone("rider_head")
+			var rp:=sk.find_bone("rider_pelvis")
+			if rh>=0 and rp>=0:
+				var torso:float=sk.get_bone_global_rest(rh).origin.distance_to(sk.get_bone_global_rest(rp).origin)
+				if torso>0.05:model_scales[u.card]=clampf(MODEL_HEIGHT*RIDER_TORSO/torso,0.3,3.0)
 	if OS.has_feature("mobile"):
 		for m:MeshInstance3D in node.find_children("*","MeshInstance3D",true,false):m.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	node.scale=Vector3.ONE*float(model_scales[u.card])
