@@ -1,0 +1,94 @@
+{
+  "cavalry": {
+    "manual_source_anchors_px": {
+      "hip": [
+        527,
+        430
+      ],
+      "shoulder": [
+        914,
+        436
+      ],
+      "poll": [
+        1085,
+        182
+      ],
+      "sole": 886
+    },
+    "pixels_per_meter_same_all": 288.19692899529,
+    "floor_and_hip_alignment_origin_px": [
+      397.9615169673643,
+      832
+    ],
+    "source_bbox_px": [
+      25,
+      28,
+      902,
+      832
+    ],
+    "previous_bbox_px": [
+      65,
+      89,
+      838,
+      832
+    ],
+    "revised_bbox_px": [
+      76,
+      89,
+      838,
+      832
+    ],
+    "previous_mask_iou": 0.5255277131394875,
+    "revised_mask_iou": 0.5240370187680877,
+    "previous_neck_bone_angle_deg": 50.67284927782869,
+    "revised_neck_bone_angle_deg": 50.67284927782869,
+    "source_manual_shoulder_poll_angle_deg": 56.050442493163764,
+    "note": "Reference image approximate handpicked landmarks; projected bind meshes include tack and may clip near source panel borders. IoU is descriptive only."
+  },
+  "knight": {
+    "manual_source_anchors_px": {
+      "hip": [
+        528,
+        410
+      ],
+      "shoulder": [
+        920,
+        411
+      ],
+      "poll": [
+        1084,
+        173
+      ],
+      "sole": 886
+    },
+    "pixels_per_meter_same_all": 291.9204035301129,
+    "floor_and_hip_alignment_origin_px": [
+      401.2349215793457,
+      832
+    ],
+    "source_bbox_px": [
+      12,
+      25,
+      898,
+      834
+    ],
+    "previous_bbox_px": [
+      64,
+      80,
+      850,
+      832
+    ],
+    "revised_bbox_px": [
+      74,
+      80,
+      850,
+      832
+    ],
+    "previous_mask_iou": 0.36325183528151483,
+    "revised_mask_iou": 0.3781687491181589,
+    "previous_neck_bone_angle_deg": 50.67284927782869,
+    "revised_neck_bone_angle_deg": 50.67284927782869,
+    "source_manual_shoulder_poll_angle_deg": 55.430219965629156,
+    "note": "Reference image approximate handpicked landmarks; projected bind meshes include tack and may clip near source panel borders. IoU is descriptive only."
+  }
+}

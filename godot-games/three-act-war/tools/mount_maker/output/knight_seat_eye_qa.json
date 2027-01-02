@@ -1,0 +1,73 @@
+{
+  "old_git": "9179dba9e84f73d2c2b877a400f5b82df7850c9e",
+  "new_git": "d5252f4cb1e3186c1d655c875743c7de1504865c",
+  "exact_passed_cavalry": "90cba695e488189bb342a8d9aaaf1d7fad91f208",
+  "exact_all_source_rig_20_clips_760_rotations_and_saddle_marker": true,
+  "exact_body_hoof_ears_mouth_and_ribs_non_eye": true,
+  "deterministic_rerun": true,
+  "mesh_rows": {
+    "body": {
+      "triangles": 417,
+      "minimum_area2": 7.1748647314962e-05,
+      "normal_min": 0.9999999403953552,
+      "normal_max": 1.0
+    },
+    "ears": {
+      "triangles": 638,
+      "minimum_area2": 4.688111221184954e-05,
+      "normal_min": 0.9999999403953552,
+      "normal_max": 1.0
+    },
+    "mouth": {
+      "triangles": 12,
+      "minimum_area2": 1.18016969281598e-05,
+      "normal_min": 0.9999999403953552,
+      "normal_max": 1.0
+    },
+    "open_ribs_and_bone_limbs": {
+      "triangles": 7828,
+      "minimum_area2": 1.2535224414023105e-06,
+      "normal_min": 0.9999999403953552,
+      "normal_max": 1.0
+    },
+    "source_tack": {
+      "triangles": 2076,
+      "minimum_area2": 9.651564141677227e-06,
+      "normal_min": 0.9999999403953552,
+      "normal_max": 1.0
+    }
+  },
+  "support_539": {
+    "idle": {
+      "samples": 361,
+      "hoof_min_delta_m": 0.0,
+      "global_min_delta_m": 0.0,
+      "new_penetration_over_10mm_deeper": 0,
+      "new_hover_over20mm": 0
+    },
+    "walk": {
+      "samples": 125,
+      "hoof_min_delta_m": 0.0,
+      "global_min_delta_m": 0.0,
+      "new_penetration_over_10mm_deeper": 0,
+      "new_hover_over20mm": 0
+    },
+    "run": {
+      "samples": 53,
+      "hoof_min_delta_m": 0.0,
+      "global_min_delta_m": 0.0,
+      "new_penetration_over_10mm_deeper": 0,
+      "new_hover_over20mm": 0
+    }
+  },
+  "actual_seat_shell_faces": 392,
+  "actual_manifold_edges": 588,
+  "actual_boundary_edges": 0,
+  "seat_surface_vertical_ray_coverage": 81,
+  "actual_marker_rest_gap_m": 0.04994150543212861,
+  "actual_center_y_m": 2.0029425621032715,
+  "actual_concavity_range_m": [
+    0.08171844482421875,
+    -5.53131103515625e-05
+  ]
+}

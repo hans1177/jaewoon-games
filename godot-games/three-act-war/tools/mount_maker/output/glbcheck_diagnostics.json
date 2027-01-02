@@ -1,0 +1,3668 @@
+{
+  "cavalry": {
+    "path": "output/cavalry_mount.glb",
+    "actual_height_m": 2.5753935850626437,
+    "full_connectivity_detached": [
+      {
+        "faces": 224,
+        "mesh": [
+          "mouth"
+        ],
+        "gap_sample_m": 0.06795314832288453,
+        "gap_normalized_mm": 50.13252442746148,
+        "rest_center": [
+          9.808829442287485e-05,
+          2.0032395080544836,
+          1.3288062222258228
+        ],
+        "rest_bounds": [
+          [
+            -0.008167330175638199,
+            1.9831634014002173,
+            1.3090106156921386
+          ],
+          [
+            0.008167330175638199,
+            2.023315593516001,
+            1.3486019281005859
+          ]
+        ],
+        "body_ray_inside_vertices": 180,
+        "component_vertices": 180,
+        "dominant_bones": {
+          "head": 180
+        }
+      }
+    ],
+    "stretch": {
+      "idle": {
+        "checker_welded_percent": 0.0,
+        "checker_peak": {
+          "time_s": 0.0,
+          "count": 0,
+          "total": 17038,
+          "top_mesh_bone_pairs": []
+        },
+        "actual_indexed_percent": 0.0,
+        "actual_indexed_peak": {
+          "time_s": 0.0,
+          "count": 0,
+          "total": 20351,
+          "top_mesh_bone_pairs": []
+        }
+      },
+      "walk": {
+        "checker_welded_percent": 0.7160464843291466,
+        "checker_peak": {
+          "time_s": 0.12999999523162842,
+          "count": 122,
+          "total": 17038,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / chest / chest",
+              51
+            ],
+            [
+              "body / body / chest / elb_l",
+              26
+            ],
+            [
+              "body / body / hip_r / pelvis",
+              13
+            ],
+            [
+              "body / body / pelvis / pelvis",
+              11
+            ],
+            [
+              "body / body / chest / shl_l",
+              8
+            ],
+            [
+              "body / body / elb_l / elb_l",
+              4
+            ],
+            [
+              "body / body / pelvis / hip_l",
+              3
+            ],
+            [
+              "body / body / shl_l / elb_l",
+              2
+            ],
+            [
+              "body / body / pelvis / hip_r",
+              1
+            ],
+            [
+              "body / body / hip_r / hip_r",
+              1
+            ],
+            [
+              "body / body / elb_l / chest",
+              1
+            ],
+            [
+              "body / body / shl_l / shl_l",
+              1
+            ]
+          ]
+        },
+        "actual_indexed_percent": 0.7223232273598349,
+        "actual_indexed_peak": {
+          "time_s": 0.12999999523162842,
+          "count": 147,
+          "total": 20351,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / chest / chest",
+              67
+            ],
+            [
+              "body / body / chest / elb_l",
+              27
+            ],
+            [
+              "body / body / pelvis / pelvis",
+              15
+            ],
+            [
+              "body / body / hip_r / pelvis",
+              13
+            ],
+            [
+              "body / body / chest / shl_l",
+              5
+            ],
+            [
+              "body / body / shl_l / chest",
+              4
+            ],
+            [
+              "body / body / elb_l / elb_l",
+              4
+            ],
+            [
+              "body / body / pelvis / hip_l",
+              3
+            ],
+            [
+              "body / body / elb_l / chest",
+              3
+            ],
+            [
+              "body / body / pelvis / hip_r",
+              2
+            ],
+            [
+              "body / body / shl_l / elb_l",
+              2
+            ],
+            [
+              "body / body / hip_r / hip_r",
+              1
+            ]
+          ]
+        }
+      },
+      "trot": {
+        "checker_welded_percent": 1.0212466251907502,
+        "checker_peak": {
+          "time_s": 0.2800000011920929,
+          "count": 174,
+          "total": 17038,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / chest / chest",
+              62
+            ],
+            [
+              "body / body / chest / elb_l",
+              27
+            ],
+            [
+              "body / body / pelvis / hip_l",
+              22
+            ],
+            [
+              "body / body / pelvis / pelvis",
+              15
+            ],
+            [
+              "body / body / chest / shl_l",
+              12
+            ],
+            [
+              "body / body / hip_r / pelvis",
+              9
+            ],
+            [
+              "body / body / elb_r / chest",
+              8
+            ],
+            [
+              "body / body / hip_l / hip_l",
+              5
+            ],
+            [
+              "body / body / elb_l / elb_l",
+              5
+            ],
+            [
+              "body / body / shl_l / elb_l",
+              3
+            ],
+            [
+              "body / body / shl_l / shl_l",
+              2
+            ],
+            [
+              "body / body / hip_l / pelvis",
+              2
+            ]
+          ]
+        },
+        "actual_indexed_percent": 1.0220627978969092,
+        "actual_indexed_peak": {
+          "time_s": 0.2800000011920929,
+          "count": 208,
+          "total": 20351,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / chest / chest",
+              80
+            ],
+            [
+              "body / body / chest / elb_l",
+              28
+            ],
+            [
+              "body / body / pelvis / pelvis",
+              20
+            ],
+            [
+              "body / body / pelvis / hip_l",
+              17
+            ],
+            [
+              "body / body / hip_l / pelvis",
+              10
+            ],
+            [
+              "body / body / elb_r / chest",
+              10
+            ],
+            [
+              "body / body / hip_r / pelvis",
+              9
+            ],
+            [
+              "body / body / chest / shl_l",
+              9
+            ],
+            [
+              "body / body / hip_l / hip_l",
+              7
+            ],
+            [
+              "body / body / elb_l / elb_l",
+              5
+            ],
+            [
+              "body / body / shl_l / chest",
+              4
+            ],
+            [
+              "body / body / shl_l / elb_l",
+              3
+            ]
+          ]
+        }
+      },
+      "run": {
+        "checker_welded_percent": 1.2031928630120905,
+        "checker_peak": {
+          "time_s": 0.16499999910593033,
+          "count": 205,
+          "total": 17038,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / chest / chest",
+              89
+            ],
+            [
+              "body / body / chest / elb_l",
+              27
+            ],
+            [
+              "body / body / elb_r / chest",
+              17
+            ],
+            [
+              "body / body / pelvis / hip_l",
+              14
+            ],
+            [
+              "body / body / chest / shl_l",
+              13
+            ],
+            [
+              "body / body / shl_r / chest",
+              8
+            ],
+            [
+              "body / body / pelvis / pelvis",
+              7
+            ],
+            [
+              "body / body / elb_r / elb_r",
+              6
+            ],
+            [
+              "body / body / hip_l / hip_l",
+              5
+            ],
+            [
+              "body / body / elb_l / elb_l",
+              5
+            ],
+            [
+              "body / body / shl_l / elb_l",
+              3
+            ],
+            [
+              "body / body / head / jaw",
+              2
+            ]
+          ]
+        },
+        "actual_indexed_percent": 1.2579234435654267,
+        "actual_indexed_peak": {
+          "time_s": 0.16499999910593033,
+          "count": 256,
+          "total": 20351,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / chest / chest",
+              114
+            ],
+            [
+              "body / body / chest / elb_l",
+              28
+            ],
+            [
+              "body / body / elb_r / chest",
+              17
+            ],
+            [
+              "body / body / hip_l / pelvis",
+              10
+            ],
+            [
+              "body / body / pelvis / pelvis",
+              10
+            ],
+            [
+              "body / body / chest / shl_l",
+              10
+            ],
+            [
+              "source_tack / source_tack / pelvis / spine2",
+              10
+            ],
+            [
+              "body / body / pelvis / hip_l",
+              8
+            ],
+            [
+              "body / body / hip_l / hip_l",
+              7
+            ],
+            [
+              "body / body / shl_r / chest",
+              7
+            ],
+            [
+              "body / body / elb_r / elb_r",
+              6
+            ],
+            [
+              "body / body / elb_l / elb_l",
+              5
+            ]
+          ]
+        }
+      },
+      "guard": {
+        "checker_welded_percent": 0.05282310130296983,
+        "checker_peak": {
+          "time_s": 1.125,
+          "count": 9,
+          "total": 17038,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / hip_r / pelvis",
+              6
+            ],
+            [
+              "body / body / chest / chest",
+              2
+            ],
+            [
+              "body / body / shl_r / chest",
+              1
+            ]
+          ]
+        },
+        "actual_indexed_percent": 0.04422387106284704,
+        "actual_indexed_peak": {
+          "time_s": 1.125,
+          "count": 9,
+          "total": 20351,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / hip_r / pelvis",
+              6
+            ],
+            [
+              "body / body / chest / chest",
+              2
+            ],
+            [
+              "body / body / shl_r / chest",
+              1
+            ]
+          ]
+        }
+      },
+      "bite": {
+        "checker_welded_percent": 0.9332081230191337,
+        "checker_peak": {
+          "time_s": 0.13750000298023224,
+          "count": 159,
+          "total": 17038,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / pelvis / hip_l",
+              55
+            ],
+            [
+              "body / body / hip_r / pelvis",
+              46
+            ],
+            [
+              "body / body / pelvis / pelvis",
+              31
+            ],
+            [
+              "body / body / hip_r / hip_r",
+              14
+            ],
+            [
+              "body / body / hip_l / hip_l",
+              11
+            ],
+            [
+              "body / body / pelvis / hip_r",
+              1
+            ],
+            [
+              "body / body / chest / chest",
+              1
+            ]
+          ]
+        },
+        "actual_indexed_percent": 0.9188737654169329,
+        "actual_indexed_peak": {
+          "time_s": 0.4125000089406967,
+          "count": 187,
+          "total": 20351,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / chest / chest",
+              32
+            ],
+            [
+              "body / body / pelvis / pelvis",
+              27
+            ],
+            [
+              "body / body / pelvis / hip_l",
+              23
+            ],
+            [
+              "body / body / chest / elb_l",
+              22
+            ],
+            [
+              "body / body / hip_r / pelvis",
+              20
+            ],
+            [
+              "body / body / jaw / head",
+              19
+            ],
+            [
+              "body / body / hip_l / pelvis",
+              10
+            ],
+            [
+              "body / body / head / jaw",
+              9
+            ],
+            [
+              "body / body / hip_l / hip_l",
+              7
+            ],
+            [
+              "body / body / hip_r / hip_r",
+              4
+            ],
+            [
+              "body / body / jaw / jaw",
+              4
+            ],
+            [
+              "body / body / pelvis / hip_r",
+              3
+            ]
+          ]
+        }
+      },
+      "snap": {
+        "checker_welded_percent": 0.4225848104237586,
+        "checker_peak": {
+          "time_s": 0.23250000178813934,
+          "count": 72,
+          "total": 17038,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / chest / chest",
+              17
+            ],
+            [
+              "body / body / head / jaw",
+              13
+            ],
+            [
+              "body / body / jaw / head",
+              12
+            ],
+            [
+              "body / body / elb_r / chest",
+              10
+            ],
+            [
+              "body / body / pelvis / hip_l",
+              6
+            ],
+            [
+              "body / body / shl_r / chest",
+              5
+            ],
+            [
+              "body / body / chest / elb_l",
+              5
+            ],
+            [
+              "body / body / jaw / jaw",
+              2
+            ],
+            [
+              "body / body / pelvis / pelvis",
+              1
+            ],
+            [
+              "body / body / hip_l / hip_l",
+              1
+            ]
+          ]
+        },
+        "actual_indexed_percent": 0.3980148395656233,
+        "actual_indexed_peak": {
+          "time_s": 0.23250000178813934,
+          "count": 81,
+          "total": 20351,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / chest / chest",
+              20
+            ],
+            [
+              "body / body / jaw / head",
+              18
+            ],
+            [
+              "body / body / elb_r / chest",
+              12
+            ],
+            [
+              "body / body / head / jaw",
+              9
+            ],
+            [
+              "body / body / shl_r / chest",
+              5
+            ],
+            [
+              "body / body / chest / elb_l",
+              5
+            ],
+            [
+              "body / body / jaw / jaw",
+              3
+            ],
+            [
+              "body / body / hip_l / pelvis",
+              3
+            ],
+            [
+              "body / body / pelvis / hip_l",
+              3
+            ],
+            [
+              "body / body / pelvis / pelvis",
+              2
+            ],
+            [
+              "body / body / hip_l / hip_l",
+              1
+            ]
+          ]
+        }
+      },
+      "claw": {
+        "checker_welded_percent": 0.827561920413194,
+        "checker_peak": {
+          "time_s": 0.23000000417232513,
+          "count": 141,
+          "total": 17038,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / chest / chest",
+              60
+            ],
+            [
+              "body / body / elb_r / chest",
+              19
+            ],
+            [
+              "body / body / shl_r / chest",
+              15
+            ],
+            [
+              "body / body / elb_r / elb_r",
+              12
+            ],
+            [
+              "body / body / head / jaw",
+              10
+            ],
+            [
+              "body / body / jaw / head",
+              8
+            ],
+            [
+              "body / body / chest / elb_l",
+              5
+            ],
+            [
+              "body / body / shl_r / elb_r",
+              4
+            ],
+            [
+              "body / body / chest / shl_l",
+              3
+            ],
+            [
+              "body / body / elb_r / shl_r",
+              2
+            ],
+            [
+              "body / body / shl_r / shl_r",
+              1
+            ],
+            [
+              "body / body / chest / shl_r",
+              1
+            ]
+          ]
+        },
+        "actual_indexed_percent": 0.8009434425826741,
+        "actual_indexed_peak": {
+          "time_s": 0.23000000417232513,
+          "count": 163,
+          "total": 20351,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / chest / chest",
+              74
+            ],
+            [
+              "body / body / elb_r / chest",
+              19
+            ],
+            [
+              "body / body / shl_r / chest",
+              14
+            ],
+            [
+              "body / body / elb_r / elb_r",
+              14
+            ],
+            [
+              "body / body / jaw / head",
+              10
+            ],
+            [
+              "body / body / head / jaw",
+              9
+            ],
+            [
+              "body / body / chest / elb_l",
+              6
+            ],
+            [
+              "body / body / shl_r / elb_r",
+              5
+            ],
+            [
+              "body / body / chest / elb_r",
+              3
+            ],
+            [
+              "body / body / chest / shl_r",
+              2
+            ],
+            [
+              "body / body / elb_r / shl_r",
+              2
+            ],
+            [
+              "body / body / chest / shl_l",
+              2
+            ]
+          ]
+        }
+      },
+      "pounce": {
+        "checker_welded_percent": 2.1246625190750086,
+        "checker_peak": {
+          "time_s": 0.36250001192092896,
+          "count": 362,
+          "total": 17038,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / pelvis / pelvis",
+              87
+            ],
+            [
+              "body / body / pelvis / hip_l",
+              80
+            ],
+            [
+              "body / body / hip_r / pelvis",
+              62
+            ],
+            [
+              "body / body / hip_l / hip_l",
+              37
+            ],
+            [
+              "body / body / chest / chest",
+              30
+            ],
+            [
+              "body / body / hip_r / hip_r",
+              27
+            ],
+            [
+              "body / body / chest / elb_l",
+              25
+            ],
+            [
+              "body / body / elb_r / chest",
+              5
+            ],
+            [
+              "body / body / chest / shl_l",
+              3
+            ],
+            [
+              "body / body / pelvis / hip_r",
+              2
+            ],
+            [
+              "body / body / shl_r / chest",
+              1
+            ],
+            [
+              "body / body / knee_r / hip_r",
+              1
+            ]
+          ]
+        },
+        "actual_indexed_percent": 2.0981769937595205,
+        "actual_indexed_peak": {
+          "time_s": 0.5437500178813934,
+          "count": 427,
+          "total": 20351,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / chest / chest",
+              124
+            ],
+            [
+              "body / body / pelvis / pelvis",
+              40
+            ],
+            [
+              "body / body / pelvis / hip_l",
+              37
+            ],
+            [
+              "body / body / hip_r / pelvis",
+              30
+            ],
+            [
+              "body / body / chest / elb_l",
+              28
+            ],
+            [
+              "body / body / hip_l / hip_l",
+              20
+            ],
+            [
+              "body / body / elb_r / chest",
+              18
+            ],
+            [
+              "body / body / elb_l / elb_l",
+              17
+            ],
+            [
+              "body / body / jaw / head",
+              16
+            ],
+            [
+              "body / body / hip_l / pelvis",
+              13
+            ],
+            [
+              "body / body / hip_r / hip_r",
+              12
+            ],
+            [
+              "body / body / chest / shl_l",
+              11
+            ]
+          ]
+        }
+      },
+      "howl": {
+        "checker_welded_percent": 0.11151543608404742,
+        "checker_peak": {
+          "time_s": 1.1624999642372131,
+          "count": 19,
+          "total": 17038,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / head / jaw",
+              10
+            ],
+            [
+              "body / body / jaw / head",
+              8
+            ],
+            [
+              "body / body / jaw / jaw",
+              1
+            ]
+          ]
+        },
+        "actual_indexed_percent": 0.09827526902854897,
+        "actual_indexed_peak": {
+          "time_s": 1.1624999642372131,
+          "count": 20,
+          "total": 20351,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / jaw / head",
+              10
+            ],
+            [
+              "body / body / head / jaw",
+              9
+            ],
+            [
+              "body / body / jaw / jaw",
+              1
+            ]
+          ]
+        }
+      },
+      "growl": {
+        "checker_welded_percent": 0.38736940955511207,
+        "checker_peak": {
+          "time_s": 0.5625,
+          "count": 66,
+          "total": 17038,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / hip_r / pelvis",
+              28
+            ],
+            [
+              "body / body / head / jaw",
+              10
+            ],
+            [
+              "body / body / pelvis / hip_l",
+              9
+            ],
+            [
+              "body / body / jaw / head",
+              8
+            ],
+            [
+              "body / body / pelvis / pelvis",
+              5
+            ],
+            [
+              "body / body / hip_r / hip_r",
+              3
+            ],
+            [
+              "body / body / shl_r / chest",
+              1
+            ],
+            [
+              "body / body / jaw / jaw",
+              1
+            ],
+            [
+              "body / body / hip_l / hip_l",
+              1
+            ]
+          ]
+        },
+        "actual_indexed_percent": 0.3537909685027763,
+        "actual_indexed_peak": {
+          "time_s": 0.5625,
+          "count": 72,
+          "total": 20351,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / hip_r / pelvis",
+              29
+            ],
+            [
+              "body / body / jaw / head",
+              10
+            ],
+            [
+              "body / body / pelvis / hip_l",
+              10
+            ],
+            [
+              "body / body / head / jaw",
+              9
+            ],
+            [
+              "body / body / pelvis / pelvis",
+              6
+            ],
+            [
+              "body / body / hip_r / hip_r",
+              4
+            ],
+            [
+              "body / body / jaw / jaw",
+              1
+            ],
+            [
+              "body / body / hip_l / pelvis",
+              1
+            ],
+            [
+              "body / body / hip_l / hip_l",
+              1
+            ],
+            [
+              "body / body / shl_r / chest",
+              1
+            ]
+          ]
+        }
+      },
+      "hit": {
+        "checker_welded_percent": 0.6221387486794225,
+        "checker_peak": {
+          "time_s": 0.20625000447034836,
+          "count": 106,
+          "total": 17038,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / hip_r / pelvis",
+              34
+            ],
+            [
+              "body / body / pelvis / hip_l",
+              24
+            ],
+            [
+              "body / body / head / jaw",
+              10
+            ],
+            [
+              "body / body / jaw / head",
+              8
+            ],
+            [
+              "body / body / chest / chest",
+              8
+            ],
+            [
+              "body / body / chest / elb_l",
+              7
+            ],
+            [
+              "body / body / pelvis / pelvis",
+              6
+            ],
+            [
+              "body / body / hip_r / hip_r",
+              5
+            ],
+            [
+              "body / body / hip_l / hip_l",
+              2
+            ],
+            [
+              "body / body / shl_r / chest",
+              1
+            ],
+            [
+              "body / body / jaw / jaw",
+              1
+            ]
+          ]
+        },
+        "actual_indexed_percent": 0.5847378507198664,
+        "actual_indexed_peak": {
+          "time_s": 0.20625000447034836,
+          "count": 119,
+          "total": 20351,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / hip_r / pelvis",
+              35
+            ],
+            [
+              "body / body / pelvis / hip_l",
+              23
+            ],
+            [
+              "body / body / jaw / head",
+              10
+            ],
+            [
+              "body / body / chest / chest",
+              10
+            ],
+            [
+              "body / body / head / jaw",
+              9
+            ],
+            [
+              "body / body / hip_r / hip_r",
+              8
+            ],
+            [
+              "body / body / chest / elb_l",
+              8
+            ],
+            [
+              "body / body / pelvis / pelvis",
+              7
+            ],
+            [
+              "body / body / hip_l / pelvis",
+              5
+            ],
+            [
+              "body / body / hip_l / hip_l",
+              2
+            ],
+            [
+              "body / body / jaw / jaw",
+              1
+            ],
+            [
+              "body / body / shl_r / chest",
+              1
+            ]
+          ]
+        }
+      },
+      "stagger": {
+        "checker_welded_percent": 0.8158234534569785,
+        "checker_peak": {
+          "time_s": 0.21250000596046448,
+          "count": 139,
+          "total": 17038,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / hip_r / pelvis",
+              46
+            ],
+            [
+              "body / body / pelvis / hip_l",
+              30
+            ],
+            [
+              "body / body / pelvis / pelvis",
+              18
+            ],
+            [
+              "body / body / hip_r / hip_r",
+              11
+            ],
+            [
+              "body / body / head / jaw",
+              11
+            ],
+            [
+              "body / body / jaw / head",
+              8
+            ],
+            [
+              "body / body / elb_r / chest",
+              7
+            ],
+            [
+              "body / body / chest / chest",
+              4
+            ],
+            [
+              "body / body / hip_l / hip_l",
+              2
+            ],
+            [
+              "body / body / shl_r / chest",
+              1
+            ],
+            [
+              "body / body / jaw / jaw",
+              1
+            ]
+          ]
+        },
+        "actual_indexed_percent": 0.7812883887769642,
+        "actual_indexed_peak": {
+          "time_s": 0.21250000596046448,
+          "count": 159,
+          "total": 20351,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / hip_r / pelvis",
+              46
+            ],
+            [
+              "body / body / pelvis / hip_l",
+              28
+            ],
+            [
+              "body / body / pelvis / pelvis",
+              20
+            ],
+            [
+              "body / body / hip_r / hip_r",
+              16
+            ],
+            [
+              "body / body / jaw / head",
+              11
+            ],
+            [
+              "body / body / head / jaw",
+              9
+            ],
+            [
+              "body / body / elb_r / chest",
+              9
+            ],
+            [
+              "body / body / hip_l / pelvis",
+              5
+            ],
+            [
+              "body / body / chest / chest",
+              5
+            ],
+            [
+              "source_tack / source_tack / pelvis / spine2",
+              4
+            ],
+            [
+              "body / body / pelvis / hip_r",
+              2
+            ],
+            [
+              "body / body / hip_l / hip_l",
+              2
+            ]
+          ]
+        }
+      },
+      "knock_down": {
+        "checker_welded_percent": 1.5670853386547716,
+        "checker_peak": {
+          "time_s": 0.23749999701976776,
+          "count": 267,
+          "total": 17038,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / chest / chest",
+              76
+            ],
+            [
+              "body / body / pelvis / hip_l",
+              29
+            ],
+            [
+              "body / body / hip_r / pelvis",
+              28
+            ],
+            [
+              "body / body / chest / elb_l",
+              27
+            ],
+            [
+              "body / body / pelvis / pelvis",
+              26
+            ],
+            [
+              "body / body / elb_r / chest",
+              17
+            ],
+            [
+              "body / body / hip_r / hip_r",
+              12
+            ],
+            [
+              "body / body / shl_r / chest",
+              11
+            ],
+            [
+              "body / body / head / jaw",
+              8
+            ],
+            [
+              "body / body / jaw / head",
+              7
+            ],
+            [
+              "body / body / chest / shl_l",
+              6
+            ],
+            [
+              "body / body / elb_r / elb_r",
+              5
+            ]
+          ]
+        },
+        "actual_indexed_percent": 1.523266669942509,
+        "actual_indexed_peak": {
+          "time_s": 0.23749999701976776,
+          "count": 310,
+          "total": 20351,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / chest / chest",
+              99
+            ],
+            [
+              "body / body / pelvis / pelvis",
+              31
+            ],
+            [
+              "body / body / hip_r / pelvis",
+              29
+            ],
+            [
+              "body / body / pelvis / hip_l",
+              28
+            ],
+            [
+              "body / body / chest / elb_l",
+              28
+            ],
+            [
+              "body / body / elb_r / chest",
+              18
+            ],
+            [
+              "body / body / hip_r / hip_r",
+              15
+            ],
+            [
+              "body / body / shl_r / chest",
+              11
+            ],
+            [
+              "body / body / head / jaw",
+              8
+            ],
+            [
+              "body / body / jaw / head",
+              8
+            ],
+            [
+              "body / body / elb_r / elb_r",
+              5
+            ],
+            [
+              "body / body / hip_l / pelvis",
+              4
+            ]
+          ]
+        }
+      },
+      "get_up": {
+        "checker_welded_percent": 1.9309778142974527,
+        "checker_peak": {
+          "time_s": 0.6000000238418579,
+          "count": 329,
+          "total": 17038,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / chest / chest",
+              65
+            ],
+            [
+              "body / body / pelvis / hip_l",
+              57
+            ],
+            [
+              "body / body / hip_r / pelvis",
+              53
+            ],
+            [
+              "body / body / pelvis / pelvis",
+              41
+            ],
+            [
+              "body / body / chest / elb_l",
+              27
+            ],
+            [
+              "body / body / hip_r / hip_r",
+              18
+            ],
+            [
+              "body / body / elb_r / chest",
+              16
+            ],
+            [
+              "body / body / hip_l / hip_l",
+              15
+            ],
+            [
+              "body / body / chest / shl_l",
+              13
+            ],
+            [
+              "body / body / shl_r / chest",
+              6
+            ],
+            [
+              "body / body / elb_l / elb_l",
+              6
+            ],
+            [
+              "body / body / shl_l / elb_l",
+              3
+            ]
+          ]
+        },
+        "actual_indexed_percent": 1.8623163480910028,
+        "actual_indexed_peak": {
+          "time_s": 0.6000000238418579,
+          "count": 379,
+          "total": 20351,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / chest / chest",
+              84
+            ],
+            [
+              "body / body / hip_r / pelvis",
+              53
+            ],
+            [
+              "body / body / pelvis / hip_l",
+              53
+            ],
+            [
+              "body / body / pelvis / pelvis",
+              46
+            ],
+            [
+              "body / body / chest / elb_l",
+              28
+            ],
+            [
+              "body / body / hip_r / hip_r",
+              23
+            ],
+            [
+              "body / body / hip_l / hip_l",
+              17
+            ],
+            [
+              "body / body / elb_r / chest",
+              17
+            ],
+            [
+              "body / body / hip_l / pelvis",
+              10
+            ],
+            [
+              "body / body / chest / shl_l",
+              8
+            ],
+            [
+              "body / body / shl_l / chest",
+              6
+            ],
+            [
+              "body / body / shl_r / chest",
+              6
+            ]
+          ]
+        }
+      },
+      "die": {
+        "checker_welded_percent": 1.2149313299683062,
+        "checker_peak": {
+          "time_s": 0.4749999940395355,
+          "count": 207,
+          "total": 17038,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / chest / chest",
+              71
+            ],
+            [
+              "body / body / chest / elb_l",
+              26
+            ],
+            [
+              "body / body / elb_r / chest",
+              16
+            ],
+            [
+              "body / body / hip_r / pelvis",
+              16
+            ],
+            [
+              "body / body / pelvis / hip_l",
+              16
+            ],
+            [
+              "body / body / chest / shl_l",
+              13
+            ],
+            [
+              "body / body / shl_r / chest",
+              12
+            ],
+            [
+              "body / body / head / jaw",
+              8
+            ],
+            [
+              "body / body / jaw / head",
+              7
+            ],
+            [
+              "body / body / pelvis / pelvis",
+              5
+            ],
+            [
+              "body / body / elb_l / elb_l",
+              5
+            ],
+            [
+              "body / body / shl_l / elb_l",
+              3
+            ]
+          ]
+        },
+        "actual_indexed_percent": 1.1793032283425877,
+        "actual_indexed_peak": {
+          "time_s": 0.4749999940395355,
+          "count": 240,
+          "total": 20351,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / chest / chest",
+              91
+            ],
+            [
+              "body / body / chest / elb_l",
+              27
+            ],
+            [
+              "body / body / pelvis / hip_l",
+              17
+            ],
+            [
+              "body / body / elb_r / chest",
+              17
+            ],
+            [
+              "body / body / hip_r / pelvis",
+              16
+            ],
+            [
+              "body / body / shl_r / chest",
+              12
+            ],
+            [
+              "body / body / chest / shl_l",
+              11
+            ],
+            [
+              "body / body / head / jaw",
+              8
+            ],
+            [
+              "body / body / jaw / head",
+              8
+            ],
+            [
+              "body / body / pelvis / pelvis",
+              5
+            ],
+            [
+              "body / body / elb_l / elb_l",
+              5
+            ],
+            [
+              "body / body / shl_l / chest",
+              4
+            ]
+          ]
+        }
+      },
+      "sit": {
+        "checker_welded_percent": 0.8569080878037328,
+        "checker_peak": {
+          "time_s": 0.75,
+          "count": 146,
+          "total": 17038,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / pelvis / hip_l",
+              54
+            ],
+            [
+              "body / body / hip_r / pelvis",
+              43
+            ],
+            [
+              "body / body / pelvis / pelvis",
+              29
+            ],
+            [
+              "body / body / hip_l / hip_l",
+              12
+            ],
+            [
+              "body / body / hip_r / hip_r",
+              8
+            ]
+          ]
+        },
+        "actual_indexed_percent": 0.7862021522283917,
+        "actual_indexed_peak": {
+          "time_s": 0.75,
+          "count": 160,
+          "total": 20351,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / pelvis / hip_l",
+              50
+            ],
+            [
+              "body / body / hip_r / pelvis",
+              44
+            ],
+            [
+              "body / body / pelvis / pelvis",
+              31
+            ],
+            [
+              "body / body / hip_l / hip_l",
+              13
+            ],
+            [
+              "body / body / hip_r / hip_r",
+              11
+            ],
+            [
+              "body / body / hip_l / pelvis",
+              10
+            ],
+            [
+              "body / body / pelvis / hip_r",
+              1
+            ]
+          ]
+        }
+      },
+      "sniff": {
+        "checker_welded_percent": 0.023476933912431035,
+        "checker_peak": {
+          "time_s": 0.625,
+          "count": 4,
+          "total": 17038,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / chest / chest",
+              2
+            ],
+            [
+              "body / body / chest / neck1",
+              2
+            ]
+          ]
+        },
+        "actual_indexed_percent": 0.029482580708564687,
+        "actual_indexed_peak": {
+          "time_s": 0.625,
+          "count": 6,
+          "total": 20351,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / chest / chest",
+              4
+            ],
+            [
+              "body / body / chest / neck1",
+              1
+            ],
+            [
+              "body / body / neck1 / chest",
+              1
+            ]
+          ]
+        }
+      },
+      "graze": {
+        "checker_welded_percent": 0.22303087216809483,
+        "checker_peak": {
+          "time_s": 2.0,
+          "count": 38,
+          "total": 17038,
+          "top_mesh_bone_pairs": [
+            [
+              "source_tack / source_tack / neck2 / head",
+              8
+            ],
+            [
+              "source_tack / source_tack / head / neck2",
+              8
+            ],
+            [
+              "body / body / chest / chest",
+              7
+            ],
+            [
+              "body / body / chest / neck1",
+              4
+            ],
+            [
+              "body / body / jaw / head",
+              4
+            ],
+            [
+              "body / body / head / head",
+              3
+            ],
+            [
+              "body / body / head / jaw",
+              3
+            ],
+            [
+              "body / body / neck1 / chest",
+              1
+            ]
+          ]
+        },
+        "actual_indexed_percent": 0.2063780649599528,
+        "actual_indexed_peak": {
+          "time_s": 2.0,
+          "count": 42,
+          "total": 20351,
+          "top_mesh_bone_pairs": [
+            [
+              "source_tack / source_tack / head / neck2",
+              16
+            ],
+            [
+              "body / body / chest / chest",
+              9
+            ],
+            [
+              "body / body / jaw / head",
+              5
+            ],
+            [
+              "body / body / head / head",
+              4
+            ],
+            [
+              "body / body / chest / neck1",
+              3
+            ],
+            [
+              "body / body / head / jaw",
+              3
+            ],
+            [
+              "body / body / neck1 / chest",
+              2
+            ]
+          ]
+        }
+      },
+      "lie": {
+        "checker_welded_percent": 2.2009625542904097,
+        "checker_peak": {
+          "time_s": 0.75,
+          "count": 375,
+          "total": 17038,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / pelvis / pelvis",
+              74
+            ],
+            [
+              "body / body / pelvis / hip_l",
+              68
+            ],
+            [
+              "body / body / hip_r / pelvis",
+              52
+            ],
+            [
+              "body / body / chest / chest",
+              50
+            ],
+            [
+              "body / body / hip_l / hip_l",
+              32
+            ],
+            [
+              "body / body / chest / elb_l",
+              27
+            ],
+            [
+              "body / body / hip_r / hip_r",
+              18
+            ],
+            [
+              "body / body / elb_r / chest",
+              17
+            ],
+            [
+              "body / body / shl_r / chest",
+              8
+            ],
+            [
+              "body / body / chest / shl_l",
+              6
+            ],
+            [
+              "body / body / elb_r / elb_r",
+              5
+            ],
+            [
+              "body / body / shl_l / elb_l",
+              3
+            ]
+          ]
+        },
+        "actual_indexed_percent": 2.127659574468085,
+        "actual_indexed_peak": {
+          "time_s": 0.75,
+          "count": 433,
+          "total": 20351,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / pelvis / pelvis",
+              87
+            ],
+            [
+              "body / body / chest / chest",
+              66
+            ],
+            [
+              "body / body / pelvis / hip_l",
+              62
+            ],
+            [
+              "body / body / hip_r / pelvis",
+              53
+            ],
+            [
+              "body / body / hip_l / hip_l",
+              39
+            ],
+            [
+              "body / body / chest / elb_l",
+              28
+            ],
+            [
+              "body / body / hip_r / hip_r",
+              24
+            ],
+            [
+              "body / body / elb_r / chest",
+              18
+            ],
+            [
+              "body / body / hip_l / pelvis",
+              14
+            ],
+            [
+              "body / body / shl_r / chest",
+              8
+            ],
+            [
+              "body / body / elb_r / elb_r",
+              5
+            ],
+            [
+              "body / body / chest / shl_l",
+              4
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "source": {
+    "path": "../../../sea-ledger/assets/beasts/horse.glb",
+    "actual_height_m": 2.185393574203433,
+    "full_connectivity_detached": [
+      {
+        "faces": 224,
+        "mesh": [
+          "mouth"
+        ],
+        "gap_sample_m": 0.07247666151780414,
+        "gap_normalized_mm": 63.0118338908455,
+        "rest_center": [
+          0.0,
+          1.6132395412635792,
+          1.4538062225096555
+        ],
+        "rest_bounds": [
+          [
+            -0.008688649162650108,
+            1.5931634690475465,
+            1.4340106156921386
+          ],
+          [
+            0.008688649162650108,
+            1.6333156611633302,
+            1.4736019281005859
+          ]
+        ],
+        "body_ray_inside_vertices": 140,
+        "component_vertices": 140,
+        "dominant_bones": {
+          "head": 140
+        }
+      }
+    ],
+    "stretch": {
+      "idle": {
+        "checker_welded_percent": 0.0,
+        "checker_peak": {
+          "time_s": 0.0,
+          "count": 0,
+          "total": 15178,
+          "top_mesh_bone_pairs": []
+        },
+        "actual_indexed_percent": 0.0,
+        "actual_indexed_peak": {
+          "time_s": 0.0,
+          "count": 0,
+          "total": 15388,
+          "top_mesh_bone_pairs": []
+        }
+      },
+      "walk": {
+        "checker_welded_percent": 0.8103834497298722,
+        "checker_peak": {
+          "time_s": 0.12999999523162842,
+          "count": 123,
+          "total": 15178,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / chest / chest",
+              50
+            ],
+            [
+              "body / body / chest / elb_l",
+              25
+            ],
+            [
+              "body / body / hip_r / pelvis",
+              14
+            ],
+            [
+              "body / body / pelvis / pelvis",
+              11
+            ],
+            [
+              "body / body / chest / shl_l",
+              8
+            ],
+            [
+              "body / body / elb_l / elb_l",
+              4
+            ],
+            [
+              "body / body / pelvis / hip_l",
+              3
+            ],
+            [
+              "body / body / shl_l / elb_l",
+              3
+            ],
+            [
+              "body / body / hip_r / hip_r",
+              2
+            ],
+            [
+              "body / body / pelvis / hip_r",
+              1
+            ],
+            [
+              "body / body / elb_l / chest",
+              1
+            ],
+            [
+              "body / body / shl_l / shl_l",
+              1
+            ]
+          ]
+        },
+        "actual_indexed_percent": 0.7993241486872887,
+        "actual_indexed_peak": {
+          "time_s": 0.12999999523162842,
+          "count": 123,
+          "total": 15388,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / chest / chest",
+              50
+            ],
+            [
+              "body / body / chest / elb_l",
+              21
+            ],
+            [
+              "body / body / hip_r / pelvis",
+              12
+            ],
+            [
+              "body / body / pelvis / pelvis",
+              11
+            ],
+            [
+              "body / body / chest / shl_l",
+              7
+            ],
+            [
+              "body / body / elb_l / chest",
+              5
+            ],
+            [
+              "body / body / elb_l / elb_l",
+              4
+            ],
+            [
+              "body / body / pelvis / hip_r",
+              3
+            ],
+            [
+              "body / body / pelvis / hip_l",
+              3
+            ],
+            [
+              "body / body / shl_l / elb_l",
+              3
+            ],
+            [
+              "body / body / hip_r / hip_r",
+              2
+            ],
+            [
+              "body / body / shl_l / shl_l",
+              1
+            ]
+          ]
+        }
+      },
+      "trot": {
+        "checker_welded_percent": 1.1200421662933193,
+        "checker_peak": {
+          "time_s": 0.2800000011920929,
+          "count": 170,
+          "total": 15178,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / chest / chest",
+              58
+            ],
+            [
+              "body / body / chest / elb_l",
+              27
+            ],
+            [
+              "body / body / pelvis / hip_l",
+              22
+            ],
+            [
+              "body / body / pelvis / pelvis",
+              16
+            ],
+            [
+              "body / body / hip_r / pelvis",
+              10
+            ],
+            [
+              "body / body / chest / shl_l",
+              10
+            ],
+            [
+              "body / body / elb_l / elb_l",
+              7
+            ],
+            [
+              "body / body / elb_r / chest",
+              5
+            ],
+            [
+              "body / body / hip_l / hip_l",
+              5
+            ],
+            [
+              "body / body / shl_l / elb_l",
+              4
+            ],
+            [
+              "body / body / hip_l / pelvis",
+              2
+            ],
+            [
+              "body / body / elb_l / chest",
+              2
+            ]
+          ]
+        },
+        "actual_indexed_percent": 1.1047569534702366,
+        "actual_indexed_peak": {
+          "time_s": 0.2800000011920929,
+          "count": 170,
+          "total": 15388,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / chest / chest",
+              58
+            ],
+            [
+              "body / body / chest / elb_l",
+              23
+            ],
+            [
+              "body / body / pelvis / pelvis",
+              16
+            ],
+            [
+              "body / body / pelvis / hip_l",
+              15
+            ],
+            [
+              "body / body / hip_r / pelvis",
+              10
+            ],
+            [
+              "body / body / hip_l / pelvis",
+              9
+            ],
+            [
+              "body / body / chest / shl_l",
+              9
+            ],
+            [
+              "body / body / elb_l / elb_l",
+              7
+            ],
+            [
+              "body / body / elb_l / chest",
+              6
+            ],
+            [
+              "body / body / elb_r / chest",
+              5
+            ],
+            [
+              "body / body / hip_l / hip_l",
+              5
+            ],
+            [
+              "body / body / shl_l / elb_l",
+              4
+            ]
+          ]
+        }
+      },
+      "run": {
+        "checker_welded_percent": 1.60758993279747,
+        "checker_peak": {
+          "time_s": 0.16499999910593033,
+          "count": 244,
+          "total": 15178,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / chest / chest",
+              89
+            ],
+            [
+              "body / body / chest / elb_l",
+              26
+            ],
+            [
+              "body / body / pelvis / hip_l",
+              21
+            ],
+            [
+              "body / body / elb_r / chest",
+              19
+            ],
+            [
+              "body / body / pelvis / pelvis",
+              17
+            ],
+            [
+              "body / body / hip_r / pelvis",
+              13
+            ],
+            [
+              "body / body / chest / shl_l",
+              13
+            ],
+            [
+              "body / body / shl_r / chest",
+              9
+            ],
+            [
+              "body / body / elb_l / elb_l",
+              6
+            ],
+            [
+              "body / body / elb_r / elb_r",
+              5
+            ],
+            [
+              "body / body / hip_l / hip_l",
+              5
+            ],
+            [
+              "body / body / shl_l / elb_l",
+              4
+            ]
+          ]
+        },
+        "actual_indexed_percent": 1.585651156745516,
+        "actual_indexed_peak": {
+          "time_s": 0.16499999910593033,
+          "count": 244,
+          "total": 15388,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / chest / chest",
+              89
+            ],
+            [
+              "body / body / chest / elb_l",
+              22
+            ],
+            [
+              "body / body / elb_r / chest",
+              17
+            ],
+            [
+              "body / body / pelvis / pelvis",
+              17
+            ],
+            [
+              "body / body / pelvis / hip_l",
+              14
+            ],
+            [
+              "body / body / chest / shl_l",
+              12
+            ],
+            [
+              "body / body / hip_r / pelvis",
+              11
+            ],
+            [
+              "body / body / hip_l / pelvis",
+              9
+            ],
+            [
+              "body / body / shl_r / chest",
+              8
+            ],
+            [
+              "body / body / elb_l / chest",
+              6
+            ],
+            [
+              "body / body / elb_l / elb_l",
+              6
+            ],
+            [
+              "body / body / elb_r / elb_r",
+              5
+            ]
+          ]
+        }
+      },
+      "guard": {
+        "checker_welded_percent": 0.04611938331796021,
+        "checker_peak": {
+          "time_s": 1.125,
+          "count": 7,
+          "total": 15178,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / hip_r / pelvis",
+              6
+            ],
+            [
+              "body / body / pelvis / pelvis",
+              1
+            ]
+          ]
+        },
+        "actual_indexed_percent": 0.04548999220171562,
+        "actual_indexed_peak": {
+          "time_s": 1.125,
+          "count": 7,
+          "total": 15388,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / hip_r / pelvis",
+              6
+            ],
+            [
+              "body / body / pelvis / pelvis",
+              1
+            ]
+          ]
+        }
+      },
+      "bite": {
+        "checker_welded_percent": 1.0805112663064962,
+        "checker_peak": {
+          "time_s": 0.13750000298023224,
+          "count": 164,
+          "total": 15178,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / pelvis / hip_l",
+              55
+            ],
+            [
+              "body / body / hip_r / pelvis",
+              46
+            ],
+            [
+              "body / body / pelvis / pelvis",
+              34
+            ],
+            [
+              "body / body / hip_r / hip_r",
+              14
+            ],
+            [
+              "body / body / hip_l / hip_l",
+              13
+            ],
+            [
+              "body / body / knee_r / hip_r",
+              1
+            ],
+            [
+              "body / body / pelvis / hip_r",
+              1
+            ]
+          ]
+        },
+        "actual_indexed_percent": 1.0657655315830517,
+        "actual_indexed_peak": {
+          "time_s": 0.13750000298023224,
+          "count": 164,
+          "total": 15388,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / pelvis / hip_l",
+              46
+            ],
+            [
+              "body / body / hip_r / pelvis",
+              45
+            ],
+            [
+              "body / body / pelvis / pelvis",
+              34
+            ],
+            [
+              "body / body / hip_r / hip_r",
+              14
+            ],
+            [
+              "body / body / hip_l / hip_l",
+              13
+            ],
+            [
+              "body / body / hip_l / pelvis",
+              9
+            ],
+            [
+              "body / body / pelvis / hip_r",
+              2
+            ],
+            [
+              "body / body / knee_r / hip_r",
+              1
+            ]
+          ]
+        }
+      },
+      "snap": {
+        "checker_welded_percent": 0.342601133219133,
+        "checker_peak": {
+          "time_s": 0.23250000178813934,
+          "count": 52,
+          "total": 15178,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / jaw / head",
+              11
+            ],
+            [
+              "body / body / head / jaw",
+              10
+            ],
+            [
+              "body / body / chest / chest",
+              8
+            ],
+            [
+              "body / body / elb_r / chest",
+              7
+            ],
+            [
+              "body / body / pelvis / hip_l",
+              6
+            ],
+            [
+              "body / body / pelvis / pelvis",
+              3
+            ],
+            [
+              "body / body / shl_r / chest",
+              2
+            ],
+            [
+              "body / body / jaw / jaw",
+              2
+            ],
+            [
+              "body / body / head / head",
+              1
+            ],
+            [
+              "body / body / chest / elb_l",
+              1
+            ],
+            [
+              "body / body / hip_l / hip_l",
+              1
+            ]
+          ]
+        },
+        "actual_indexed_percent": 0.33792565635560173,
+        "actual_indexed_peak": {
+          "time_s": 0.23250000178813934,
+          "count": 52,
+          "total": 15388,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / jaw / head",
+              14
+            ],
+            [
+              "body / body / chest / chest",
+              8
+            ],
+            [
+              "body / body / elb_r / chest",
+              7
+            ],
+            [
+              "body / body / head / jaw",
+              7
+            ],
+            [
+              "body / body / hip_l / pelvis",
+              4
+            ],
+            [
+              "body / body / pelvis / pelvis",
+              3
+            ],
+            [
+              "body / body / shl_r / chest",
+              2
+            ],
+            [
+              "body / body / jaw / jaw",
+              2
+            ],
+            [
+              "body / body / pelvis / hip_l",
+              2
+            ],
+            [
+              "body / body / head / head",
+              1
+            ],
+            [
+              "body / body / chest / elb_l",
+              1
+            ],
+            [
+              "body / body / hip_l / hip_l",
+              1
+            ]
+          ]
+        }
+      },
+      "claw": {
+        "checker_welded_percent": 0.8828567663723811,
+        "checker_peak": {
+          "time_s": 0.23000000417232513,
+          "count": 134,
+          "total": 15178,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / chest / chest",
+              58
+            ],
+            [
+              "body / body / elb_r / chest",
+              19
+            ],
+            [
+              "body / body / shl_r / chest",
+              15
+            ],
+            [
+              "body / body / head / jaw",
+              10
+            ],
+            [
+              "body / body / elb_r / elb_r",
+              9
+            ],
+            [
+              "body / body / jaw / head",
+              8
+            ],
+            [
+              "body / body / chest / elb_l",
+              6
+            ],
+            [
+              "body / body / shl_r / elb_r",
+              4
+            ],
+            [
+              "body / body / elb_r / shl_r",
+              2
+            ],
+            [
+              "body / body / hip_r / pelvis",
+              2
+            ],
+            [
+              "body / body / shl_r / shl_r",
+              1
+            ]
+          ]
+        },
+        "actual_indexed_percent": 0.8708084221471277,
+        "actual_indexed_peak": {
+          "time_s": 0.23000000417232513,
+          "count": 134,
+          "total": 15388,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / chest / chest",
+              58
+            ],
+            [
+              "body / body / elb_r / chest",
+              17
+            ],
+            [
+              "body / body / shl_r / chest",
+              12
+            ],
+            [
+              "body / body / jaw / head",
+              11
+            ],
+            [
+              "body / body / elb_r / elb_r",
+              9
+            ],
+            [
+              "body / body / head / jaw",
+              7
+            ],
+            [
+              "body / body / chest / elb_l",
+              6
+            ],
+            [
+              "body / body / chest / shl_r",
+              3
+            ],
+            [
+              "body / body / shl_r / elb_r",
+              3
+            ],
+            [
+              "body / body / elb_r / shl_r",
+              3
+            ],
+            [
+              "body / body / chest / elb_r",
+              2
+            ],
+            [
+              "body / body / hip_r / pelvis",
+              2
+            ]
+          ]
+        }
+      },
+      "pounce": {
+        "checker_welded_percent": 2.3916194492027936,
+        "checker_peak": {
+          "time_s": 0.36250001192092896,
+          "count": 363,
+          "total": 15178,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / pelvis / pelvis",
+              88
+            ],
+            [
+              "body / body / pelvis / hip_l",
+              82
+            ],
+            [
+              "body / body / hip_r / pelvis",
+              62
+            ],
+            [
+              "body / body / hip_l / hip_l",
+              38
+            ],
+            [
+              "body / body / chest / chest",
+              30
+            ],
+            [
+              "body / body / hip_r / hip_r",
+              27
+            ],
+            [
+              "body / body / chest / elb_l",
+              20
+            ],
+            [
+              "body / body / elb_r / chest",
+              3
+            ],
+            [
+              "body / body / pelvis / hip_r",
+              2
+            ],
+            [
+              "body / body / knee_r / hip_r",
+              2
+            ],
+            [
+              "body / body / hip_l / knee_l",
+              2
+            ],
+            [
+              "body / body / elb_l / elb_l",
+              2
+            ]
+          ]
+        },
+        "actual_indexed_percent": 2.358981024174682,
+        "actual_indexed_peak": {
+          "time_s": 0.36250001192092896,
+          "count": 363,
+          "total": 15388,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / pelvis / pelvis",
+              88
+            ],
+            [
+              "body / body / pelvis / hip_l",
+              68
+            ],
+            [
+              "body / body / hip_r / pelvis",
+              60
+            ],
+            [
+              "body / body / hip_l / hip_l",
+              38
+            ],
+            [
+              "body / body / chest / chest",
+              30
+            ],
+            [
+              "body / body / hip_r / hip_r",
+              27
+            ],
+            [
+              "body / body / chest / elb_l",
+              17
+            ],
+            [
+              "body / body / hip_l / pelvis",
+              15
+            ],
+            [
+              "body / body / pelvis / hip_r",
+              4
+            ],
+            [
+              "body / body / elb_r / chest",
+              3
+            ],
+            [
+              "body / body / elb_l / chest",
+              3
+            ],
+            [
+              "body / body / elb_l / elb_l",
+              2
+            ]
+          ]
+        }
+      },
+      "howl": {
+        "checker_welded_percent": 0.12518118329160627,
+        "checker_peak": {
+          "time_s": 1.1624999642372131,
+          "count": 19,
+          "total": 15178,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / head / jaw",
+              10
+            ],
+            [
+              "body / body / jaw / head",
+              8
+            ],
+            [
+              "body / body / jaw / jaw",
+              1
+            ]
+          ]
+        },
+        "actual_indexed_percent": 0.12347283597608527,
+        "actual_indexed_peak": {
+          "time_s": 1.1624999642372131,
+          "count": 19,
+          "total": 15388,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / jaw / head",
+              11
+            ],
+            [
+              "body / body / head / jaw",
+              7
+            ],
+            [
+              "body / body / jaw / jaw",
+              1
+            ]
+          ]
+        }
+      },
+      "growl": {
+        "checker_welded_percent": 0.4743707998418764,
+        "checker_peak": {
+          "time_s": 0.5625,
+          "count": 72,
+          "total": 15178,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / hip_r / pelvis",
+              30
+            ],
+            [
+              "body / body / pelvis / hip_l",
+              12
+            ],
+            [
+              "body / body / head / jaw",
+              10
+            ],
+            [
+              "body / body / jaw / head",
+              8
+            ],
+            [
+              "body / body / pelvis / pelvis",
+              6
+            ],
+            [
+              "body / body / hip_r / hip_r",
+              4
+            ],
+            [
+              "body / body / jaw / jaw",
+              1
+            ],
+            [
+              "body / body / hip_l / hip_l",
+              1
+            ]
+          ]
+        },
+        "actual_indexed_percent": 0.46789706264621783,
+        "actual_indexed_peak": {
+          "time_s": 0.5625,
+          "count": 72,
+          "total": 15388,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / hip_r / pelvis",
+              29
+            ],
+            [
+              "body / body / jaw / head",
+              11
+            ],
+            [
+              "body / body / pelvis / hip_l",
+              11
+            ],
+            [
+              "body / body / head / jaw",
+              7
+            ],
+            [
+              "body / body / pelvis / pelvis",
+              6
+            ],
+            [
+              "body / body / hip_r / hip_r",
+              4
+            ],
+            [
+              "body / body / pelvis / hip_r",
+              1
+            ],
+            [
+              "body / body / jaw / jaw",
+              1
+            ],
+            [
+              "body / body / hip_l / pelvis",
+              1
+            ],
+            [
+              "body / body / hip_l / hip_l",
+              1
+            ]
+          ]
+        }
+      },
+      "hit": {
+        "checker_welded_percent": 0.7181446830939517,
+        "checker_peak": {
+          "time_s": 0.20625000447034836,
+          "count": 109,
+          "total": 15178,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / hip_r / pelvis",
+              35
+            ],
+            [
+              "body / body / pelvis / hip_l",
+              26
+            ],
+            [
+              "body / body / head / jaw",
+              10
+            ],
+            [
+              "body / body / jaw / head",
+              8
+            ],
+            [
+              "body / body / chest / chest",
+              8
+            ],
+            [
+              "body / body / pelvis / pelvis",
+              7
+            ],
+            [
+              "body / body / hip_r / hip_r",
+              7
+            ],
+            [
+              "body / body / chest / elb_l",
+              5
+            ],
+            [
+              "body / body / hip_l / hip_l",
+              2
+            ],
+            [
+              "body / body / jaw / jaw",
+              1
+            ]
+          ]
+        },
+        "actual_indexed_percent": 0.7083441642838575,
+        "actual_indexed_peak": {
+          "time_s": 0.20625000447034836,
+          "count": 109,
+          "total": 15388,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / hip_r / pelvis",
+              34
+            ],
+            [
+              "body / body / pelvis / hip_l",
+              21
+            ],
+            [
+              "body / body / jaw / head",
+              11
+            ],
+            [
+              "body / body / chest / chest",
+              8
+            ],
+            [
+              "body / body / pelvis / pelvis",
+              7
+            ],
+            [
+              "body / body / hip_r / hip_r",
+              7
+            ],
+            [
+              "body / body / head / jaw",
+              7
+            ],
+            [
+              "body / body / hip_l / pelvis",
+              5
+            ],
+            [
+              "body / body / chest / elb_l",
+              4
+            ],
+            [
+              "body / body / hip_l / hip_l",
+              2
+            ],
+            [
+              "body / body / pelvis / hip_r",
+              1
+            ],
+            [
+              "body / body / jaw / jaw",
+              1
+            ]
+          ]
+        }
+      },
+      "stagger": {
+        "checker_welded_percent": 0.9092106996969298,
+        "checker_peak": {
+          "time_s": 0.21250000596046448,
+          "count": 138,
+          "total": 15178,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / hip_r / pelvis",
+              46
+            ],
+            [
+              "body / body / pelvis / hip_l",
+              32
+            ],
+            [
+              "body / body / pelvis / pelvis",
+              20
+            ],
+            [
+              "body / body / hip_r / hip_r",
+              13
+            ],
+            [
+              "body / body / head / jaw",
+              10
+            ],
+            [
+              "body / body / jaw / head",
+              8
+            ],
+            [
+              "body / body / elb_r / chest",
+              4
+            ],
+            [
+              "body / body / hip_l / hip_l",
+              2
+            ],
+            [
+              "body / body / shl_r / chest",
+              1
+            ],
+            [
+              "body / body / knee_r / hip_r",
+              1
+            ],
+            [
+              "body / body / jaw / jaw",
+              1
+            ]
+          ]
+        },
+        "actual_indexed_percent": 0.8968027034052509,
+        "actual_indexed_peak": {
+          "time_s": 0.21250000596046448,
+          "count": 138,
+          "total": 15388,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / hip_r / pelvis",
+              45
+            ],
+            [
+              "body / body / pelvis / hip_l",
+              28
+            ],
+            [
+              "body / body / pelvis / pelvis",
+              20
+            ],
+            [
+              "body / body / hip_r / hip_r",
+              13
+            ],
+            [
+              "body / body / jaw / head",
+              11
+            ],
+            [
+              "body / body / head / jaw",
+              7
+            ],
+            [
+              "body / body / elb_r / chest",
+              4
+            ],
+            [
+              "body / body / hip_l / pelvis",
+              4
+            ],
+            [
+              "body / body / hip_l / hip_l",
+              2
+            ],
+            [
+              "body / body / shl_r / chest",
+              1
+            ],
+            [
+              "body / body / knee_r / hip_r",
+              1
+            ],
+            [
+              "body / body / pelvis / hip_r",
+              1
+            ]
+          ]
+        }
+      },
+      "knock_down": {
+        "checker_welded_percent": 1.7657135327447622,
+        "checker_peak": {
+          "time_s": 0.23749999701976776,
+          "count": 268,
+          "total": 15178,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / chest / chest",
+              70
+            ],
+            [
+              "body / body / pelvis / hip_l",
+              29
+            ],
+            [
+              "body / body / hip_r / pelvis",
+              28
+            ],
+            [
+              "body / body / chest / elb_l",
+              27
+            ],
+            [
+              "body / body / pelvis / pelvis",
+              26
+            ],
+            [
+              "body / body / elb_r / chest",
+              17
+            ],
+            [
+              "body / body / shl_r / chest",
+              12
+            ],
+            [
+              "body / body / hip_r / hip_r",
+              12
+            ],
+            [
+              "body / body / head / jaw",
+              8
+            ],
+            [
+              "body / body / jaw / head",
+              7
+            ],
+            [
+              "body / body / chest / shl_l",
+              7
+            ],
+            [
+              "body / body / elb_r / elb_r",
+              4
+            ]
+          ]
+        },
+        "actual_indexed_percent": 1.7416168442942555,
+        "actual_indexed_peak": {
+          "time_s": 0.23749999701976776,
+          "count": 268,
+          "total": 15388,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / chest / chest",
+              70
+            ],
+            [
+              "body / body / hip_r / pelvis",
+              27
+            ],
+            [
+              "body / body / pelvis / pelvis",
+              26
+            ],
+            [
+              "body / body / pelvis / hip_l",
+              25
+            ],
+            [
+              "body / body / chest / elb_l",
+              23
+            ],
+            [
+              "body / body / elb_r / chest",
+              15
+            ],
+            [
+              "body / body / shl_r / chest",
+              12
+            ],
+            [
+              "body / body / hip_r / hip_r",
+              12
+            ],
+            [
+              "body / body / jaw / head",
+              9
+            ],
+            [
+              "body / body / chest / shl_l",
+              8
+            ],
+            [
+              "body / body / head / jaw",
+              6
+            ],
+            [
+              "body / body / elb_l / chest",
+              5
+            ]
+          ]
+        }
+      },
+      "get_up": {
+        "checker_welded_percent": 2.2400843325866386,
+        "checker_peak": {
+          "time_s": 0.6000000238418579,
+          "count": 340,
+          "total": 15178,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / chest / chest",
+              61
+            ],
+            [
+              "body / body / pelvis / hip_l",
+              57
+            ],
+            [
+              "body / body / hip_r / pelvis",
+              52
+            ],
+            [
+              "body / body / pelvis / pelvis",
+              44
+            ],
+            [
+              "body / body / chest / elb_l",
+              27
+            ],
+            [
+              "body / body / hip_r / hip_r",
+              20
+            ],
+            [
+              "body / body / hip_l / hip_l",
+              18
+            ],
+            [
+              "body / body / elb_r / chest",
+              15
+            ],
+            [
+              "body / body / chest / shl_l",
+              10
+            ],
+            [
+              "body / body / elb_l / elb_l",
+              6
+            ],
+            [
+              "body / body / hip_r / knee_r",
+              5
+            ],
+            [
+              "body / body / shl_r / chest",
+              4
+            ]
+          ]
+        },
+        "actual_indexed_percent": 2.2095139069404732,
+        "actual_indexed_peak": {
+          "time_s": 0.6000000238418579,
+          "count": 340,
+          "total": 15388,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / chest / chest",
+              61
+            ],
+            [
+              "body / body / hip_r / pelvis",
+              51
+            ],
+            [
+              "body / body / pelvis / hip_l",
+              47
+            ],
+            [
+              "body / body / pelvis / pelvis",
+              44
+            ],
+            [
+              "body / body / chest / elb_l",
+              23
+            ],
+            [
+              "body / body / hip_r / hip_r",
+              20
+            ],
+            [
+              "body / body / hip_l / hip_l",
+              18
+            ],
+            [
+              "body / body / elb_r / chest",
+              13
+            ],
+            [
+              "body / body / hip_l / pelvis",
+              10
+            ],
+            [
+              "body / body / chest / shl_l",
+              10
+            ],
+            [
+              "body / body / elb_l / elb_l",
+              6
+            ],
+            [
+              "body / body / elb_l / chest",
+              5
+            ]
+          ]
+        }
+      },
+      "die": {
+        "checker_welded_percent": 1.2715772829094742,
+        "checker_peak": {
+          "time_s": 0.4749999940395355,
+          "count": 193,
+          "total": 15178,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / chest / chest",
+              60
+            ],
+            [
+              "body / body / chest / elb_l",
+              26
+            ],
+            [
+              "body / body / pelvis / hip_l",
+              19
+            ],
+            [
+              "body / body / hip_r / pelvis",
+              16
+            ],
+            [
+              "body / body / elb_r / chest",
+              15
+            ],
+            [
+              "body / body / shl_r / chest",
+              11
+            ],
+            [
+              "body / body / chest / shl_l",
+              11
+            ],
+            [
+              "body / body / head / jaw",
+              7
+            ],
+            [
+              "body / body / jaw / head",
+              6
+            ],
+            [
+              "body / body / pelvis / pelvis",
+              5
+            ],
+            [
+              "body / body / elb_l / elb_l",
+              4
+            ],
+            [
+              "body / body / shl_l / elb_l",
+              3
+            ]
+          ]
+        },
+        "actual_indexed_percent": 1.254224070704445,
+        "actual_indexed_peak": {
+          "time_s": 0.4749999940395355,
+          "count": 193,
+          "total": 15388,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / chest / chest",
+              60
+            ],
+            [
+              "body / body / chest / elb_l",
+              22
+            ],
+            [
+              "body / body / pelvis / hip_l",
+              16
+            ],
+            [
+              "body / body / hip_r / pelvis",
+              15
+            ],
+            [
+              "body / body / elb_r / chest",
+              13
+            ],
+            [
+              "body / body / chest / shl_l",
+              12
+            ],
+            [
+              "body / body / shl_r / chest",
+              11
+            ],
+            [
+              "body / body / jaw / head",
+              8
+            ],
+            [
+              "body / body / pelvis / pelvis",
+              5
+            ],
+            [
+              "body / body / head / jaw",
+              5
+            ],
+            [
+              "body / body / elb_l / chest",
+              4
+            ],
+            [
+              "body / body / elb_l / elb_l",
+              4
+            ]
+          ]
+        }
+      },
+      "sit": {
+        "checker_welded_percent": 1.0673342996442219,
+        "checker_peak": {
+          "time_s": 0.75,
+          "count": 162,
+          "total": 15178,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / pelvis / hip_l",
+              55
+            ],
+            [
+              "body / body / hip_r / pelvis",
+              43
+            ],
+            [
+              "body / body / pelvis / pelvis",
+              32
+            ],
+            [
+              "body / body / hip_l / hip_l",
+              15
+            ],
+            [
+              "body / body / hip_r / hip_r",
+              8
+            ],
+            [
+              "body / body / hip_r / knee_r",
+              3
+            ],
+            [
+              "body / body / knee_l / hip_l",
+              2
+            ],
+            [
+              "body / body / knee_l / knee_l",
+              2
+            ],
+            [
+              "body / body / knee_r / hip_r",
+              1
+            ],
+            [
+              "body / body / hip_l / knee_l",
+              1
+            ]
+          ]
+        },
+        "actual_indexed_percent": 1.0527683909539902,
+        "actual_indexed_peak": {
+          "time_s": 0.75,
+          "count": 162,
+          "total": 15388,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / pelvis / hip_l",
+              46
+            ],
+            [
+              "body / body / hip_r / pelvis",
+              42
+            ],
+            [
+              "body / body / pelvis / pelvis",
+              32
+            ],
+            [
+              "body / body / hip_l / hip_l",
+              15
+            ],
+            [
+              "body / body / hip_l / pelvis",
+              9
+            ],
+            [
+              "body / body / hip_r / hip_r",
+              8
+            ],
+            [
+              "body / body / knee_r / hip_r",
+              4
+            ],
+            [
+              "body / body / knee_l / hip_l",
+              3
+            ],
+            [
+              "body / body / knee_l / knee_l",
+              2
+            ],
+            [
+              "body / body / pelvis / hip_r",
+              1
+            ]
+          ]
+        }
+      },
+      "sniff": {
+        "checker_welded_percent": 0.0,
+        "checker_peak": {
+          "time_s": 0.0,
+          "count": 0,
+          "total": 15178,
+          "top_mesh_bone_pairs": []
+        },
+        "actual_indexed_percent": 0.0,
+        "actual_indexed_peak": {
+          "time_s": 0.0,
+          "count": 0,
+          "total": 15388,
+          "top_mesh_bone_pairs": []
+        }
+      },
+      "graze": {
+        "checker_welded_percent": 0.03294241665568586,
+        "checker_peak": {
+          "time_s": 2.0,
+          "count": 5,
+          "total": 15178,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / chest / chest",
+              2
+            ],
+            [
+              "body / body / neck2 / head",
+              1
+            ],
+            [
+              "body / body / head / neck2",
+              1
+            ],
+            [
+              "body / body / neck1 / chest",
+              1
+            ]
+          ]
+        },
+        "actual_indexed_percent": 0.03249285157265402,
+        "actual_indexed_peak": {
+          "time_s": 2.0,
+          "count": 5,
+          "total": 15388,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / chest / chest",
+              2
+            ],
+            [
+              "body / body / neck2 / head",
+              1
+            ],
+            [
+              "body / body / chest / neck1",
+              1
+            ],
+            [
+              "body / body / head / neck2",
+              1
+            ]
+          ]
+        }
+      },
+      "lie": {
+        "checker_welded_percent": 2.5431545658189485,
+        "checker_peak": {
+          "time_s": 0.75,
+          "count": 386,
+          "total": 15178,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / pelvis / pelvis",
+              77
+            ],
+            [
+              "body / body / pelvis / hip_l",
+              68
+            ],
+            [
+              "body / body / hip_r / pelvis",
+              52
+            ],
+            [
+              "body / body / chest / chest",
+              46
+            ],
+            [
+              "body / body / hip_l / hip_l",
+              36
+            ],
+            [
+              "body / body / chest / elb_l",
+              27
+            ],
+            [
+              "body / body / hip_r / hip_r",
+              18
+            ],
+            [
+              "body / body / elb_r / chest",
+              16
+            ],
+            [
+              "body / body / elb_l / elb_l",
+              6
+            ],
+            [
+              "body / body / shl_r / chest",
+              5
+            ],
+            [
+              "body / body / hip_l / knee_l",
+              5
+            ],
+            [
+              "body / body / hip_r / knee_r",
+              4
+            ]
+          ]
+        },
+        "actual_indexed_percent": 2.50844814140889,
+        "actual_indexed_peak": {
+          "time_s": 0.75,
+          "count": 386,
+          "total": 15388,
+          "top_mesh_bone_pairs": [
+            [
+              "body / body / pelvis / pelvis",
+              77
+            ],
+            [
+              "body / body / pelvis / hip_l",
+              58
+            ],
+            [
+              "body / body / hip_r / pelvis",
+              50
+            ],
+            [
+              "body / body / chest / chest",
+              46
+            ],
+            [
+              "body / body / hip_l / hip_l",
+              36
+            ],
+            [
+              "body / body / chest / elb_l",
+              23
+            ],
+            [
+              "body / body / hip_r / hip_r",
+              18
+            ],
+            [
+              "body / body / elb_r / chest",
+              14
+            ],
+            [
+              "body / body / hip_l / pelvis",
+              11
+            ],
+            [
+              "body / body / elb_l / elb_l",
+              6
+            ],
+            [
+              "body / body / knee_r / hip_r",
+              5
+            ],
+            [
+              "body / body / shl_r / chest",
+              5
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

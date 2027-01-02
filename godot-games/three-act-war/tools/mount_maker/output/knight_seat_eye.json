@@ -1,0 +1,53 @@
+{
+  "input_git_blob": "9179dba9e84f73d2c2b877a400f5b82df7850c9e",
+  "output_git_blob": "d5252f4cb1e3186c1d655c875743c7de1504865c",
+  "output_sha256": "5a3ee076184144d624ee7cd014a7264ffe7ff4b2db32eb446992148ca7b16e44",
+  "triangles": 10971,
+  "saddle_reference_vertical_shift_m": 0.13888406753540017,
+  "saddle_marker_unchanged": true,
+  "seat_closed_manifold_edges": 588,
+  "seat_boundary_edges": 0,
+  "seat_faces": 392,
+  "seat_face_range": [
+    1684,
+    2076
+  ],
+  "seat_center_y": 2.0028872143939354,
+  "seat_ends_y": [
+    2.1028840675354004,
+    2.0777183030990902
+  ],
+  "seat_concavity_m": [
+    0.099996853141465,
+    0.07483108870515487
+  ],
+  "seat_marker_height_above_mid_m": 0.04999685314146474,
+  "actual_skull_faces_cut": 21,
+  "new_skull_cut_faces": 139,
+  "recessed_eye_rows": [
+    {
+      "side": -1,
+      "actual_skull_center_x": 0.111634459825462,
+      "teal_center_x": 0.089634459825462,
+      "recess_m": 0.022,
+      "outer_rim_boundary_x_range": [
+        0.043566917508840564,
+        0.13218022274971009
+      ]
+    },
+    {
+      "side": 1,
+      "actual_skull_center_x": 0.11177031931505954,
+      "teal_center_x": 0.08977031931505955,
+      "recess_m": 0.022,
+      "outer_rim_boundary_x_range": [
+        0.04409355062246323,
+        0.1321971653699875
+      ]
+    }
+  ],
+  "same_atlas_emissive_uv2_requested": false,
+  "eye_only_uv2_mask_embedded": true,
+  "direct_godot_emission_safe": true,
+  "note": "Two true carved skull apertures, source-colored bone rims and inset teal bowl. Closed concave seat shell fit to actual external cloth. Source rig/motion unchanged; passed cavalry untouched."
+}

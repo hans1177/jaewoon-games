@@ -1,0 +1,1022 @@
+{
+  "v7_git": "2ef499a87811ef892909c85c07fed9df91c65fe8",
+  "v8_git": "cd59b8dcbd910abc3e973dd6589c6aae1fa788c5",
+  "knight_git": "7ca1f79076a603dbabd21afb343c1ec54b06cc19",
+  "exact_v7_nodes_skin_animation_weights_uv_indices": true,
+  "all_v5_16_corrected_track_bytes_exact": true,
+  "deterministic_rerun": true,
+  "triangles": 11723,
+  "mesh_rows": [
+    {
+      "mesh": "body",
+      "triangles": 8785,
+      "moved_vertices": 704,
+      "max_movement_m": 0.04232233762741089,
+      "min_area2": 3.951493454223964e-06
+    },
+    {
+      "mesh": "ears",
+      "triangles": 638,
+      "moved_vertices": 0,
+      "max_movement_m": 0.0,
+      "min_area2": 4.688111221184954e-05
+    },
+    {
+      "mesh": "mouth",
+      "triangles": 224,
+      "moved_vertices": 0,
+      "max_movement_m": 0.0,
+      "min_area2": 9.498716281086672e-06
+    },
+    {
+      "mesh": "source_tack",
+      "triangles": 2076,
+      "moved_vertices": 452,
+      "max_movement_m": 0.04000294581055641,
+      "min_area2": 5.60576654606848e-06
+    }
+  ],
+  "rein_internal_vertices": 24,
+  "bridle_vertices": 86,
+  "posed_samples": {
+    "idle": {
+      "v7": [
+        {
+          "key_index": 0,
+          "posed_neck_bands": {
+            "0.2": {
+              "transverse_m": 0.3414612033701754,
+              "sagittal_local_m": 0.4708631535231027
+            },
+            "0.5": {
+              "transverse_m": 0.35272785440831755,
+              "sagittal_local_m": 0.43282018148625084
+            },
+            "0.8": {
+              "transverse_m": 0.31519367196943915,
+              "sagittal_local_m": 0.3500729054242393
+            }
+          },
+          "internal_rein_vertices_inside_body": 8,
+          "bridle_nearest_surface_median_m": 0.014763466675114672,
+          "bridle_nearest_surface_max_m": 0.12165210185120391
+        },
+        {
+          "key_index": 18,
+          "posed_neck_bands": {
+            "0.2": {
+              "transverse_m": 0.3414612033701754,
+              "sagittal_local_m": 0.4707863011788492
+            },
+            "0.5": {
+              "transverse_m": 0.35272785440831755,
+              "sagittal_local_m": 0.433080758195745
+            },
+            "0.8": {
+              "transverse_m": 0.31519367196943915,
+              "sagittal_local_m": 0.35106587228564234
+            }
+          },
+          "internal_rein_vertices_inside_body": 8,
+          "bridle_nearest_surface_median_m": 0.014804282433087193,
+          "bridle_nearest_surface_max_m": 0.12159264953367505
+        },
+        {
+          "key_index": 31,
+          "posed_neck_bands": {
+            "0.2": {
+              "transverse_m": 0.3414612033701754,
+              "sagittal_local_m": 0.47079635678232046
+            },
+            "0.5": {
+              "transverse_m": 0.3527278544083175,
+              "sagittal_local_m": 0.4330477249542304
+            },
+            "0.8": {
+              "transverse_m": 0.31519367196943904,
+              "sagittal_local_m": 0.35093891204772254
+            }
+          },
+          "internal_rein_vertices_inside_body": 8,
+          "bridle_nearest_surface_median_m": 0.014798954226469863,
+          "bridle_nearest_surface_max_m": 0.12160045233736022
+        },
+        {
+          "key_index": 41,
+          "posed_neck_bands": {
+            "0.2": {
+              "transverse_m": 0.3414612033701756,
+              "sagittal_local_m": 0.47084124002484806
+            },
+            "0.5": {
+              "transverse_m": 0.3527278544083178,
+              "sagittal_local_m": 0.43289643488491225
+            },
+            "0.8": {
+              "transverse_m": 0.31519367196943937,
+              "sagittal_local_m": 0.3503614862661818
+            }
+          },
+          "internal_rein_vertices_inside_body": 8,
+          "bridle_nearest_surface_median_m": 0.014775127792724453,
+          "bridle_nearest_surface_max_m": 0.12163519216020148
+        },
+        {
+          "key_index": 63,
+          "posed_neck_bands": {
+            "0.2": {
+              "transverse_m": 0.33956642208717247,
+              "sagittal_local_m": 0.46930569894258767
+            },
+            "0.5": {
+              "transverse_m": 0.35137585696911783,
+              "sagittal_local_m": 0.4318375168655355
+            },
+            "0.8": {
+              "transverse_m": 0.3148788766895116,
+              "sagittal_local_m": 0.3535063206223371
+            }
+          },
+          "internal_rein_vertices_inside_body": 8,
+          "bridle_nearest_surface_median_m": 0.014374903228352153,
+          "bridle_nearest_surface_max_m": 0.1196407049103324
+        },
+        {
+          "key_index": 90,
+          "posed_neck_bands": {
+            "0.2": {
+              "transverse_m": 0.34140960309777735,
+              "sagittal_local_m": 0.470837813136669
+            },
+            "0.5": {
+              "transverse_m": 0.352737298379625,
+              "sagittal_local_m": 0.4329148374604739
+            },
+            "0.8": {
+              "transverse_m": 0.3153176655784724,
+              "sagittal_local_m": 0.3496794930008671
+            }
+          },
+          "internal_rein_vertices_inside_body": 8,
+          "bridle_nearest_surface_median_m": 0.014707459924651573,
+          "bridle_nearest_surface_max_m": 0.12161630882437807
+        },
+        {
+          "key_index": 135,
+          "posed_neck_bands": {
+            "0.2": {
+              "transverse_m": 0.341516977353456,
+              "sagittal_local_m": 0.47038974549267093
+            },
+            "0.5": {
+              "transverse_m": 0.35185004999651043,
+              "sagittal_local_m": 0.42968661993013757
+            },
+            "0.8": {
+              "transverse_m": 0.31158745389894743,
+              "sagittal_local_m": 0.3549599466623975
+            }
+          },
+          "internal_rein_vertices_inside_body": 8,
+          "bridle_nearest_surface_median_m": 0.015430302590888477,
+          "bridle_nearest_surface_max_m": 0.12179790069954578
+        },
+        {
+          "key_index": 162,
+          "posed_neck_bands": {
+            "0.2": {
+              "transverse_m": 0.3414979558991065,
+              "sagittal_local_m": 0.4709510863645466
+            },
+            "0.5": {
+              "transverse_m": 0.35271358023522803,
+              "sagittal_local_m": 0.43246100635649254
+            },
+            "0.8": {
+              "transverse_m": 0.3150858253703671,
+              "sagittal_local_m": 0.3493069367340601
+            }
+          },
+          "internal_rein_vertices_inside_body": 8,
+          "bridle_nearest_surface_median_m": 0.014764735765799668,
+          "bridle_nearest_surface_max_m": 0.12174006444542756
+        }
+      ],
+      "v8": [
+        {
+          "key_index": 0,
+          "posed_neck_bands": {
+            "0.2": {
+              "transverse_m": 0.3414612033701754,
+              "sagittal_local_m": 0.4910439112748407
+            },
+            "0.5": {
+              "transverse_m": 0.35272785440831755,
+              "sagittal_local_m": 0.4297986928158398
+            },
+            "0.8": {
+              "transverse_m": 0.31519367196943915,
+              "sagittal_local_m": 0.347934735309848
+            }
+          },
+          "internal_rein_vertices_inside_body": 8,
+          "bridle_nearest_surface_median_m": 0.014763466675114672,
+          "bridle_nearest_surface_max_m": 0.12165210185120391
+        },
+        {
+          "key_index": 18,
+          "posed_neck_bands": {
+            "0.2": {
+              "transverse_m": 0.3414612033701754,
+              "sagittal_local_m": 0.49097768282857035
+            },
+            "0.5": {
+              "transverse_m": 0.35272785440831755,
+              "sagittal_local_m": 0.4300565074281115
+            },
+            "0.8": {
+              "transverse_m": 0.31519367196943915,
+              "sagittal_local_m": 0.3490115667412693
+            }
+          },
+          "internal_rein_vertices_inside_body": 8,
+          "bridle_nearest_surface_median_m": 0.014804282433087193,
+          "bridle_nearest_surface_max_m": 0.12159264953367505
+        },
+        {
+          "key_index": 31,
+          "posed_neck_bands": {
+            "0.2": {
+              "transverse_m": 0.3414612033701754,
+              "sagittal_local_m": 0.4909863810131564
+            },
+            "0.5": {
+              "transverse_m": 0.3527278544083175,
+              "sagittal_local_m": 0.4300238263219096
+            },
+            "0.8": {
+              "transverse_m": 0.31519367196943904,
+              "sagittal_local_m": 0.3488738071425199
+            }
+          },
+          "internal_rein_vertices_inside_body": 8,
+          "bridle_nearest_surface_median_m": 0.014798954226469863,
+          "bridle_nearest_surface_max_m": 0.12160045233736022
+        },
+        {
+          "key_index": 41,
+          "posed_neck_bands": {
+            "0.2": {
+              "transverse_m": 0.3414612033701756,
+              "sagittal_local_m": 0.49102508713296034
+            },
+            "0.5": {
+              "transverse_m": 0.3527278544083178,
+              "sagittal_local_m": 0.4298741415836308
+            },
+            "0.8": {
+              "transverse_m": 0.31519367196943937,
+              "sagittal_local_m": 0.348247547941381
+            }
+          },
+          "internal_rein_vertices_inside_body": 8,
+          "bridle_nearest_surface_median_m": 0.014775127792724453,
+          "bridle_nearest_surface_max_m": 0.12163519216020148
+        },
+        {
+          "key_index": 63,
+          "posed_neck_bands": {
+            "0.2": {
+              "transverse_m": 0.3395449497204611,
+              "sagittal_local_m": 0.4894387155557204
+            },
+            "0.5": {
+              "transverse_m": 0.35138600983618595,
+              "sagittal_local_m": 0.4288322831524042
+            },
+            "0.8": {
+              "transverse_m": 0.31489047133737486,
+              "sagittal_local_m": 0.3531158167181395
+            }
+          },
+          "internal_rein_vertices_inside_body": 8,
+          "bridle_nearest_surface_median_m": 0.014374903228352153,
+          "bridle_nearest_surface_max_m": 0.1196407049103324
+        },
+        {
+          "key_index": 90,
+          "posed_neck_bands": {
+            "0.2": {
+              "transverse_m": 0.3414084057770605,
+              "sagittal_local_m": 0.4910184559306393
+            },
+            "0.5": {
+              "transverse_m": 0.35273786872490076,
+              "sagittal_local_m": 0.42989341815833804
+            },
+            "0.8": {
+              "transverse_m": 0.31531831673946653,
+              "sagittal_local_m": 0.3479892471291266
+            }
+          },
+          "internal_rein_vertices_inside_body": 8,
+          "bridle_nearest_surface_median_m": 0.014707459924651573,
+          "bridle_nearest_surface_max_m": 0.12161630882437807
+        },
+        {
+          "key_index": 135,
+          "posed_neck_bands": {
+            "0.2": {
+              "transverse_m": 0.34153395976740747,
+              "sagittal_local_m": 0.49054718685796506
+            },
+            "0.5": {
+              "transverse_m": 0.35183602836906847,
+              "sagittal_local_m": 0.4266731534083289
+            },
+            "0.8": {
+              "transverse_m": 0.31157820287070603,
+              "sagittal_local_m": 0.35323851243833293
+            }
+          },
+          "internal_rein_vertices_inside_body": 8,
+          "bridle_nearest_surface_median_m": 0.015430302590888477,
+          "bridle_nearest_surface_max_m": 0.12179790069954578
+        },
+        {
+          "key_index": 162,
+          "posed_neck_bands": {
+            "0.2": {
+              "transverse_m": 0.34149890222182977,
+              "sagittal_local_m": 0.49112104924379507
+            },
+            "0.5": {
+              "transverse_m": 0.3527131341325429,
+              "sagittal_local_m": 0.42944234411507143
+            },
+            "0.8": {
+              "transverse_m": 0.315085315812594,
+              "sagittal_local_m": 0.3472444548622926
+            }
+          },
+          "internal_rein_vertices_inside_body": 8,
+          "bridle_nearest_surface_median_m": 0.014764735765799668,
+          "bridle_nearest_surface_max_m": 0.12174006444542756
+        }
+      ]
+    },
+    "walk": {
+      "v7": [
+        {
+          "key_index": 0,
+          "posed_neck_bands": {
+            "0.2": {
+              "transverse_m": 0.34146120351081066,
+              "sagittal_local_m": 0.47123012387181196
+            },
+            "0.5": {
+              "transverse_m": 0.3527278545243415,
+              "sagittal_local_m": 0.43061757983594445
+            },
+            "0.8": {
+              "transverse_m": 0.31523213824383683,
+              "sagittal_local_m": 0.34804426053865745
+            }
+          },
+          "internal_rein_vertices_inside_body": 8,
+          "bridle_nearest_surface_median_m": 0.0152487382440951,
+          "bridle_nearest_surface_max_m": 0.12105357473822227
+        },
+        {
+          "key_index": 6,
+          "posed_neck_bands": {
+            "0.2": {
+              "transverse_m": 0.34150261596511045,
+              "sagittal_local_m": 0.4715041493097758
+            },
+            "0.5": {
+              "transverse_m": 0.3527147685873945,
+              "sagittal_local_m": 0.43015972539020497
+            },
+            "0.8": {
+              "transverse_m": 0.3151122771980586,
+              "sagittal_local_m": 0.34692863285258846
+            }
+          },
+          "internal_rein_vertices_inside_body": 8,
+          "bridle_nearest_surface_median_m": 0.015190037369067906,
+          "bridle_nearest_surface_max_m": 0.12138273935748184
+        },
+        {
+          "key_index": 11,
+          "posed_neck_bands": {
+            "0.2": {
+              "transverse_m": 0.3415186914507933,
+              "sagittal_local_m": 0.4717715081526428
+            },
+            "0.5": {
+              "transverse_m": 0.3527031244440312,
+              "sagittal_local_m": 0.4299567148128558
+            },
+            "0.8": {
+              "transverse_m": 0.31503557028145285,
+              "sagittal_local_m": 0.3454283547975363
+            }
+          },
+          "internal_rein_vertices_inside_body": 8,
+          "bridle_nearest_surface_median_m": 0.015178008123013557,
+          "bridle_nearest_surface_max_m": 0.12149386889264259
+        },
+        {
+          "key_index": 14,
+          "posed_neck_bands": {
+            "0.2": {
+              "transverse_m": 0.34152247021246407,
+              "sagittal_local_m": 0.4718298724539899
+            },
+            "0.5": {
+              "transverse_m": 0.3526994827314788,
+              "sagittal_local_m": 0.4298780100292796
+            },
+            "0.8": {
+              "transverse_m": 0.3150072666677453,
+              "sagittal_local_m": 0.34503623270802697
+            }
+          },
+          "internal_rein_vertices_inside_body": 8,
+          "bridle_nearest_surface_median_m": 0.01518549888743874,
+          "bridle_nearest_surface_max_m": 0.12148971401144802
+        },
+        {
+          "key_index": 22,
+          "posed_neck_bands": {
+            "0.2": {
+              "transverse_m": 0.34151182493587584,
+              "sagittal_local_m": 0.47170457253842923
+            },
+            "0.5": {
+              "transverse_m": 0.3527066206596531,
+              "sagittal_local_m": 0.43005799033519065
+            },
+            "0.8": {
+              "transverse_m": 0.3150126733248564,
+              "sagittal_local_m": 0.34662246041329803
+            }
+          },
+          "internal_rein_vertices_inside_body": 8,
+          "bridle_nearest_surface_median_m": 0.015180660874049037,
+          "bridle_nearest_surface_max_m": 0.1213259357291892
+        },
+        {
+          "key_index": 31,
+          "posed_neck_bands": {
+            "0.2": {
+              "transverse_m": 0.3414612032295401,
+              "sagittal_local_m": 0.4714412815378541
+            },
+            "0.5": {
+              "transverse_m": 0.35272785429229336,
+              "sagittal_local_m": 0.4306480866336111
+            },
+            "0.8": {
+              "transverse_m": 0.31515331046722794,
+              "sagittal_local_m": 0.34744850022002355
+            }
+          },
+          "internal_rein_vertices_inside_body": 8,
+          "bridle_nearest_surface_median_m": 0.015073142851745379,
+          "bridle_nearest_surface_max_m": 0.12103697972981053
+        },
+        {
+          "key_index": 46,
+          "posed_neck_bands": {
+            "0.2": {
+              "transverse_m": 0.34136459528794133,
+              "sagittal_local_m": 0.4713938633825528
+            },
+            "0.5": {
+              "transverse_m": 0.3527305088641141,
+              "sagittal_local_m": 0.4299425999694997
+            },
+            "0.8": {
+              "transverse_m": 0.315335239597398,
+              "sagittal_local_m": 0.3427775394809047
+            }
+          },
+          "internal_rein_vertices_inside_body": 8,
+          "bridle_nearest_surface_median_m": 0.01497447234837115,
+          "bridle_nearest_surface_max_m": 0.12064149445011339
+        },
+        {
+          "key_index": 56,
+          "posed_neck_bands": {
+            "0.2": {
+              "transverse_m": 0.3414101000273345,
+              "sagittal_local_m": 0.47126845586458105
+            },
+            "0.5": {
+              "transverse_m": 0.35273283447585047,
+              "sagittal_local_m": 0.4302518461069288
+            },
+            "0.8": {
+              "transverse_m": 0.31532687550250327,
+              "sagittal_local_m": 0.3465958372386505
+            }
+          },
+          "internal_rein_vertices_inside_body": 8,
+          "bridle_nearest_surface_median_m": 0.01518741521496355,
+          "bridle_nearest_surface_max_m": 0.12070557413048907
+        }
+      ],
+      "v8": [
+        {
+          "key_index": 0,
+          "posed_neck_bands": {
+            "0.2": {
+              "transverse_m": 0.3414612035108107,
+              "sagittal_local_m": 0.49128538683226963
+            },
+            "0.5": {
+              "transverse_m": 0.35272785452434163,
+              "sagittal_local_m": 0.4276212590814094
+            },
+            "0.8": {
+              "transverse_m": 0.31523212561194425,
+              "sagittal_local_m": 0.3462908998843408
+            }
+          },
+          "internal_rein_vertices_inside_body": 8,
+          "bridle_nearest_surface_median_m": 0.0152487382440951,
+          "bridle_nearest_surface_max_m": 0.12105357473822227
+        },
+        {
+          "key_index": 6,
+          "posed_neck_bands": {
+            "0.2": {
+              "transverse_m": 0.34150359170533884,
+              "sagittal_local_m": 0.4915617655345882
+            },
+            "0.5": {
+              "transverse_m": 0.3527143571937646,
+              "sagittal_local_m": 0.42702000286256475
+            },
+            "0.8": {
+              "transverse_m": 0.31511177727044604,
+              "sagittal_local_m": 0.34518644320351316
+            }
+          },
+          "internal_rein_vertices_inside_body": 8,
+          "bridle_nearest_surface_median_m": 0.015190037369067906,
+          "bridle_nearest_surface_max_m": 0.12138273935748184
+        },
+        {
+          "key_index": 11,
+          "posed_neck_bands": {
+            "0.2": {
+              "transverse_m": 0.3415200919684561,
+              "sagittal_local_m": 0.49181359396696767
+            },
+            "0.5": {
+              "transverse_m": 0.35270249816837695,
+              "sagittal_local_m": 0.4262380321861057
+            },
+            "0.8": {
+              "transverse_m": 0.31503481655602716,
+              "sagittal_local_m": 0.3436962925467367
+            }
+          },
+          "internal_rein_vertices_inside_body": 8,
+          "bridle_nearest_surface_median_m": 0.015178008123013557,
+          "bridle_nearest_surface_max_m": 0.12149386889264259
+        },
+        {
+          "key_index": 14,
+          "posed_neck_bands": {
+            "0.2": {
+              "transverse_m": 0.3415239755536802,
+              "sagittal_local_m": 0.49186329411385055
+            },
+            "0.5": {
+              "transverse_m": 0.35269880125914227,
+              "sagittal_local_m": 0.4259685825728172
+            },
+            "0.8": {
+              "transverse_m": 0.3150064494033022,
+              "sagittal_local_m": 0.3433058373943271
+            }
+          },
+          "internal_rein_vertices_inside_body": 8,
+          "bridle_nearest_surface_median_m": 0.01518549888743874,
+          "bridle_nearest_surface_max_m": 0.12148971401144802
+        },
+        {
+          "key_index": 22,
+          "posed_neck_bands": {
+            "0.2": {
+              "transverse_m": 0.34151300774973126,
+              "sagittal_local_m": 0.49175659521910126
+            },
+            "0.5": {
+              "transverse_m": 0.35270606203209687,
+              "sagittal_local_m": 0.42661368011569456
+            },
+            "0.8": {
+              "transverse_m": 0.3150120143567905,
+              "sagittal_local_m": 0.34487857268671723
+            }
+          },
+          "internal_rein_vertices_inside_body": 8,
+          "bridle_nearest_surface_median_m": 0.015180660874049037,
+          "bridle_nearest_surface_max_m": 0.1213259357291892
+        },
+        {
+          "key_index": 31,
+          "posed_neck_bands": {
+            "0.2": {
+              "transverse_m": 0.3414612032295401,
+              "sagittal_local_m": 0.4915213172524038
+            },
+            "0.5": {
+              "transverse_m": 0.3527278542922933,
+              "sagittal_local_m": 0.42765175746244166
+            },
+            "0.8": {
+              "transverse_m": 0.3151533230991206,
+              "sagittal_local_m": 0.34569513956570724
+            }
+          },
+          "internal_rein_vertices_inside_body": 8,
+          "bridle_nearest_surface_median_m": 0.015073142851745379,
+          "bridle_nearest_surface_max_m": 0.12103697972981053
+        },
+        {
+          "key_index": 46,
+          "posed_neck_bands": {
+            "0.2": {
+              "transverse_m": 0.3413625736051839,
+              "sagittal_local_m": 0.49139841451977684
+            },
+            "0.5": {
+              "transverse_m": 0.35273119629668714,
+              "sagittal_local_m": 0.42623183671182446
+            },
+            "0.8": {
+              "transverse_m": 0.31533606309056594,
+              "sagittal_local_m": 0.3409456214363763
+            }
+          },
+          "internal_rein_vertices_inside_body": 8,
+          "bridle_nearest_surface_median_m": 0.01497447234837115,
+          "bridle_nearest_surface_max_m": 0.12064149445011339
+        },
+        {
+          "key_index": 56,
+          "posed_neck_bands": {
+            "0.2": {
+              "transverse_m": 0.3414089633763683,
+              "sagittal_local_m": 0.4913049882781001
+            },
+            "0.5": {
+              "transverse_m": 0.3527332459377932,
+              "sagittal_local_m": 0.42726016092846086
+            },
+            "0.8": {
+              "transverse_m": 0.3153273551172877,
+              "sagittal_local_m": 0.34484555878891593
+            }
+          },
+          "internal_rein_vertices_inside_body": 8,
+          "bridle_nearest_surface_median_m": 0.01518741521496355,
+          "bridle_nearest_surface_max_m": 0.12070557413048907
+        }
+      ]
+    },
+    "run": {
+      "v7": [
+        {
+          "key_index": 0,
+          "posed_neck_bands": {
+            "0.2": {
+              "transverse_m": 0.3414612033701758,
+              "sagittal_local_m": 0.47121502318731
+            },
+            "0.5": {
+              "transverse_m": 0.352727854408318,
+              "sagittal_local_m": 0.4293992443534719
+            },
+            "0.8": {
+              "transverse_m": 0.3151936719694395,
+              "sagittal_local_m": 0.3456546685512386
+            }
+          },
+          "internal_rein_vertices_inside_body": 8,
+          "bridle_nearest_surface_median_m": 0.015671800112561377,
+          "bridle_nearest_surface_max_m": 0.11987611924320037
+        },
+        {
+          "key_index": 3,
+          "posed_neck_bands": {
+            "0.2": {
+              "transverse_m": 0.3414612033701755,
+              "sagittal_local_m": 0.4714680397239307
+            },
+            "0.5": {
+              "transverse_m": 0.35272785440831766,
+              "sagittal_local_m": 0.42889406686434595
+            },
+            "0.8": {
+              "transverse_m": 0.31519367196943926,
+              "sagittal_local_m": 0.3399706036541134
+            }
+          },
+          "internal_rein_vertices_inside_body": 8,
+          "bridle_nearest_surface_median_m": 0.015434055634315715,
+          "bridle_nearest_surface_max_m": 0.12058324548457607
+        },
+        {
+          "key_index": 4,
+          "posed_neck_bands": {
+            "0.2": {
+              "transverse_m": 0.3414612033701754,
+              "sagittal_local_m": 0.47160362034985415
+            },
+            "0.5": {
+              "transverse_m": 0.35272785440831755,
+              "sagittal_local_m": 0.42863783374258924
+            },
+            "0.8": {
+              "transverse_m": 0.31519367196943915,
+              "sagittal_local_m": 0.33770703981192174
+            }
+          },
+          "internal_rein_vertices_inside_body": 8,
+          "bridle_nearest_surface_median_m": 0.015314012680401692,
+          "bridle_nearest_surface_max_m": 0.12077497450429364
+        },
+        {
+          "key_index": 6,
+          "posed_neck_bands": {
+            "0.2": {
+              "transverse_m": 0.3414612033701756,
+              "sagittal_local_m": 0.47179260369590015
+            },
+            "0.5": {
+              "transverse_m": 0.3527278544083178,
+              "sagittal_local_m": 0.4280446484182221
+            },
+            "0.8": {
+              "transverse_m": 0.31519367196943937,
+              "sagittal_local_m": 0.3333572119580036
+            }
+          },
+          "internal_rein_vertices_inside_body": 8,
+          "bridle_nearest_surface_median_m": 0.015162104775544968,
+          "bridle_nearest_surface_max_m": 0.12104840201831463
+        },
+        {
+          "key_index": 9,
+          "posed_neck_bands": {
+            "0.2": {
+              "transverse_m": 0.3414612033701754,
+              "sagittal_local_m": 0.4717912277519751
+            },
+            "0.5": {
+              "transverse_m": 0.35272785440831755,
+              "sagittal_local_m": 0.4272365558936152
+            },
+            "0.8": {
+              "transverse_m": 0.31519367196943915,
+              "sagittal_local_m": 0.32905098943198924
+            }
+          },
+          "internal_rein_vertices_inside_body": 8,
+          "bridle_nearest_surface_median_m": 0.015090962575171446,
+          "bridle_nearest_surface_max_m": 0.121161349686981
+        },
+        {
+          "key_index": 13,
+          "posed_neck_bands": {
+            "0.2": {
+              "transverse_m": 0.34146120337017527,
+              "sagittal_local_m": 0.4716374204655418
+            },
+            "0.5": {
+              "transverse_m": 0.35272785440831744,
+              "sagittal_local_m": 0.42710976300250225
+            },
+            "0.8": {
+              "transverse_m": 0.31519367196943904,
+              "sagittal_local_m": 0.3305367108223128
+            }
+          },
+          "internal_rein_vertices_inside_body": 8,
+          "bridle_nearest_surface_median_m": 0.015325557339207537,
+          "bridle_nearest_surface_max_m": 0.12075570475749627
+        },
+        {
+          "key_index": 20,
+          "posed_neck_bands": {
+            "0.2": {
+              "transverse_m": 0.34146120337017516,
+              "sagittal_local_m": 0.47140971844776036
+            },
+            "0.5": {
+              "transverse_m": 0.3527278544083172,
+              "sagittal_local_m": 0.42899084074047955
+            },
+            "0.8": {
+              "transverse_m": 0.3151936719694388,
+              "sagittal_local_m": 0.3450557408354815
+            }
+          },
+          "internal_rein_vertices_inside_body": 8,
+          "bridle_nearest_surface_median_m": 0.015466341992183405,
+          "bridle_nearest_surface_max_m": 0.11928321329554692
+        },
+        {
+          "key_index": 23,
+          "posed_neck_bands": {
+            "0.2": {
+              "transverse_m": 0.341461203370175,
+              "sagittal_local_m": 0.47130350322104836
+            },
+            "0.5": {
+              "transverse_m": 0.3527278544083171,
+              "sagittal_local_m": 0.42944723930005435
+            },
+            "0.8": {
+              "transverse_m": 0.3151936719694387,
+              "sagittal_local_m": 0.3477050058924245
+            }
+          },
+          "internal_rein_vertices_inside_body": 8,
+          "bridle_nearest_surface_median_m": 0.01548376141683782,
+          "bridle_nearest_surface_max_m": 0.11929566716042429
+        }
+      ],
+      "v8": [
+        {
+          "key_index": 0,
+          "posed_neck_bands": {
+            "0.2": {
+              "transverse_m": 0.3414612033701758,
+              "sagittal_local_m": 0.4911266247264725
+            },
+            "0.5": {
+              "transverse_m": 0.352727854408318,
+              "sagittal_local_m": 0.4247194506434738
+            },
+            "0.8": {
+              "transverse_m": 0.3151936719694395,
+              "sagittal_local_m": 0.343902733783144
+            }
+          },
+          "internal_rein_vertices_inside_body": 8,
+          "bridle_nearest_surface_median_m": 0.015671800112561377,
+          "bridle_nearest_surface_max_m": 0.11987611924320037
+        },
+        {
+          "key_index": 3,
+          "posed_neck_bands": {
+            "0.2": {
+              "transverse_m": 0.3414612033701755,
+              "sagittal_local_m": 0.49137175603151073
+            },
+            "0.5": {
+              "transverse_m": 0.35272785440831766,
+              "sagittal_local_m": 0.4232756217209074
+            },
+            "0.8": {
+              "transverse_m": 0.31519367196943926,
+              "sagittal_local_m": 0.3382511365217954
+            }
+          },
+          "internal_rein_vertices_inside_body": 8,
+          "bridle_nearest_surface_median_m": 0.015434055634315715,
+          "bridle_nearest_surface_max_m": 0.12058324548457607
+        },
+        {
+          "key_index": 4,
+          "posed_neck_bands": {
+            "0.2": {
+              "transverse_m": 0.3414612033701754,
+              "sagittal_local_m": 0.4914985884495926
+            },
+            "0.5": {
+              "transverse_m": 0.35272785440831755,
+              "sagittal_local_m": 0.42259727195259633
+            },
+            "0.8": {
+              "transverse_m": 0.31519367196943915,
+              "sagittal_local_m": 0.33600139353864694
+            }
+          },
+          "internal_rein_vertices_inside_body": 8,
+          "bridle_nearest_surface_median_m": 0.015314012680401692,
+          "bridle_nearest_surface_max_m": 0.12077497450429364
+        },
+        {
+          "key_index": 6,
+          "posed_neck_bands": {
+            "0.2": {
+              "transverse_m": 0.3414612033701756,
+              "sagittal_local_m": 0.49165250668183225
+            },
+            "0.5": {
+              "transverse_m": 0.3527278544083178,
+              "sagittal_local_m": 0.42113673558872233
+            },
+            "0.8": {
+              "transverse_m": 0.31519367196943937,
+              "sagittal_local_m": 0.3316787363236277
+            }
+          },
+          "internal_rein_vertices_inside_body": 8,
+          "bridle_nearest_surface_median_m": 0.015162104775544968,
+          "bridle_nearest_surface_max_m": 0.12104840201831463
+        },
+        {
+          "key_index": 9,
+          "posed_neck_bands": {
+            "0.2": {
+              "transverse_m": 0.3414612033701754,
+              "sagittal_local_m": 0.4915928448211204
+            },
+            "0.5": {
+              "transverse_m": 0.35272785440831755,
+              "sagittal_local_m": 0.41933428773762926
+            },
+            "0.8": {
+              "transverse_m": 0.31519367196943915,
+              "sagittal_local_m": 0.3273974949138999
+            }
+          },
+          "internal_rein_vertices_inside_body": 8,
+          "bridle_nearest_surface_median_m": 0.015090962575171446,
+          "bridle_nearest_surface_max_m": 0.121161349686981
+        },
+        {
+          "key_index": 13,
+          "posed_neck_bands": {
+            "0.2": {
+              "transverse_m": 0.34146120337017527,
+              "sagittal_local_m": 0.49143049502866487
+            },
+            "0.5": {
+              "transverse_m": 0.35272785440831744,
+              "sagittal_local_m": 0.41915324584317215
+            },
+            "0.8": {
+              "transverse_m": 0.31519367196943904,
+              "sagittal_local_m": 0.32886601807353844
+            }
+          },
+          "internal_rein_vertices_inside_body": 8,
+          "bridle_nearest_surface_median_m": 0.015325557339207537,
+          "bridle_nearest_surface_max_m": 0.12075570475749627
+        },
+        {
+          "key_index": 20,
+          "posed_neck_bands": {
+            "0.2": {
+              "transverse_m": 0.34146120337017516,
+              "sagittal_local_m": 0.4912993610630313
+            },
+            "0.5": {
+              "transverse_m": 0.3527278544083172,
+              "sagittal_local_m": 0.42366898347652976
+            },
+            "0.8": {
+              "transverse_m": 0.3151936719694388,
+              "sagittal_local_m": 0.3433039994333385
+            }
+          },
+          "internal_rein_vertices_inside_body": 8,
+          "bridle_nearest_surface_median_m": 0.015466341992183405,
+          "bridle_nearest_surface_max_m": 0.11928321329554692
+        },
+        {
+          "key_index": 23,
+          "posed_neck_bands": {
+            "0.2": {
+              "transverse_m": 0.341461203370175,
+              "sagittal_local_m": 0.49122463689860285
+            },
+            "0.5": {
+              "transverse_m": 0.3527278544083171,
+              "sagittal_local_m": 0.4248867625660311
+            },
+            "0.8": {
+              "transverse_m": 0.3151936719694387,
+              "sagittal_local_m": 0.3459420868884377
+            }
+          },
+          "internal_rein_vertices_inside_body": 8,
+          "bridle_nearest_surface_median_m": 0.01548376141683782,
+          "bridle_nearest_surface_max_m": 0.11929566716042429
+        }
+      ]
+    }
+  },
+  "note": "Bridle unsigned nearest surface and internal rein body ray parity; not full collision physics."
+}

@@ -1,0 +1,1967 @@
+{
+  "v8_git": "cd59b8dcbd910abc3e973dd6589c6aae1fa788c5",
+  "v9_git": "ecaff8d9b0f89688626f1791982bec9d939e9c1e",
+  "knight_git": "7ca1f79076a603dbabd21afb343c1ec54b06cc19",
+  "exact_geometry_skin_rest_uv_indices_material_texture_pelvis_saddle": true,
+  "changed_v9_rotation_tracks": [
+    "walk/hip_l/rotation",
+    "walk/knee_l/rotation",
+    "walk/hock_l/rotation",
+    "walk/hpaw_l/rotation",
+    "walk/hip_r/rotation",
+    "walk/knee_r/rotation",
+    "walk/hock_r/rotation",
+    "walk/hpaw_r/rotation",
+    "run/hip_l/rotation",
+    "run/knee_l/rotation",
+    "run/hock_l/rotation",
+    "run/hpaw_l/rotation",
+    "run/hip_r/rotation",
+    "run/knee_r/rotation",
+    "run/hock_r/rotation",
+    "run/hpaw_r/rotation"
+  ],
+  "exact_v8_other_tracks": 804,
+  "all_prior_v5_foreleg_corrected_tracks_exact": true,
+  "source_rotation_tracks_exact": 728,
+  "source_rotation_tracks_changed_total": 32,
+  "deterministic_rerun": true,
+  "posed_skin_and_angle_samples": {
+    "l": {
+      "idle": {
+        "v8": {
+          "pose_samples": [
+            {
+              "fraction": 0.0,
+              "sagittal_segment_angles_deg": [
+                -2.8338237540290763,
+                -23.489142169896432,
+                1.3308897711244139,
+                25.465208894701856
+              ],
+              "sagittal_joint_turn_deg": [
+                -20.655318415867356,
+                24.820031941020858,
+                24.134319123577427
+              ],
+              "skin_area_ratio_p05": 0.9153997227112772,
+              "skin_faces_under_half_area": 1,
+              "skin_faces_over_double_area": 0
+            },
+            {
+              "fraction": 0.125,
+              "sagittal_segment_angles_deg": [
+                -6.172726303741314,
+                -20.222295142816645,
+                0.5537424028543586,
+                25.465208976926633
+              ],
+              "sagittal_joint_turn_deg": [
+                -14.049568839075334,
+                20.776037545670988,
+                24.91146657407228
+              ],
+              "skin_area_ratio_p05": 0.9054472961054109,
+              "skin_faces_under_half_area": 1,
+              "skin_faces_over_double_area": 0
+            },
+            {
+              "fraction": 0.25,
+              "sagittal_segment_angles_deg": [
+                -2.8338237540290763,
+                -23.489142169896432,
+                1.3308897711244139,
+                25.4652088947019
+              ],
+              "sagittal_joint_turn_deg": [
+                -20.655318415867356,
+                24.820031941020858,
+                24.134319123577484
+              ],
+              "skin_area_ratio_p05": 0.9146249474997964,
+              "skin_faces_under_half_area": 1,
+              "skin_faces_over_double_area": 0
+            },
+            {
+              "fraction": 0.3499999999999999,
+              "sagittal_segment_angles_deg": [
+                -0.42487478681248975,
+                -26.000423025653173,
+                2.0671586340879458,
+                25.465208845751224
+              ],
+              "sagittal_joint_turn_deg": [
+                -25.575548238840696,
+                28.06758165974111,
+                23.398050211663275
+              ],
+              "skin_area_ratio_p05": 0.8865774867898318,
+              "skin_faces_under_half_area": 1,
+              "skin_faces_over_double_area": 0
+            },
+            {
+              "fraction": 0.5,
+              "sagittal_segment_angles_deg": [
+                -2.8338237540290763,
+                -23.48914216989644,
+                1.3308897711243828,
+                25.4652088947019
+              ],
+              "sagittal_joint_turn_deg": [
+                -20.655318415867356,
+                24.82003194102083,
+                24.134319123577512
+              ],
+              "skin_area_ratio_p05": 0.9153997227112787,
+              "skin_faces_under_half_area": 1,
+              "skin_faces_over_double_area": 0
+            },
+            {
+              "fraction": 0.625,
+              "sagittal_segment_angles_deg": [
+                -6.172726303741314,
+                -20.222295142816645,
+                0.5537424028543586,
+                25.465208976926633
+              ],
+              "sagittal_joint_turn_deg": [
+                -14.049568839075334,
+                20.776037545670988,
+                24.91146657407228
+              ],
+              "skin_area_ratio_p05": 0.9054472961054109,
+              "skin_faces_under_half_area": 1,
+              "skin_faces_over_double_area": 0
+            },
+            {
+              "fraction": 0.75,
+              "sagittal_segment_angles_deg": [
+                -2.8338237540290763,
+                -23.489142169896432,
+                1.3308897711244139,
+                25.4652088947019
+              ],
+              "sagittal_joint_turn_deg": [
+                -20.655318415867356,
+                24.820031941020858,
+                24.134319123577484
+              ],
+              "skin_area_ratio_p05": 0.9153997227112772,
+              "skin_faces_under_half_area": 1,
+              "skin_faces_over_double_area": 0
+            },
+            {
+              "fraction": 0.875,
+              "sagittal_segment_angles_deg": [
+                -0.3150353070981934,
+                -26.118339856395135,
+                2.1044901895806682,
+                25.465209289031428
+              ],
+              "sagittal_joint_turn_deg": [
+                -25.80330454929694,
+                28.222830045975797,
+                23.360719099450762
+              ],
+              "skin_area_ratio_p05": 0.8863057396677541,
+              "skin_faces_under_half_area": 1,
+              "skin_faces_over_double_area": 0
+            },
+            {
+              "fraction": 1.0,
+              "sagittal_segment_angles_deg": [
+                -2.8338237540290763,
+                -23.48914216989644,
+                1.3308897711243828,
+                25.4652088947019
+              ],
+              "sagittal_joint_turn_deg": [
+                -20.655318415867356,
+                24.82003194102083,
+                24.134319123577512
+              ],
+              "skin_area_ratio_p05": 0.9153997227112787,
+              "skin_faces_under_half_area": 1,
+              "skin_faces_over_double_area": 0
+            }
+          ],
+          "area_ratio_p05": 0.9072565531428668,
+          "under_half_area_count": 9,
+          "over_double_area_count": 0
+        },
+        "v9": {
+          "pose_samples": [
+            {
+              "fraction": 0.0,
+              "sagittal_segment_angles_deg": [
+                -2.8338237540290763,
+                -23.489142169896432,
+                1.3308897711244139,
+                25.465208894701856
+              ],
+              "sagittal_joint_turn_deg": [
+                -20.655318415867356,
+                24.820031941020858,
+                24.134319123577427
+              ],
+              "skin_area_ratio_p05": 0.9153997227112772,
+              "skin_faces_under_half_area": 1,
+              "skin_faces_over_double_area": 0
+            },
+            {
+              "fraction": 0.125,
+              "sagittal_segment_angles_deg": [
+                -6.172726303741314,
+                -20.222295142816645,
+                0.5537424028543586,
+                25.465208976926633
+              ],
+              "sagittal_joint_turn_deg": [
+                -14.049568839075334,
+                20.776037545670988,
+                24.91146657407228
+              ],
+              "skin_area_ratio_p05": 0.9054472961054109,
+              "skin_faces_under_half_area": 1,
+              "skin_faces_over_double_area": 0
+            },
+            {
+              "fraction": 0.25,
+              "sagittal_segment_angles_deg": [
+                -2.8338237540290763,
+                -23.489142169896432,
+                1.3308897711244139,
+                25.4652088947019
+              ],
+              "sagittal_joint_turn_deg": [
+                -20.655318415867356,
+                24.820031941020858,
+                24.134319123577484
+              ],
+              "skin_area_ratio_p05": 0.9146249474997964,
+              "skin_faces_under_half_area": 1,
+              "skin_faces_over_double_area": 0
+            },
+            {
+              "fraction": 0.3499999999999999,
+              "sagittal_segment_angles_deg": [
+                -0.42487478681248975,
+                -26.000423025653173,
+                2.0671586340879458,
+                25.465208845751224
+              ],
+              "sagittal_joint_turn_deg": [
+                -25.575548238840696,
+                28.06758165974111,
+                23.398050211663275
+              ],
+              "skin_area_ratio_p05": 0.8865774867898318,
+              "skin_faces_under_half_area": 1,
+              "skin_faces_over_double_area": 0
+            },
+            {
+              "fraction": 0.5,
+              "sagittal_segment_angles_deg": [
+                -2.8338237540290763,
+                -23.48914216989644,
+                1.3308897711243828,
+                25.4652088947019
+              ],
+              "sagittal_joint_turn_deg": [
+                -20.655318415867356,
+                24.82003194102083,
+                24.134319123577512
+              ],
+              "skin_area_ratio_p05": 0.9153997227112787,
+              "skin_faces_under_half_area": 1,
+              "skin_faces_over_double_area": 0
+            },
+            {
+              "fraction": 0.625,
+              "sagittal_segment_angles_deg": [
+                -6.172726303741314,
+                -20.222295142816645,
+                0.5537424028543586,
+                25.465208976926633
+              ],
+              "sagittal_joint_turn_deg": [
+                -14.049568839075334,
+                20.776037545670988,
+                24.91146657407228
+              ],
+              "skin_area_ratio_p05": 0.9054472961054109,
+              "skin_faces_under_half_area": 1,
+              "skin_faces_over_double_area": 0
+            },
+            {
+              "fraction": 0.75,
+              "sagittal_segment_angles_deg": [
+                -2.8338237540290763,
+                -23.489142169896432,
+                1.3308897711244139,
+                25.4652088947019
+              ],
+              "sagittal_joint_turn_deg": [
+                -20.655318415867356,
+                24.820031941020858,
+                24.134319123577484
+              ],
+              "skin_area_ratio_p05": 0.9153997227112772,
+              "skin_faces_under_half_area": 1,
+              "skin_faces_over_double_area": 0
+            },
+            {
+              "fraction": 0.875,
+              "sagittal_segment_angles_deg": [
+                -0.3150353070981934,
+                -26.118339856395135,
+                2.1044901895806682,
+                25.465209289031428
+              ],
+              "sagittal_joint_turn_deg": [
+                -25.80330454929694,
+                28.222830045975797,
+                23.360719099450762
+              ],
+              "skin_area_ratio_p05": 0.8863057396677541,
+              "skin_faces_under_half_area": 1,
+              "skin_faces_over_double_area": 0
+            },
+            {
+              "fraction": 1.0,
+              "sagittal_segment_angles_deg": [
+                -2.8338237540290763,
+                -23.48914216989644,
+                1.3308897711243828,
+                25.4652088947019
+              ],
+              "sagittal_joint_turn_deg": [
+                -20.655318415867356,
+                24.82003194102083,
+                24.134319123577512
+              ],
+              "skin_area_ratio_p05": 0.9153997227112787,
+              "skin_faces_under_half_area": 1,
+              "skin_faces_over_double_area": 0
+            }
+          ],
+          "area_ratio_p05": 0.9072565531428668,
+          "under_half_area_count": 9,
+          "over_double_area_count": 0
+        }
+      },
+      "walk": {
+        "v8": {
+          "pose_samples": [
+            {
+              "fraction": 0.0,
+              "sagittal_segment_angles_deg": [
+                33.77734021053137,
+                31.249992461949898,
+                20.512624045718503,
+                25.46520984805825
+              ],
+              "sagittal_joint_turn_deg": [
+                -2.5273477485814624,
+                -10.73736841623139,
+                4.95258580233974
+              ],
+              "skin_area_ratio_p05": 0.828028548667195,
+              "skin_faces_under_half_area": 4,
+              "skin_faces_over_double_area": 2
+            },
+            {
+              "fraction": 0.125,
+              "sagittal_segment_angles_deg": [
+                37.233156253633055,
+                -1.3285652119889584,
+                19.715003528307573,
+                25.465219800575294
+              ],
+              "sagittal_joint_turn_deg": [
+                -38.561721465622014,
+                21.043568740296536,
+                5.750216272267721
+              ],
+              "skin_area_ratio_p05": 0.7879711612584662,
+              "skin_faces_under_half_area": 6,
+              "skin_faces_over_double_area": 3
+            },
+            {
+              "fraction": 0.25,
+              "sagittal_segment_angles_deg": [
+                24.16272353633266,
+                -23.394068669115843,
+                13.748774727667023,
+                25.465196966049078
+              ],
+              "sagittal_joint_turn_deg": [
+                -47.55679220544852,
+                37.142843396782865,
+                11.716422238382052
+              ],
+              "skin_area_ratio_p05": 0.716975062918259,
+              "skin_faces_under_half_area": 23,
+              "skin_faces_over_double_area": 2
+            },
+            {
+              "fraction": 0.35,
+              "sagittal_segment_angles_deg": [
+                1.1311856095937625,
+                -27.839785259632055,
+                2.638314865891307,
+                25.465356508414605
+              ],
+              "sagittal_joint_turn_deg": [
+                -28.970970869225823,
+                30.478100125523355,
+                22.827041642523284
+              ],
+              "skin_area_ratio_p05": 0.8424195961516253,
+              "skin_faces_under_half_area": 7,
+              "skin_faces_over_double_area": 0
+            },
+            {
+              "fraction": 0.5,
+              "sagittal_segment_angles_deg": [
+                -28.969393972781862,
+                -31.53334558067504,
+                -21.51328123560086,
+                20.635118450076366
+              ],
+              "sagittal_joint_turn_deg": [
+                -2.5639516078931877,
+                10.02006434507419,
+                42.14839968567722
+              ],
+              "skin_area_ratio_p05": 0.866159744268442,
+              "skin_faces_under_half_area": 0,
+              "skin_faces_over_double_area": 1
+            },
+            {
+              "fraction": 0.625,
+              "sagittal_segment_angles_deg": [
+                -42.48122518697517,
+                -45.0502559600053,
+                -30.970971915621256,
+                -12.999760907704593
+              ],
+              "sagittal_joint_turn_deg": [
+                -2.5690307730301356,
+                14.079284044384053,
+                17.97121100791668
+              ],
+              "skin_area_ratio_p05": 0.8844215118020887,
+              "skin_faces_under_half_area": 1,
+              "skin_faces_over_double_area": 9
+            },
+            {
+              "fraction": 0.75,
+              "sagittal_segment_angles_deg": [
+                -40.95331012869202,
+                -43.52202018594741,
+                21.304740467691058,
+                -57.81719381383797
+              ],
+              "sagittal_joint_turn_deg": [
+                -2.5687100572554016,
+                64.82676065363847,
+                -79.12193428152902
+              ],
+              "skin_area_ratio_p05": 0.595779873381264,
+              "skin_faces_under_half_area": 36,
+              "skin_faces_over_double_area": 8
+            },
+            {
+              "fraction": 0.875,
+              "sagittal_segment_angles_deg": [
+                34.19378316412356,
+                -23.15968546185232,
+                64.23218912049026,
+                -47.032244610680344
+              ],
+              "sagittal_joint_turn_deg": [
+                -57.35346862597588,
+                87.39187458234255,
+                -111.26443373117061
+              ],
+              "skin_area_ratio_p05": 0.40092552199070985,
+              "skin_faces_under_half_area": 93,
+              "skin_faces_over_double_area": 2
+            },
+            {
+              "fraction": 1.0,
+              "sagittal_segment_angles_deg": [
+                33.77734021053137,
+                31.24999246194989,
+                20.5126240457185,
+                25.465209848058237
+              ],
+              "sagittal_joint_turn_deg": [
+                -2.527347748581491,
+                -10.73736841623139,
+                4.95258580233974
+              ],
+              "skin_area_ratio_p05": 0.8280285486671934,
+              "skin_faces_under_half_area": 4,
+              "skin_faces_over_double_area": 2
+            }
+          ],
+          "area_ratio_p05": 0.7616111994157991,
+          "under_half_area_count": 174,
+          "over_double_area_count": 29
+        },
+        "v9": {
+          "pose_samples": [
+            {
+              "fraction": 0.0,
+              "sagittal_segment_angles_deg": [
+                35.492583424545764,
+                23.606462540626843,
+                36.83716958033205,
+                36.658674678379526
+              ],
+              "sagittal_joint_turn_deg": [
+                -11.88612088391892,
+                13.230707039705209,
+                -0.1784949019525186
+              ],
+              "skin_area_ratio_p05": 0.8738226428330905,
+              "skin_faces_under_half_area": 3,
+              "skin_faces_over_double_area": 1
+            },
+            {
+              "fraction": 0.125,
+              "sagittal_segment_angles_deg": [
+                36.440878440808035,
+                -1.3931877693329877,
+                21.50625928975472,
+                27.254222359038966
+              ],
+              "sagittal_joint_turn_deg": [
+                -37.83406621014103,
+                22.89944705908772,
+                5.747963069284253
+              ],
+              "skin_area_ratio_p05": 0.7915169238184693,
+              "skin_faces_under_half_area": 5,
+              "skin_faces_over_double_area": 3
+            },
+            {
+              "fraction": 0.25,
+              "sagittal_segment_angles_deg": [
+                24.35899477742048,
+                -23.321552439159035,
+                13.018860417768947,
+                26.11186086388928
+              ],
+              "sagittal_joint_turn_deg": [
+                -47.6805472165795,
+                36.34041285692797,
+                13.093000446120328
+              ],
+              "skin_area_ratio_p05": 0.7167163095448896,
+              "skin_faces_under_half_area": 22,
+              "skin_faces_over_double_area": 2
+            },
+            {
+              "fraction": 0.35,
+              "sagittal_segment_angles_deg": [
+                1.329227650263519,
+                -27.808177664377443,
+                1.3602452540405234,
+                25.799843762477977
+              ],
+              "sagittal_joint_turn_deg": [
+                -29.137405314640972,
+                29.168422918417974,
+                24.439598508437456
+              ],
+              "skin_area_ratio_p05": 0.8447381611055423,
+              "skin_faces_under_half_area": 8,
+              "skin_faces_over_double_area": 0
+            },
+            {
+              "fraction": 0.5,
+              "sagittal_segment_angles_deg": [
+                -29.209078758562935,
+                -32.251044071133315,
+                -19.11391706726417,
+                17.345281279208983
+              ],
+              "sagittal_joint_turn_deg": [
+                -3.041965312570369,
+                13.137127003869153,
+                36.45919834647316
+              ],
+              "skin_area_ratio_p05": 0.8775213784135955,
+              "skin_faces_under_half_area": 0,
+              "skin_faces_over_double_area": 1
+            },
+            {
+              "fraction": 0.625,
+              "sagittal_segment_angles_deg": [
+                -41.341994822131646,
+                -45.84244583719331,
+                -30.031819650016327,
+                -16.55794621916109
+              ],
+              "sagittal_joint_turn_deg": [
+                -4.500451015061657,
+                15.810626187176979,
+                13.473873430855235
+              ],
+              "skin_area_ratio_p05": 0.8900657145133257,
+              "skin_faces_under_half_area": 1,
+              "skin_faces_over_double_area": 8
+            },
+            {
+              "fraction": 0.75,
+              "sagittal_segment_angles_deg": [
+                -22.208001268935764,
+                -60.849774393793005,
+                11.410719221748133,
+                27.87919963956448
+              ],
+              "sagittal_joint_turn_deg": [
+                -38.64177312485725,
+                72.26049361554112,
+                16.46848041781635
+              ],
+              "skin_area_ratio_p05": 0.8072465377246273,
+              "skin_faces_under_half_area": 4,
+              "skin_faces_over_double_area": 1
+            },
+            {
+              "fraction": 0.875,
+              "sagittal_segment_angles_deg": [
+                38.88867659455747,
+                -27.778038042946637,
+                52.00537312084684,
+                72.23644519972534
+              ],
+              "sagittal_joint_turn_deg": [
+                -66.6667146375041,
+                79.78341116379346,
+                20.231072078878498
+              ],
+              "skin_area_ratio_p05": 0.6337273917560144,
+              "skin_faces_under_half_area": 39,
+              "skin_faces_over_double_area": 6
+            },
+            {
+              "fraction": 1.0,
+              "sagittal_segment_angles_deg": [
+                35.492583424545764,
+                23.60646254062685,
+                36.837169580332066,
+                36.65867467837953
+              ],
+              "sagittal_joint_turn_deg": [
+                -11.88612088391892,
+                13.230707039705209,
+                -0.17849490195254702
+              ],
+              "skin_area_ratio_p05": 0.8738226428330992,
+              "skin_faces_under_half_area": 3,
+              "skin_faces_over_double_area": 1
+            }
+          ],
+          "area_ratio_p05": 0.8159346668055282,
+          "under_half_area_count": 85,
+          "over_double_area_count": 23
+        }
+      },
+      "run": {
+        "v8": {
+          "pose_samples": [
+            {
+              "fraction": 0.0,
+              "sagittal_segment_angles_deg": [
+                52.824742206048924,
+                50.29312692608401,
+                39.38309210159298,
+                25.465212826724482
+              ],
+              "sagittal_joint_turn_deg": [
+                -2.5316152799649103,
+                -10.91003482449102,
+                -13.917879274868483
+              ],
+              "skin_area_ratio_p05": 0.8188804426031377,
+              "skin_faces_under_half_area": 6,
+              "skin_faces_over_double_area": 7
+            },
+            {
+              "fraction": 0.125,
+              "sagittal_segment_angles_deg": [
+                29.29183786591279,
+                -36.72186098986869,
+                18.977861005014798,
+                25.464597605086116
+              ],
+              "sagittal_joint_turn_deg": [
+                -66.01369885578148,
+                55.699721994883475,
+                6.4867366000713105
+              ],
+              "skin_area_ratio_p05": 0.6273014938898801,
+              "skin_faces_under_half_area": 39,
+              "skin_faces_over_double_area": 3
+            },
+            {
+              "fraction": 0.25,
+              "sagittal_segment_angles_deg": [
+                -52.21104748297456,
+                -54.77975755704886,
+                -44.620678864578444,
+                -3.5129370935397586
+              ],
+              "sagittal_joint_turn_deg": [
+                -2.5687100740743176,
+                10.159078692470416,
+                41.10774177103869
+              ],
+              "skin_area_ratio_p05": 0.8677654248726253,
+              "skin_faces_under_half_area": 9,
+              "skin_faces_over_double_area": 5
+            },
+            {
+              "fraction": 0.35,
+              "sagittal_segment_angles_deg": [
+                -60.84920816218978,
+                -63.42155664520157,
+                -49.523763613574054,
+                -32.0305501940932
+              ],
+              "sagittal_joint_turn_deg": [
+                -2.5723484830117798,
+                13.897793031627515,
+                17.493213419480867
+              ],
+              "skin_area_ratio_p05": 0.8761101217559247,
+              "skin_faces_under_half_area": 13,
+              "skin_faces_over_double_area": 8
+            },
+            {
+              "fraction": 0.5,
+              "sagittal_segment_angles_deg": [
+                -56.26201923341982,
+                -58.831999278356264,
+                3.072126540125771,
+                -58.82719997585211
+              ],
+              "sagittal_joint_turn_deg": [
+                -2.569980044936443,
+                61.90412581848204,
+                -61.89932651597789
+              ],
+              "skin_area_ratio_p05": 0.6407878540231645,
+              "skin_faces_under_half_area": 23,
+              "skin_faces_over_double_area": 7
+            },
+            {
+              "fraction": 0.625,
+              "sagittal_segment_angles_deg": [
+                10.71418620938416,
+                -60.08944698739758,
+                72.67217873564863,
+                -67.45321915402693
+              ],
+              "sagittal_joint_turn_deg": [
+                -70.80363319678173,
+                132.76162572304622,
+                -140.12539788967555
+              ],
+              "skin_area_ratio_p05": 0.30065505797895287,
+              "skin_faces_under_half_area": 134,
+              "skin_faces_over_double_area": 4
+            },
+            {
+              "fraction": 0.75,
+              "sagittal_segment_angles_deg": [
+                57.45530188628013,
+                -14.977545044404398,
+                76.9414023017808,
+                -45.28305539261041
+              ],
+              "sagittal_joint_turn_deg": [
+                -72.43284693068453,
+                91.91894734618518,
+                -122.2244576943912
+              ],
+              "skin_area_ratio_p05": 0.3400215384172297,
+              "skin_faces_under_half_area": 107,
+              "skin_faces_over_double_area": 13
+            },
+            {
+              "fraction": 0.875,
+              "sagittal_segment_angles_deg": [
+                51.85273405687259,
+                44.8442041906873,
+                34.48334840901791,
+                19.670356164840584
+              ],
+              "sagittal_joint_turn_deg": [
+                -7.008529866185285,
+                -10.360855781669386,
+                -14.812992244177337
+              ],
+              "skin_area_ratio_p05": 0.8273224032969868,
+              "skin_faces_under_half_area": 5,
+              "skin_faces_over_double_area": 3
+            },
+            {
+              "fraction": 1.0,
+              "sagittal_segment_angles_deg": [
+                52.824742206048924,
+                50.29312692608401,
+                39.38309210159299,
+                25.465212826724493
+              ],
+              "sagittal_joint_turn_deg": [
+                -2.5316152799649103,
+                -10.91003482449102,
+                -13.917879274868511
+              ],
+              "skin_area_ratio_p05": 0.8188804426031367,
+              "skin_faces_under_half_area": 6,
+              "skin_faces_over_double_area": 7
+            }
+          ],
+          "area_ratio_p05": 0.6406155397448191,
+          "under_half_area_count": 342,
+          "over_double_area_count": 57
+        },
+        "v9": {
+          "pose_samples": [
+            {
+              "fraction": 0.0,
+              "sagittal_segment_angles_deg": [
+                60.85293716446561,
+                34.28882303623272,
+                54.547832638172785,
+                55.24930851535866
+              ],
+              "sagittal_joint_turn_deg": [
+                -26.564114128232887,
+                20.25900960194008,
+                0.7014758771858851
+              ],
+              "skin_area_ratio_p05": 0.8561780742975847,
+              "skin_faces_under_half_area": 6,
+              "skin_faces_over_double_area": 11
+            },
+            {
+              "fraction": 0.125,
+              "sagittal_segment_angles_deg": [
+                36.67092708661522,
+                -34.95933710497941,
+                1.1725368756333687,
+                22.25577597498279
+              ],
+              "sagittal_joint_turn_deg": [
+                -71.63026419159463,
+                36.131873980612795,
+                21.083239099349413
+              ],
+              "skin_area_ratio_p05": 0.6044983668116223,
+              "skin_faces_under_half_area": 37,
+              "skin_faces_over_double_area": 8
+            },
+            {
+              "fraction": 0.25,
+              "sagittal_segment_angles_deg": [
+                -34.33651059576409,
+                -64.27564168103007,
+                -44.03719501547146,
+                -20.032265675206204
+              ],
+              "sagittal_joint_turn_deg": [
+                -29.939131085265984,
+                20.238446665558598,
+                24.00492934026525
+              ],
+              "skin_area_ratio_p05": 0.8558169174337448,
+              "skin_faces_under_half_area": 3,
+              "skin_faces_over_double_area": 1
+            },
+            {
+              "fraction": 0.35,
+              "sagittal_segment_angles_deg": [
+                -53.96306262260547,
+                -70.08267442026157,
+                -46.36574580791125,
+                -22.921841119726746
+              ],
+              "sagittal_joint_turn_deg": [
+                -16.11961179765609,
+                23.71692861235033,
+                23.443904688184517
+              ],
+              "skin_area_ratio_p05": 0.9338347610955876,
+              "skin_faces_under_half_area": 10,
+              "skin_faces_over_double_area": 6
+            },
+            {
+              "fraction": 0.5,
+              "sagittal_segment_angles_deg": [
+                -33.26902955632405,
+                -77.4440653537798,
+                -10.297502774848764,
+                29.95217305401176
+              ],
+              "sagittal_joint_turn_deg": [
+                -44.17503579745576,
+                67.14656257893103,
+                40.24967582886052
+              ],
+              "skin_area_ratio_p05": 0.7479836452988636,
+              "skin_faces_under_half_area": 23,
+              "skin_faces_over_double_area": 2
+            },
+            {
+              "fraction": 0.625,
+              "sagittal_segment_angles_deg": [
+                8.64628401181627,
+                -67.39747447397808,
+                29.942850460027113,
+                88.43487721729304
+              ],
+              "sagittal_joint_turn_deg": [
+                -76.04375848579434,
+                97.3403249340052,
+                58.49202675726593
+              ],
+              "skin_area_ratio_p05": 0.5677324946191594,
+              "skin_faces_under_half_area": 50,
+              "skin_faces_over_double_area": 5
+            },
+            {
+              "fraction": 0.75,
+              "sagittal_segment_angles_deg": [
+                53.8321435775281,
+                -14.836850027622566,
+                67.34554551786255,
+                99.22582083991911
+              ],
+              "sagittal_joint_turn_deg": [
+                -68.66899360515066,
+                82.18239554548512,
+                31.880275322056548
+              ],
+              "skin_area_ratio_p05": 0.606825353399063,
+              "skin_faces_under_half_area": 40,
+              "skin_faces_over_double_area": 11
+            },
+            {
+              "fraction": 0.875,
+              "sagittal_segment_angles_deg": [
+                58.59188657096414,
+                27.859133433929635,
+                57.00586298666617,
+                55.111571797859945
+              ],
+              "sagittal_joint_turn_deg": [
+                -30.732753137034507,
+                29.14672955273653,
+                -1.8942911888062213
+              ],
+              "skin_area_ratio_p05": 0.8204749162974337,
+              "skin_faces_under_half_area": 8,
+              "skin_faces_over_double_area": 9
+            },
+            {
+              "fraction": 1.0,
+              "sagittal_segment_angles_deg": [
+                60.85293716446564,
+                34.28882303623273,
+                54.54783263817278,
+                55.24930851535865
+              ],
+              "sagittal_joint_turn_deg": [
+                -26.564114128232916,
+                20.25900960194005,
+                0.7014758771858851
+              ],
+              "skin_area_ratio_p05": 0.856178074297589,
+              "skin_faces_under_half_area": 6,
+              "skin_faces_over_double_area": 11
+            }
+          ],
+          "area_ratio_p05": 0.7550633826398458,
+          "under_half_area_count": 183,
+          "over_double_area_count": 64
+        }
+      }
+    },
+    "r": {
+      "idle": {
+        "v8": {
+          "pose_samples": [
+            {
+              "fraction": 0.0,
+              "sagittal_segment_angles_deg": [
+                -17.73897262448629,
+                -20.29726090701334,
+                -4.273824164894421,
+                25.4652094125743
+              ],
+              "sagittal_joint_turn_deg": [
+                -2.5582882825270588,
+                16.023436742118918,
+                29.739033577468717
+              ],
+              "skin_area_ratio_p05": 0.8696547499262589,
+              "skin_faces_under_half_area": 1,
+              "skin_faces_over_double_area": 0
+            },
+            {
+              "fraction": 0.125,
+              "sagittal_segment_angles_deg": [
+                -17.330322977546103,
+                -19.88836003356019,
+                -5.7651112893457945,
+                25.465209215972866
+              ],
+              "sagittal_joint_turn_deg": [
+                -2.5580370560140864,
+                14.123248744214408,
+                31.230320505318673
+              ],
+              "skin_area_ratio_p05": 0.8655796900567369,
+              "skin_faces_under_half_area": 1,
+              "skin_faces_over_double_area": 0
+            },
+            {
+              "fraction": 0.25,
+              "sagittal_segment_angles_deg": [
+                -17.738972624486287,
+                -20.297260907013346,
+                -4.27382416489442,
+                25.465209412574335
+              ],
+              "sagittal_joint_turn_deg": [
+                -2.5582882825270588,
+                16.023436742118918,
+                29.739033577468746
+              ],
+              "skin_area_ratio_p05": 0.8696547499262028,
+              "skin_faces_under_half_area": 1,
+              "skin_faces_over_double_area": 0
+            },
+            {
+              "fraction": 0.3499999999999999,
+              "sagittal_segment_angles_deg": [
+                -16.55682364464553,
+                -21.930202680524733,
+                -2.8493521286321157,
+                25.465208689003383
+              ],
+              "sagittal_joint_turn_deg": [
+                -5.373379035879196,
+                19.08085055189261,
+                28.31456081763551
+              ],
+              "skin_area_ratio_p05": 0.8847620812042982,
+              "skin_faces_under_half_area": 0,
+              "skin_faces_over_double_area": 0
+            },
+            {
+              "fraction": 0.5,
+              "sagittal_segment_angles_deg": [
+                -17.73897262448629,
+                -20.29726090701334,
+                -4.273824164894421,
+                25.465209412574296
+              ],
+              "sagittal_joint_turn_deg": [
+                -2.5582882825270588,
+                16.023436742118918,
+                29.739033577468717
+              ],
+              "skin_area_ratio_p05": 0.869654749926259,
+              "skin_faces_under_half_area": 1,
+              "skin_faces_over_double_area": 0
+            },
+            {
+              "fraction": 0.625,
+              "sagittal_segment_angles_deg": [
+                -17.330322977546103,
+                -19.88836003356019,
+                -5.7651112893457945,
+                25.465209215972866
+              ],
+              "sagittal_joint_turn_deg": [
+                -2.5580370560140864,
+                14.123248744214408,
+                31.230320505318673
+              ],
+              "skin_area_ratio_p05": 0.8655796900567369,
+              "skin_faces_under_half_area": 1,
+              "skin_faces_over_double_area": 0
+            },
+            {
+              "fraction": 0.75,
+              "sagittal_segment_angles_deg": [
+                -17.738972624486287,
+                -20.297260907013346,
+                -4.27382416489442,
+                25.465209412574335
+              ],
+              "sagittal_joint_turn_deg": [
+                -2.5582882825270588,
+                16.023436742118918,
+                29.739033577468746
+              ],
+              "skin_area_ratio_p05": 0.8696547499262028,
+              "skin_faces_under_half_area": 1,
+              "skin_faces_over_double_area": 0
+            },
+            {
+              "fraction": 0.875,
+              "sagittal_segment_angles_deg": [
+                -16.1969900253648,
+                -22.24831478135015,
+                -2.8144235777904982,
+                25.46520891332061
+              ],
+              "sagittal_joint_turn_deg": [
+                -6.051324755985348,
+                19.433891203559654,
+                28.2796324911111
+              ],
+              "skin_area_ratio_p05": 0.8866614840825604,
+              "skin_faces_under_half_area": 0,
+              "skin_faces_over_double_area": 0
+            },
+            {
+              "fraction": 1.0,
+              "sagittal_segment_angles_deg": [
+                -17.73897262448629,
+                -20.29726090701334,
+                -4.273824164894421,
+                25.465209412574296
+              ],
+              "sagittal_joint_turn_deg": [
+                -2.5582882825270588,
+                16.023436742118918,
+                29.739033577468717
+              ],
+              "skin_area_ratio_p05": 0.869654749926259,
+              "skin_faces_under_half_area": 1,
+              "skin_faces_over_double_area": 0
+            }
+          ],
+          "area_ratio_p05": 0.869760860709062,
+          "under_half_area_count": 7,
+          "over_double_area_count": 0
+        },
+        "v9": {
+          "pose_samples": [
+            {
+              "fraction": 0.0,
+              "sagittal_segment_angles_deg": [
+                -17.73897262448629,
+                -20.29726090701334,
+                -4.273824164894421,
+                25.4652094125743
+              ],
+              "sagittal_joint_turn_deg": [
+                -2.5582882825270588,
+                16.023436742118918,
+                29.739033577468717
+              ],
+              "skin_area_ratio_p05": 0.8696547499262589,
+              "skin_faces_under_half_area": 1,
+              "skin_faces_over_double_area": 0
+            },
+            {
+              "fraction": 0.125,
+              "sagittal_segment_angles_deg": [
+                -17.330322977546103,
+                -19.88836003356019,
+                -5.7651112893457945,
+                25.465209215972866
+              ],
+              "sagittal_joint_turn_deg": [
+                -2.5580370560140864,
+                14.123248744214408,
+                31.230320505318673
+              ],
+              "skin_area_ratio_p05": 0.8655796900567369,
+              "skin_faces_under_half_area": 1,
+              "skin_faces_over_double_area": 0
+            },
+            {
+              "fraction": 0.25,
+              "sagittal_segment_angles_deg": [
+                -17.738972624486287,
+                -20.297260907013346,
+                -4.27382416489442,
+                25.465209412574335
+              ],
+              "sagittal_joint_turn_deg": [
+                -2.5582882825270588,
+                16.023436742118918,
+                29.739033577468746
+              ],
+              "skin_area_ratio_p05": 0.8696547499262028,
+              "skin_faces_under_half_area": 1,
+              "skin_faces_over_double_area": 0
+            },
+            {
+              "fraction": 0.3499999999999999,
+              "sagittal_segment_angles_deg": [
+                -16.55682364464553,
+                -21.930202680524733,
+                -2.8493521286321157,
+                25.465208689003383
+              ],
+              "sagittal_joint_turn_deg": [
+                -5.373379035879196,
+                19.08085055189261,
+                28.31456081763551
+              ],
+              "skin_area_ratio_p05": 0.8847620812042982,
+              "skin_faces_under_half_area": 0,
+              "skin_faces_over_double_area": 0
+            },
+            {
+              "fraction": 0.5,
+              "sagittal_segment_angles_deg": [
+                -17.73897262448629,
+                -20.29726090701334,
+                -4.273824164894421,
+                25.465209412574296
+              ],
+              "sagittal_joint_turn_deg": [
+                -2.5582882825270588,
+                16.023436742118918,
+                29.739033577468717
+              ],
+              "skin_area_ratio_p05": 0.869654749926259,
+              "skin_faces_under_half_area": 1,
+              "skin_faces_over_double_area": 0
+            },
+            {
+              "fraction": 0.625,
+              "sagittal_segment_angles_deg": [
+                -17.330322977546103,
+                -19.88836003356019,
+                -5.7651112893457945,
+                25.465209215972866
+              ],
+              "sagittal_joint_turn_deg": [
+                -2.5580370560140864,
+                14.123248744214408,
+                31.230320505318673
+              ],
+              "skin_area_ratio_p05": 0.8655796900567369,
+              "skin_faces_under_half_area": 1,
+              "skin_faces_over_double_area": 0
+            },
+            {
+              "fraction": 0.75,
+              "sagittal_segment_angles_deg": [
+                -17.738972624486287,
+                -20.297260907013346,
+                -4.27382416489442,
+                25.465209412574335
+              ],
+              "sagittal_joint_turn_deg": [
+                -2.5582882825270588,
+                16.023436742118918,
+                29.739033577468746
+              ],
+              "skin_area_ratio_p05": 0.8696547499262028,
+              "skin_faces_under_half_area": 1,
+              "skin_faces_over_double_area": 0
+            },
+            {
+              "fraction": 0.875,
+              "sagittal_segment_angles_deg": [
+                -16.1969900253648,
+                -22.24831478135015,
+                -2.8144235777904982,
+                25.46520891332061
+              ],
+              "sagittal_joint_turn_deg": [
+                -6.051324755985348,
+                19.433891203559654,
+                28.2796324911111
+              ],
+              "skin_area_ratio_p05": 0.8866614840825604,
+              "skin_faces_under_half_area": 0,
+              "skin_faces_over_double_area": 0
+            },
+            {
+              "fraction": 1.0,
+              "sagittal_segment_angles_deg": [
+                -17.73897262448629,
+                -20.29726090701334,
+                -4.273824164894421,
+                25.465209412574296
+              ],
+              "sagittal_joint_turn_deg": [
+                -2.5582882825270588,
+                16.023436742118918,
+                29.739033577468717
+              ],
+              "skin_area_ratio_p05": 0.869654749926259,
+              "skin_faces_under_half_area": 1,
+              "skin_faces_over_double_area": 0
+            }
+          ],
+          "area_ratio_p05": 0.869760860709062,
+          "under_half_area_count": 7,
+          "over_double_area_count": 0
+        }
+      },
+      "walk": {
+        "v8": {
+          "pose_samples": [
+            {
+              "fraction": 0.0,
+              "sagittal_segment_angles_deg": [
+                -28.96939397278187,
+                -31.533345580675057,
+                -21.51328123560087,
+                20.63511845007637
+              ],
+              "sagittal_joint_turn_deg": [
+                -2.5639516078931877,
+                10.02006434507419,
+                42.14839968567725
+              ],
+              "skin_area_ratio_p05": 0.8701868870754889,
+              "skin_faces_under_half_area": 2,
+              "skin_faces_over_double_area": 1
+            },
+            {
+              "fraction": 0.125,
+              "sagittal_segment_angles_deg": [
+                -42.48122441665152,
+                -45.05025518950485,
+                -30.970970979483663,
+                -12.999759794472888
+              ],
+              "sagittal_joint_turn_deg": [
+                -2.569030772853324,
+                14.0792842100212,
+                17.97121118501076
+              ],
+              "skin_area_ratio_p05": 0.8889216561226551,
+              "skin_faces_under_half_area": 4,
+              "skin_faces_over_double_area": 9
+            },
+            {
+              "fraction": 0.25,
+              "sagittal_segment_angles_deg": [
+                -40.95330756285885,
+                -43.522017619804075,
+                21.3047575832776,
+                -57.8171976629622
+              ],
+              "sagittal_joint_turn_deg": [
+                -2.5687100569452355,
+                64.82677520308167,
+                -79.12195524623979
+              ],
+              "skin_area_ratio_p05": 0.5949315470984788,
+              "skin_faces_under_half_area": 22,
+              "skin_faces_over_double_area": 9
+            },
+            {
+              "fraction": 0.35,
+              "sagittal_segment_angles_deg": [
+                22.345070060259207,
+                -33.03218271777824,
+                69.79367876157224,
+                -63.29975302476812
+              ],
+              "sagittal_joint_turn_deg": [
+                -55.377252778037445,
+                102.82586147935046,
+                -133.09343178634037
+              ],
+              "skin_area_ratio_p05": 0.3775290522896206,
+              "skin_faces_under_half_area": 76,
+              "skin_faces_over_double_area": 2
+            },
+            {
+              "fraction": 0.5,
+              "sagittal_segment_angles_deg": [
+                33.77734021053137,
+                31.24999246194989,
+                20.5126240457185,
+                25.465209848058237
+              ],
+              "sagittal_joint_turn_deg": [
+                -2.527347748581491,
+                -10.73736841623139,
+                4.95258580233974
+              ],
+              "skin_area_ratio_p05": 0.7803767132102688,
+              "skin_faces_under_half_area": 8,
+              "skin_faces_over_double_area": 0
+            },
+            {
+              "fraction": 0.625,
+              "sagittal_segment_angles_deg": [
+                37.233156275797214,
+                -1.3285675221061826,
+                19.71500350126761,
+                25.4652198005591
+              ],
+              "sagittal_joint_turn_deg": [
+                -38.5617237979034,
+                21.0435710233738,
+                5.7502162992914805
+              ],
+              "skin_area_ratio_p05": 0.7568993543945172,
+              "skin_faces_under_half_area": 7,
+              "skin_faces_over_double_area": 0
+            },
+            {
+              "fraction": 0.75,
+              "sagittal_segment_angles_deg": [
+                24.162726094682977,
+                -23.394067134105093,
+                13.748776000817145,
+                25.465196966051302
+              ],
+              "sagittal_joint_turn_deg": [
+                -47.55679322878808,
+                37.14284313492223,
+                11.716420965234164
+              ],
+              "skin_area_ratio_p05": 0.6953756412421929,
+              "skin_faces_under_half_area": 18,
+              "skin_faces_over_double_area": 1
+            },
+            {
+              "fraction": 0.875,
+              "sagittal_segment_angles_deg": [
+                -7.515806433931873,
+                -25.98295336122199,
+                -0.5830250073241235,
+                25.46550825081288
+              ],
+              "sagittal_joint_turn_deg": [
+                -18.467146927290116,
+                25.399928353897877,
+                26.048533258137013
+              ],
+              "skin_area_ratio_p05": 0.8859765181174791,
+              "skin_faces_under_half_area": 0,
+              "skin_faces_over_double_area": 0
+            },
+            {
+              "fraction": 1.0,
+              "sagittal_segment_angles_deg": [
+                -28.969393972781862,
+                -31.53334558067504,
+                -21.51328123560086,
+                20.635118450076366
+              ],
+              "sagittal_joint_turn_deg": [
+                -2.5639516078931877,
+                10.02006434507419,
+                42.14839968567722
+              ],
+              "skin_area_ratio_p05": 0.8701868870754916,
+              "skin_faces_under_half_area": 2,
+              "skin_faces_over_double_area": 1
+            }
+          ],
+          "area_ratio_p05": 0.7411485633186342,
+          "under_half_area_count": 139,
+          "over_double_area_count": 23
+        },
+        "v9": {
+          "pose_samples": [
+            {
+              "fraction": 0.0,
+              "sagittal_segment_angles_deg": [
+                -29.201192692733756,
+                -32.24435541707796,
+                -19.09641523779138,
+                17.683670365262277
+              ],
+              "sagittal_joint_turn_deg": [
+                -3.0431627243441994,
+                13.147940179286593,
+                36.780085603053664
+              ],
+              "skin_area_ratio_p05": 0.8818622733272915,
+              "skin_faces_under_half_area": 2,
+              "skin_faces_over_double_area": 2
+            },
+            {
+              "fraction": 0.125,
+              "sagittal_segment_angles_deg": [
+                -41.716958680091054,
+                -45.588594640611205,
+                -29.736055931466506,
+                -16.345449412506802
+              ],
+              "sagittal_joint_turn_deg": [
+                -3.871635960520166,
+                15.85253870914471,
+                13.390606518959714
+              ],
+              "skin_area_ratio_p05": 0.8909930327032501,
+              "skin_faces_under_half_area": 2,
+              "skin_faces_over_double_area": 9
+            },
+            {
+              "fraction": 0.25,
+              "sagittal_segment_angles_deg": [
+                -22.783191288617797,
+                -60.027789193512014,
+                9.517376846625185,
+                16.604139880110722
+              ],
+              "sagittal_joint_turn_deg": [
+                -37.24459790489422,
+                69.54516604013719,
+                7.086763033485539
+              ],
+              "skin_area_ratio_p05": 0.7897627088302261,
+              "skin_faces_under_half_area": 0,
+              "skin_faces_over_double_area": 0
+            },
+            {
+              "fraction": 0.35,
+              "sagittal_segment_angles_deg": [
+                31.111136417364083,
+                -41.51026693823014,
+                49.7119688823272,
+                70.78030654253374
+              ],
+              "sagittal_joint_turn_deg": [
+                -72.62140335559423,
+                91.22223582055733,
+                21.068337660206538
+              ],
+              "skin_area_ratio_p05": 0.5632685996130005,
+              "skin_faces_under_half_area": 33,
+              "skin_faces_over_double_area": 2
+            },
+            {
+              "fraction": 0.5,
+              "sagittal_segment_angles_deg": [
+                35.55097707925352,
+                23.683274614151337,
+                36.73050711128651,
+                33.89785890405662
+              ],
+              "sagittal_joint_turn_deg": [
+                -11.867702465102184,
+                13.047232497135155,
+                -2.83264820722988
+              ],
+              "skin_area_ratio_p05": 0.846830431317164,
+              "skin_faces_under_half_area": 5,
+              "skin_faces_over_double_area": 0
+            },
+            {
+              "fraction": 0.625,
+              "sagittal_segment_angles_deg": [
+                36.61977342821235,
+                -1.3823207944411249,
+                21.4311835935341,
+                26.1513401558788
+              ],
+              "sagittal_joint_turn_deg": [
+                -38.00209422265348,
+                22.81350438797523,
+                4.720156562344698
+              ],
+              "skin_area_ratio_p05": 0.7593542075582767,
+              "skin_faces_under_half_area": 7,
+              "skin_faces_over_double_area": 0
+            },
+            {
+              "fraction": 0.75,
+              "sagittal_segment_angles_deg": [
+                24.369023346073117,
+                -23.327487206078914,
+                12.999562731432993,
+                26.08240691476485
+              ],
+              "sagittal_joint_turn_deg": [
+                -47.696510552152034,
+                36.3270499375119,
+                13.082844183331844
+              ],
+              "skin_area_ratio_p05": 0.6905896975255933,
+              "skin_faces_under_half_area": 18,
+              "skin_faces_over_double_area": 1
+            },
+            {
+              "fraction": 0.875,
+              "sagittal_segment_angles_deg": [
+                -5.366199786390547,
+                -26.556793031618923,
+                -2.8064452124297388,
+                24.362554668054386
+              ],
+              "sagittal_joint_turn_deg": [
+                -21.19059324522837,
+                23.750347819189187,
+                27.168999880484137
+              ],
+              "skin_area_ratio_p05": 0.8770765787188455,
+              "skin_faces_under_half_area": 0,
+              "skin_faces_over_double_area": 0
+            },
+            {
+              "fraction": 1.0,
+              "sagittal_segment_angles_deg": [
+                -29.20119269273375,
+                -32.244355417077955,
+                -19.09641523779137,
+                17.683670365262273
+              ],
+              "sagittal_joint_turn_deg": [
+                -3.0431627243441994,
+                13.147940179286593,
+                36.780085603053635
+              ],
+              "skin_area_ratio_p05": 0.8818622733272883,
+              "skin_faces_under_half_area": 2,
+              "skin_faces_over_double_area": 2
+            }
+          ],
+          "area_ratio_p05": 0.7869914448702615,
+          "under_half_area_count": 69,
+          "over_double_area_count": 16
+        }
+      },
+      "run": {
+        "v8": {
+          "pose_samples": [
+            {
+              "fraction": 0.0,
+              "sagittal_segment_angles_deg": [
+                53.82301711052712,
+                51.29136399407283,
+                33.504557796820805,
+                26.60691145187813
+              ],
+              "sagittal_joint_turn_deg": [
+                -2.5316531164542937,
+                -17.78680619725202,
+                -6.897646344942672
+              ],
+              "skin_area_ratio_p05": 0.7950947415663242,
+              "skin_faces_under_half_area": 6,
+              "skin_faces_over_double_area": 5
+            },
+            {
+              "fraction": 0.125,
+              "sagittal_segment_angles_deg": [
+                51.41473452425338,
+                46.20112192746381,
+                35.401390534566936,
+                25.464928290890057
+              ],
+              "sagittal_joint_turn_deg": [
+                -5.213612596789574,
+                -10.799731392896888,
+                -9.936462243676885
+              ],
+              "skin_area_ratio_p05": 0.7998281108558514,
+              "skin_faces_under_half_area": 5,
+              "skin_faces_over_double_area": 6
+            },
+            {
+              "fraction": 0.25,
+              "sagittal_segment_angles_deg": [
+                17.693486710767655,
+                -41.17567764859453,
+                12.61665809998226,
+                25.46448672563327
+              ],
+              "sagittal_joint_turn_deg": [
+                -58.86916435936219,
+                53.79233574857679,
+                12.847828625651005
+              ],
+              "skin_area_ratio_p05": 0.6532150888362049,
+              "skin_faces_under_half_area": 23,
+              "skin_faces_over_double_area": 1
+            },
+            {
+              "fraction": 0.35,
+              "sagittal_segment_angles_deg": [
+                -48.895367387650005,
+                -51.46266878981395,
+                -41.37356874003207,
+                0.9225479926659897
+              ],
+              "sagittal_joint_turn_deg": [
+                -2.5673014021639347,
+                10.089100049781877,
+                42.29611673269807
+              ],
+              "skin_area_ratio_p05": 0.8559188998707448,
+              "skin_faces_under_half_area": 11,
+              "skin_faces_over_double_area": 3
+            },
+            {
+              "fraction": 0.5,
+              "sagittal_segment_angles_deg": [
+                -58.97403348115055,
+                -61.545521939306525,
+                -45.192418075504435,
+                -40.448687722444696
+              ],
+              "sagittal_joint_turn_deg": [
+                -2.571488458155983,
+                16.35310386380209,
+                4.743730353059732
+              ],
+              "skin_area_ratio_p05": 0.8646252212410722,
+              "skin_faces_under_half_area": 10,
+              "skin_faces_over_double_area": 11
+            },
+            {
+              "fraction": 0.625,
+              "sagittal_segment_angles_deg": [
+                -50.53925447531126,
+                -56.65556328247164,
+                11.372198274969028,
+                -60.51373671183726
+              ],
+              "sagittal_joint_turn_deg": [
+                -6.1163088071603795,
+                68.02776155744067,
+                -71.88593498680629
+              ],
+              "skin_area_ratio_p05": 0.6096830091301472,
+              "skin_faces_under_half_area": 22,
+              "skin_faces_over_double_area": 9
+            },
+            {
+              "fraction": 0.75,
+              "sagittal_segment_angles_deg": [
+                17.603907529735586,
+                -56.80918162310538,
+                76.75467461542189,
+                -67.4446487637856
+              ],
+              "sagittal_joint_turn_deg": [
+                -74.41308915284097,
+                133.56385623852725,
+                -144.1993233792075
+              ],
+              "skin_area_ratio_p05": 0.2978097627630728,
+              "skin_faces_under_half_area": 92,
+              "skin_faces_over_double_area": 2
+            },
+            {
+              "fraction": 0.875,
+              "sagittal_segment_angles_deg": [
+                65.4604226653224,
+                -10.881067811832908,
+                77.11475626600672,
+                -38.61605877322797
+              ],
+              "sagittal_joint_turn_deg": [
+                -76.3414904771553,
+                87.99582407783964,
+                -115.7308150392347
+              ],
+              "skin_area_ratio_p05": 0.36422672386212906,
+              "skin_faces_under_half_area": 69,
+              "skin_faces_over_double_area": 16
+            },
+            {
+              "fraction": 1.0,
+              "sagittal_segment_angles_deg": [
+                53.82301711052711,
+                51.29136399407283,
+                33.50455779682078,
+                26.60691145187813
+              ],
+              "sagittal_joint_turn_deg": [
+                -2.5316531164542653,
+                -17.786806197252048,
+                -6.897646344942643
+              ],
+              "skin_area_ratio_p05": 0.7950947415663322,
+              "skin_faces_under_half_area": 6,
+              "skin_faces_over_double_area": 5
+            }
+          ],
+          "area_ratio_p05": 0.6206531408869803,
+          "under_half_area_count": 244,
+          "over_double_area_count": 58
+        },
+        "v9": {
+          "pose_samples": [
+            {
+              "fraction": 0.0,
+              "sagittal_segment_angles_deg": [
+                63.23382841322298,
+                31.397268263589982,
+                59.80072060172014,
+                52.2566514626573
+              ],
+              "sagittal_joint_turn_deg": [
+                -31.836560149632987,
+                28.403452338130165,
+                -7.544069139062827
+              ],
+              "skin_area_ratio_p05": 0.8066124489674438,
+              "skin_faces_under_half_area": 8,
+              "skin_faces_over_double_area": 13
+            },
+            {
+              "fraction": 0.125,
+              "sagittal_segment_angles_deg": [
+                59.459386933093825,
+                26.67466425578771,
+                52.16489579989666,
+                48.19256088848085
+              ],
+              "sagittal_joint_turn_deg": [
+                -32.78472267730612,
+                25.49023154410895,
+                -3.972334911415828
+              ],
+              "skin_area_ratio_p05": 0.8147353299596986,
+              "skin_faces_under_half_area": 8,
+              "skin_faces_over_double_area": 15
+            },
+            {
+              "fraction": 0.25,
+              "sagittal_segment_angles_deg": [
+                27.00124990663266,
+                -39.871013347723505,
+                1.6080338415608046,
+                17.67276453150401
+              ],
+              "sagittal_joint_turn_deg": [
+                -66.87226325435617,
+                41.4790471892843,
+                16.064730689943218
+              ],
+              "skin_area_ratio_p05": 0.6426328000754141,
+              "skin_faces_under_half_area": 30,
+              "skin_faces_over_double_area": 3
+            },
+            {
+              "fraction": 0.35,
+              "sagittal_segment_angles_deg": [
+                -30.644436850015204,
+                -61.04138563330667,
+                -38.93389835836904,
+                -18.730386059430067
+              ],
+              "sagittal_joint_turn_deg": [
+                -30.396948783291464,
+                22.107487274937625,
+                20.20351229893896
+              ],
+              "skin_area_ratio_p05": 0.8379767196016676,
+              "skin_faces_under_half_area": 5,
+              "skin_faces_over_double_area": 0
+            },
+            {
+              "fraction": 0.5,
+              "sagittal_segment_angles_deg": [
+                -52.49808059583817,
+                -69.21583353539529,
+                -41.69671922515407,
+                -20.370189692792664
+              ],
+              "sagittal_joint_turn_deg": [
+                -16.71775293955713,
+                27.519114310241207,
+                21.326529532361405
+              ],
+              "skin_area_ratio_p05": 0.9238968644884225,
+              "skin_faces_under_half_area": 9,
+              "skin_faces_over_double_area": 5
+            },
+            {
+              "fraction": 0.625,
+              "sagittal_segment_angles_deg": [
+                -28.694392368977436,
+                -74.63122560198603,
+                -6.752707347700496,
+                33.34058442645973
+              ],
+              "sagittal_joint_turn_deg": [
+                -45.9368332330086,
+                67.87851825428555,
+                40.09329177416021
+              ],
+              "skin_area_ratio_p05": 0.7307223527143728,
+              "skin_faces_under_half_area": 11,
+              "skin_faces_over_double_area": 1
+            },
+            {
+              "fraction": 0.75,
+              "sagittal_segment_angles_deg": [
+                14.465371058964378,
+                -61.892888093938446,
+                35.76113343420517,
+                94.21210446633265
+              ],
+              "sagittal_joint_turn_deg": [
+                -76.35825915290282,
+                97.65402152814363,
+                58.450971032127484
+              ],
+              "skin_area_ratio_p05": 0.5851841783599067,
+              "skin_faces_under_half_area": 33,
+              "skin_faces_over_double_area": 3
+            },
+            {
+              "fraction": 0.875,
+              "sagittal_segment_angles_deg": [
+                59.9436627354634,
+                -10.253149574291514,
+                70.12392042689287,
+                98.21802592552696
+              ],
+              "sagittal_joint_turn_deg": [
+                -70.19681230975492,
+                80.37707000118439,
+                28.094105498634093
+              ],
+              "skin_area_ratio_p05": 0.6208173643104052,
+              "skin_faces_under_half_area": 25,
+              "skin_faces_over_double_area": 8
+            },
+            {
+              "fraction": 1.0,
+              "sagittal_segment_angles_deg": [
+                63.23382841322295,
+                31.397268263589975,
+                59.80072060172014,
+                52.2566514626573
+              ],
+              "sagittal_joint_turn_deg": [
+                -31.836560149632987,
+                28.403452338130165,
+                -7.544069139062827
+              ],
+              "skin_area_ratio_p05": 0.8066124489674497,
+              "skin_faces_under_half_area": 8,
+              "skin_faces_over_double_area": 13
+            }
+          ],
+          "area_ratio_p05": 0.7273049767515706,
+          "under_half_area_count": 137,
+          "over_double_area_count": 61
+        }
+      }
+    }
+  }
+}

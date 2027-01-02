@@ -1,0 +1,189 @@
+{
+  "base": [
+    {
+      "name": "body",
+      "triangles": 9000,
+      "area_zero_under_1e_9": 0,
+      "weight_sum_max_error": 1.1920928955078125e-07,
+      "max_joint_index": 37
+    },
+    {
+      "name": "ears",
+      "triangles": 960,
+      "area_zero_under_1e_9": 0,
+      "weight_sum_max_error": 0.0,
+      "max_joint_index": 27
+    },
+    {
+      "name": "mouth",
+      "triangles": 252,
+      "area_zero_under_1e_9": 28,
+      "weight_sum_max_error": 0.0,
+      "max_joint_index": 7
+    }
+  ],
+  "variants": {
+    "cavalry": {
+      "triangles": 11651,
+      "joint_count": 39,
+      "original_animation_channels": 780,
+      "extra_saddle_channels": 40,
+      "original_BINARY_prefix_byte_exact": true,
+      "original_skin_exact": false,
+      "inverse_bind_retargeted": true,
+      "original_rotation_tracks_byte_exact": 728,
+      "pelvis_translation_tracks_retargeted": 20,
+      "mesh_rows": [
+        {
+          "name": "body",
+          "triangles": 8785,
+          "area_zero_under_1e_9": 0,
+          "weight_sum_max_error": 1.1920928955078125e-07,
+          "max_joint_index": 37
+        },
+        {
+          "name": "ears",
+          "triangles": 638,
+          "area_zero_under_1e_9": 0,
+          "weight_sum_max_error": 0.0,
+          "max_joint_index": 27
+        },
+        {
+          "name": "mouth",
+          "triangles": 224,
+          "area_zero_under_1e_9": 0,
+          "weight_sum_max_error": 0.0,
+          "max_joint_index": 7
+        },
+        {
+          "name": "source_tack",
+          "triangles": 2004,
+          "area_zero_under_1e_9": 0,
+          "weight_sum_max_error": 0.0,
+          "max_joint_index": 11
+        }
+      ],
+      "images": 1,
+      "materials": 1,
+      "sha256": "81a6a6a3296a4edefcb4fb840388a983584bbb11ce45ddd8dd1308bac94fc7df",
+      "git_blob": "90cba695e488189bb342a8d9aaaf1d7fad91f208",
+      "foreleg_v5_modified_rotation_tracks": [
+        "walk/shl_l",
+        "walk/elb_l",
+        "walk/wri_l",
+        "walk/fpaw_l",
+        "walk/shl_r",
+        "walk/elb_r",
+        "walk/wri_r",
+        "walk/fpaw_r",
+        "run/shl_l",
+        "run/elb_l",
+        "run/wri_l",
+        "run/fpaw_l",
+        "run/shl_r",
+        "run/elb_r",
+        "run/wri_r",
+        "run/fpaw_r"
+      ],
+      "v6_neck_git_blob": "d4238aa9d12657c96a9fcd00953d16b6d66937c3",
+      "v6_base_git_blob": "21798accefc5833b1b3c47aac30570b382b3ef68",
+      "v7_neck_hoof_git_blob": "2ef499a87811ef892909c85c07fed9df91c65fe8",
+      "v7_base_git_blob": "d4238aa9d12657c96a9fcd00953d16b6d66937c3",
+      "v8_neck_smooth_git_blob": "cd59b8dcbd910abc3e973dd6589c6aae1fa788c5",
+      "v8_base_git_blob": "2ef499a87811ef892909c85c07fed9df91c65fe8",
+      "v9_hindleg_git_blob": "ecaff8d9b0f89688626f1791982bec9d939e9c1e",
+      "v9_base_git_blob": "cd59b8dcbd910abc3e973dd6589c6aae1fa788c5",
+      "original_rotation_tracks_modified": 32,
+      "modified_source_rotation_tracks": [
+        "walk/hip_l",
+        "walk/knee_l",
+        "walk/hock_l",
+        "walk/hpaw_l",
+        "walk/shl_l",
+        "walk/elb_l",
+        "walk/wri_l",
+        "walk/fpaw_l",
+        "walk/hip_r",
+        "walk/knee_r",
+        "walk/hock_r",
+        "walk/hpaw_r",
+        "walk/shl_r",
+        "walk/elb_r",
+        "walk/wri_r",
+        "walk/fpaw_r",
+        "run/hip_l",
+        "run/knee_l",
+        "run/hock_l",
+        "run/hpaw_l",
+        "run/shl_l",
+        "run/elb_l",
+        "run/wri_l",
+        "run/fpaw_l",
+        "run/hip_r",
+        "run/knee_r",
+        "run/hock_r",
+        "run/hpaw_r",
+        "run/shl_r",
+        "run/elb_r",
+        "run/wri_r",
+        "run/fpaw_r"
+      ],
+      "final_source_finish": true
+    },
+    "knight": {
+      "triangles": 10971,
+      "joint_count": 39,
+      "original_animation_channels": 780,
+      "extra_saddle_channels": 40,
+      "original_BINARY_prefix_byte_exact": true,
+      "original_skin_exact": false,
+      "inverse_bind_retargeted": true,
+      "original_rotation_tracks_byte_exact": 760,
+      "pelvis_translation_tracks_retargeted": 20,
+      "mesh_rows": [
+        {
+          "name": "body",
+          "triangles": 417,
+          "area_zero_under_1e_9": 0,
+          "weight_sum_max_error": 1.1920928955078125e-07,
+          "max_joint_index": 37
+        },
+        {
+          "name": "ears",
+          "triangles": 638,
+          "area_zero_under_1e_9": 0,
+          "weight_sum_max_error": 0.0,
+          "max_joint_index": 27
+        },
+        {
+          "name": "mouth",
+          "triangles": 12,
+          "area_zero_under_1e_9": 0,
+          "weight_sum_max_error": 0.0,
+          "max_joint_index": 7
+        },
+        {
+          "name": "open_ribs_and_bone_limbs",
+          "triangles": 7828,
+          "area_zero_under_1e_9": 0,
+          "weight_sum_max_error": 0.0,
+          "max_joint_index": 37
+        },
+        {
+          "name": "source_tack",
+          "triangles": 2076,
+          "area_zero_under_1e_9": 0,
+          "weight_sum_max_error": 0.0,
+          "max_joint_index": 11
+        }
+      ],
+      "images": 1,
+      "materials": 1,
+      "sha256": "63b7ecd018d87300f593592c5ec80e549c88bbf1633da40c9b1951b40f3b3dc4",
+      "git_blob": "80caef33a741f186118b11bcd21ea6d0aaea23e2",
+      "original_rotation_tracks_modified": 0,
+      "modified_source_rotation_tracks": [],
+      "final_source_finish": true
+    }
+  }
+}

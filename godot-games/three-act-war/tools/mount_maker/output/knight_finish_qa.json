@@ -1,0 +1,69 @@
+{
+  "old_git": "7ca1f79076a603dbabd21afb343c1ec54b06cc19",
+  "new_git": "9179dba9e84f73d2c2b877a400f5b82df7850c9e",
+  "exact_source_rig_20_clips_760_rotations": true,
+  "actual_saddle_marker_retargeted_translation_tracks": 20,
+  "exact_body_hoof_ears_mouth_and_ribs": true,
+  "deterministic_rerun": true,
+  "mesh_rows": {
+    "body": {
+      "triangles": 417,
+      "minimum_area2": 7.1748647314962e-05,
+      "normal_min": 0.9999999403953552,
+      "normal_max": 1.0
+    },
+    "ears": {
+      "triangles": 638,
+      "minimum_area2": 4.688111221184954e-05,
+      "normal_min": 0.9999999403953552,
+      "normal_max": 1.0
+    },
+    "mouth": {
+      "triangles": 12,
+      "minimum_area2": 1.18016969281598e-05,
+      "normal_min": 0.9999999403953552,
+      "normal_max": 1.0
+    },
+    "open_ribs_and_bone_limbs": {
+      "triangles": 7742,
+      "minimum_area2": 1.67462039826205e-05,
+      "normal_min": 0.9999999403953552,
+      "normal_max": 1.0
+    },
+    "source_tack": {
+      "triangles": 2004,
+      "minimum_area2": 9.651564141677227e-06,
+      "normal_min": 0.9999999403953552,
+      "normal_max": 1.0
+    }
+  },
+  "support_539": {
+    "idle": {
+      "samples": 361,
+      "hoof_min_delta_m": 0.0,
+      "global_min_delta_m": 0.0,
+      "new_penetration_over_10mm_deeper": 0,
+      "new_hover_over20mm": 0,
+      "old_global_min_m": -0.00038924967606742057,
+      "new_global_min_m": -0.00038924967606742057
+    },
+    "walk": {
+      "samples": 125,
+      "hoof_min_delta_m": 0.0,
+      "global_min_delta_m": 0.0,
+      "new_penetration_over_10mm_deeper": 0,
+      "new_hover_over20mm": 0,
+      "old_global_min_m": -0.0011700815780133617,
+      "new_global_min_m": -0.0011700815780133617
+    },
+    "run": {
+      "samples": 53,
+      "hoof_min_delta_m": 0.0,
+      "global_min_delta_m": 0.0,
+      "new_penetration_over_10mm_deeper": 0,
+      "new_hover_over20mm": 0,
+      "old_global_min_m": -0.02337130507520369,
+      "new_global_min_m": -0.02337130507520369
+    }
+  }
+}

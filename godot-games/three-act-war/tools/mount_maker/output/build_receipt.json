@@ -1,0 +1,1147 @@
+{
+  "source_git": {
+    "horse.glb": "b2528b9d8218a2ad1f594d2ba7266f2f7464db33",
+    "cavalry_horse.png": "8b6a62e4e6b6046d17513d72088f665cb073a1ed",
+    "knight_horse.png": "0364a4b26fcb3d8e018713dfcb7ac36b6ae4b2d6",
+    "cavalry_horse_tack.png": "a2a146d24834122a68a1f1512daa75dbb7b7057a",
+    "knight_horse_tack.png": "79985f5a9d5829143d06fbfaca44823490384fcc"
+  },
+  "variants": {
+    "cavalry": {
+      "triangles": 11651,
+      "original_triangles": 9654,
+      "tack_triangles": 2004,
+      "skeleton_body_triangles": 0,
+      "atlas_size": [
+        2048,
+        2048
+      ],
+      "material_source_palette": {
+        "bone": [
+          186,
+          177,
+          173
+        ],
+        "hair": [
+          182,
+          169,
+          163
+        ],
+        "hoof": [
+          102,
+          93,
+          88
+        ],
+        "leather": [
+          72,
+          59,
+          54
+        ],
+        "gold": [
+          203,
+          160,
+          105
+        ],
+        "cloth": [
+          35,
+          40,
+          49
+        ],
+        "eye": [
+          59,
+          52,
+          48
+        ],
+        "dark": [
+          40,
+          32,
+          29
+        ],
+        "hair_shadow": [
+          152,
+          148,
+          144
+        ],
+        "hair_high": [
+          204,
+          194,
+          194
+        ],
+        "bone_light": [
+          200,
+          191,
+          190
+        ],
+        "bone_shadow": [
+          140,
+          128,
+          118
+        ],
+        "joint": [
+          125,
+          115,
+          111
+        ],
+        "leather_high": [
+          104,
+          87,
+          86
+        ],
+        "hoof_dark": [
+          73,
+          63,
+          56
+        ],
+        "leather_dark": [
+          46,
+          34,
+          29
+        ]
+      },
+      "projection_regions": {
+        "mane": [
+          129,
+          317,
+          82
+        ],
+        "tail": [
+          138,
+          198,
+          140
+        ]
+      },
+      "projection_crop_stats": {
+        "mane_0": {
+          "source_box": [
+            92,
+            110,
+            224,
+            366
+          ],
+          "pixels": 33792,
+          "excluded": 12390
+        },
+        "mane_1": {
+          "source_box": [
+            764,
+            100,
+            1095,
+            331
+          ],
+          "pixels": 76461,
+          "excluded": 39162
+        },
+        "mane_2": {
+          "source_box": [
+            1318,
+            111,
+            1447,
+            324
+          ],
+          "pixels": 27477,
+          "excluded": 8658
+        },
+        "tail_0": {
+          "source_box": [
+            65,
+            341,
+            250,
+            558
+          ],
+          "pixels": 40145,
+          "excluded": 7986
+        },
+        "tail_1": {
+          "source_box": [
+            323,
+            344,
+            455,
+            774
+          ],
+          "pixels": 56760,
+          "excluded": 29243
+        },
+        "tail_2": {
+          "source_box": [
+            1338,
+            350,
+            1439,
+            803
+          ],
+          "pixels": 45753,
+          "excluded": 18107
+        },
+        "skull_0": {
+          "source_box": [
+            96,
+            127,
+            223,
+            322
+          ],
+          "pixels": 24765,
+          "excluded": 3313
+        },
+        "skull_1": {
+          "source_box": [
+            1056,
+            137,
+            1205,
+            296
+          ],
+          "pixels": 23691,
+          "excluded": 7717
+        },
+        "skull_2": {
+          "source_box": [
+            1334,
+            126,
+            1431,
+            277
+          ],
+          "pixels": 14647,
+          "excluded": 1141
+        },
+        "jaw_0": {
+          "source_box": [
+            105,
+            193,
+            215,
+            325
+          ],
+          "pixels": 14520,
+          "excluded": 1013
+        },
+        "jaw_1": {
+          "source_box": [
+            1062,
+            191,
+            1200,
+            300
+          ],
+          "pixels": 15042,
+          "excluded": 4238
+        },
+        "jaw_2": {
+          "source_box": [
+            1337,
+            192,
+            1438,
+            293
+          ],
+          "pixels": 10201,
+          "excluded": 1030
+        },
+        "neck_bone_0": {
+          "source_box": [
+            108,
+            300,
+            213,
+            408
+          ],
+          "pixels": 11340,
+          "excluded": 1203
+        },
+        "neck_bone_1": {
+          "source_box": [
+            920,
+            176,
+            1079,
+            405
+          ],
+          "pixels": 36411,
+          "excluded": 8952
+        },
+        "neck_bone_2": {
+          "source_box": [
+            1331,
+            224,
+            1432,
+            382
+          ],
+          "pixels": 15958,
+          "excluded": 405
+        },
+        "ribs_0": {
+          "source_box": [
+            50,
+            339,
+            274,
+            544
+          ],
+          "pixels": 45920,
+          "excluded": 4992
+        },
+        "ribs_1": {
+          "source_box": [
+            578,
+            341,
+            883,
+            546
+          ],
+          "pixels": 62525,
+          "excluded": 2068
+        },
+        "ribs_2": {
+          "source_box": [
+            1266,
+            329,
+            1486,
+            546
+          ],
+          "pixels": 47740,
+          "excluded": 3743
+        },
+        "pelvis_0": {
+          "source_box": [
+            57,
+            361,
+            270,
+            493
+          ],
+          "pixels": 28116,
+          "excluded": 1428
+        },
+        "pelvis_1": {
+          "source_box": [
+            451,
+            303,
+            607,
+            455
+          ],
+          "pixels": 23712,
+          "excluded": 2524
+        },
+        "pelvis_2": {
+          "source_box": [
+            1280,
+            329,
+            1471,
+            466
+          ],
+          "pixels": 26167,
+          "excluded": 1152
+        },
+        "shoulder_0": {
+          "source_box": [
+            75,
+            332,
+            244,
+            466
+          ],
+          "pixels": 22646,
+          "excluded": 1509
+        },
+        "shoulder_1": {
+          "source_box": [
+            826,
+            320,
+            970,
+            453
+          ],
+          "pixels": 19152,
+          "excluded": 1
+        },
+        "shoulder_2": {
+          "source_box": [
+            1290,
+            365,
+            1475,
+            498
+          ],
+          "pixels": 24605,
+          "excluded": 954
+        },
+        "upper_leg_0": {
+          "source_box": [
+            76,
+            436,
+            245,
+            670
+          ],
+          "pixels": 39546,
+          "excluded": 8714
+        },
+        "upper_leg_1": {
+          "source_box": [
+            441,
+            421,
+            541,
+            662
+          ],
+          "pixels": 24100,
+          "excluded": 5007
+        },
+        "upper_leg_2": {
+          "source_box": [
+            1289,
+            447,
+            1473,
+            670
+          ],
+          "pixels": 41032,
+          "excluded": 4476
+        },
+        "lower_leg_0": {
+          "source_box": [
+            85,
+            672,
+            237,
+            813
+          ],
+          "pixels": 21432,
+          "excluded": 11589
+        },
+        "lower_leg_1": {
+          "source_box": [
+            858,
+            685,
+            909,
+            815
+          ],
+          "pixels": 6630,
+          "excluded": 1162
+        },
+        "lower_leg_2": {
+          "source_box": [
+            1298,
+            680,
+            1470,
+            819
+          ],
+          "pixels": 23908,
+          "excluded": 13391
+        },
+        "joint_0": {
+          "source_box": [
+            87,
+            653,
+            244,
+            699
+          ],
+          "pixels": 7222,
+          "excluded": 3187
+        },
+        "joint_1": {
+          "source_box": [
+            850,
+            650,
+            908,
+            703
+          ],
+          "pixels": 3074,
+          "excluded": 1240
+        },
+        "joint_2": {
+          "source_box": [
+            1287,
+            649,
+            1475,
+            705
+          ],
+          "pixels": 10528,
+          "excluded": 4935
+        },
+        "hoof_0": {
+          "source_box": [
+            71,
+            845,
+            244,
+            887
+          ],
+          "pixels": 7266,
+          "excluded": 4155
+        },
+        "hoof_1": {
+          "source_box": [
+            862,
+            845,
+            947,
+            887
+          ],
+          "pixels": 3570,
+          "excluded": 1758
+        },
+        "hoof_2": {
+          "source_box": [
+            1284,
+            847,
+            1477,
+            888
+          ],
+          "pixels": 7913,
+          "excluded": 5599
+        }
+      },
+      "source_profile": {
+        "front_ankle_width_px": 16.0,
+        "front_hoof_width_px": 41.0,
+        "ankle_hoof_ratio": 0.3902439024390244
+      },
+      "source_ear_max_cluster_deviation_m": 0.007918175044588919,
+      "saddle_bottom_gap_m": 0.014000000000000012,
+      "hair_tail_weight_strategy": "tail root + pelvis weighted distal locks; source tail animation channels unchanged",
+      "embedded_images": 1,
+      "materials": 1,
+      "joints": 39,
+      "animations": [
+        "idle",
+        "walk",
+        "trot",
+        "run",
+        "guard",
+        "bite",
+        "snap",
+        "claw",
+        "pounce",
+        "howl",
+        "growl",
+        "hit",
+        "stagger",
+        "knock_down",
+        "get_up",
+        "die",
+        "sit",
+        "sniff",
+        "graze",
+        "lie"
+      ],
+      "saddle_rest_xyz": [
+        0.0,
+        1.914,
+        0.035
+      ],
+      "saddle_parent": "horse",
+      "saddle_source_bone": "spine2",
+      "saddle_added_channels_per_clip": 2,
+      "saddle_source_local_offset": [
+        0.0,
+        0.40793999999999997,
+        -0.15580000000000002
+      ],
+      "git_blob": "90cba695e488189bb342a8d9aaaf1d7fad91f208",
+      "sha256": "81a6a6a3296a4edefcb4fb840388a983584bbb11ce45ddd8dd1308bac94fc7df",
+      "bytes": 10525088,
+      "intermediate_triangles": 11730,
+      "tiny_faces_removed": {
+        "body": 7,
+        "ears": 0,
+        "mouth": 0,
+        "source_tack": 0
+      },
+      "ankle_contraction": 0.3504146341463415,
+      "intermediate_git_blob": "f37708a8d8916c45e8d3c470ed6ca2d51ef95108",
+      "intermediate_sha256": "375c4cb651812188417c0f0708533d8c13e80e4b29e488ea43a04c44286afc20",
+      "rest_proportion_retarget": true,
+      "source_rotation_tracks_exact": 744,
+      "source_pelvis_translation_tracks_retargeted": 20,
+      "inverse_bind_matrices_recomputed": true,
+      "v4_base_git_blob": "8bc15609d5ff7762202ebb36f69dc8469fb9182e",
+      "foreleg_v5_modified_rotation_tracks": [
+        "walk/shl_l",
+        "walk/elb_l",
+        "walk/wri_l",
+        "walk/fpaw_l",
+        "walk/shl_r",
+        "walk/elb_r",
+        "walk/wri_r",
+        "walk/fpaw_r",
+        "run/shl_l",
+        "run/elb_l",
+        "run/wri_l",
+        "run/fpaw_l",
+        "run/shl_r",
+        "run/elb_r",
+        "run/wri_r",
+        "run/fpaw_r"
+      ],
+      "v6_neck_git_blob": "d4238aa9d12657c96a9fcd00953d16b6d66937c3",
+      "v6_base_git_blob": "21798accefc5833b1b3c47aac30570b382b3ef68",
+      "v7_neck_hoof_git_blob": "2ef499a87811ef892909c85c07fed9df91c65fe8",
+      "v7_base_git_blob": "d4238aa9d12657c96a9fcd00953d16b6d66937c3",
+      "v8_neck_smooth_git_blob": "cd59b8dcbd910abc3e973dd6589c6aae1fa788c5",
+      "v8_base_git_blob": "2ef499a87811ef892909c85c07fed9df91c65fe8",
+      "v9_hindleg_git_blob": "ecaff8d9b0f89688626f1791982bec9d939e9c1e",
+      "v9_base_git_blob": "cd59b8dcbd910abc3e973dd6589c6aae1fa788c5",
+      "final_source_finish": true,
+      "original_rotation_tracks_byte_exact": 728
+    },
+    "knight": {
+      "triangles": 10971,
+      "original_triangles": 1067,
+      "tack_triangles": 2076,
+      "skeleton_body_triangles": 7828,
+      "atlas_size": [
+        2048,
+        2048
+      ],
+      "material_source_palette": {
+        "bone": [
+          213,
+          198,
+          184
+        ],
+        "hair": [
+          206,
+          192,
+          182
+        ],
+        "hoof": [
+          99,
+          96,
+          96
+        ],
+        "leather": [
+          60,
+          54,
+          61
+        ],
+        "gold": [
+          181,
+          148,
+          118
+        ],
+        "cloth": [
+          39,
+          55,
+          62
+        ],
+        "eye": [
+          149,
+          236,
+          234
+        ],
+        "dark": [
+          35,
+          31,
+          31
+        ],
+        "hair_shadow": [
+          181,
+          162,
+          146
+        ],
+        "hair_high": [
+          229,
+          218,
+          211
+        ],
+        "bone_light": [
+          235,
+          227,
+          220
+        ],
+        "bone_shadow": [
+          174,
+          156,
+          137
+        ],
+        "joint": [
+          105,
+          101,
+          98
+        ],
+        "leather_high": [
+          86,
+          81,
+          87
+        ],
+        "hoof_dark": [
+          68,
+          63,
+          62
+        ],
+        "leather_dark": [
+          46,
+          41,
+          38
+        ]
+      },
+      "projection_regions": {
+        "mane": [
+          129,
+          317,
+          82
+        ],
+        "tail": [
+          138,
+          198,
+          140
+        ],
+        "ribs": [
+          667,
+          606,
+          671
+        ],
+        "neck_bone": [
+          378,
+          540,
+          378
+        ],
+        "pelvis": [
+          38,
+          172,
+          46
+        ],
+        "upper_leg": [
+          164,
+          276,
+          148
+        ],
+        "joint": [
+          192,
+          384,
+          192
+        ],
+        "lower_leg": [
+          224,
+          336,
+          224
+        ],
+        "shoulder": [
+          0,
+          96,
+          0
+        ],
+        "skull": [
+          4,
+          248,
+          4
+        ],
+        "jaw": [
+          30,
+          76,
+          22
+        ]
+      },
+      "projection_crop_stats": {
+        "mane_0": {
+          "source_box": [
+            92,
+            110,
+            224,
+            366
+          ],
+          "pixels": 33792,
+          "excluded": 13181
+        },
+        "mane_1": {
+          "source_box": [
+            764,
+            100,
+            1095,
+            331
+          ],
+          "pixels": 76461,
+          "excluded": 47456
+        },
+        "mane_2": {
+          "source_box": [
+            1318,
+            111,
+            1447,
+            324
+          ],
+          "pixels": 27477,
+          "excluded": 10381
+        },
+        "tail_0": {
+          "source_box": [
+            65,
+            341,
+            250,
+            558
+          ],
+          "pixels": 40145,
+          "excluded": 15483
+        },
+        "tail_1": {
+          "source_box": [
+            323,
+            344,
+            455,
+            774
+          ],
+          "pixels": 56760,
+          "excluded": 24017
+        },
+        "tail_2": {
+          "source_box": [
+            1338,
+            350,
+            1439,
+            803
+          ],
+          "pixels": 45753,
+          "excluded": 16704
+        },
+        "skull_0": {
+          "source_box": [
+            96,
+            127,
+            223,
+            322
+          ],
+          "pixels": 24765,
+          "excluded": 7019
+        },
+        "skull_1": {
+          "source_box": [
+            1056,
+            137,
+            1205,
+            296
+          ],
+          "pixels": 23691,
+          "excluded": 11210
+        },
+        "skull_2": {
+          "source_box": [
+            1334,
+            126,
+            1431,
+            277
+          ],
+          "pixels": 14647,
+          "excluded": 1687
+        },
+        "jaw_0": {
+          "source_box": [
+            105,
+            193,
+            215,
+            325
+          ],
+          "pixels": 14520,
+          "excluded": 2670
+        },
+        "jaw_1": {
+          "source_box": [
+            1062,
+            191,
+            1200,
+            300
+          ],
+          "pixels": 15042,
+          "excluded": 6578
+        },
+        "jaw_2": {
+          "source_box": [
+            1337,
+            192,
+            1438,
+            293
+          ],
+          "pixels": 10201,
+          "excluded": 1707
+        },
+        "neck_bone_0": {
+          "source_box": [
+            108,
+            300,
+            213,
+            408
+          ],
+          "pixels": 11340,
+          "excluded": 2664
+        },
+        "neck_bone_1": {
+          "source_box": [
+            920,
+            176,
+            1079,
+            405
+          ],
+          "pixels": 36411,
+          "excluded": 19789
+        },
+        "neck_bone_2": {
+          "source_box": [
+            1331,
+            224,
+            1432,
+            382
+          ],
+          "pixels": 15958,
+          "excluded": 2124
+        },
+        "ribs_0": {
+          "source_box": [
+            50,
+            339,
+            274,
+            544
+          ],
+          "pixels": 45920,
+          "excluded": 12646
+        },
+        "ribs_1": {
+          "source_box": [
+            578,
+            341,
+            883,
+            546
+          ],
+          "pixels": 62525,
+          "excluded": 19756
+        },
+        "ribs_2": {
+          "source_box": [
+            1266,
+            329,
+            1486,
+            546
+          ],
+          "pixels": 47740,
+          "excluded": 10594
+        },
+        "pelvis_0": {
+          "source_box": [
+            57,
+            361,
+            270,
+            493
+          ],
+          "pixels": 28116,
+          "excluded": 5866
+        },
+        "pelvis_1": {
+          "source_box": [
+            451,
+            303,
+            607,
+            455
+          ],
+          "pixels": 23712,
+          "excluded": 6338
+        },
+        "pelvis_2": {
+          "source_box": [
+            1280,
+            329,
+            1471,
+            466
+          ],
+          "pixels": 26167,
+          "excluded": 5065
+        },
+        "shoulder_0": {
+          "source_box": [
+            75,
+            332,
+            244,
+            466
+          ],
+          "pixels": 22646,
+          "excluded": 5242
+        },
+        "shoulder_1": {
+          "source_box": [
+            826,
+            320,
+            970,
+            453
+          ],
+          "pixels": 19152,
+          "excluded": 4448
+        },
+        "shoulder_2": {
+          "source_box": [
+            1290,
+            365,
+            1475,
+            498
+          ],
+          "pixels": 24605,
+          "excluded": 4230
+        },
+        "upper_leg_0": {
+          "source_box": [
+            76,
+            436,
+            245,
+            670
+          ],
+          "pixels": 39546,
+          "excluded": 15966
+        },
+        "upper_leg_1": {
+          "source_box": [
+            441,
+            421,
+            541,
+            662
+          ],
+          "pixels": 24100,
+          "excluded": 11034
+        },
+        "upper_leg_2": {
+          "source_box": [
+            1289,
+            447,
+            1473,
+            670
+          ],
+          "pixels": 41032,
+          "excluded": 10201
+        },
+        "lower_leg_0": {
+          "source_box": [
+            85,
+            672,
+            237,
+            813
+          ],
+          "pixels": 21432,
+          "excluded": 14087
+        },
+        "lower_leg_1": {
+          "source_box": [
+            858,
+            685,
+            909,
+            815
+          ],
+          "pixels": 6630,
+          "excluded": 2391
+        },
+        "lower_leg_2": {
+          "source_box": [
+            1298,
+            680,
+            1470,
+            819
+          ],
+          "pixels": 23908,
+          "excluded": 13085
+        },
+        "joint_0": {
+          "source_box": [
+            87,
+            653,
+            244,
+            699
+          ],
+          "pixels": 7222,
+          "excluded": 4787
+        },
+        "joint_1": {
+          "source_box": [
+            850,
+            650,
+            908,
+            703
+          ],
+          "pixels": 3074,
+          "excluded": 1800
+        },
+        "joint_2": {
+          "source_box": [
+            1287,
+            649,
+            1475,
+            705
+          ],
+          "pixels": 10528,
+          "excluded": 8056
+        },
+        "hoof_0": {
+          "source_box": [
+            71,
+            845,
+            244,
+            887
+          ],
+          "pixels": 7266,
+          "excluded": 4299
+        },
+        "hoof_1": {
+          "source_box": [
+            862,
+            845,
+            947,
+            887
+          ],
+          "pixels": 3570,
+          "excluded": 1921
+        },
+        "hoof_2": {
+          "source_box": [
+            1284,
+            847,
+            1477,
+            888
+          ],
+          "pixels": 7913,
+          "excluded": 5389
+        }
+      },
+      "source_profile": {
+        "front_ankle_width_px": 23.0,
+        "front_hoof_width_px": 53.0,
+        "ankle_hoof_ratio": 0.4339622641509434
+      },
+      "source_ear_max_cluster_deviation_m": 0.007918175044588919,
+      "saddle_bottom_gap_m": 0.014000000000000012,
+      "hair_tail_weight_strategy": "tail root + pelvis weighted distal locks; source tail animation channels unchanged",
+      "embedded_images": 1,
+      "materials": 1,
+      "joints": 39,
+      "animations": [
+        "idle",
+        "walk",
+        "trot",
+        "run",
+        "guard",
+        "bite",
+        "snap",
+        "claw",
+        "pounce",
+        "howl",
+        "growl",
+        "hit",
+        "stagger",
+        "knock_down",
+        "get_up",
+        "die",
+        "sit",
+        "sniff",
+        "graze",
+        "lie"
+      ],
+      "saddle_rest_xyz": [
+        0.0,
+        2.0528840675354,
+        0.035
+      ],
+      "saddle_parent": "horse",
+      "saddle_source_bone": "spine2",
+      "saddle_added_channels_per_clip": 2,
+      "saddle_source_local_offset": [
+        0.0,
+        0.5468240675354004,
+        -0.15580000000000002
+      ],
+      "git_blob": "80caef33a741f186118b11bcd21ea6d0aaea23e2",
+      "sha256": "63b7ecd018d87300f593592c5ec80e549c88bbf1633da40c9b1951b40f3b3dc4",
+      "bytes": 10284364,
+      "intermediate_triangles": 10587,
+      "tiny_faces_removed": {
+        "body": 0,
+        "ears": 0,
+        "mouth": 0,
+        "open_ribs_and_bone_limbs": 0,
+        "source_tack": 0
+      },
+      "ankle_contraction": 0.33511320754716983,
+      "intermediate_git_blob": "d32968b75f6503494656f329fdb3aae230e6d3d6",
+      "intermediate_sha256": "940f31bcf88a9755cdb6b35896f4105ddd8ee9ad827485bcacbde0476b04f39b",
+      "rest_proportion_retarget": true,
+      "source_rotation_tracks_exact": 760,
+      "source_pelvis_translation_tracks_retargeted": 20,
+      "inverse_bind_matrices_recomputed": true,
+      "final_source_finish": true,
+      "original_rotation_tracks_byte_exact": 760,
+      "saddle_extra_translation_tracks_retargeted": 20
+    }
+  }
+}
