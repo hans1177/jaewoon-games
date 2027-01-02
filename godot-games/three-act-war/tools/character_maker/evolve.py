@@ -13,13 +13,13 @@ class Body:
             if not l: return None
             if l.startswith(w): return l.split()
     def run(s,cast,touch):
-        if not s.ok: return 0.,[]
+        if not s.ok: return -999.,[]
         s.p.stdin.write(json.dumps(dict(cast=cast,touch=touch),ensure_ascii=False)+'\n');s.p.stdin.flush();w=s.wait('DONE')
-        if w is None or w[1]!='0': LOG.append(dict(실패=cast,까닭=open(s.err).read()[-160:]));return 0.,[]
+        if w is None or w[1]!='0': LOG.append(dict(실패=cast,까닭=open(s.err).read()[-160:]));return -999.,[]
         if os.path.exists(D+'defects.json'): os.remove(D+'defects.json')
         subprocess.run(['python3',H+'/inspector.py',ID],capture_output=True)
-        try: d=json.load(open(D+'defects.json'));return max(d['흠집점수']-max(d.get('빠짐',0)-600,0)/400.,0.),d['문제']
-        except Exception: return 0.,[]
+        try: d=json.load(open(D+'defects.json'));return round(d['흠집점수']-d.get('빠짐',0)/800.,1),d['문제']
+        except Exception: return -999.,[]
     def end(s):
         try: s.p.stdin.close();s.p.wait(20)
         except Exception: s.p.kill()

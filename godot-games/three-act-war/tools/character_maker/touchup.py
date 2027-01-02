@@ -12,11 +12,11 @@ def wait(w):
 wait('READY')
 def run(t,build=True):
     SV.stdin.write(json.dumps(dict(touch=t),ensure_ascii=False)+'\n');SV.stdin.flush()
-    if wait('DONE')[1]!='0': print('고치기 실패:',open('/dev/shm/touch_%s.err'%ID).read()[-200:],flush=True);return 0.,[]
+    if wait('DONE')[1]!='0': print('고치기 실패:',open('/dev/shm/touch_%s.err'%ID).read()[-200:],flush=True);return -999.,[]
     if os.path.exists(D+'defects.json'): os.remove(D+'defects.json')
     subprocess.run(['python3',H+'/inspector.py',ID],capture_output=True)
-    try: d=json.load(open(D+'defects.json'));return max(d['흠집점수']-max(d.get('빠짐',0)-600,0)/400.,0.),d['문제']
-    except Exception: return 0.,[]
+    try: d=json.load(open(D+'defects.json'));return round(d['흠집점수']-d.get('빠짐',0)/800.,1),d['문제']
+    except Exception: return -999.,[]
 def kind(q): return '색' if q['문제'].startswith('튀는') else '가장자리'
 keep=json.load(open(REC)).get('touch') or [];best,df=run(keep);log=[dict(차례=0,점수=best,문제=len(df))];print(ID,'처음',best,len(df),'곳',time.strftime('%T'),flush=True)
 for n in range(1,N+1):
