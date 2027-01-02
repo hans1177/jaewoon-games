@@ -21,126 +21,6 @@
   "traces": [
     {
       "version": 2,
-      "traceId": "prtrace_6658c0b42c36151cba101a07",
-      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
-      "source": "MERGED_PULL_REQUEST_PROVENANCE",
-      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
-      "task": {
-        "taskId": "merged-pr-10612",
-        "workKey": null,
-        "gameId": null,
-        "target": null,
-        "roadmapVersion": null,
-        "baseMainSha": "e2dc22073ab6352ce10a7f189d125b14cae517fc",
-        "variant": "merged-pr",
-        "goal": null
-      },
-      "provenance": {
-        "pullRequestNumber": 10612,
-        "baseBranch": "main",
-        "headBranch": "fix/simple-rpg-grounded-spawn-20261027",
-        "baseSha": "e2dc22073ab6352ce10a7f189d125b14cae517fc",
-        "headSha": "8443b9aa4001f2038d758e8e7ab5e4cd1a71ba33",
-        "mergeCommitSha": "8404e70e1fa4b1ddf8953b5620f143763e446272",
-        "mergedAt": "2026-10-27T06:19:55Z",
-        "authorLogin": "hans1177",
-        "titleHash": "d96691502fafa8222e018cfb96b5f66e6daeddc13bc4613e7a090570602d9703",
-        "titleHashAlgorithm": "sha256",
-        "titleStored": false,
-        "prBodyStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawPatchStored": false,
-        "rawSourceStored": false,
-        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
-      },
-      "decision": {
-        "strategy": null,
-        "responsibilityConfidence": null,
-        "primaryTargets": [],
-        "primarySystems": [],
-        "dependentSystems": [],
-        "contextMode": null,
-        "contextBytes": 0,
-        "failureFingerprint": null,
-        "patchRecipeMode": null,
-        "architectureDriftStatus": null,
-        "architectureDriftRisk": null
-      },
-      "execution": {
-        "generationAttempts": 0,
-        "generationAttemptBudget": 0,
-        "recoveryUsed": false,
-        "candidateBranch": "fix/simple-rpg-grounded-spawn-20261027",
-        "candidateSha": "8443b9aa4001f2038d758e8e7ab5e4cd1a71ba33"
-      },
-      "changeStats": {
-        "changedFileCount": 3,
-        "codingRelevantFileCount": 3,
-        "addedLineCount": 54,
-        "deletedLineCount": 94,
-        "changedFiles": [
-          "qa/simple-rpg-ai-authoring.test.mjs",
-          "roblox-games/simple-rpg/client/Game.client.luau",
-          "roblox-games/simple-rpg/server/Game.server.luau"
-        ],
-        "codingRelevantFiles": [
-          "qa/simple-rpg-ai-authoring.test.mjs",
-          "roblox-games/simple-rpg/client/Game.client.luau",
-          "roblox-games/simple-rpg/server/Game.server.luau"
-        ],
-        "rawPatchStored": false,
-        "rawCodeStored": false
-      },
-      "verification": {
-        "workerOutcome": "MERGED_PROVENANCE_ONLY",
-        "blocker": null,
-        "candidateFailureClass": null,
-        "roleResults": {
-          "exploration": "UNKNOWN",
-          "implementation": "UNKNOWN",
-          "test": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "regression": "UNKNOWN",
-          "review": "UNKNOWN"
-        },
-        "incrementalQaPass": false,
-        "performancePass": false,
-        "fullRegressionPass": false,
-        "reviewPass": false,
-        "causalReplayStatus": "NOT_APPLICABLE",
-        "causalReplayExecuted": false,
-        "causalReplayPrepatchReproduced": false,
-        "mergeIsNotCapabilityVerification": true,
-        "freshTaskQaRequiredBeforeReusablePromotion": true
-      },
-      "metrics": {
-        "workerTotalMs": 0,
-        "candidateMs": 0,
-        "qaMs": 0
-      },
-      "evidenceRefs": [
-        "pull-request:10612",
-        "merge-commit:8404e70e1fa4b1ddf8953b5620f143763e446272",
-        "base-main:e2dc22073ab6352ce10a7f189d125b14cae517fc"
-      ],
-      "capabilityDomains": [],
-      "safety": {
-        "hiddenChainOfThoughtStored": false,
-        "rawModelOutputStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawCodeStored": false,
-        "rawTitleStored": false,
-        "prBodyStored": false,
-        "secretsOrCredentialsStored": false,
-        "reusableBeforeVerification": false,
-        "directProductionAuthority": false,
-        "directMainWriteAuthority": false,
-        "automaticPromotionAuthority": false,
-        "authorityExpanded": false
-      }
-    },
-    {
-      "version": 2,
       "traceId": "prtrace_c5e5a48c6b3720c3f3785023",
       "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
       "source": "MERGED_PULL_REQUEST_PROVENANCE",
@@ -712707,6 +712587,128 @@
         "pull-request:23755",
         "merge-commit:570959b49f8cc4d4b508c7f91e0a56191b3e5b46",
         "base-main:f9671ce05368f02fabf4a192f33b89582d443e8f"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_f1e07e0476eefe06de312931",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-23760",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "570959b49f8cc4d4b508c7f91e0a56191b3e5b46",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 23760,
+        "baseBranch": "main",
+        "headBranch": "cav-pal-in",
+        "baseSha": "570959b49f8cc4d4b508c7f91e0a56191b3e5b46",
+        "headSha": "2630e2c1dc415b58f4afadb99bf7eccc476ea174",
+        "mergeCommitSha": "599e77196f32e4af7fa44ba7c9978898881d8b75",
+        "mergedAt": "2027-01-02T19:44:34Z",
+        "authorLogin": "hans1177",
+        "titleHash": "6fd86b43b43301e0b5379d0140528e44cbf75fbc8e3797224856232aceedab51",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "cav-pal-in",
+        "candidateSha": "2630e2c1dc415b58f4afadb99bf7eccc476ea174"
+      },
+      "changeStats": {
+        "changedFileCount": 6,
+        "codingRelevantFileCount": 2,
+        "addedLineCount": 9,
+        "deletedLineCount": 4,
+        "changedFiles": [
+          "godot-games/three-act-war/assets/characters/README.md",
+          "godot-games/three-act-war/assets/characters/cavalry.glb",
+          "godot-games/three-act-war/assets/characters/paladin.glb",
+          "godot-games/three-act-war/scripts/arena_view.gd",
+          "godot-games/three-act-war/tools/character_maker/evolve.py",
+          "godot-games/three-act-war/tools/character_maker/head_swap.py"
+        ],
+        "codingRelevantFiles": [
+          "godot-games/three-act-war/tools/character_maker/evolve.py",
+          "godot-games/three-act-war/tools/character_maker/head_swap.py"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:23760",
+        "merge-commit:599e77196f32e4af7fa44ba7c9978898881d8b75",
+        "base-main:570959b49f8cc4d4b508c7f91e0a56191b3e5b46"
       ],
       "capabilityDomains": [],
       "safety": {
