@@ -23361,6 +23361,38 @@
         "outsideScopeRule5Unchanged": true,
         "implementationStatus": "POLICY_AUTHORIZED_EXISTING_REGISTRAR_CATEGORY_SUPPORT_MUST_BE_VERIFIED_AND_UPDATED"
       },
+      "ownerThreeActWarOriginalProductionException": {
+        "authority": "OWNER_DIRECTIVE_2027-01-01",
+        "enabled": true,
+        "scope": {
+          "gameId": "three-act-war",
+          "platform": "GODOT",
+          "gamePath": "godot-games/three-act-war",
+          "assetFamilies": "ALL_GAME_PRODUCTION_ASSET_FAMILIES"
+        },
+        "reason": "OWNER_EXPLICITLY_AUTHORIZED_THREE_ACT_WAR_ORIGINAL_ASSET_PRODUCTION_AND_USE",
+        "overridesRule5Cc0OnlyForVerifiedProjectOriginals": true,
+        "license": "PROJECT_ORIGINAL_ART",
+        "individualOwnerApprovalRequired": false,
+        "productionAssetsOnly": true,
+        "practiceArtifactPromotionForbidden": true,
+        "freeOnly": true,
+        "requiredEvidence": [
+          "ACTUAL_PROJECT_ORIGINAL_BYTES_AND_AUTHORING_PROVENANCE",
+          "PROJECT_RIGHTS_AND_EXTERNAL_INPUT_LICENSES",
+          "EXACT_SOURCE_SHA256_AND_GIT_BLOB",
+          "EXISTING_FORMAT_GEOMETRY_CONTENT_SAFETY_AND_DUPLICATE_CHECKS",
+          "EXISTING_GAME_SPECIFIC_VISUAL_AND_MOBILE_QUALITY_REQUIREMENTS",
+          "ACTUAL_GODOT_IMPORT_RIG_MOTION_AND_RUNTIME_VERIFICATION_BEFORE_RELEASE"
+        ],
+        "registrationAndRuntimeVerificationSeparate": true,
+        "placeholderPrimitiveSubstitutionForbidden": true,
+        "blockedAndPreviouslySanctionedAssetsRemainExcluded": true,
+        "existingPipelineOnly": true,
+        "existingSecurityAndPromotionGatesPreserved": true,
+        "outsideScopeRule5Unchanged": true,
+        "implementationStatus": "POLICY_AUTHORIZED_EXISTING_GODOT_ASSET_AUTHORING_AND_IMPORT_SUPPORT_MUST_BE_VERIFIED"
+      },
       "ownerRobloxOfficialSourceException": {
         "authority": "OWNER_DIRECTIVE_2026-12-14",
         "enabled": true,
