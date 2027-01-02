@@ -1,5 +1,6 @@
 # Original UI widget. Art is a separate optional real asset, never a screenshot.
 extends Button
+const LocaleUI = preload("res://scripts/ui_locale.gd")
 
 var portrait: TextureRect
 var name_label: Label
@@ -38,7 +39,7 @@ func build() -> void:
 	missing_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	missing_label.offset_bottom = -44
 	var footer := ColorRect.new()
-	footer.color = Color("#29445f")
+	footer.color = Color("#304b65")
 	footer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(footer)
 	footer.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
@@ -49,6 +50,7 @@ func build() -> void:
 	name_label = Label.new()
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name_label.add_theme_font_size_override("font_size", 17)
+	name_label.add_theme_font_override("font",LocaleUI.display_font(TranslationServer.get_locale()))
 	name_label.add_theme_color_override("font_color", Color("#f2e9d6"))
 	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(name_label)
@@ -85,6 +87,7 @@ func build() -> void:
 	cost_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	cost_label.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
 	cost_label.add_theme_font_size_override("font_size",21)
+	cost_label.add_theme_font_override("font",LocaleUI.display_font(TranslationServer.get_locale()))
 	cost_label.add_theme_color_override("font_color",Color("#fff6df"))
 	cost_label.add_theme_color_override("font_outline_color",Color("#0a1931"))
 	cost_label.add_theme_constant_override("outline_size",4)
@@ -157,8 +160,8 @@ func set_card(card: Array, role: String, art: Texture2D, tint: Color) -> void:
 	_refresh_portrait_crop()
 	portrait.visible = art != null
 	missing_label.visible = art == null
-	name_label.text = str(card[1])
+	name_label.text = tr(str(card[1]))
 	role_label.text = role
 	role_label.modulate = tint
 	cost_label.text = str(card[2])
-	tooltip_text = "%s · %s · %d" % [card[1], role, card[2]]
+	tooltip_text = "%s · %s · %d" % [tr(str(card[1])), role, card[2]]
