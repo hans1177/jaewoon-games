@@ -1,5 +1,5 @@
 {
-  "version": 619,
+  "version": 620,
   "status": "OWNER_DIRECT_LOCKED",
   "policySource": "company-learning/platform-release-roadmap.json",
   "recordedAt": "2026-10-26",
@@ -4166,28 +4166,30 @@
         "openAiPaidApiAllowed": false
       },
       "codex": {
-        "role": "DISABLED",
-        "allowedScopes": [],
-        "forbiddenScopes": [
-          "WORKFLOW_AND_CI_TOOLING",
-          "QUEUE_AND_PLANNER_TOOLING",
-          "TEST_INFRASTRUCTURE",
+        "role": "OWNER_DIRECTED_SEA_LEDGER_EDITOR",
+        "ownerExplicitInstructionRequired": true,
+        "pathPrefix": "godot-games/sea-ledger/",
+        "allowedScopes": [
           "BOTTLENECK_DIAGNOSIS",
           "COMMON_DEVELOPER_TOOLING",
           "READ_ONLY_GAME_SOURCE_INSPECTION",
           "DIRECT_GAME_SOURCE_AUTHORING",
           "GAMEPLAY_IMPLEMENTATION",
+          "GAME_CONTENT_AUTHORING"
+        ],
+        "forbiddenScopes": [
+          "WORKFLOW_AND_CI_TOOLING",
+          "QUEUE_AND_PLANNER_TOOLING",
+          "TEST_INFRASTRUCTURE",
           "GAME_BALANCE_MUTATION",
-          "GAME_CONTENT_AUTHORING",
           "DESIGN_GATE_VERDICT",
           "RUNTIME_QA_PASS_FAIL_VERDICT",
           "REGRESSION_PASS_FAIL_VERDICT"
         ],
-        "gameSourceWriteAllowed": false,
+        "gameSourceWriteAllowed": true,
         "unattendedGitHubActionsGameSourceUse": false,
         "paidApiRequired": false,
-        "allUseForbidden": true,
-        "replacement": "EXISTING_VIBE2_VIBE3_LOCAL_OLLAMA_OR_EXISTING_DETERMINISTIC_NATIVE_SOURCE"
+        "allUseForbidden": false
       },
       "deterministicVerdictAuthority": "DETERMINISTIC_RULES_PLUS_VERIFIED_RUNTIME_QA_REGRESSION_EVIDENCE",
       "enforcement": {
@@ -9412,7 +9414,8 @@
       "noNewPipeline": true
     },
     "codexNoUseOwnerDirective20261009": {
-      "ownerDirective": "CODEX_NOT_USED_ANY_SCOPE",
+      "historicalOwnerDirective": "CODEX_NOT_USED_ANY_SCOPE",
+      "supersededFor": "OWNER_DIRECTED_SEA_LEDGER_EDITOR_20261231",
       "sourceOfTruth": "company-learning/platform-release-roadmap.json#developmentLifecycleMachine.developmentToolAuthority",
       "canonicalWorkers": [
         "VIBE2",
@@ -9424,7 +9427,7 @@
         "EXISTING_DETERMINISTIC_NATIVE_SOURCE",
         "EXISTING_DETERMINISTIC_QA_AND_RUNTIME_EVIDENCE"
       ],
-      "codexScopesAllowed": 0,
+      "historicalCodexScopesAllowed": 0,
       "newPipelineCreated": false,
       "sequenceLockChanged": false,
       "gameplaySaveEconomyMultiplayerAuthorityChanged": false,

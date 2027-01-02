@@ -319,13 +319,19 @@ export function validateSharedWorkerContext({
   const policyBuffer=readBuffer(policyFile),logMapBuffer=readBuffer(logMapFile),architectureBuffer=readBuffer(architectureFile),securityPolicyBuffer=readBuffer(securityPolicyFile);
   const policy=parseJsonBuffer(policyBuffer,policyFile),logMap=parseJsonBuffer(logMapBuffer,logMapFile),architecture=parseJsonBuffer(architectureBuffer,architectureFile),securityPolicy=parseJsonBuffer(securityPolicyBuffer,securityPolicyFile);
   const authority=policy?.developmentLifecycleMachine?.developmentToolAuthority;
-  if(authority?.codex?.allUseForbidden===true){
-    // Codex 비사용: 중앙정책과 실행 아키텍처가 모두 비활성이고, 기존 로컬 Vibe가 유일한 게임 코드 생성 책임자여야 한다.
+  if(authority?.codex?.allUseForbidden===true || authority?.codex?.role==='OWNER_DIRECTED_SEA_LEDGER_EDITOR'){
+    // 오너 지시 편집과 무인 제작기 권한을 구분한다.
     const codex=authority.codex;
-    if(clean(codex.role)!=='DISABLED'||!Array.isArray(codex.allowedScopes)||codex.allowedScopes.length)
-      fail('CODEX_NO_USE_POLICY_DRIFT');
-    if(clean(architecture?.workerRoles?.CODEX)!=='DISABLED'||!architecture?.forbidden?.includes('CODEX_ANY_SCOPE'))
-      fail('CODEX_NO_USE_ARCHITECTURE_DRIFT');
+    if(codex.allUseForbidden===true){
+      if(clean(codex.role)!=='DISABLED'||!Array.isArray(codex.allowedScopes)||codex.allowedScopes.length)
+        fail('CODEX_NO_USE_POLICY_DRIFT');
+      if(clean(architecture?.workerRoles?.CODEX)!=='DISABLED'||!architecture?.forbidden?.includes('CODEX_ANY_SCOPE'))
+        fail('CODEX_NO_USE_ARCHITECTURE_DRIFT');
+    }else if(codex.ownerExplicitInstructionRequired!==true || codex.pathPrefix!=='godot-games/sea-ledger/'
+      ||codex.unattendedGitHubActionsGameSourceUse!==false || codex.paidApiRequired!==false
+      ||architecture?.workerRoles?.CODEX!==codex.role || !architecture?.forbidden?.includes('CODEX_UNATTENDED_GAME_SOURCE_WRITE')){
+      fail('CODEX_OWNER_SCOPE_DRIFT');
+    }
     if(clean(authority.gameSourceGenerationProvider)!=='LOCAL_OLLAMA'
       ||clean(authority.gameSourceWritePolicy?.allowedWorker)!=='tools/vibe2-source-worker.mjs')
       fail('CODEX_NO_USE_CANONICAL_ALTERNATIVE_DRIFT');
