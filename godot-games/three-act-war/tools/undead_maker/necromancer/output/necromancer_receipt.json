@@ -1,0 +1,1002 @@
+{
+  "role": "necromancer",
+  "existing_card_id": "necromancer",
+  "source_git": {
+    "necromancer.png": "db4d42c5f217ac04ab4d660c686ea72150c60dd0",
+    "necromancer_face.png": "3bcbae163b4e6fc4569b769ea5152e16e6305f91",
+    "staff.png": "28f710f18e3f20d2402a9c06532c0fc6b337be5f",
+    "necromancer.webp": "9b9d40b08efbe0e1ed6597b52e78df80607ddfc9",
+    "human_m.glb": "8c4c5315a13498b591b8ce2ca5f348bae2566304"
+  },
+  "triangles": 15892,
+  "groups": {
+    "source_hands": 6312,
+    "wrist_flesh": 192,
+    "face": 1428,
+    "neck": 320,
+    "hair": 1304,
+    "topknot": 312,
+    "torso": 384,
+    "collar": 168,
+    "lapels": 72,
+    "belt": 320,
+    "robe_lower": 576,
+    "robe_overlay": 320,
+    "robe_trim": 504,
+    "pants": 192,
+    "boots": 504,
+    "sleeve": 672,
+    "cuff_trim": 56,
+    "shoulder": 384,
+    "shoulder_crown": 328,
+    "staff": 1544
+  },
+  "exact_source_hand_triangles": 6312,
+  "joint_count": 69,
+  "atlas": [
+    2048,
+    2048
+  ],
+  "materials": 1,
+  "source_masks": {
+    "face_front": {
+      "source_crop": [
+        140,
+        320,
+        411,
+        654
+      ],
+      "atlas_rect": [
+        4,
+        4,
+        508,
+        508
+      ],
+      "eligible": 90509,
+      "interior": 88045,
+      "margin": 2,
+      "kind": "face",
+      "substituted": 2469
+    },
+    "face_side": {
+      "source_crop": [
+        749,
+        315,
+        1028,
+        658
+      ],
+      "atlas_rect": [
+        516,
+        4,
+        1020,
+        508
+      ],
+      "eligible": 84594,
+      "interior": 82169,
+      "margin": 2,
+      "kind": "face",
+      "substituted": 13528
+    },
+    "staff_front": {
+      "source_crop": [
+        410,
+        19,
+        634,
+        1003
+      ],
+      "atlas_rect": [
+        1028,
+        4,
+        1276,
+        764
+      ],
+      "eligible": 55179,
+      "interior": 49330,
+      "margin": 2,
+      "kind": "staff",
+      "substituted": 171086
+    },
+    "staff_side": {
+      "source_crop": [
+        928,
+        19,
+        1090,
+        1002
+      ],
+      "atlas_rect": [
+        1284,
+        4,
+        1532,
+        764
+      ],
+      "eligible": 46308,
+      "interior": 41270,
+      "margin": 2,
+      "kind": "staff",
+      "substituted": 117976
+    },
+    "robe_front": {
+      "source_crop": [
+        116,
+        421,
+        451,
+        900
+      ],
+      "atlas_rect": [
+        1540,
+        4,
+        1788,
+        508
+      ],
+      "eligible": 130677,
+      "interior": 113103,
+      "margin": 2,
+      "kind": "cloth",
+      "substituted": 47362
+    },
+    "robe_side": {
+      "source_crop": [
+        639,
+        422,
+        881,
+        890
+      ],
+      "atlas_rect": [
+        1796,
+        4,
+        2044,
+        508
+      ],
+      "eligible": 82238,
+      "interior": 71189,
+      "margin": 2,
+      "kind": "cloth",
+      "substituted": 42067
+    },
+    "robe_rear": {
+      "source_crop": [
+        1098,
+        423,
+        1418,
+        883
+      ],
+      "atlas_rect": [
+        4,
+        516,
+        252,
+        1020
+      ],
+      "eligible": 123451,
+      "interior": 104256,
+      "margin": 2,
+      "kind": "cloth",
+      "substituted": 42944
+    },
+    "torso_front": {
+      "source_crop": [
+        181,
+        178,
+        390,
+        357
+      ],
+      "atlas_rect": [
+        260,
+        516,
+        508,
+        764
+      ],
+      "eligible": 29140,
+      "interior": 23322,
+      "margin": 2,
+      "kind": "cloth",
+      "substituted": 14089
+    },
+    "torso_side": {
+      "source_crop": [
+        692,
+        178,
+        819,
+        362
+      ],
+      "atlas_rect": [
+        516,
+        516,
+        764,
+        764
+      ],
+      "eligible": 20966,
+      "interior": 17426,
+      "margin": 2,
+      "kind": "cloth",
+      "substituted": 5942
+    },
+    "torso_rear": {
+      "source_crop": [
+        1123,
+        188,
+        1396,
+        356
+      ],
+      "atlas_rect": [
+        772,
+        516,
+        1020,
+        764
+      ],
+      "eligible": 35365,
+      "interior": 31517,
+      "margin": 2,
+      "kind": "cloth",
+      "substituted": 14347
+    },
+    "sleeve_front": {
+      "source_crop": [
+        82,
+        310,
+        212,
+        596
+      ],
+      "atlas_rect": [
+        1540,
+        516,
+        1788,
+        764
+      ],
+      "eligible": 23517,
+      "interior": 19869,
+      "margin": 2,
+      "kind": "cloth",
+      "substituted": 17311
+    },
+    "sleeve_side": {
+      "source_crop": [
+        684,
+        322,
+        797,
+        597
+      ],
+      "atlas_rect": [
+        1796,
+        516,
+        2044,
+        764
+      ],
+      "eligible": 24862,
+      "interior": 20275,
+      "margin": 2,
+      "kind": "cloth",
+      "substituted": 10800
+    },
+    "sleeve_rear": {
+      "source_crop": [
+        1055,
+        307,
+        1199,
+        594
+      ],
+      "atlas_rect": [
+        260,
+        772,
+        508,
+        1020
+      ],
+      "eligible": 27480,
+      "interior": 23156,
+      "margin": 2,
+      "kind": "cloth",
+      "substituted": 18172
+    },
+    "shoulder_front": {
+      "source_crop": [
+        139,
+        215,
+        248,
+        327
+      ],
+      "atlas_rect": [
+        516,
+        772,
+        764,
+        1020
+      ],
+      "eligible": 8044,
+      "interior": 5807,
+      "margin": 2,
+      "kind": "shoulder",
+      "substituted": 6401
+    },
+    "shoulder_side": {
+      "source_crop": [
+        676,
+        225,
+        805,
+        327
+      ],
+      "atlas_rect": [
+        772,
+        772,
+        1020,
+        1020
+      ],
+      "eligible": 11604,
+      "interior": 9317,
+      "margin": 2,
+      "kind": "shoulder",
+      "substituted": 3841
+    },
+    "shoulder_rear": {
+      "source_crop": [
+        1120,
+        218,
+        1238,
+        327
+      ],
+      "atlas_rect": [
+        1028,
+        772,
+        1276,
+        1020
+      ],
+      "eligible": 9807,
+      "interior": 7913,
+      "margin": 2,
+      "kind": "shoulder",
+      "substituted": 4949
+    },
+    "belt_front": {
+      "source_crop": [
+        217,
+        339,
+        358,
+        427
+      ],
+      "atlas_rect": [
+        1284,
+        772,
+        1532,
+        1020
+      ],
+      "eligible": 10838,
+      "interior": 8418,
+      "margin": 2,
+      "kind": "belt",
+      "substituted": 3990
+    },
+    "belt_side": {
+      "source_crop": [
+        760,
+        343,
+        846,
+        425
+      ],
+      "atlas_rect": [
+        1540,
+        772,
+        1788,
+        1020
+      ],
+      "eligible": 6724,
+      "interior": 5513,
+      "margin": 2,
+      "kind": "belt",
+      "substituted": 1539
+    },
+    "belt_rear": {
+      "source_crop": [
+        1196,
+        344,
+        1320,
+        423
+      ],
+      "atlas_rect": [
+        1796,
+        772,
+        2044,
+        1020
+      ],
+      "eligible": 9633,
+      "interior": 8569,
+      "margin": 2,
+      "kind": "belt",
+      "substituted": 1227
+    },
+    "boot_front": {
+      "source_crop": [
+        148,
+        847,
+        251,
+        999
+      ],
+      "atlas_rect": [
+        4,
+        1028,
+        252,
+        1276
+      ],
+      "eligible": 10469,
+      "interior": 9230,
+      "margin": 2,
+      "kind": "boot",
+      "substituted": 6426
+    },
+    "boot_side": {
+      "source_crop": [
+        708,
+        844,
+        868,
+        999
+      ],
+      "atlas_rect": [
+        260,
+        1028,
+        508,
+        1276
+      ],
+      "eligible": 15132,
+      "interior": 13149,
+      "margin": 2,
+      "kind": "boot",
+      "substituted": 11651
+    },
+    "boot_rear": {
+      "source_crop": [
+        1121,
+        849,
+        1211,
+        999
+      ],
+      "atlas_rect": [
+        516,
+        1028,
+        764,
+        1276
+      ],
+      "eligible": 9607,
+      "interior": 8602,
+      "margin": 2,
+      "kind": "boot",
+      "substituted": 4898
+    },
+    "skin": {
+      "source_crop": [
+        220,
+        492,
+        255,
+        525
+      ],
+      "atlas_rect": [
+        772,
+        1028,
+        1020,
+        1276
+      ],
+      "eligible": 1154,
+      "interior": 1023,
+      "margin": 1,
+      "kind": "skin",
+      "substituted": 132
+    },
+    "skin_dark": {
+      "source_crop": [
+        190,
+        528,
+        218,
+        564
+      ],
+      "atlas_rect": [
+        1028,
+        1028,
+        1276,
+        1276
+      ],
+      "eligible": 1008,
+      "interior": 884,
+      "margin": 1,
+      "kind": "skin",
+      "substituted": 124
+    },
+    "hair": {
+      "source_crop": [
+        1181,
+        483,
+        1228,
+        620
+      ],
+      "atlas_rect": [
+        1284,
+        1028,
+        1532,
+        1276
+      ],
+      "eligible": 6439,
+      "interior": 6075,
+      "margin": 1,
+      "kind": "hair",
+      "substituted": 364
+    },
+    "hair_dark": {
+      "source_crop": [
+        1282,
+        666,
+        1306,
+        763
+      ],
+      "atlas_rect": [
+        1540,
+        1028,
+        1788,
+        1276
+      ],
+      "eligible": 2328,
+      "interior": 2090,
+      "margin": 1,
+      "kind": "hair",
+      "substituted": 238
+    },
+    "trim": {
+      "source_crop": [
+        177,
+        697,
+        195,
+        736
+      ],
+      "atlas_rect": [
+        1796,
+        1028,
+        2044,
+        1276
+      ],
+      "eligible": 372,
+      "interior": 193,
+      "margin": 1,
+      "kind": "gold",
+      "substituted": 509
+    },
+    "metal": {
+      "source_crop": [
+        155,
+        248,
+        190,
+        267
+      ],
+      "atlas_rect": [
+        4,
+        1284,
+        252,
+        1532
+      ],
+      "eligible": 442,
+      "interior": 302,
+      "margin": 1,
+      "kind": "cloth",
+      "substituted": 363
+    },
+    "leather": {
+      "source_crop": [
+        238,
+        385,
+        258,
+        402
+      ],
+      "atlas_rect": [
+        260,
+        1284,
+        508,
+        1532
+      ],
+      "eligible": 340,
+      "interior": 270,
+      "margin": 1,
+      "kind": "cloth",
+      "substituted": 70
+    },
+    "dark": {
+      "source_crop": [
+        265,
+        690,
+        290,
+        733
+      ],
+      "atlas_rect": [
+        516,
+        1284,
+        764,
+        1532
+      ],
+      "eligible": 914,
+      "interior": 602,
+      "margin": 1,
+      "kind": "cloth",
+      "substituted": 473
+    },
+    "teal": {
+      "source_crop": [
+        334,
+        560,
+        348,
+        632
+      ],
+      "atlas_rect": [
+        772,
+        1284,
+        1020,
+        1532
+      ],
+      "eligible": 921,
+      "interior": 682,
+      "margin": 1,
+      "kind": "cloth",
+      "substituted": 326
+    },
+    "gem": {
+      "source_crop": [
+        278,
+        376,
+        290,
+        398
+      ],
+      "atlas_rect": [
+        1028,
+        1284,
+        1276,
+        1532
+      ],
+      "eligible": 203,
+      "interior": 153,
+      "margin": 1,
+      "kind": "gem",
+      "substituted": 111
+    },
+    "sole": {
+      "source_crop": [
+        166,
+        984,
+        210,
+        994
+      ],
+      "atlas_rect": [
+        1284,
+        1284,
+        1532,
+        1532
+      ],
+      "eligible": 409,
+      "interior": 279,
+      "margin": 1,
+      "kind": "cloth",
+      "substituted": 161
+    },
+    "bone": {
+      "source_crop": [
+        498,
+        89,
+        516,
+        118
+      ],
+      "atlas_rect": [
+        1540,
+        1284,
+        1788,
+        1532
+      ],
+      "eligible": 508,
+      "interior": 405,
+      "margin": 1,
+      "kind": "skin",
+      "substituted": 117
+    },
+    "socket": {
+      "source_crop": [
+        503,
+        127,
+        517,
+        142
+      ],
+      "atlas_rect": [
+        1796,
+        1284,
+        2044,
+        1532
+      ],
+      "eligible": 209,
+      "interior": 151,
+      "margin": 1,
+      "kind": "gem",
+      "substituted": 59
+    },
+    "staff_wood": {
+      "source_crop": [
+        509,
+        427,
+        532,
+        790
+      ],
+      "atlas_rect": [
+        4,
+        1540,
+        252,
+        1788
+      ],
+      "eligible": 7996,
+      "interior": 6670,
+      "margin": 1,
+      "kind": "cloth",
+      "substituted": 1679
+    },
+    "staff_gold": {
+      "source_crop": [
+        495,
+        400,
+        539,
+        422
+      ],
+      "atlas_rect": [
+        260,
+        1540,
+        508,
+        1788
+      ],
+      "eligible": 848,
+      "interior": 732,
+      "margin": 1,
+      "kind": "gold",
+      "substituted": 236
+    }
+  },
+  "source_projection_faces": {
+    "torso": 384,
+    "belt": 256,
+    "robe_lower": 576,
+    "robe_overlay": 320,
+    "boot_r": 252,
+    "boot_l": 252,
+    "sleeve_l": 336,
+    "shoulder_l": 192,
+    "sleeve_r": 336,
+    "shoulder_r": 192
+  },
+  "animations": {
+    "idle": {
+      "source": "idle_pole",
+      "full_source_tracks_exact": true,
+      "source_channels": 39,
+      "additional_static_right_digit_channels": 12,
+      "ground_parent_channel": 1,
+      "duration": 5.191646099090576,
+      "semantics": "source staff-compatible locomotion or original hit/death"
+    },
+    "walk": {
+      "source": "walk_pole",
+      "full_source_tracks_exact": true,
+      "source_channels": 39,
+      "additional_static_right_digit_channels": 12,
+      "ground_parent_channel": 1,
+      "duration": 1.0833289623260498,
+      "semantics": "source staff-compatible locomotion or original hit/death"
+    },
+    "run": {
+      "source": "run_pole",
+      "full_source_tracks_exact": true,
+      "source_channels": 39,
+      "additional_static_right_digit_channels": 12,
+      "ground_parent_channel": 1,
+      "duration": 0.7499970197677612,
+      "semantics": "source staff-compatible locomotion or original hit/death"
+    },
+    "attack": {
+      "source": "taunt",
+      "full_source_tracks_exact": true,
+      "source_channels": 39,
+      "additional_static_right_digit_channels": 12,
+      "ground_parent_channel": 1,
+      "duration": 1.25,
+      "semantics": "source taunt gesture, review candidate, not authored necromancy raise"
+    },
+    "hit": {
+      "source": "hit",
+      "full_source_tracks_exact": true,
+      "source_channels": 39,
+      "additional_static_right_digit_channels": 12,
+      "ground_parent_channel": 1,
+      "duration": 0.7166666388511658,
+      "semantics": "source staff-compatible locomotion or original hit/death"
+    },
+    "death": {
+      "source": "die_back",
+      "full_source_tracks_exact": true,
+      "source_channels": 39,
+      "additional_static_right_digit_channels": 12,
+      "ground_parent_channel": 1,
+      "duration": 1.9166666269302368,
+      "semantics": "source staff-compatible locomotion or original hit/death"
+    }
+  },
+  "grip": {
+    "rest_center": [
+      -0.5039636799680177,
+      1.0098801286702515,
+      0.27347509041057894
+    ],
+    "axis": [
+      0.3810582705196906,
+      0.44969982057598323,
+      0.807814747230125
+    ],
+    "radius_mm": 21.0,
+    "right_digit_derived": {
+      "index": {
+        "angles_deg": [
+          29.771844440354847,
+          33.66723135943006,
+          40.793981858092856
+        ],
+        "joint_center_axis_dist_mm": [
+          34.17796357744531,
+          32.593584453958755,
+          31.707780353820546,
+          31.35890071622068
+        ]
+      },
+      "middle": {
+        "angles_deg": [
+          46.88061237128636,
+          40.334626998562456,
+          49.882817618336176
+        ],
+        "joint_center_axis_dist_mm": [
+          41.91561559749022,
+          33.419241156178806,
+          32.69558706065081,
+          31.767604439484092
+        ]
+      },
+      "ring": {
+        "angles_deg": [
+          44.83936529822256,
+          33.65114300261831,
+          45.12800990023667
+        ],
+        "joint_center_axis_dist_mm": [
+          41.835345275083704,
+          33.115181464623774,
+          32.12958786927991,
+          31.615991620833803
+        ]
+      },
+      "pinky": {
+        "angles_deg": [
+          7.5456170598810575,
+          59.121828211008776,
+          3.789509169812219e-08
+        ],
+        "joint_center_axis_dist_mm": [
+          34.17796357744531,
+          38.271875370978876,
+          30.466994550678486,
+          30.52743752699544
+        ]
+      }
+    },
+    "thumb": "source rest unchanged; visual contact review required"
+  },
+  "contact": {
+    "idle": {
+      "body_floor_mm": {
+        "min": 4.0,
+        "max": 4.0
+      },
+      "foot_floor_mm": {
+        "min": 4.0,
+        "max": 4.0
+      },
+      "staff_floor_mm": {
+        "min": 312.94995600398676,
+        "max": 320.92127603538427
+      },
+      "root_offset_mm": {
+        "min": -3.210785527556215e-05,
+        "max": 0.005869995654407371
+      },
+      "samples": 274
+    },
+    "walk": {
+      "body_floor_mm": {
+        "min": 4.0,
+        "max": 4.0
+      },
+      "foot_floor_mm": {
+        "min": 4.0,
+        "max": 4.0
+      },
+      "staff_floor_mm": {
+        "min": 273.7221973815745,
+        "max": 312.0390804856495
+      },
+      "root_offset_mm": {
+        "min": -7.070791629672991,
+        "max": 21.345488300628432
+      },
+      "samples": 147
+    },
+    "run": {
+      "body_floor_mm": {
+        "min": 4.0,
+        "max": 4.0000000000000036
+      },
+      "foot_floor_mm": {
+        "min": 4.0,
+        "max": 4.0000000000000036
+      },
+      "staff_floor_mm": {
+        "min": 258.40330623616194,
+        "max": 313.53963842116303
+      },
+      "root_offset_mm": {
+        "min": -49.76785098125576,
+        "max": 25.098855972401644
+      },
+      "samples": 141
+    },
+    "attack": {
+      "body_floor_mm": {
+        "min": 4.0,
+        "max": 4.0
+      },
+      "foot_floor_mm": {
+        "min": 4.0,
+        "max": 4.0
+      },
+      "staff_floor_mm": {
+        "min": 394.7998913191406,
+        "max": 481.45117457965085
+      },
+      "root_offset_mm": {
+        "min": -1.7734690510411155e-05,
+        "max": 0.015707791848563503
+      },
+      "samples": 191
+    },
+    "hit": {
+      "body_floor_mm": {
+        "min": 4.0,
+        "max": 4.0
+      },
+      "foot_floor_mm": {
+        "min": 4.0,
+        "max": 4.0
+      },
+      "staff_floor_mm": {
+        "min": 207.83553912357993,
+        "max": 555.1084147075253
+      },
+      "root_offset_mm": {
+        "min": -7.530946755153478,
+        "max": 8.851780093373044
+      },
+      "samples": 163
+    },
+    "death": {
+      "body_floor_mm": {
+        "min": 3.9999999999999964,
+        "max": 4.0000000000000036
+      },
+      "foot_floor_mm": {
+        "min": 4.0,
+        "max": 374.3781522302776
+      },
+      "staff_floor_mm": {
+        "min": -167.91363450986378,
+        "max": 801.7848200488156
+      },
+      "root_offset_mm": {
+        "min": -6.918225017723767,
+        "max": 112.7401760311382
+      },
+      "samples": 231
+    }
+  },
+  "removed_degenerate": 0,
+  "sha256": "e5092fa07b85a5921f8b6a8b4c07a5630affa931dc0785e9cf6823c22808751f",
+  "git_blob": "4d75e12795284dc2096dd8d92821642193d2aa78",
+  "status": "MODEL_REVIEW_PENDING_NATIVE_AND_VISUAL"
+}
