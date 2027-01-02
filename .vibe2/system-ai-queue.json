@@ -481452,6 +481452,46 @@
       "impactComponents": null,
       "createdAt": "2027-01-02T18:49:20.552Z",
       "updatedAt": "2027-01-02T18:49:20.552Z"
+    },
+    {
+      "id": "sys-qa-source-sync-d9c07d0e894ea5b5202b8786",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "three-act-war",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/three-act-war/tools/character_maker/head.py",
+        "godot-games/three-act-war/tools/character_maker/inspector.py",
+        "godot-games/three-act-war/tools/near_shot.gd"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:f9671ce05368f02fabf4a192f33b89582d443e8f",
+        "qa-auto-source-head:570959b49f8cc4d4b508c7f91e0a56191b3e5b46",
+        "qa-auto-source-blob:da669bd67e4d99b5eaf8be9d9f091c4ae74252d9:godot-games/three-act-war/tools/character_maker/head.py",
+        "qa-auto-source-blob:5517c6a5db85fa4df5e0b4d968102889df196d7b:godot-games/three-act-war/tools/character_maker/inspector.py",
+        "qa-auto-source-blob:752f6decf9fcec8f3e5dc3b36175277542529886:godot-games/three-act-war/tools/near_shot.gd"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:three-act-war"
     }
   ],
   "qaAssignmentReceipts": [
@@ -483636,6 +483676,11 @@
       "createdAt": "2027-01-02T03:18:48.000Z"
     },
     {
+      "runId": "53243415193",
+      "head": "1e9a7bd2a2a59f5f6ae5fbfafdf98ef4a12cb5d7",
+      "createdAt": "2027-01-02T03:40:52.000Z"
+    },
+    {
       "runId": "53244320066",
       "head": "44285ac9c85da9c1884c0b7b200d5b2e5c96cd4b",
       "createdAt": "2027-01-02T03:49:50.000Z"
@@ -483754,6 +483799,11 @@
       "runId": "53341200039",
       "head": "f9671ce05368f02fabf4a192f33b89582d443e8f",
       "createdAt": "2027-01-02T18:43:50.000Z"
+    },
+    {
+      "runId": "53347583781",
+      "head": "570959b49f8cc4d4b508c7f91e0a56191b3e5b46",
+      "createdAt": "2027-01-02T19:36:59.000Z"
     }
   ]
 }
