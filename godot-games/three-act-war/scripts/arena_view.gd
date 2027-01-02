@@ -1,5 +1,7 @@
-# Real 3D stone courtyard; tactical discs are explicit data markers, not character models.
+# Real 3D stone courtyard; tactical discs are team markers under approved character models.
 extends Node3D
+
+const Models = preload("res://scripts/models.gd")
 
 const ROOT := "res://assets/arena/"
 const COLORS := [Color("#568bea"),Color("#57d4bb")]
@@ -15,7 +17,17 @@ var focus_enabled := false
 var camera_center := Vector3(0,0.9,0)
 var target_center := Vector3(0,0.9,0)
 const VIEW_OFFSET := Vector3(0,18,24)
-const UNIT_HEIGHT := 2.4 # reserve space for future approved 3D models.
+const UNIT_HEIGHT := 2.4 # every approved 3D model is fitted inside this height.
+const MODEL_HEIGHT := 2.15
+const STEP := 0.25 # matches battle.gd fixed step
+const LOOPS := ["idle","walk","run"]
+const BODY_GAP := 1.0
+const SPREAD_MAX := 1.1 # visual offset only
+var pace := 1.0 # battle speed; 0 while paused
+var model_scenes: Dictionary = {} # card id -> PackedScene, or null when no approved model exists
+var model_scales: Dictionary = {}
+var actors: Dictionary = {} # unit id -> actor state
+var fallen: Array[Dictionary] = [] # units already removed by the battle, finishing their death motion
 
 
 func _material(color:Color,texture:Texture2D=null,uv:Vector3=Vector3.ONE)->StandardMaterial3D:
@@ -156,12 +168,155 @@ func _ready()->void:
 	camera.current=true
 	_frame_camera(0.0)
 	for side in range(2): markers.append(_disc_batch(side))
+	for id in Models.Cards.CARDS: # 전투 중 끊기지 않게 승인된 모델을 미리 연다
+		if int(Models.Cards.CARDS[id][4])>0:_scene_for(id)
+
+# ── 3D 병사 ── 전투 계산은 battle.gd 가 하고, 여기서는 보이는 것만 맡는다.
+func _scene_for(id:String)->PackedScene:
+	if not model_scenes.has(id):
+		var path:=Models.path_for(id)
+		model_scenes[id]=(load(path) as PackedScene) if ResourceLoader.exists(path,"PackedScene") else null
+	return model_scenes[id]
+
+func _spawn_actor(u:Dictionary,p:Vector3)->Dictionary:
+	var scene:=_scene_for(str(u.card))
+	if scene==null:return {}
+	var node:=scene.instantiate() as Node3D
+	var anim:AnimationPlayer=null
+	var found:=node.find_children("*","AnimationPlayer",true,false)
+	if not found.is_empty():anim=found[0]
+	if anim==null:
+		node.free();return {}
+	for clip in LOOPS:
+		if anim.has_animation(clip):anim.get_animation(clip).loop_mode=Animation.LOOP_LINEAR
+	add_child(node)
+	if not model_scales.has(u.card):
+		var skel:=node.find_children("*","Skeleton3D",true,false)
+		var head:=0
+		if not skel.is_empty():head=(skel[0] as Skeleton3D).find_bone("head")
+		var top:float=(skel[0] as Skeleton3D).get_bone_global_rest(head).origin.y+0.28 if head>0 else 1.9
+		model_scales[u.card]=clampf(MODEL_HEIGHT/top,0.5,2.0)
+	if OS.has_feature("mobile"):
+		for m:MeshInstance3D in node.find_children("*","MeshInstance3D",true,false):m.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.scale=Vector3.ONE*float(model_scales[u.card])
+	node.position=Vector3(p.x,0,p.z)
+	var facing:float=PI*0.5 if int(u.side)==0 else -PI*0.5
+	node.rotation.y=facing
+	var actor:={"node":node,"anim":anim,"goal":node.position,"step":0.0,"facing":facing,"cool":float(u.cool),"hp":float(u.hp),"busy":0.0,"state":""}
+	_play(actor,"idle",randf()) # 같은 병사끼리 박자가 겹치지 않게
+	return actor
+
+func _play(a:Dictionary,clip:String,at:=0.0)->void:
+	var anim:AnimationPlayer=a.anim
+	if not anim.has_animation(clip):return
+	if a.state==clip and clip in LOOPS:return
+	a.state=clip
+	if clip not in LOOPS:anim.stop(true)
+	anim.play(clip,0.15)
+	if at>0.0:anim.seek(at*anim.current_animation_length,true)
+	if clip not in LOOPS:a.busy=anim.current_animation_length
+
+func _sync_actors(units:Array)->void:
+	var seen:={}
+	var spots:=_spread(units)
+	for u in units:
+		var id:int=u.id
+		seen[id]=true
+		if not last_positions.has(id):continue
+		var p:Vector3=last_positions[id]
+		if not actors.has(id):
+			actors[id]=_spawn_actor(u,spots.get(id,p))
+			continue
+		var a:Dictionary=actors[id]
+		if a.is_empty():continue
+		a.goal=spots.get(id,Vector3(p.x,0,p.z))
+		a.step=(a.node as Node3D).position.distance_to(a.goal)
+		if float(u.cool)>float(a.cool):
+			_face_enemy(a,u,units)
+			_play(a,"attack")
+		elif float(u.hp)<float(a.hp) and a.busy<=0.0 and a.step<0.05 and float(u.cool)>0.3:_play(a,"hit")
+		a.cool=float(u.cool);a.hp=float(u.hp)
+	for id in actors.keys():
+		if seen.has(id):continue
+		var a:Dictionary=actors[id]
+		actors.erase(id)
+		if a.is_empty():continue
+		_play(a,"death")
+		a.busy+=0.9
+		fallen.append(a)
+
+# 전투 계산상 위치가 겹친 병사들을 화면에서만 벌려 세운다. 판정 위치(발밑 표시)는 바꾸지 않는다.
+func _spread(units:Array)->Dictionary:
+	var ids:Array[int]=[]
+	var base:Array[Vector3]=[]
+	for u in units:
+		if _scene_for(str(u.card))==null or not last_positions.has(int(u.id)):continue
+		ids.append(int(u.id));base.append(Vector3(u.pos.x,0,u.pos.y))
+	var at:=base.duplicate()
+	for pass_ in range(4):
+		for i in range(at.size()):
+			for j in range(i+1,at.size()):
+				var d:Vector3=at[j]-at[i]
+				var gap:=d.length()
+				if gap>=BODY_GAP:continue
+				if gap<0.02:
+					var turn:=float((ids[i]*7+ids[j]*3)%12)/12.0*TAU # 같은 두 병사는 늘 같은 쪽으로 벌어진다
+					d=Vector3(cos(turn),0,sin(turn));gap=1.0
+				var push:Vector3=d/gap*(BODY_GAP-minf(gap,BODY_GAP)+0.02)*0.5
+				at[i]-=push;at[j]+=push
+	var result:={}
+	for i in range(ids.size()):
+		result[ids[i]]=base[i]+(at[i]-base[i]).limit_length(SPREAD_MAX)
+	return result
+
+func _face_enemy(a:Dictionary,u:Dictionary,units:Array)->void:
+	var best:=INF
+	for e in units:
+		if e.side==u.side:continue
+		var d:Vector2=e.pos-u.pos
+		if d.length_squared()<best and d.length_squared()>0.0001:
+			best=d.length_squared();a.facing=atan2(d.x,d.y)
+
+func _clear_actors()->void:
+	for a:Dictionary in actors.values():
+		if not a.is_empty():a.node.queue_free()
+	for a in fallen:a.node.queue_free()
+	actors.clear();fallen.clear()
+
+func _animate_actors(delta:float)->void:
+	var d:=delta*pace
+	for a:Dictionary in actors.values():
+		if a.is_empty():continue
+		(a.anim as AnimationPlayer).speed_scale=pace
+		if d<=0.0:continue
+		var node:Node3D=a.node
+		var gap:Vector3=a.goal-node.position
+		var moving:=gap.length()>0.02
+		if moving:
+			a.facing=atan2(gap.x,gap.z)
+			node.position=node.position.move_toward(a.goal,maxf(float(a.step),0.05)/STEP*d)
+		node.rotation.y=lerp_angle(node.rotation.y,a.facing,1.0-exp(-d*10.0))
+		a.busy=maxf(0.0,a.busy-d)
+		if a.busy<=0.0 or (moving and a.state=="hit"):_play(a,("run" if float(a.step)>0.8 else "walk") if moving else "idle")
+	for i in range(fallen.size()-1,-1,-1):
+		var a:Dictionary=fallen[i]
+		(a.anim as AnimationPlayer).speed_scale=pace
+		a.busy-=d
+		if a.busy<=0.0:
+			a.node.queue_free();fallen.remove_at(i)
+
+func actor_count()->int:
+	var n:=0
+	for a:Dictionary in actors.values():
+		if not a.is_empty():n+=1
+	return n
 
 func set_focus(enabled:bool)->void:
 	focus_enabled=enabled
 	_frame_camera(0.0)
 
 func _process(delta:float)->void:
+	_animate_actors(delta)
 	_frame_camera(delta)
 
 func _frame_camera(delta:float)->void:
@@ -221,6 +376,8 @@ func sync_units(units:Array)->void:
 		counts[side]+=1
 	for side in range(2): markers[side].multimesh.visible_instance_count=counts[side]
 	marker_count=counts[0]+counts[1]
+	if units.is_empty():_clear_actors()
+	else:_sync_actors(units)
 	_frame_camera(0.0)
 
 func check_units(units:Array)->bool:

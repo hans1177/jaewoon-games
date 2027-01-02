@@ -1549,7 +1549,7 @@ func _open_card_detail(id:String, source:String)->void:
 		var metric_text:=[tr("병력 %d명")%int(c[4]),tr("체력 %.0f")%float(c[5]),tr("공격 %.0f")%float(c[6]),tr("사거리 %.1fm")%float(c[7]),tr("간격 %.1f초")%float(c[8])]
 		for i in range(metric_text.size()):detail_metric_values[i].text=metric_text[i]
 		var report:=Models.inspect(id)
-		detail_model.text=tr("%s\n실제 외형·모션 승인 대기")%tr(str(report.reason))
+		detail_model.text=tr("구조 확인") if report.ready else tr("%s\n실제 외형·모션 승인 대기")%tr(str(report.reason))
 		detail_motion_strip.show()
 	_refresh_card_links(id)
 	_refresh_detail_replace()
@@ -1756,6 +1756,7 @@ func _process(delta: float) -> void:
 	if loading:
 		_poll_loading()
 		return
+	arena.pace = 0.0 if paused else float(speed if running else 1)
 	if not running or paused: return
 	accumulator += delta * speed
 	var stepped := 0
