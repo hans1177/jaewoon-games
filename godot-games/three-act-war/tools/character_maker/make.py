@@ -2,7 +2,7 @@
 import numpy as np,pickle,json,sys,os
 RC=json.load(open(sys.argv[1]));LITE='--lite' in sys.argv;ON=lambda p:p in RC['parts'];PARAM=lambda p,k,d:(RC['parts'].get(p) or {}).get(k,d)
 OUT='sl/taw/%s%s/'%(RC['id'],'_lite' if LITE else '');os.makedirs(OUT,exist_ok=True);sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-import palette;PAL=palette.run(RC,OUT)
+import palette;PAL=palette.run(RC,OUT);PAL['trim']=RC.get('palette',{}).get('trim',[214,198,172])
 from PIL import Image,ImageDraw,ImageFilter
 from scipy.spatial import cKDTree
 from scipy.ndimage import gaussian_filter1d
@@ -411,7 +411,7 @@ for sd,sx in (('l',1),('r',-1)):
         ths,R,f2=measure(['gambeson','body'],e,wr,np.array([sx,0,.3]),0,S,rmax=.09,only=['lowerarm_'+sd,'forearm_tw_'+sd,'elbow_h_'+sd,'wrist_h_'+sd])
         t=np.linspace(0,1,10)[:,None]; R=np.maximum(R,.040)+.014+.020*(1-t)**2+.010*t**4; plate.out=(e+wr)/2
         LW={'lowerarm_'+sd:.6,'forearm_tw_'+sd:.4}
-        G=rev(e,f2,S,ths,R);plate(G,lambda i,k:LW,PARAM('vambrace','mat','steel'),closed=True,rim=.0105,uv=UVsc(10,48,3,1))
+        G=rev(e,f2,S,ths,R);plate(G,lambda i,k:LW,PARAM('vambrace','mat','steel'),closed=True,rim=.0105*PARAM('vambrace','rim',1.),uv=UVsc(10,48,3,1))
     if ON('cuff'):
         e,wr=j('lowerarm'),j('hand');L=np.linalg.norm(wr-e);ths,R,f2=measure(['gambeson','body'],e,wr,np.array([sx,0,.3]),0,np.linspace(L*.45,L*.95,8),rmax=.09,only=['lowerarm_'+sd,'forearm_tw_'+sd,'elbow_h_'+sd,'wrist_h_'+sd]);plate.out=(e+wr)/2
         for a_,b_ in ((.60,.86),):
@@ -571,6 +571,36 @@ if WP:
                 a=i*np.pi/2;d=np.array([np.cos(a),np.sin(a)]);p=np.array([-d[1],d[0]]);q=[[0,sy*.074,.60],[d[0]*.016+p[0]*.016,sy*.064,.60+d[1]*.016+p[1]*.016],[d[0]*.060,sy*.062,.60+d[1]*.060],[d[0]*.016-p[0]*.016,sy*.064,.60+d[1]*.016-p[1]*.016]]
                 for t_ in ((0,1,2),(0,2,3)): v=np.array([q[k] for k in t_]);n=np.cross(v[1]-v[0],v[2]-v[0]);f=[[0,1,2]] if n[1]*sy>0 else [[0,2,1]];add('gold',v,f,R0,np.zeros((3,2)),np.tile(nz(n*np.sign(n[1]*sy)),(3,1)))
     dump(P,OUT+'sword.json')
+# ===== 활·화살통 =====
+if ON('bow'):   # 원화 한 장에서 활대만 따로 뜨고, 시위는 가는 줄로 새로 단다. 좌표는 바다의 장부 활과 같게(손잡이가 원점, 시위가 몸 쪽 +x)
+    import propkit,sheets as sh_;cv=propkit.cv2;c_=RC['parts']['bow'];im_=cv.cvtColor(cv.imread(c_['art']),cv.COLOR_BGR2RGB);Fg,Bg=sh_.split(im_,2,26);x0,y0,x1,y1,m_=Fg[0];wd_=int(np.median([np.ptp(np.where(r)[0])+1 for r in Fg[1][4][y0+20:y1-20] if r.any()]));k_=max(5,int(wd_*.45))|1;lim_=cv.morphologyEx(m_.astype(np.uint8),cv.MORPH_OPEN,cv.getStructuringElement(cv.MORPH_ELLIPSE,(k_,k_)));lim_=cv.dilate(lim_,np.ones((5,5)))>0
+    n9,l9,s9,_=cv.connectedComponentsWithStats((lim_&m_).astype(np.uint8));lim_=l9==(1+int(np.argmax(s9[1:,4])));st_=m_&~lim_;sx_=np.median(np.where(st_[y0+(y1-y0)//4:y1-(y1-y0)//4])[1]);im_[m_&~lim_]=np.median(im_[:20,:20].reshape(-1,3),0);cv.imwrite(OUT+'bow_art.png',cv.cvtColor(im_,cv.COLOR_RGB2BGR))
+    ys_,xs_=np.where(lim_);by0,by1=ys_.min(),ys_.max();bx0,bx1=xs_.min(),xs_.max();L_=c_.get('length',1.30);V,F,UV,tex=propkit.sheet(OUT+'bow_art.png',L_,420 if LITE else 2600,{'smooth':1.2,'res':700,'edge':1.0,'thick':.9,'round_from':0.,**c_});cv.imwrite(OUT+'bow.png',cv.cvtColor(tex,cv.COLOR_RGB2BGR))
+    sc_=L_/(by1-by0+7);cx_=(bx0+bx1)/2;md_=np.where(lim_[(by0+by1)//2-4:(by0+by1)//2+4])[1].mean();gx_=(md_-cx_)*sc_;V=np.asarray(V,float);side_=-1 if sx_<md_ else 1;V=np.stack([(V[:,0]-gx_)*side_,V[:,1],V[:,2]],1);sg_=abs(sx_-md_)*sc_
+    gk=(np.abs(V[:,1])<.055);gd=max(np.ptp(V[gk,0]),np.ptp(V[gk,2])) if gk.sum()>5 else .03;print('활: 길이 %.2fm, 시위까지 %.0fmm, 손잡이 %.0fmm'%(L_,sg_*1000,gd*1000))
+    V=np.stack([V[:,0],-V[:,2],V[:,1]],1);N=vnorm(V,F);N*=np.sign((N*(V-[0,0,0])*[0,1,0]).sum() or 1);V2=V[F].reshape(-1,3);n=N[F].reshape(-1,3);g_=np.cross(V2[1::3]-V2[::3],V2[2::3]-V2[::3]);F2=np.arange(len(V2)).reshape(-1,3);fl=(g_*n.reshape(-1,3,3).mean(1)).sum(1)<0;F2[fl]=F2[fl][:,::-1];P={};add('bow',V2,F2,R0,np.stack([UV[:,0],1-UV[:,1]],1)[F].reshape(-1,2),n)
+    for L9 in P.values(): L9[:]=[(v,f,n_9,u,[{'hand_l':1.}]*len(v),u2,co) for v,f,n_9,u,w_9,u2,co in L9]
+    tip=V[:,2].max()*.965;tube([[sg_,0,z] for z in (-tip,0.,tip)],[{'hand_l':1.},{'bow_str':1.},{'hand_l':1.}],.0024,'leather',up=[1,0,0],k=4)   # 시위 가운데는 따로 움직이는 뼈를 따라 당겨진다
+    if RC['parts'].get('quiver',{}).get('arrow'):   # 시위에 거는 화살: 쏠 때만 보인다
+        q_=RC['parts']['quiver'];al=c_.get('arrow_length',.50);Va,Fa,Ua,ta_=propkit.sheet(q_['arrow'],al,110 if LITE else 500,{'round_from':0.,'res':500});cv.imwrite(OUT+'arrow.png',cv.cvtColor(ta_,cv.COLOR_RGB2BGR));Va=np.asarray(Va,float);Fa=np.asarray(Fa);Vb=np.stack([sg_-(Va[:,1]+al/2),-Va[:,2],Va[:,0]],1);N=vnorm(Vb,Fa);V2=Vb[Fa].reshape(-1,3);g_=np.cross(V2[1::3]-V2[::3],V2[2::3]-V2[::3]);k_=np.sign((g_*(V2.reshape(-1,3,3).mean(1)-Vb.mean(0))*[0,1,1]).sum());add('arrow',V2,np.arange(len(V2)).reshape(-1,3),{'bow_arrow':1.},np.stack([Ua[:,0],1-Ua[:,1]],1)[Fa].reshape(-1,2),N[Fa].reshape(-1,3)*(k_ or 1))
+    dump(P,OUT+'bow.json');RC['bow_string']=round(float(sg_),4)
+if ON('quiver'):   # 화살통은 허리 오른쪽 뒤. 자리는 cast 가 옷 겉면을 재서 정한다. 화살은 깃만 밖으로 나온다
+    import propkit;cv=propkit.cv2;c_=RC['parts']['quiver'];P={};V,F,UV,tex=propkit.sheet(c_['art'],c_.get('length',.50),300 if LITE else 1600,{'round_from':0.,**c_});cv.imwrite(OUT+'quiver.png',cv.cvtColor(tex,cv.COLOR_RGB2BGR))
+    def put_(k,V,F,UV): V=np.asarray(V,float);V=np.stack([V[:,0],-V[:,2],V[:,1]],1);N=vnorm(V,F);V2=V[F].reshape(-1,3);n=N[F].reshape(-1,3);c9=V2.reshape(-1,3,3).mean(1)-V.mean(0);g_=np.cross(V2[1::3]-V2[::3],V2[2::3]-V2[::3]);add(k,V2,np.arange(len(V2)).reshape(-1,3),R0,np.stack([UV[:,0],1-UV[:,1]],1)[F].reshape(-1,2),n*(1 if (g_*c9).sum()>0 else -1))
+    put_('quiver',V,F,UV);La=c_.get('length',.50);mo=.17*La
+    if c_.get('arrow'):
+        Va,Fa,Ua,ta_=propkit.sheet(c_['arrow'],c_.get('arrow_length',.66),90 if LITE else 420,{'round_from':0.,'res':500});cv.imwrite(OUT+'arrow.png',cv.cvtColor(ta_,cv.COLOR_RGB2BGR));Va=np.asarray(Va,float);Va=Va*[1,-1,-1]   # 깃이 위로
+        for i,(x_,z_,r_,h_) in enumerate(((-.030,.006,.0,.0),(-.012,-.010,.9,.025),(.008,.010,-.5,-.012),(.026,-.006,1.9,.014),(.0,.0,2.6,.034))):
+            c,s_=np.cos(r_),np.sin(r_);Vb=np.stack([Va[:,0]*c-Va[:,2]*s_+x_,Va[:,1]+La*.5-.02+h_-.10*La,Va[:,0]*s_+Va[:,2]*c+z_],1);put_('arrow',Vb,np.asarray(Fa),Ua)
+    dump(P,OUT+'quiver_raw.json')
+if ON('braid'):   # 땋은 머리·리본: 뒤 그림에서 땋은 줄기와 리본만 따고, 두께와 휘어진 길은 옆 그림에서 잰다. 자리는 cast 가 머리 크기에 맞춘다
+    import propkit,sheets as sh_;cv=propkit.cv2;c_=RC['parts']['braid'];im_=cv.cvtColor(cv.imread(c_['art']),cv.COLOR_BGR2RGB);Fg,Bg=sh_.split(im_,2,26);S9,B9=Fg[0],Fg[1];lab9=cv.cvtColor(im_,cv.COLOR_RGB2LAB).astype(int);rib=(lab9[...,2]<118)&(B9[4]|S9[4]);yr=np.where((rib&B9[4]).any(1))[0];yt9=int(yr[0]);yb9=int(B9[3]);lo=int(yt9+.45*(yb9-yt9));w9=np.array([np.where(B9[4][y])[0][[0,-1]] for y in range(lo,yb9-4)]);cx9=float(np.median(w9.mean(1)));hw9=np.percentile(np.ptp(w9[:len(w9)//3],axis=1),80)/2;yy,xx=np.mgrid[:im_.shape[0],:im_.shape[1]]
+    grow=np.interp(yy,[yt9,lo],[.95,1.08]);mb=B9[4]&(((np.abs(xx-cx9)<hw9*grow)&(yy>=yt9-4))|cv.dilate((rib&B9[4]).astype(np.uint8),np.ones((5,5))).astype(bool));ls9=np.array([np.where(S9[4][y])[0][[0,-1]] if S9[4][y].any() else (0,0) for y in range(im_.shape[0])],float);tw=np.array([ls9[y,1]-ls9[y,0] for y in range(lo,yb9-4) if S9[4][y].any()]);dw=np.percentile(tw[:max(4,len(tw)//3)],50);ms=S9[4]&(yy>=yt9-4)&(xx-ls9[:,:1]<dw*1.05)
+    bgc=np.median(im_[:20,:20].reshape(-1,3),0);o9=np.full((im_.shape[0],im_.shape[1],3),bgc,np.uint8);x0=int(cx9-hw9*3);o9[mb]=im_[mb];sh9=int(S9[0]);q=np.full_like(o9,bgc.astype(np.uint8));q[ms]=im_[ms];qx=np.where(ms.any(0))[0];bw=np.where(mb.any(0))[0];cv9=np.full((o9.shape[0],(bw[-1]-bw[0])+(qx[-1]-qx[0])+120,3),bgc.astype(np.uint8),np.uint8);cv9[:,30:30+bw[-1]-bw[0]+1]=o9[:,bw[0]:bw[-1]+1];cv9[:,90+bw[-1]-bw[0]:91+bw[-1]-bw[0]+qx[-1]-qx[0]]=q[:,qx[0]:qx[-1]+1];cv.imwrite(OUT+'braid_art.png',cv.cvtColor(cv9,cv.COLOR_RGB2BGR))
+    my=np.where(mb.any(1))[0];Lp=my[-1]-my[0]+7;V,F,UV,tex=propkit.sheet(OUT+'braid_art.png',Lp/1000,500 if LITE else 5200,{'round_from':0.,'bevel':.9,'smooth':1.4,'res':560,**c_});t9=tex.astype(int);gy=cv.dilate(((np.ptp(t9,axis=2)<22)&(t9.mean(2)>95)&(t9.mean(2)<190)).astype(np.uint8),np.ones((5,5)))>0;from scipy.ndimage import distance_transform_edt as ed_;ii=ed_(gy,return_distances=False,return_indices=True);tex=tex[ii[0],ii[1]]   # 가닥 사이로 비친 배경 회색은 옆 머리색으로
+    cv.imwrite(OUT+'braid.png',cv.cvtColor(tex,cv.COLOR_RGB2BGR));V=np.asarray(V,float);yc=(my[0]+my[-1])/2;py_=yc-V[:,1]*1000;xm=(bw[0]+bw[-1])/2;path=gaussian_filter1d(ls9[:,0],14)+dw/2;sx9=np.interp(py_,np.arange(len(path)),path)
+    Vp=np.stack([(xm+V[:,0]*1000-(B9[0]+B9[2])/2),py_,sx9-V[:,2]*1000],1);P={};N=vnorm(V,F);V2=V[F].reshape(-1,3);g_=np.cross(V2[1::3]-V2[::3],V2[2::3]-V2[::3]);k_=np.sign((g_*N[F].mean(1)).sum());add('braid',Vp[F].reshape(-1,3),np.arange(3*len(F)).reshape(-1,3),R0,np.stack([UV[:,0],1-UV[:,1]],1)[F].reshape(-1,2),N[F].reshape(-1,3)*k_);dump(P,OUT+'braid_raw.json')
+    RC['braid_px']=dict(top=int(min(B9[1],S9[1])),front=int(S9[2]),width=int(B9[2]-B9[0]),y0=int(my[0]),y1=int(my[-1]));print('땋은 머리: %d점, 줄기 폭 %d 두께 %d'%(len(V),hw9*2,dw))
 # ===== 가슴판 그림 =====
 w2,h2=2048,2480;im=Image.new('RGB',(w2,h2),tuple(PAL['steel_ramp'][2]));D=ImageDraw.Draw(im)
 X=lambda x,b:((x+.24)/.48*.5 if not b else 1-(x+.24)/.48*.5)*w2

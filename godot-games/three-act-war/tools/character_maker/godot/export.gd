@@ -9,7 +9,7 @@ func _ready() -> void:
 	sk.force_update_all_bone_transforms(); await get_tree().process_frame
 	var X := {}
 	for at in sk.get_children():
-		if at is BoneAttachment3D and at.bone_name in ["hand_r", "lowerarm_l"]:
+		if at is BoneAttachment3D and at.bone_name in ["hand_r", "lowerarm_l", "hand_l"]:
 			var g: Node3D = at.get_child(0); var w: Node3D = g.get_child(g.get_child_count() - 1); X[at.bone_name] = sk.get_bone_global_rest(sk.find_bone(at.bone_name)) * g.transform * w.transform
 	var v := PackedVector3Array(); var nn := PackedVector3Array(); var uv := PackedVector2Array(); var cc := PackedColorArray()
 	for i in n: v.append(Vector3(q.v[i*3], q.v[i*3+1], q.v[i*3+2])); nn.append(Vector3(q.n[i*3], q.n[i*3+1], q.n[i*3+2])); uv.append(Vector2(q.u[i*2], q.u[i*2+1])); cc.append(Color(minf(1, q.c[i*3]), minf(1, q.c[i*3+1]), minf(1, q.c[i*3+2])))

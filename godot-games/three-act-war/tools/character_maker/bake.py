@@ -81,6 +81,20 @@ def vnorm(V,F): n=np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]]);a=np.zeros_l
 def head(ID,faces=dict(face=3000,hair=3000,eye=480)):
     D='sl/taw/%s/'%ID;o=json.load(open(D+'armor.json'));rd=lambda f:cv2.cvtColor(cv2.imread(D+f,-1),cv2.COLOR_BGR2RGBA if cv2.imread(D+f,-1).shape[2]==3 else cv2.COLOR_BGRA2RGBA).astype(np.float32);out=[];cells=[]
     Hf=part(o,'face');eyey=part(o,'eye')['v'][:,1].mean();Hb=part(o,'brow') if 'brow' in o else None;Tf=rd('face.png')
+    v_=Hf['v'];sx=np.sign(v_[:,0]);ax=np.abs(v_[:,0]);eb=(ax>ax[v_[:,1]>eyey-.07].max()-.05)&(v_[:,1]<eyey+.03)&(v_[:,1]>eyey-.10)&(Hf['n'][:,0]*sx<-.15)   # 귀 뒷면: 앞쪽(볼에 붙는 곳)은 볼 속으로 밀어 넣는다 → 면을 줄여도 귓불 앞으로 회색 쐐기가 삐져나오지 않는다
+    if eb.sum()>20:
+        z0,z1=np.percentile(v_[eb,2],[2,98]);k_=np.clip((v_[:,2]-(z0+.35*(z1-z0)))/(.4*(z1-z0)),0,1)*eb;Hf['v']=v_-np.stack([sx*.007*k_,0*k_,.004*k_],1)
+        from scipy.sparse import coo_matrix;from scipy.sparse.csgraph import connected_components as cc   # 귀 앞 가장자리는 볼에 살짝 묻는다(떠 있으면 비스듬히 볼 때 실금)
+        _,iv=np.unique(v_.round(4),axis=0,return_inverse=True);iv=iv.ravel();F_=iv[Hf['F']];nu=iv.max()+1;lb=cc(coo_matrix((np.ones(len(F_)*2),(np.r_[F_[:,0],F_[:,1]],np.r_[F_[:,1],F_[:,2]])),shape=(nu,nu)),False)[1][iv];em=np.zeros(len(v_),bool)
+        for l in np.unique(lb[eb]):
+            q=lb==l
+            if q.sum()<len(v_)*.25 and ax[q].min()>.045: em|=q
+        for s_ in(-1,1):
+            q=np.where(em&(sx==s_))[0]
+            if len(q)<30: continue
+            yb=((v_[q,1]-v_[q,1].min())/.003).astype(int);zm=np.full(yb.max()+1,-9.);np.maximum.at(zm,yb,v_[q,2]);w_=np.clip(1-(zm[yb]-v_[q,2])/.009,0,1);Hf['v'][q,0]-=s_*.0062*w_
+        print('  귀 조각 %d점'%em.sum())
+        print('  귀 뒷면 밀어 넣음 %d점 앞뒤 %.0f~%.0fmm'%((k_>0).sum(),z0*1000,z1*1000))
     def one(H,n,size,kind,side=None):
         V,F=thin(H,n,(lambda V:np.maximum(.55*(np.abs(V[:,0])>np.abs(H['v'][:,0]).max()-.045),np.clip(1.25-np.hypot(V[:,0]/.075,np.minimum(np.abs(V[:,1]-eyey+.012)/.045,np.abs(V[:,1]-eyey+.085)/.060)),0,1)*(V[:,2]>H['v'][:,2].max()-.10))) if kind=='face' else None) if side is None else side;N=vnorm(V,F);
         if (N*H['n'][cKDTree(H['v']).query(V)[1]]).sum(1).mean()<0: N=-N
@@ -89,10 +103,15 @@ def head(ID,faces=dict(face=3000,hair=3000,eye=480)):
             t=np.clip((c[:,:1]-.1)/.8,0,1);t=t*t*(3-2*t);q=tex(Tf,mixa(H,'u2',I,BC))*(1-t)+tex(Tf,mixa(H,'u',I,BC))*t;q[:,3]=255;q[:,:3]*=np.clip(c[:,1:2],0,1.1)
             if Hb is not None:   # 눈썹은 얼굴 그림에 함께 굽는다
                 Jb,Bb,_=near(Hb,Q,NQ);pb=(Hb['v'][Hb['F'][Jb]]*Bb[...,None]).sum(1)-Q;z=(pb*NQ).sum(1);la=np.linalg.norm(pb-z[:,None]*NQ,axis=1);k=(np.clip(1-(la-.0004)/.0008,0,1)*((z>-.004)&(z<.008)))[:,None];bc=tex(rd('brow.png'),mixa(Hb,'u',Jb,Bb));q[:,:3]=q[:,:3]*(1-k)+bc[:,:3]*np.clip(mixa(Hb,'c',Jb,Bb)[:,1:2],0,1.1)*k
-            g_=(np.ptp(q[:,:3],axis=1)<34)&(q[:,:3].mean(1)>85)&(q[:,:3].mean(1)<200)&(Q[:,1]<eyey-.022)&(Q[:,1]>eyey-.20);mo=g_&(np.abs(Q[:,0])<.055)&(Q[:,1]>eyey-.13)&(Q[:,2]>H['v'][:,2].max()-.09)   # 원화 배경색(회색)이 찍힌 점: 입 속은 입술선 색, 나머지는 옆의 살색
-            q[mo,:3]=[88,44,36];bad=np.zeros_like(ok);bad[ok]=g_&~mo;print('  배경색 찍힌 점 %d (입 %d)'%(g_.sum(),mo.sum()))
+            g_=(np.ptp(q[:,:3],axis=1)<34)&(q[:,:3].mean(1)>85)&(q[:,:3].mean(1)<200)&(Q[:,1]<eyey-.022)&(Q[:,1]>eyey-.20);mo=g_&(np.abs(Q[:,0])<.055)&(Q[:,1]>eyey-.13)&(Q[:,2]>H['v'][:,2].max()-.09)   # 원화 배경색(회색)이 찍힌 점은 모두 옆의 살·입술색으로(짙은 색으로 메우면 입꼬리에 검은 줄이 생긴다)
+            bad=np.zeros_like(ok);bad[ok]=g_;print('  배경색 찍힌 점 %d (입 %d)'%(g_.sum(),mo.sum()))
         else: q=tex(rd('hair.png'),mixa(H,'u',I,BC));q[:,:3]*=np.clip(c[:,1:2],0,1.1)
-        im[ok]=q;im=fill(im,ok&~bad if kind=='face' else ok).clip(0,255);tr=cKDTree(H['v']);d,j=tr.query(V,k=6);gd=(H['n'][j]*N[:,None]).sum(-1)>.2;wt=(gd+1e-6)/(d+3e-4);nn=nz((H['n'][j]*wt[...,None]).sum(1));idx=G.ravel();out.append((kind,V[idx],nn[idx],uv.reshape(-1,2),H['b'][j[:,0]][idx],H['w'][j[:,0]][idx],np.arange(len(idx)).reshape(-1,3),len(cells)));cells.append(im.astype(np.uint8));print('굽기 %s: %d→%d면, 그림 %d칸 중 %.0f%% 사용'%(kind,len(H['F']),len(F),size,100*ok.mean()))
+        im[ok]=q;im=fill(im,ok&~bad if kind=='face' else ok).clip(0,255);tr=cKDTree(H['v']);d,j=tr.query(V,k=6);gd=(H['n'][j]*N[:,None]).sum(-1)>.2;wt=(gd+1e-6)/(d+3e-4);nn=nz((H['n'][j]*wt[...,None]).sum(1))
+        if kind=='face':   # 입술이 맞닿는 골은 점 방향이 안쪽을 봐서 회색 줄로 보인다: 입 둘레만 넓게 고른 방향을 쓴다
+            dj,jj=tr.query(V,k=400);sm=nz((H['n'][jj]*((H['n'][jj][...,2]>.1)*np.exp(-(dj/.012)**2)+1e-9)[...,None]).sum(1));zf=H['v'][:,2].max();km=(np.clip((.080-np.abs(V[:,0]))/.014,0,1)*np.clip((.046-np.abs(V[:,1]-eyey+.098))/.016,0,1)*(V[:,2]>zf-.09))[:,None]*.85;nn=nz(nn*(1-km)+sm*km)
+        if kind=='face':   # 골짜기 면의 앞뒤: 점 방향과 거의 직각이면 어느 쪽이 겉인지 모호하다 → 머리 바깥에서 봤을 때 앞면이 되게 세운다(입술·귀 앞 회색 삼각형 방지)
+            T_=V[G];g=np.cross(T_[:,1]-T_[:,0],T_[:,2]-T_[:,0]);g=nz(g);d=(g*nz(nn[G].sum(1))).sum(1);c_=T_.mean(1);rd_=c_-np.array([0,0,np.median(H['v'][:,2])]);rd_[:,1]=0;rd_=nz(rd_);mb=(np.abs(c_[:,0])<.07)&(np.abs(c_[:,1]-eyey+.110)<.03)&(c_[:,2]>zf-.09);mb&=np.abs(d)<.5;rd_[mb]=nz(rd_[mb]*[.5,0,1]);r_=(g*rd_).sum(1);amb=mb|((np.abs(d)<.35)&(np.abs(r_)>.1));flip=np.where(amb,r_>0,d>0);G=np.where(flip[:,None],G[:,::-1],G);uv=np.where(flip[:,None,None],uv[:,::-1],uv);print('  모호한 면 %d, 뒤집음 %d'%(amb.sum(),flip.sum()))
+        idx=G.ravel();out.append((kind,V[idx],nn[idx],uv.reshape(-1,2),H['b'][j[:,0]][idx],H['w'][j[:,0]][idx],np.arange(len(idx)).reshape(-1,3),len(cells)));cells.append(im.astype(np.uint8));print('굽기 %s: %d→%d면, 그림 %d칸 중 %.0f%% 사용'%(kind,len(H['F']),len(F),size,100*ok.mean()))
     one(Hf,faces['face'],1014,'face');Hh=part(o,'hair');V,F=thin(Hh,faces['hair']);L=V[F].mean(1)[:,0]>=0
     for s in (L,~L): u,iv=np.unique(F[s],return_inverse=True);one(Hh,0,508,'hair',(V[u],iv.reshape(-1,3)))
     E=part(o,'eye');V,F=simp(E,faces['eye']);j=cKDTree(E['v']).query(V)[1];idx=F.ravel();eye=(V[idx],E['n'][j][idx],E['u'][j][idx],E['b'][j][idx],E['w'][j][idx],np.arange(len(idx)).reshape(-1,3),E['c'][j][idx])
