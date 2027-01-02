@@ -20,3 +20,14 @@ for v,box in zip(views[:3],[(0,0,580,826),(595,0,935,826),(960,0,1536,826)]):
  p=p.resize((round(p.width*500/p.height),500),Image.Resampling.LANCZOS)
  items += [(f'ART | {v.upper()}',art),(f'3D IDLE | {v.upper()}',p)]
 sheet(items,2,'bones_vs_art.jpg',w=420,h=500)
+# Exact previous native contact sheet from reviewed PR, same camera framing.
+prior=root/'baseline/bones_views.jpg'
+if prior.is_file():
+ old=Image.open(prior).convert('RGB');items=[]
+ for i,(v,box) in enumerate(zip(views[:3],[(0,0,580,826),(595,0,935,826),(960,0,1536,826)])):
+  art=a.crop(box);art=art.resize((round(art.width*500/art.height),500),Image.Resampling.LANCZOS)
+  x=12+i*552;y=42
+  v4=old.crop((x+80,y+67,x+460,y+570));v4=v4.resize((round(v4.width*500/v4.height),500),Image.Resampling.LANCZOS)
+  v5=Image.open(o/f'bones_idle_{v}.png').convert('RGB').crop((80,67,460,570));v5=v5.resize((round(v5.width*500/v5.height),500),Image.Resampling.LANCZOS)
+  items.extend([(f'ART | {v.upper()}',art),(f'V4 | {v.upper()}',v4),(f'V5 | {v.upper()}',v5)])
+ sheet(items,3,'bones_before_after.jpg',w=420,h=500)

@@ -17,6 +17,8 @@ Python 3 with numpy, scipy, Pillow; Blender 4.3.2; Godot 4.3 stable.
 python undead_maker.py
 python validate_bones.py
 python audit_pose_clearance.py
+# Optional comparison requires the exact V4 baseline bones.glb and bones_views.jpg in baseline/.
+python measure_silhouette.py
 blender -b --python render_bones.py
 python make_contact_sheets.py
 ```
@@ -28,7 +30,7 @@ godot --headless --script native_test.gd --path .
 Native proof records exact 4 clip names. Rotations and timestamps are exact original data; pelvis motion alone is height-scaled and vertically corrected. Run airborne periods are kept. No authored finger animation is available; fingers are statically fitted in rest and travel with source bones.
 
 ## Outputs
-- bones.glb (11,212 triangles, 69 joints, 1 material, 1 embedded 2048 square atlas).
+- bones.glb (12,732 triangles, 69 joints, 1 material, 1 embedded 2048 square atlas).
 - bones_views.jpg: 12 actual Blender renders, idle/walk/attack × front/side/rear/45.
 - bones_face_views.jpg: 3 actual face closeups.
 - bones_vs_art.jpg: original concept crops and actual rendered model at comparable displayed character scale (pose differs).
@@ -37,3 +39,10 @@ Native proof records exact 4 clip names. Rotations and timestamps are exact orig
 - bones_native_godot43.json / bones_native_blender.json: native results.
 - bones_pose_clearance.json: approximate blade–head nearest vertex distances, not a collision solver.
 - visual_review.md: observed limitations and explicit HOLD.
+
+## V5 source silhouette revision (review only)
+Exact V4 baseline GLB blob 8da53ea523b18da3f3e1ab68e6ca3b366aa9f3d8 is retained in earlier commit de292e41dfc6f3644abec714a7dbe5974289e25e. This revision expands layered pauldrons, convex chest/back plates, hip plates, leather belt, teal scarf and drape, greaves and boots using local UV crops from unchanged bones.png. No face skull geometry replacement beyond V4; helmet guards rounded. Redundant ring geometry was removed (13,140 preliminary → 12,732 final triangles). Armor allocation 4,906 exceeds initial 4,000 planning target, total remains <15,000; detailed skull and hands were not sacrificed. Other budgets unchanged. One embedded 2048 texture/material remain.
+
+- bones_before_after.jpg: unchanged source art plus actual previous V4 and V5 idle renders, identical camera and scale.
+- bones_silhouette_metrics.json: ten manually observed source front/side pixel landmark measurements, compared to exact dominant-bone regional rest geometry bounds; 9/10 closer, mean normalized absolute error .05998 → .02708. These are approximate proportional guides, not silhouette IoU or pose-matched render fit.
+- The prior V4 remains recoverable via exact commit. V5 is an improvement candidate, still HOLD.

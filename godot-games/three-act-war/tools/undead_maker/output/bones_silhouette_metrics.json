@@ -1,0 +1,140 @@
+{
+  "source_height_px": 808,
+  "baseline_git_blob": "8da53ea523b18da3f3e1ab68e6ca3b366aa9f3d8",
+  "metric": "manual art regional bounds vs geometric rest mesh dominant-joint region; approximate, pose/view differences",
+  "rows": {
+    "helmet_width": {
+      "source_px": 165,
+      "source_landmarks_px": [
+        218,
+        383
+      ],
+      "source_normalized": 0.2042079207920792,
+      "v4_normalized": 0.18983083963394165,
+      "v5_normalized": 0.18853425979614258,
+      "v4_abs_err": 0.014377081158137545,
+      "v5_abs_err": 0.015673660995936617,
+      "closer_to_source": false
+    },
+    "shoulder_span": {
+      "source_px": 355,
+      "source_landmarks_px": [
+        124,
+        479
+      ],
+      "source_normalized": 0.43935643564356436,
+      "v4_normalized": 0.33430761098861694,
+      "v5_normalized": 0.41663652658462524,
+      "v4_abs_err": 0.10504882465494741,
+      "v5_abs_err": 0.022719909058939114,
+      "closer_to_source": true
+    },
+    "chest_width": {
+      "source_px": 192,
+      "source_landmarks_px": [
+        210,
+        402
+      ],
+      "source_normalized": 0.2376237623762376,
+      "v4_normalized": 0.19392989575862885,
+      "v5_normalized": 0.2149253785610199,
+      "v4_abs_err": 0.04369386661760877,
+      "v5_abs_err": 0.022698383815217715,
+      "closer_to_source": true
+    },
+    "belt_width": {
+      "source_px": 147,
+      "source_landmarks_px": [
+        232,
+        379
+      ],
+      "source_normalized": 0.18193069306930693,
+      "v4_normalized": 0.15920397639274597,
+      "v5_normalized": 0.1840796023607254,
+      "v4_abs_err": 0.022726716676560954,
+      "v5_abs_err": 0.002148909291418477,
+      "closer_to_source": true
+    },
+    "tasset_span": {
+      "source_px": 252,
+      "source_landmarks_px": [
+        178,
+        430
+      ],
+      "source_normalized": 0.3118811881188119,
+      "v4_normalized": 0.2328358143568039,
+      "v5_normalized": 0.28855225443840027,
+      "v4_abs_err": 0.07904537376200799,
+      "v5_abs_err": 0.023328933680411612,
+      "closer_to_source": true
+    },
+    "boot_width": {
+      "source_px": 103,
+      "source_landmarks_px": [
+        149,
+        252
+      ],
+      "source_normalized": 0.12747524752475248,
+      "v4_normalized": 0.07960199564695358,
+      "v5_normalized": 0.11741293966770172,
+      "v4_abs_err": 0.047873251877798895,
+      "v5_abs_err": 0.010062307857050756,
+      "closer_to_source": true
+    },
+    "cloth_length": {
+      "source_px": 234,
+      "source_landmarks_px": [
+        440,
+        674
+      ],
+      "source_normalized": 0.2896039603960396,
+      "v4_normalized": 0.19104474782943726,
+      "v5_normalized": 0.24378107488155365,
+      "v4_abs_err": 0.09855921256660233,
+      "v5_abs_err": 0.045822885514485934,
+      "closer_to_source": true
+    },
+    "helmet_depth": {
+      "source_px": 191,
+      "source_landmarks_px": [
+        684,
+        875
+      ],
+      "source_normalized": 0.23638613861386137,
+      "v4_normalized": 0.19300487637519836,
+      "v5_normalized": 0.1983383148908615,
+      "v4_abs_err": 0.04338126223866301,
+      "v5_abs_err": 0.03804782372299986,
+      "closer_to_source": true
+    },
+    "upper_torso_depth": {
+      "source_px": 180,
+      "source_landmarks_px": [
+        670,
+        850
+      ],
+      "source_normalized": 0.22277227722772278,
+      "v4_normalized": 0.15212374925613403,
+      "v5_normalized": 0.1913333237171173,
+      "v4_abs_err": 0.07064852797158874,
+      "v5_abs_err": 0.031438953510605466,
+      "closer_to_source": true
+    },
+    "boot_depth": {
+      "source_px": 173,
+      "source_landmarks_px": [
+        697,
+        870
+      ],
+      "source_normalized": 0.2141089108910891,
+      "v4_normalized": 0.1396520435810089,
+      "v5_normalized": 0.15522389113903046,
+      "v4_abs_err": 0.0744568673100802,
+      "v5_abs_err": 0.05888501975205865,
+      "closer_to_source": true
+    }
+  },
+  "improved_count": 9,
+  "mean_abs_error_v4": 0.05998109848339959,
+  "mean_abs_error_v5": 0.027082678719912424
+}

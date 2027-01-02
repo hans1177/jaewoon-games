@@ -23,8 +23,9 @@ for a in t['animations']:
  clips[a['name']]={'source':original['name'],'rotation_keys_exact':r,'pelvis_translation_keys_adjusted':trans}
 p=t['meshes'][0]['primitives'][0];a=p['attributes'];pos=access(t,tb,a['POSITION']);idx=access(t,tb,p['indices']).reshape(-1,3);w=access(t,tb,a['WEIGHTS_0']);j=access(t,tb,a['JOINTS_0']);uv=access(t,tb,a['TEXCOORD_0'])
 assert len(idx)<=15000 and idx.max()<len(pos) and j.max()<69 and j.min()>=0 and np.isfinite(pos).all() and np.isfinite(w).all() and np.max(abs(w.sum(1)-1))<1e-6 and w.min()>=0 and uv.min()>=0 and uv.max()<=1
-assert (np.linalg.norm(np.cross(pos[idx[:,1]]-pos[idx[:,0]],pos[idx[:,2]]-pos[idx[:,0]]),axis=1)>1e-10).all()
+areas=np.linalg.norm(np.cross(pos[idx[:,1]]-pos[idx[:,0]],pos[idx[:,2]]-pos[idx[:,0]]),axis=1);assert (areas>1e-10).all()
+normal=access(t,tb,a['NORMAL']);normal_length=np.linalg.norm(normal,axis=1);assert np.isfinite(normal).all() and normal_length.min()>.99 and normal_length.max()<1.01
 assert len(t['images'])==len(t['materials'])==len(t['textures'])==1
 view=t['bufferViews'][t['images'][0]['bufferView']];img=Image.open(io.BytesIO(tb[view['byteOffset']:view['byteOffset']+view['byteLength']]));assert img.size==(2048,2048)
-r={'pass':True,'source_joint_names_and_transforms_exact':69,'inverse_bind_matrices_exact':69,'clips':clips,'triangle_count':len(idx),'texture':img.size,'materials':len(t['materials']),'weight_sum_max_error':float(np.max(abs(w.sum(1)-1))),'sha256':hashlib.sha256((out/'bones.glb').read_bytes()).hexdigest()}
+r={'pass':True,'source_normal_all_finite':True,'source_normal_length_min_max':[float(normal_length.min()),float(normal_length.max())],'triangle_double_area_min':float(areas.min()),'source_joint_names_and_transforms_exact':69,'inverse_bind_matrices_exact':69,'clips':clips,'triangle_count':len(idx),'texture':img.size,'materials':len(t['materials']),'weight_sum_max_error':float(np.max(abs(w.sum(1)-1))),'sha256':hashlib.sha256((out/'bones.glb').read_bytes()).hexdigest()}
 (out/'bones_exact_verification.json').write_text(json.dumps(r,indent=2));print(json.dumps(r,indent=2))
