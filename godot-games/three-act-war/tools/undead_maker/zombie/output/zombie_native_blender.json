@@ -1,0 +1,98 @@
+{
+  "actual_armature_counts": [
+    69
+  ],
+  "actual_mesh_triangle_counts": [
+    [
+      "zombie_mesh",
+      15402
+    ],
+    [
+      "Icosphere",
+      80
+    ]
+  ],
+  "frames": {
+    "idle": {
+      "frame": 5.808000183105468,
+      "actions": {
+        "zombie_ground_correction": "idle_zombie_ground_correction",
+        "human": "idle_human"
+      },
+      "views": [
+        "front",
+        "side",
+        "threequarter"
+      ]
+    },
+    "walk": {
+      "frame": 9.099963283538818,
+      "actions": {
+        "zombie_ground_correction": "walk_zombie_ground_correction",
+        "human": "walk_human"
+      },
+      "views": [
+        "front",
+        "side",
+        "threequarter"
+      ]
+    },
+    "run": {
+      "frame": 8.09996738433838,
+      "actions": {
+        "zombie_ground_correction": "run_zombie_ground_correction",
+        "human": "run_human"
+      },
+      "views": [
+        "front",
+        "side",
+        "threequarter"
+      ]
+    },
+    "attack": {
+      "frame": 14.580000686645509,
+      "actions": {
+        "zombie_ground_correction": "attack_zombie_ground_correction",
+        "human": "attack_human"
+      },
+      "views": [
+        "front",
+        "side",
+        "threequarter"
+      ]
+    },
+    "hit": {
+      "frame": 8.59999942779541,
+      "actions": {
+        "zombie_ground_correction": "hit_zombie_ground_correction",
+        "human": "hit_human"
+      },
+      "views": [
+        "front",
+        "side",
+        "threequarter"
+      ]
+    },
+    "death": {
+      "frame": 39.1,
+      "actions": {
+        "zombie_ground_correction": "death_zombie_ground_correction",
+        "human": "death_human"
+      },
+      "views": [
+        "front",
+        "side",
+        "threequarter"
+      ]
+    }
+  },
+  "glb_sha256": "2db29799fb24685148e9a98f5e1902c7f9bb2e1dcd08d0608b63e0d5751e6208",
+  "actual_main_view_count": 18,
+  "supplementary_views": [
+    "3 face closeups",
+    "3 bind/rest",
+    "1 rear pose"
+  ],
+  "death_reframe": "Actual same death .85 sample; rendered from independent evaluated skin AABB center (-.074144,.22786,-1.291586) glTF y-up; no model change.",
+  "visual_limit": "Death ragged garment layers touch floor first; body may appear suspended slightly above cloth in side view. Visual death contact HOLD; not a commercial approval."
+}

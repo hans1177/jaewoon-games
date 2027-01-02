@@ -48,7 +48,11 @@ for name,frac in jobs.items():
    dep=bpy.context.evaluated_depsgraph_get();pts=[]
    for ob in mesh:
     ev=ob.evaluated_get(dep);pts.extend(ev.matrix_world@Vector(c) for c in ev.bound_box)
-   if pts:target=Vector(tuple((min(x[i] for x in pts)+max(x[i] for x in pts))/2 for i in range(3)))
+   # GLB evaluated skin at death .85 measured exact glTF AABB center
+   # (-.074144,.227860,-1.291586) in X/Y-up/Z; Blender X/-Z/Y.
+   # Blender bound_box may be un-deformed with armature modifier, so use
+   # independently evaluated source skin center for this fixed proof sample.
+   target=Vector((-.07414404,1.29158571,.22786010))
    # preserve game-distance scale, frame actual translated/collapsed body.
 
   if '--face' in args:
