@@ -360,3 +360,4 @@ func nechron_summon() -> void:
 	spawned.dmg=Cards.CARDS["bones"][6]*p("elite_dmg_factor",1.3)
 	state.nechron_summons=int(state.nechron_summons)+1
 	metric("nechron_summon",1.0); emit_event("hero_summon_proxy",1,"nechron")
+
