@@ -1,0 +1,76 @@
+{
+  "input_git_blob": "e20aa8bbdb5923a412309cf7361bddee657a940e",
+  "output_git_blob": "2ef499a87811ef892909c85c07fed9df91c65fe8",
+  "output_sha256": "72633e01ea46d2431abd5696cfebdcb20ee00cf57513bce3fcf5e692d669ecfa",
+  "per_hoof": {
+    "fpaw_l": {
+      "old": {
+        "sole_width_m": 0.10501556098461151,
+        "sole_length_m": 0.09304559230804443,
+        "wall_width_m": 0.14510589838027954,
+        "lowest_y_m": 9.288775800087024e-06
+      },
+      "new": {
+        "sole_width_m": 0.13299449619580786,
+        "sole_length_m": 0.11540957795370477,
+        "wall_width_m": 0.12956562625961862,
+        "lowest_y_m": 9.288775800087024e-06
+      },
+      "changed": 78,
+      "max_horizontal_move_m": 0.01582458271988465,
+      "min_jacobian": 0.8093325868471622
+    },
+    "fpaw_r": {
+      "old": {
+        "sole_width_m": 0.10644878447055817,
+        "sole_length_m": 0.09266924858093262,
+        "wall_width_m": 0.14282649755477905,
+        "lowest_y_m": -0.00038856788887642324
+      },
+      "new": {
+        "sole_width_m": 0.13480956849235454,
+        "sole_length_m": 0.11494277808028674,
+        "wall_width_m": 0.13930476614894782,
+        "lowest_y_m": -0.00038856788887642324
+      },
+      "changed": 54,
+      "max_horizontal_move_m": 0.018555590421181944,
+      "min_jacobian": 0.8091000000000137
+    },
+    "hpaw_l": {
+      "old": {
+        "sole_width_m": 0.06885965168476105,
+        "sole_length_m": 0.09739118814468384,
+        "wall_width_m": 0.1328345239162445,
+        "lowest_y_m": 0.004580710083246231
+      },
+      "new": {
+        "sole_width_m": 0.08720569216761667,
+        "sole_length_m": 0.12079966005241982,
+        "wall_width_m": 0.12824231774006933,
+        "lowest_y_m": 0.004580710083246231
+      },
+      "changed": 72,
+      "max_horizontal_move_m": 0.012514115438320698,
+      "min_jacobian": 0.8090999999995308
+    },
+    "hpaw_r": {
+      "old": {
+        "sole_width_m": 0.07109934091567993,
+        "sole_length_m": 0.07704216241836548,
+        "wall_width_m": 0.13376671075820923,
+        "lowest_y_m": 0.006135737523436546
+      },
+      "new": {
+        "sole_width_m": 0.09004209410756236,
+        "sole_length_m": 0.09555964155623531,
+        "wall_width_m": 0.1275015641874379,
+        "lowest_y_m": 0.006135737523436546
+      },
+      "changed": 53,
+      "max_horizontal_move_m": 0.01575398096872473,
+      "min_jacobian": 0.8091001997555924
+    }
+  },
+  "note": "All rest vertical coordinates, skin, animation, material and all other meshes unchanged. Actual posed contact additionally audited; existing source UV/surface material retained."
+}

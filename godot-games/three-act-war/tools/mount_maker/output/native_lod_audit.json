@@ -3,36 +3,36 @@
   "non_finite_normal_warning_count": 0,
   "roles": {
     "cavalry": {
-      "glb_sha256": "28ad622a323ed8479a14863b0839e9933f20946c11a0dab7adee6cd864fd8613",
+      "glb_sha256": "72633e01ea46d2431abd5696cfebdcb20ee00cf57513bce3fcf5e692d669ecfa",
       "native_generate_lods": true,
       "mesh_rows": [
         {
           "mesh": "cavalry_0_body.tres",
           "base_triangles": 8785,
-          "vertices": 7848,
+          "vertices": 8160,
           "lod_levels": [
             {
               "distance_threshold": 0.0194651,
-              "triangle_count": 6071,
-              "index_max": 7847,
+              "triangle_count": 6167,
+              "index_max": 8159,
               "index_degenerate_triangles": 0
             },
             {
-              "distance_threshold": 0.0380073,
-              "triangle_count": 3035,
-              "index_max": 7368,
+              "distance_threshold": 0.0451075,
+              "triangle_count": 3083,
+              "index_max": 7593,
               "index_degenerate_triangles": 0
             },
             {
               "distance_threshold": 0.0707882,
-              "triangle_count": 1517,
-              "index_max": 6844,
+              "triangle_count": 1541,
+              "index_max": 6992,
               "index_degenerate_triangles": 0
             },
             {
-              "distance_threshold": 0.343696,
-              "triangle_count": 759,
-              "index_max": 6203,
+              "distance_threshold": 0.309632,
+              "triangle_count": 771,
+              "index_max": 6254,
               "index_degenerate_triangles": 0
             }
           ],
@@ -81,12 +81,12 @@
         {
           "mesh": "cavalry_3_source_tack.tres",
           "base_triangles": 2076,
-          "vertices": 2352,
+          "vertices": 2367,
           "lod_levels": [
             {
-              "distance_threshold": 0.335959,
-              "triangle_count": 834,
-              "index_max": 2351,
+              "distance_threshold": 0.42008,
+              "triangle_count": 832,
+              "index_max": 2366,
               "index_degenerate_triangles": 0
             }
           ],
