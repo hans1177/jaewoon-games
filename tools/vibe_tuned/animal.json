@@ -15,6 +15,302 @@
   "round": 1,
   "score": 83.2
  },
+ "pred_australian_fur_seal": {
+  "base": {
+   "hw": 0.9
+  },
+  "donor": null,
+  "gemini": {
+   "after": 2,
+   "before": 1,
+   "issues": [
+    "Model resembles a cetacean (whale/dolphin/dugong) rather than an otariid (fur seal)",
+    "Missing visible external ear pinnae characteristic of fur seals",
+    "Flippers and tail structure are incorrect for a fur seal"
+   ]
+  },
+  "history": [
+   {
+    "after": 81.5,
+    "before": 79.9
+   }
+  ],
+  "params": {
+   "hw": 0.8109
+  },
+  "plan": "swim",
+  "round": 1,
+  "score": 81.5,
+  "tabu": [
+   [
+    "hw",
+    -1
+   ],
+   [
+    "hw",
+    -1
+   ],
+   [
+    "hw",
+    -1
+   ],
+   [
+    "hw",
+    -1
+   ],
+   [
+    "hw",
+    -1
+   ]
+  ]
+ },
+ "pred_black_bear": {
+  "base": {
+   "ears": 0.04,
+   "girth": 0.18,
+   "head": 0.2,
+   "leg": 0.22,
+   "limb": 0.5,
+   "muzzle": 0.32,
+   "shoulder": 0.1,
+   "snout": 0.07
+  },
+  "donor": null,
+  "gemini": {
+   "after": 6,
+   "before": 6,
+   "issues": [
+    "Head shape is somewhat too pointed and pig-like",
+    "Leg proportions are a bit stiff and cylindrical",
+    "Ears are positioned slightly too high and forward"
+   ]
+  },
+  "history": [
+   {
+    "after": 93.5,
+    "before": 93.5
+   }
+  ],
+  "params": {},
+  "plan": "quad",
+  "round": 1,
+  "score": 93.5,
+  "tabu": [
+   [
+    "ears",
+    -1
+   ],
+   [
+    "leg",
+    1
+   ],
+   [
+    "shoulder",
+    1
+   ],
+   [
+    "girth",
+    -1
+   ],
+   [
+    "limb",
+    1
+   ],
+   [
+    "head",
+    -1
+   ],
+   [
+    "muzzle",
+    1
+   ],
+   [
+    "shoulder",
+    -1
+   ],
+   [
+    "limb",
+    -1
+   ],
+   [
+    "girth",
+    -1
+   ],
+   [
+    "muzzle",
+    -1
+   ],
+   [
+    "snout",
+    1
+   ]
+  ]
+ },
+ "pred_black_caiman": {
+  "base": {
+   "ears": 0.004,
+   "girth": 0.09,
+   "head": 0.27,
+   "leg": 0.07,
+   "limb": 0.5,
+   "muzzle": 0.62,
+   "snout": 0.055
+  },
+  "donor": null,
+  "gemini": {
+   "after": 3,
+   "before": 3,
+   "issues": [
+    "Head shape resembles a triceratops frill rather than a caiman head",
+    "Body is too cylindrical and tubular like a hotdog",
+    "Legs are positioned too vertically like a mammal instead of sprawled out like a crocodilian"
+   ]
+  },
+  "history": [
+   {
+    "after": 78.5,
+    "before": 78.5
+   }
+  ],
+  "params": {},
+  "plan": "quad",
+  "round": 1,
+  "score": 78.5,
+  "tabu": [
+   [
+    "snout",
+    1
+   ],
+   [
+    "leg",
+    -1
+   ],
+   [
+    "leg",
+    1
+   ],
+   [
+    "girth",
+    -1
+   ],
+   [
+    "snout",
+    -1
+   ],
+   [
+    "limb",
+    -1
+   ],
+   [
+    "muzzle",
+    1
+   ],
+   [
+    "girth",
+    -1
+   ],
+   [
+    "head",
+    1
+   ],
+   [
+    "ears",
+    -1
+   ],
+   [
+    "muzzle",
+    -1
+   ],
+   [
+    "snout",
+    -1
+   ]
+  ]
+ },
+ "pred_brown_bear": {
+  "base": {
+   "ears": 0.035,
+   "girth": 0.2,
+   "head": 0.2,
+   "leg": 0.22,
+   "limb": 0.5,
+   "muzzle": 0.32,
+   "shoulder": 0.28,
+   "snout": 0.07
+  },
+  "donor": null,
+  "gemini": {
+   "after": 7,
+   "before": 7,
+   "issues": [
+    "Shoulder hump is too high and pronounced",
+    "Snout is slightly too blocky and protruding"
+   ]
+  },
+  "history": [
+   {
+    "after": 92.9,
+    "before": 88.8
+   }
+  ],
+  "params": {
+   "girth": 0.1705,
+   "muzzle": 0.3492
+  },
+  "plan": "quad",
+  "round": 1,
+  "score": 92.9,
+  "tabu": [
+   [
+    "snout",
+    1
+   ],
+   [
+    "shoulder",
+    -1
+   ],
+   [
+    "snout",
+    1
+   ],
+   [
+    "ears",
+    -1
+   ],
+   [
+    "limb",
+    -1
+   ],
+   [
+    "snout",
+    -1
+   ],
+   [
+    "snout",
+    1
+   ],
+   [
+    "leg",
+    -1
+   ],
+   [
+    "limb",
+    1
+   ],
+   [
+    "muzzle",
+    1
+   ],
+   [
+    "snout",
+    1
+   ],
+   [
+    "ears",
+    1
+   ]
+  ]
+ },
  "pred_grey_wolf": {
   "gemini": null,
   "history": [
