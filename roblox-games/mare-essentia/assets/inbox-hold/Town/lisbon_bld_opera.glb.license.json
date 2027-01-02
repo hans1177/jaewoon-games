@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "author": "Kenney; Quaternius; Jaewoon Games (architectural adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "sourcePage": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_bld_theater.glb",
+      "sha256": "bd17003f0b3241375a45ffa45a5f864b02c234cbe5fd027239793db89205c2ea",
+      "gitBlobSha1": "567eb5618f0123f30a8071db4fe068513c0a4085",
+      "assetId": "128777329747451",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney; Jaewoon Games",
+      "license": "CC0-1.0"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/kenney_roof_point_red_01.glb",
+      "sha256": "4c6c541235cfbc6de6e9289b87392dabad8d6642b7d909c91ced0fc8e7f3dd87",
+      "gitBlobSha1": "1a39c72cf9de8b4171706f14b0a6dfc46e00f960",
+      "assetId": "125101959526203",
+      "originalUrl": "https://kenney.nl/assets/castle-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/opera-curtain-double-source.glb",
+      "sha256": "3e1c17ee803414382470f1316825005ba4808f5c665602f8223880b1578f76b9",
+      "gitBlobSha1": "79b0746d5c6ddfdce86dcdcca25fe71b388d091c",
+      "assetId": "112832947844103",
+      "originalUrl": "https://raw.githubusercontent.com/trebeljahr/quaternius-showcase/0128ca510d653bb04d6d1e4885bd8890b5050b4f/public/glb/house_interior_pack/Curtains_Double.glb",
+      "author": "Quaternius",
+      "license": "CC0-1.0"
+    }
+  ],
+  "modification": "Adapt registered Veracruz theater into Lisbon stage-five court opera: preserve five street arches, raised stage, stairs, two galleries, eight audience benches and existing UV/buffers; remove four rooftop parapets from active scene and add large registered terracotta roof over auditorium; add registered double stage curtain with burgundy textile and brass-toned rail; warm white plaster, widen central aisle, extend stage pillars, center ground pivot. No claim of historical replica or actual runtime.",
+  "sha256": "f293f1aa110c8694c4cc7ad418ec98d596e2b342349a6fd3565603005349e0c8",
+  "sourceSha256": "f293f1aa110c8694c4cc7ad418ec98d596e2b342349a6fd3565603005349e0c8",
+  "sourceGitBlobSha1": "8b620b793b4de49b257a0a04801bd0aad2069259",
+  "bytes": 305256,
+  "sourceSizeBytes": 305256,
+  "triangles": 7962,
+  "sceneTriangles": 7962,
+  "staticBounds": {
+    "min": [
+      -9.900000000000002,
+      0,
+      -10.900000000000002
+    ],
+    "max": [
+      9.900000000000002,
+      11.580000042915346,
+      10.900000000000002
+    ]
+  },
+  "portId": "lisbon",
+  "modelRole": "opera",
+  "stage": 5,
+  "sourceRevision": "7559a71ae8c371479172de11f7abe68843d33d1e",
+  "sourceUniverseId": "10775310508",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "requiredSubjectDetailsMissing": true,
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "historicalReplicaClaim": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "nativeVisualQa": "UNVERIFIED",
+  "validation": "SOURCE_SHA256_REGISTRY_PERMISSION_GLB_BUFFER_ACCESSOR_INDEX_FINITE_POSITION_GROUND_PIVOT_SCENE_TRIANGLE_COUNT_CURTAIN_BELOW_ROOF_CHECKED",
+  "missingRequiredDetails": [
+    "Lisbon period court theatre historical fit, roof tile and junction detail, azulejo panels, iron grilles, auditorium ventilation and enclosed wall connections, stage access, curtain appearance, inherited mesh degeneracy and collision, PBR maps, native/mobile visual QA and registration."
+  ]
+}
