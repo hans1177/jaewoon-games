@@ -1,0 +1,414 @@
+{
+  "schema": "triwar.faction_props_backdrop_source_receipt.v1",
+  "status": "SOURCE_ONLY_MAKER_REVIEW_PENDING",
+  "source": "OpenAI built-in image generation; original AI concepts; authenticated model/version receipt unavailable.",
+  "parent_key_blob": "1e9715098333b72109ce310660b59957653333db",
+  "spec": "https://github.com/hans1177/jaewoon-games/issues/20742#issuecomment-8299036916",
+  "notes": [
+    "Eight prop sheets exact 1536×1024 RGB, front/right/rear. Approximate connected-component view bounds x/y exclusive; split by bounds rather than equal-width thirds where wide objects cross partitions.",
+    "Baseline spread ≤3px and height spread ≤1.654%. Full visible silhouettes, thin branch tips need maker review; flagpole 24px/tree 19px margins and others 34–44px; no automatic cropping or forced reconstruction.",
+    "Human crossbow stand is a decorative empty scenery rack, not weapon hardware/functional parts. Soul lantern glass core separate emission material at runtime.",
+    "Backdrop exact 2048×768 RGB, bottom all fog, source-only atmospheric distant layer, not a finished 360° skybox or 3D terrain. No stretch or resizing.",
+    "No native geometry, maker validation, game registration or APK activation. Existing arena untouched."
+  ],
+  "assets": [
+    {
+      "name": "backdrop.png",
+      "bytes": 1793121,
+      "sha256": "eacffd584b9961f8d46503b86e6a9c669c97092d2efb55b6b90bfaaaf8d254f9",
+      "git_blob": "21acc2a9749dfcff168a2b7ccaf9b857b17ec4de",
+      "size": [
+        2048,
+        768
+      ],
+      "mode": "RGB"
+    },
+    {
+      "name": "human_castle_gate.png",
+      "bytes": 2244608,
+      "sha256": "c8547dafda12916383a0456303a059037b4da07f3bda6f3551ebb229366df290",
+      "git_blob": "d64adc85c16b039320428422942b9bf803d5152a",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGB",
+      "view_bounds_px": [
+        [
+          45,
+          60,
+          644,
+          920
+        ],
+        [
+          707,
+          60,
+          826,
+          921
+        ],
+        [
+          893,
+          60,
+          1492,
+          921
+        ]
+      ],
+      "view_order": [
+        "front",
+        "right",
+        "rear"
+      ],
+      "height_px": [
+        860,
+        861,
+        861
+      ],
+      "baseline_spread_px": 1,
+      "height_spread_pct": 0.116,
+      "view_gaps_px": [
+        63,
+        67
+      ],
+      "outer_margin_px": 44
+    },
+    {
+      "name": "human_castle_wall.png",
+      "bytes": 1682153,
+      "sha256": "320849ea9c082716bda31774ae79338c76097a193e4caa05554b86fa9ec1a63d",
+      "git_blob": "e258d001910ef7eea6fe131f2ba7a1c1e2545e82",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGB",
+      "view_bounds_px": [
+        [
+          35,
+          336,
+          657,
+          691
+        ],
+        [
+          709,
+          336,
+          828,
+          690
+        ],
+        [
+          879,
+          336,
+          1502,
+          691
+        ]
+      ],
+      "view_order": [
+        "front",
+        "right",
+        "rear"
+      ],
+      "height_px": [
+        355,
+        354,
+        355
+      ],
+      "baseline_spread_px": 1,
+      "height_spread_pct": 0.282,
+      "view_gaps_px": [
+        52,
+        51
+      ],
+      "outer_margin_px": 34
+    },
+    {
+      "name": "human_crossbow_stand.png",
+      "bytes": 1321732,
+      "sha256": "1b796804e40c5d18f323dfd6e07a86900ec9eb134962b4b7b119d25333509034",
+      "git_blob": "5d56f3763e526fb226ad3661fe9ea8665e0c5957",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGB",
+      "view_bounds_px": [
+        [
+          52,
+          247,
+          595,
+          783
+        ],
+        [
+          647,
+          240,
+          890,
+          784
+        ],
+        [
+          944,
+          248,
+          1486,
+          783
+        ]
+      ],
+      "view_order": [
+        "front",
+        "right",
+        "rear"
+      ],
+      "height_px": [
+        536,
+        544,
+        535
+      ],
+      "baseline_spread_px": 1,
+      "height_spread_pct": 1.654,
+      "view_gaps_px": [
+        52,
+        54
+      ],
+      "outer_margin_px": 50
+    },
+    {
+      "name": "human_flagpole.png",
+      "bytes": 1118081,
+      "sha256": "e2a08d5dfd1914037ed46cea4bc5420b201addb995871e63402797d911947cbe",
+      "git_blob": "3444d1c638563801b97933e482a5c68eeef765da",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGB",
+      "view_bounds_px": [
+        [
+          184,
+          24,
+          454,
+          997
+        ],
+        [
+          683,
+          24,
+          854,
+          997
+        ],
+        [
+          1081,
+          24,
+          1351,
+          997
+        ]
+      ],
+      "view_order": [
+        "front",
+        "right",
+        "rear"
+      ],
+      "height_px": [
+        973,
+        973,
+        973
+      ],
+      "baseline_spread_px": 0,
+      "height_spread_pct": 0,
+      "view_gaps_px": [
+        229,
+        227
+      ],
+      "outer_margin_px": 24
+    },
+    {
+      "name": "undead_dead_tree.png",
+      "bytes": 1479087,
+      "sha256": "a36d6345ebbf9abbf7a6cee123cd7508a5ddb8f53eb588ae46566034cc6b5bca",
+      "git_blob": "3e23fee406066d609952c3b42d3c3093855da5de",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGB",
+      "view_bounds_px": [
+        [
+          20,
+          127,
+          542,
+          842
+        ],
+        [
+          590,
+          125,
+          940,
+          840
+        ],
+        [
+          995,
+          128,
+          1517,
+          843
+        ]
+      ],
+      "view_order": [
+        "front",
+        "right",
+        "rear"
+      ],
+      "height_px": [
+        715,
+        715,
+        715
+      ],
+      "baseline_spread_px": 3,
+      "height_spread_pct": 0,
+      "view_gaps_px": [
+        48,
+        55
+      ],
+      "outer_margin_px": 19
+    },
+    {
+      "name": "undead_gravestone_cluster.png",
+      "bytes": 1697518,
+      "sha256": "b796ae04697f3dec7eaa7f8f019f5b34a87d5052568898700fb57b878a689d11",
+      "git_blob": "f482ef4b6618a8e30575b64889d9a22ab922ff2c",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGB",
+      "view_bounds_px": [
+        [
+          42,
+          234,
+          610,
+          782
+        ],
+        [
+          694,
+          235,
+          842,
+          782
+        ],
+        [
+          920,
+          234,
+          1487,
+          782
+        ]
+      ],
+      "view_order": [
+        "front",
+        "right",
+        "rear"
+      ],
+      "height_px": [
+        548,
+        547,
+        548
+      ],
+      "baseline_spread_px": 0,
+      "height_spread_pct": 0.182,
+      "view_gaps_px": [
+        84,
+        78
+      ],
+      "outer_margin_px": 42
+    },
+    {
+      "name": "undead_ruined_arch.png",
+      "bytes": 1521138,
+      "sha256": "06623fdac5f8c4de24a6a272311e60cd11157c48f7b9d8da3c5966b5547999af",
+      "git_blob": "49db303d5ed0c8e40db5e695c907f7a2c3e8e94c",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGB",
+      "view_bounds_px": [
+        [
+          77,
+          59,
+          586,
+          943
+        ],
+        [
+          701,
+          58,
+          831,
+          942
+        ],
+        [
+          950,
+          59,
+          1458,
+          943
+        ]
+      ],
+      "view_order": [
+        "front",
+        "right",
+        "rear"
+      ],
+      "height_px": [
+        884,
+        884,
+        884
+      ],
+      "baseline_spread_px": 1,
+      "height_spread_pct": 0,
+      "view_gaps_px": [
+        115,
+        119
+      ],
+      "outer_margin_px": 58
+    },
+    {
+      "name": "undead_soul_lantern.png",
+      "bytes": 1332433,
+      "sha256": "513f7c23ef899a61ab0b8b2dcd401c7d4af98d5202d9af1888a6137f2731dfbb",
+      "git_blob": "2e08df8a7c0c2d8fdc2f9d164ba71b4ff212b7ce",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGB",
+      "view_bounds_px": [
+        [
+          185,
+          37,
+          444,
+          968
+        ],
+        [
+          651,
+          37,
+          889,
+          968
+        ],
+        [
+          1094,
+          37,
+          1352,
+          968
+        ]
+      ],
+      "view_order": [
+        "front",
+        "right",
+        "rear"
+      ],
+      "height_px": [
+        931,
+        931,
+        931
+      ],
+      "baseline_spread_px": 0,
+      "height_spread_pct": 0,
+      "view_gaps_px": [
+        207,
+        205
+      ],
+      "outer_margin_px": 37
+    }
+  ],
+  "logical_source_inputs_total": 22,
+  "distinct_generated_visuals_total": 21,
+  "game_activation": false
+}
