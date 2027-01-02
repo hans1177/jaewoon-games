@@ -14,11 +14,11 @@
       "leader": 3,
       "total": 38
     },
-    "generated_body": 7,
-    "generated_head": 5,
-    "generated_props": 10,
+    "generated_body": 11,
+    "generated_head": 6,
+    "generated_props": 11,
     "game_activation": 0,
-    "revision_candidates": 2,
+    "revision_candidates": 3,
     "generated_leader_body": 3,
     "generated_leader_head": 3,
     "generated_leader_props": 6
@@ -638,15 +638,66 @@
       "gear_candidate": "director weapon confirmation",
       "priority_candidate": 9,
       "body": {
-        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+        "source_key": "forest_scout",
+        "path": "godot-games/three-act-war/art/characters/elf_forest_scout.png",
+        "receipt": "godot-games/three-act-war/art/characters/maker-input/elf-v1/forest_scout/body_receipt.json",
+        "git_blob": "3f487706909f265b0dcb130f66c7665800c35623",
+        "sha256": "b2d1c0c060f78722496f6eab2b8f3d491f30ac35e1dc7a75d48531c4d47ee483",
+        "visual": "adult slender male elf, light copper-red short cropped hair, freckles, long ears, light olive leather vest over oat-linen sleeves, short asymmetrical russet scarf, green belt pouches, dark soft fitted trousers, ankle boots, minimal armor, scout silhouette lightweight",
+        "raw_png": {
+          "id": "elf_second_forest_scout",
+          "size": [
+            1536,
+            1024
+          ],
+          "mode": "RGB",
+          "bytes": 1281229,
+          "sha256": "b2d1c0c060f78722496f6eab2b8f3d491f30ac35e1dc7a75d48531c4d47ee483",
+          "git_blob": "3f487706909f265b0dcb130f66c7665800c35623",
+          "bounds": [
+            [
+              67,
+              16,
+              552,
+              964
+            ],
+            [
+              679,
+              17,
+              832,
+              965
+            ],
+            [
+              984,
+              16,
+              1468,
+              964
+            ]
+          ],
+          "gaps": [
+            127,
+            152
+          ],
+          "baseline": 1,
+          "bg": [
+            123,
+            123,
+            122
+          ]
+        },
+        "supervisor_comment": 8312108241,
+        "status": "BODY_3VIEW_SOURCE_REVIEW_CANDIDATE_NARROW_TOP_MARGIN",
+        "limitations": "Narrow top margin; body source only, independent maker parser pending."
       },
       "head": {
-        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+        "status": "PENDING_BODY_REVIEW_AND_HEAD_REFERENCE",
+        "proposed_path": "godot-games/three-act-war/art/characters/elf_forest_scout_face.png"
       },
       "props": {
         "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
       },
-      "activation": false
+      "activation": false,
+      "proposed_source_id": "elf_forest_scout"
     },
     {
       "source_key": "dagger_assassin",
@@ -657,15 +708,66 @@
       "gear_candidate": "dagger",
       "priority_candidate": null,
       "body": {
-        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+        "source_key": "dagger_assassin",
+        "path": "godot-games/three-act-war/art/characters/elf_dagger_assassin.png",
+        "receipt": "godot-games/three-act-war/art/characters/maker-input/elf-v1/dagger_assassin/body_receipt.json",
+        "git_blob": "27585503407862eae021fc7d551b11dcd8d3decd",
+        "sha256": "27a184330ce8446e88c9f554d254f8c4375525ff9305f4c3d0b14f26d1a84f91",
+        "visual": "adult athletic female elf, deep olive skin, cropped jet-black asymmetrical hair, pointed ears, narrow black and moss-green fitted leather jacket, angular single shoulder cloth, charcoal slim trousers, fingerless wraps, low narrow boots, compact stealth silhouette, no hood",
+        "raw_png": {
+          "id": "elf_second_dagger_assassin",
+          "size": [
+            1536,
+            1024
+          ],
+          "mode": "RGB",
+          "bytes": 1367751,
+          "sha256": "27a184330ce8446e88c9f554d254f8c4375525ff9305f4c3d0b14f26d1a84f91",
+          "git_blob": "27585503407862eae021fc7d551b11dcd8d3decd",
+          "bounds": [
+            [
+              88,
+              10,
+              556,
+              1002
+            ],
+            [
+              682,
+              10,
+              838,
+              1000
+            ],
+            [
+              980,
+              10,
+              1446,
+              999
+            ]
+          ],
+          "gaps": [
+            126,
+            142
+          ],
+          "baseline": 3,
+          "bg": [
+            123,
+            123,
+            122
+          ]
+        },
+        "supervisor_comment": 8312108241,
+        "status": "BODY_3VIEW_SOURCE_REVIEW_CANDIDATE_NARROW_TOP_MARGIN",
+        "limitations": "Narrow top margin; body source only, independent maker parser pending."
       },
       "head": {
-        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+        "status": "PENDING_BODY_REVIEW_AND_HEAD_REFERENCE",
+        "proposed_path": "godot-games/three-act-war/art/characters/elf_dagger_assassin_face.png"
       },
       "props": {
         "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
       },
-      "activation": false
+      "activation": false,
+      "proposed_source_id": "elf_dagger_assassin"
     },
     {
       "source_key": "deer_cavalry",
@@ -714,15 +816,66 @@
       "gear_candidate": "staff specialist",
       "priority_candidate": 10,
       "body": {
-        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+        "source_key": "druid",
+        "path": "godot-games/three-act-war/art/characters/elf_druid.png",
+        "receipt": "godot-games/three-act-war/art/characters/maker-input/elf-v1/druid/body_receipt.json",
+        "git_blob": "919a163bec4a74bb82fa034d2b1a58163664a94c",
+        "sha256": "313d2663a37de7bec8e6d532e3f2e3de17c250d3267a257e789f4de1f3b84595",
+        "visual": "adult mature male elf with tan skin and dark red-brown loose shoulder-length hair, short beard, pointed exposed ears, organic layered bark and fern green cloth robe split above knees, root-and-vine embroidery, moss and ochre accents, practical boots, broad natural caster silhouette, no antlers on head",
+        "raw_png": {
+          "id": "elf_second_druid",
+          "size": [
+            1536,
+            1024
+          ],
+          "mode": "RGB",
+          "bytes": 2029911,
+          "sha256": "313d2663a37de7bec8e6d532e3f2e3de17c250d3267a257e789f4de1f3b84595",
+          "git_blob": "919a163bec4a74bb82fa034d2b1a58163664a94c",
+          "bounds": [
+            [
+              55,
+              15,
+              551,
+              989
+            ],
+            [
+              646,
+              17,
+              860,
+              989
+            ],
+            [
+              985,
+              16,
+              1476,
+              989
+            ]
+          ],
+          "gaps": [
+            95,
+            125
+          ],
+          "baseline": 0,
+          "bg": [
+            105,
+            105,
+            104
+          ]
+        },
+        "supervisor_comment": 8312108241,
+        "status": "BODY_3VIEW_SOURCE_REVIEW_CANDIDATE_NARROW_TOP_MARGIN",
+        "limitations": "Narrow top margin; body source only, independent maker parser pending."
       },
       "head": {
-        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+        "status": "PENDING_BODY_REVIEW_AND_HEAD_REFERENCE",
+        "proposed_path": "godot-games/three-act-war/art/characters/elf_druid_face.png"
       },
       "props": {
         "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
       },
-      "activation": false
+      "activation": false,
+      "proposed_source_id": "elf_druid"
     },
     {
       "source_key": "wind_caster",
@@ -828,15 +981,66 @@
       "gear_candidate": "staff specialist",
       "priority_candidate": null,
       "body": {
-        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+        "source_key": "moon_priest",
+        "path": "godot-games/three-act-war/art/characters/elf_moon_priest.png",
+        "receipt": "godot-games/three-act-war/art/characters/maker-input/elf-v1/moon_priest/body_receipt.json",
+        "git_blob": "02d219d3449bada594a65a63acefd73d5f6eef54",
+        "sha256": "cb3b848c41820f5c5a321bbf2e521ce2e7a4fae0b5dc206cd6b0bb675293d95a",
+        "visual": "adult mature female elf with pale lavender-gray short straight bob and visible pointed ears, silver-blue eyes, elegant ivory and pale sage silver crescent embroidered cloth priest tunic over fitted leggings, long white airy split robe to calves, flat soft gray boots, slender graceful supportive caster silhouette, no cape no crown",
+        "raw_png": {
+          "id": "elf_second_moonlight_priest",
+          "size": [
+            1536,
+            1024
+          ],
+          "mode": "RGB",
+          "bytes": 1790646,
+          "sha256": "cb3b848c41820f5c5a321bbf2e521ce2e7a4fae0b5dc206cd6b0bb675293d95a",
+          "git_blob": "02d219d3449bada594a65a63acefd73d5f6eef54",
+          "bounds": [
+            [
+              84,
+              19,
+              556,
+              991
+            ],
+            [
+              664,
+              19,
+              838,
+              988
+            ],
+            [
+              980,
+              118,
+              1455,
+              990
+            ]
+          ],
+          "gaps": [
+            108,
+            142
+          ],
+          "baseline": 3,
+          "bg": [
+            102,
+            101,
+            103
+          ]
+        },
+        "supervisor_comment": 8312108241,
+        "status": "BODY_3VIEW_SOURCE_REVIEW_CANDIDATE_NARROW_TOP_MARGIN",
+        "limitations": "Rear pale lavender hair low mask contrast: visually intact, exact head coverage not established by threshold30. Robe leg separation/cloth motion needs maker review."
       },
       "head": {
-        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+        "status": "PENDING_BODY_REVIEW_AND_HEAD_REFERENCE",
+        "proposed_path": "godot-games/three-act-war/art/characters/elf_moon_priest_face.png"
       },
       "props": {
         "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
       },
-      "activation": false
+      "activation": false,
+      "proposed_source_id": "elf_moon_priest"
     },
     {
       "source_key": "silver_guards",
@@ -1296,5 +1500,6 @@
   "revision_note": "Owner questioned role similarity at 01:41. V1 top-level exact sources preserved, v2 candidates in review subfolder only; no duplicate identical pixels and no activation. Sword V2 vs shield V2 roles differ in silhouette and armor type; supervisor review before top-level choice.",
   "leader_note": "3 distinct new leaders, each body+head+standalone representative prop+flag; hunter arrow/quiver reuse candidates from longbow source, no duplicate. 12 new leader PNG total; official 3 named leaders separate from 35 card units; no runtime registration.",
   "correction_comment": 8312108241,
-  "correction_note": "V1/V2 exact originals preserved; shield V3 candidate; sword V2 selected recommendation only; original body path unchanged; no activation."
+  "correction_note": "V1/V2 exact originals preserved; shield V3 candidate; sword V2 selected recommendation only; original body path unchanged; no activation.",
+  "second_batch_note": "Official 4 bodies only per supervisor comment8312108241; identity and role variation true visual originals; heads/gear after review."
 }
