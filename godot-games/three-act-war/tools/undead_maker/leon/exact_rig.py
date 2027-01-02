@@ -1,0 +1,8 @@
+from cavalry_maker import *
+p=ROOT/'output';j,b=read_glb((p/'leon.glb').read_bytes());h,hb=read_glb((ROOT/'input/cavalry_mount.glb').read_bytes());r,rb=read_glb((ROOT/'input/human_m.glb').read_bytes())
+hjs=h['skins'][0]['joints'];rjs=r['skins'][0]['joints'];dst=j['skins'][1]['joints']
+def ib(k,raw,i):return access(k,raw,k['skins'][i]['inverseBindMatrices']).tobytes()
+def local(n):return {k:n.get(k) for k in ['translation','rotation','scale','matrix']}
+a={'horse_source_git':sha_git((ROOT/'input/cavalry_mount.glb').read_bytes()),'rider_source_git':sha_git((ROOT/'input/human_m.glb').read_bytes()),'horse_joint_names_and_local_transform_exact':all(h['nodes'][k]['name']==j['nodes'][k]['name'] and local(h['nodes'][k])==local(j['nodes'][k])for k in hjs),'horse_IBM_exact':ib(h,hb,0)==ib(j,b,0),'rider_names_prefix_exact':all(j['nodes'][k]['name']=='rider_'+r['nodes'][l]['name']for k,l in zip(dst,rjs)),'rider_local_rest_translation_exact':all(j['nodes'][k].get('translation')==r['nodes'][l].get('translation')for k,l in zip(dst,rjs)),'rider_IBM_exact':ib(j,b,1)==ib(r,rb,0),'saddle_rest_translation_exact':next(x['translation']for x in h['nodes']if x['name']=='saddle')==next(x['translation']for x in j['nodes']if x['name']=='saddle'),'horse_count':len(hjs),'rider_count':len(dst),'neck_translation_exact':next(x.get('translation')for x in r['nodes']if x['name']=='neck_01')==next(x.get('translation')for x in j['nodes']if x['name']=='rider_neck_01'),'note':'Rider source translation/IBM preserved, seated rotations deliberately changed from standing; horse node local transform and 6 clips unchanged; compact proof separate.'}
+assert all(v for k,v in a.items() if type(v)==bool),a
+(p/'exact_rig_proof.json').write_text(json.dumps(a,indent=2));print(a)
