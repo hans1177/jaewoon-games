@@ -1,0 +1,231 @@
+{
+  "source_sha256": "6817c82c094bf29bc66e61bb2329470fde9158994db07837d09b045fe4195731",
+  "candidate_sha256": "78643bb264c62490397a07258016b7e72d544d8d1e178eee71e0035ac0fdf93a",
+  "native_actual_views": 16,
+  "renders": {
+    "before_walk": {
+      "actual_armature_counts": [
+        69
+      ],
+      "actual_mesh_triangle_counts": [
+        [
+          "zombie",
+          15926
+        ],
+        [
+          "Icosphere",
+          80
+        ]
+      ],
+      "frames": {
+        "walk": {
+          "frame": 9.099963283538818,
+          "actions": {
+            "zombie_ground_correction": "walk_zombie_ground_correction",
+            "human": "walk_human"
+          },
+          "views": [
+            "side",
+            "rearquarter"
+          ]
+        }
+      }
+    },
+    "after_walk": {
+      "actual_armature_counts": [
+        69
+      ],
+      "actual_mesh_triangle_counts": [
+        [
+          "zombie",
+          15926
+        ],
+        [
+          "Icosphere",
+          80
+        ]
+      ],
+      "frames": {
+        "walk": {
+          "frame": 9.099963283538818,
+          "actions": {
+            "zombie_ground_correction": "walk_zombie_ground_correction",
+            "human": "walk_human"
+          },
+          "views": [
+            "side",
+            "rearquarter"
+          ]
+        }
+      }
+    },
+    "before_walk_worst": {
+      "actual_armature_counts": [
+        69
+      ],
+      "actual_mesh_triangle_counts": [
+        [
+          "zombie",
+          15926
+        ],
+        [
+          "Icosphere",
+          80
+        ]
+      ],
+      "frames": {
+        "walk": {
+          "frame": 21.233246318262665,
+          "actions": {
+            "zombie_ground_correction": "walk_zombie_ground_correction",
+            "human": "walk_human"
+          },
+          "views": [
+            "side",
+            "rearquarter"
+          ]
+        }
+      }
+    },
+    "after_walk_worst": {
+      "actual_armature_counts": [
+        69
+      ],
+      "actual_mesh_triangle_counts": [
+        [
+          "zombie",
+          15926
+        ],
+        [
+          "Icosphere",
+          80
+        ]
+      ],
+      "frames": {
+        "walk": {
+          "frame": 21.233246318262665,
+          "actions": {
+            "zombie_ground_correction": "walk_zombie_ground_correction",
+            "human": "walk_human"
+          },
+          "views": [
+            "side",
+            "rearquarter"
+          ]
+        }
+      }
+    },
+    "before_attack": {
+      "actual_armature_counts": [
+        69
+      ],
+      "actual_mesh_triangle_counts": [
+        [
+          "zombie",
+          15926
+        ],
+        [
+          "Icosphere",
+          80
+        ]
+      ],
+      "frames": {
+        "attack": {
+          "frame": 14.580000686645509,
+          "actions": {
+            "zombie_ground_correction": "attack_zombie_ground_correction",
+            "human": "attack_human"
+          },
+          "views": [
+            "side",
+            "rearquarter"
+          ]
+        }
+      }
+    },
+    "after_attack": {
+      "actual_armature_counts": [
+        69
+      ],
+      "actual_mesh_triangle_counts": [
+        [
+          "zombie",
+          15926
+        ],
+        [
+          "Icosphere",
+          80
+        ]
+      ],
+      "frames": {
+        "attack": {
+          "frame": 14.580000686645509,
+          "actions": {
+            "zombie_ground_correction": "attack_zombie_ground_correction",
+            "human": "attack_human"
+          },
+          "views": [
+            "side",
+            "rearquarter"
+          ]
+        }
+      }
+    },
+    "before_attack_worst": {
+      "actual_armature_counts": [
+        69
+      ],
+      "actual_mesh_triangle_counts": [
+        [
+          "zombie",
+          15926
+        ],
+        [
+          "Icosphere",
+          80
+        ]
+      ],
+      "frames": {
+        "attack": {
+          "frame": 13.500000387382865,
+          "actions": {
+            "zombie_ground_correction": "attack_zombie_ground_correction",
+            "human": "attack_human"
+          },
+          "views": [
+            "side",
+            "rearquarter"
+          ]
+        }
+      }
+    },
+    "after_attack_worst": {
+      "actual_armature_counts": [
+        69
+      ],
+      "actual_mesh_triangle_counts": [
+        [
+          "zombie",
+          15926
+        ],
+        [
+          "Icosphere",
+          80
+        ]
+      ],
+      "frames": {
+        "attack": {
+          "frame": 13.500000387382865,
+          "actions": {
+            "zombie_ground_correction": "attack_zombie_ground_correction",
+            "human": "attack_human"
+          },
+          "views": [
+            "side",
+            "rearquarter"
+          ]
+        }
+      }
+    }
+  }
+}
