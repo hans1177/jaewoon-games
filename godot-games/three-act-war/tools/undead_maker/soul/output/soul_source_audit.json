@@ -1,0 +1,351 @@
+{
+  "sha256": "c204a76da7915eec226399632c91a6ae8022cacb9f708ff057cb7373c1990412",
+  "source_rig_nodes_exact": true,
+  "source_inverse_binds_exact": true,
+  "joint_count": 69,
+  "all_rotation_and_time_keys_exact": {
+    "idle": {
+      "source": "idle_b",
+      "source_rotation_key_values_exact": 5738,
+      "all_source_times_exact": true,
+      "translation_only_pelvis_contact_scale": true
+    },
+    "walk": {
+      "source": "walk",
+      "source_rotation_key_values_exact": 1254,
+      "all_source_times_exact": true,
+      "translation_only_pelvis_contact_scale": true
+    },
+    "run": {
+      "source": "run",
+      "source_rotation_key_values_exact": 874,
+      "all_source_times_exact": true,
+      "translation_only_pelvis_contact_scale": true
+    },
+    "attack": {
+      "source": "give",
+      "source_rotation_key_values_exact": 4598,
+      "all_source_times_exact": true,
+      "translation_only_pelvis_contact_scale": true
+    },
+    "hit": {
+      "source": "hit",
+      "source_rotation_key_values_exact": 1672,
+      "all_source_times_exact": true,
+      "translation_only_pelvis_contact_scale": true
+    },
+    "death": {
+      "source": "die_back",
+      "source_rotation_key_values_exact": 4408,
+      "all_source_times_exact": true,
+      "translation_only_pelvis_contact_scale": true
+    }
+  },
+  "triangles": 15574,
+  "weight_max_error": 1.1920928955078125e-07,
+  "single_2048_atlas": true,
+  "cross_patch_triangle_count": 0,
+  "actual_atlas_triangle_interior_samples": {
+    "hood_0": {
+      "samples": 172,
+      "median_rgb": [
+        78.0,
+        105.0,
+        112.0
+      ],
+      "bright_neutral_count": 0,
+      "warm_skinlike_count": 0
+    },
+    "hood_1": {
+      "samples": 720,
+      "median_rgb": [
+        56.0,
+        79.0,
+        84.0
+      ],
+      "bright_neutral_count": 0,
+      "warm_skinlike_count": 0
+    },
+    "hood_2": {
+      "samples": 452,
+      "median_rgb": [
+        62.0,
+        86.0,
+        91.0
+      ],
+      "bright_neutral_count": 0,
+      "warm_skinlike_count": 0
+    },
+    "torso_0": {
+      "samples": 1244,
+      "median_rgb": [
+        39.0,
+        40.0,
+        44.0
+      ],
+      "bright_neutral_count": 0,
+      "warm_skinlike_count": 0
+    },
+    "torso_1": {
+      "samples": 2112,
+      "median_rgb": [
+        46.0,
+        46.0,
+        44.0
+      ],
+      "bright_neutral_count": 0,
+      "warm_skinlike_count": 0
+    },
+    "torso_2": {
+      "samples": 1188,
+      "median_rgb": [
+        10.0,
+        12.0,
+        13.0
+      ],
+      "bright_neutral_count": 0,
+      "warm_skinlike_count": 0
+    },
+    "metal_0": {
+      "samples": 752,
+      "median_rgb": [
+        28.0,
+        29.0,
+        29.0
+      ],
+      "bright_neutral_count": 0,
+      "warm_skinlike_count": 0
+    },
+    "metal_1": {
+      "samples": 928,
+      "median_rgb": [
+        61.0,
+        52.5,
+        53.0
+      ],
+      "bright_neutral_count": 0,
+      "warm_skinlike_count": 0
+    },
+    "metal_2": {
+      "samples": 752,
+      "median_rgb": [
+        17.0,
+        23.0,
+        24.0
+      ],
+      "bright_neutral_count": 0,
+      "warm_skinlike_count": 0
+    },
+    "robe_0": {
+      "samples": 864,
+      "median_rgb": [
+        36.0,
+        37.0,
+        40.0
+      ],
+      "bright_neutral_count": 0,
+      "warm_skinlike_count": 0
+    },
+    "robe_1": {
+      "samples": 1344,
+      "median_rgb": [
+        41.0,
+        42.0,
+        44.0
+      ],
+      "bright_neutral_count": 0,
+      "warm_skinlike_count": 0
+    },
+    "robe_2": {
+      "samples": 864,
+      "median_rgb": [
+        38.0,
+        38.0,
+        41.0
+      ],
+      "bright_neutral_count": 0,
+      "warm_skinlike_count": 0
+    },
+    "teal_0": {
+      "samples": 1000,
+      "median_rgb": [
+        67.0,
+        94.0,
+        97.0
+      ],
+      "bright_neutral_count": 0,
+      "warm_skinlike_count": 0
+    },
+    "teal_1": {
+      "samples": 224,
+      "median_rgb": [
+        65.0,
+        94.5,
+        97.5
+      ],
+      "bright_neutral_count": 0,
+      "warm_skinlike_count": 0
+    },
+    "teal_2": {
+      "samples": 1000,
+      "median_rgb": [
+        59.0,
+        80.0,
+        85.0
+      ],
+      "bright_neutral_count": 0,
+      "warm_skinlike_count": 0
+    },
+    "face_front": {
+      "samples": 6032,
+      "median_rgb": [
+        211.0,
+        188.0,
+        156.0
+      ],
+      "bright_neutral_count": 8,
+      "warm_skinlike_count": 5236
+    },
+    "face_rear": {
+      "samples": 3016,
+      "median_rgb": [
+        201.0,
+        176.0,
+        145.0
+      ],
+      "bright_neutral_count": 0,
+      "warm_skinlike_count": 2713
+    },
+    "pirate": {
+      "samples": 1920,
+      "median_rgb": [
+        204.0,
+        189.0,
+        168.0
+      ],
+      "bright_neutral_count": 286,
+      "warm_skinlike_count": 1759
+    },
+    "lantern_glass": {
+      "samples": 16,
+      "median_rgb": [
+        60.5,
+        179.0,
+        179.5
+      ],
+      "bright_neutral_count": 0,
+      "warm_skinlike_count": 0
+    },
+    "lantern_side": {
+      "samples": 32,
+      "median_rgb": [
+        52.5,
+        165.5,
+        169.0
+      ],
+      "bright_neutral_count": 0,
+      "warm_skinlike_count": 0
+    },
+    "bone": {
+      "samples": 4288,
+      "median_rgb": [
+        240.0,
+        220.0,
+        193.0
+      ],
+      "bright_neutral_count": 0,
+      "warm_skinlike_count": 4288
+    },
+    "dark": {
+      "samples": 1592,
+      "median_rgb": [
+        47.0,
+        37.0,
+        27.0
+      ],
+      "bright_neutral_count": 0,
+      "warm_skinlike_count": 0
+    },
+    "trim": {
+      "samples": 8328,
+      "median_rgb": [
+        168.0,
+        138.0,
+        115.0
+      ],
+      "bright_neutral_count": 0,
+      "warm_skinlike_count": 6241
+    },
+    "leather": {
+      "samples": 1536,
+      "median_rgb": [
+        63.0,
+        55.0,
+        54.0
+      ],
+      "bright_neutral_count": 0,
+      "warm_skinlike_count": 17
+    },
+    "cloth": {
+      "samples": 992,
+      "median_rgb": [
+        53.0,
+        55.0,
+        61.0
+      ],
+      "bright_neutral_count": 0,
+      "warm_skinlike_count": 0
+    },
+    "metal": {
+      "samples": 1920,
+      "median_rgb": [
+        106.0,
+        103.0,
+        111.0
+      ],
+      "bright_neutral_count": 223,
+      "warm_skinlike_count": 733
+    },
+    "metal2": {
+      "samples": 192,
+      "median_rgb": [
+        20.0,
+        19.0,
+        19.0
+      ],
+      "bright_neutral_count": 0,
+      "warm_skinlike_count": 0
+    },
+    "teal": {
+      "samples": 4392,
+      "median_rgb": [
+        77.0,
+        103.0,
+        110.0
+      ],
+      "bright_neutral_count": 0,
+      "warm_skinlike_count": 0
+    },
+    "gold": {
+      "samples": 11560,
+      "median_rgb": [
+        158.0,
+        130.0,
+        103.0
+      ],
+      "bright_neutral_count": 0,
+      "warm_skinlike_count": 7959
+    },
+    "boot": {
+      "samples": 2864,
+      "median_rgb": [
+        75.0,
+        73.0,
+        80.0
+      ],
+      "bright_neutral_count": 0,
+      "warm_skinlike_count": 0
+    }
+  },
+  "note": "Warm/color metrics are heuristics. No signed collision or final visual acceptance claim."
+}
