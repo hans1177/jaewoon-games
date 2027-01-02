@@ -1,0 +1,51 @@
+{
+  "schema": "triwar.human_role_source_supplement.v1",
+  "role": "royal",
+  "status": "SOURCE_ONLY_MAKER_REVIEW",
+  "source": "OpenAI built-in ImageGen, original game concept conditioned on existing art; authenticated model receipt unavailable",
+  "spec": "https://github.com/hans1177/jaewoon-games/issues/20742#issuecomment-8298357944",
+  "reference_git_blobs": {
+    "body": "fa7867181b2293962de682b5245163aefefc359d",
+    "card": "0755f995eab01c30a08bcc476eb97d1a4129455b"
+  },
+  "notes": [
+    "Existing body and card images verified exact references; generated source-only visual game art, all RGB 1536×1024. Prop two views front/right, equal apparent height; ear supplements one profile with full ear visible. Bounds approximate from background contrast, narrow tips/margins may need parser review. No real-world technical or construction details.",
+    "No native import, actual skin/ear landmark retarget or gameplay/approval. Existing body and role/assets unchanged."
+  ],
+  "assets": [
+    {
+      "path": "royal-v1/royal_prop.png",
+      "name": "royal_prop.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGB",
+      "bytes": 888631,
+      "sha256": "5618126bf3c6a8d77200e6962064b02b88eb8e24dbe82638b8107549a0982744",
+      "git_blob": "513fafdc3126839afa470b9253473648d028033f",
+      "bounds": [
+        [
+          387,
+          23,
+          702,
+          994
+        ],
+        [
+          953,
+          23,
+          1019,
+          994
+        ]
+      ],
+      "view_heights": [
+        971,
+        971
+      ],
+      "height_spread_pct": 0,
+      "baseline_spread_px": 0,
+      "outer_margin_px": 23
+    }
+  ],
+  "game_activation": false
+}

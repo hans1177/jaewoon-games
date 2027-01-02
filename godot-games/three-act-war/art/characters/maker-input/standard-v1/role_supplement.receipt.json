@@ -1,0 +1,53 @@
+{
+  "schema": "triwar.human_role_source_supplement.v1",
+  "role": "standard",
+  "status": "SOURCE_ONLY_MAKER_REVIEW",
+  "source": "OpenAI built-in ImageGen, original game concept conditioned on existing art; authenticated model receipt unavailable",
+  "spec": "https://github.com/hans1177/jaewoon-games/issues/20742#issuecomment-8298357944",
+  "reference_git_blobs": {
+    "body": "be33a2682b4cd55628737375114621502d0e9fe4",
+    "card": "ae50a7ec2c89ad2b06e277eb7a2a149f7ad99eb3",
+    "existing_banner": "8e82c64353dd9b7158d662d83cf49fd3724f777d"
+  },
+  "notes": [
+    "Existing body and card images verified exact references; generated source-only visual game art, all RGB 1536×1024. Prop two views front/right, equal apparent height; ear supplements one profile with full ear visible. Bounds approximate from background contrast, narrow tips/margins may need parser review. No real-world technical or construction details.",
+    "No native import, actual skin/ear landmark retarget or gameplay/approval. Existing body and role/assets unchanged.",
+    "Existing complete cloth+pole standard_banner.png preserved; this pole-only visual supplement separates the shaft and crossbar for cloth animation."
+  ],
+  "assets": [
+    {
+      "path": "standard-v1/standard_pole.png",
+      "name": "standard_pole.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGB",
+      "bytes": 888788,
+      "sha256": "cb70309b8e6e960da6ff52d1e968024cdcf9debb80fa716056b48190995597ed",
+      "git_blob": "d3de86f94cba1958e8cae3ea1d85364cdf320e6d",
+      "bounds": [
+        [
+          317,
+          21,
+          756,
+          1006
+        ],
+        [
+          1006,
+          21,
+          1053,
+          1006
+        ]
+      ],
+      "view_heights": [
+        985,
+        985
+      ],
+      "height_spread_pct": 0,
+      "baseline_spread_px": 0,
+      "outer_margin_px": 18
+    }
+  ],
+  "game_activation": false
+}
