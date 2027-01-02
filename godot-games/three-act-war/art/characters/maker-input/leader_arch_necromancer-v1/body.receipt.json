@@ -1,0 +1,52 @@
+{
+  "name": "대강령술사(여성)",
+  "slot": "body",
+  "status": "SOURCE_REVIEW_ONLY",
+  "image": {
+    "git_blob": "846606a1547af91e95338392c2f70170a9638ddc",
+    "sha256": "a17eadef10f38b94ba02b1d2a85b30a388d897520a178a7e63dcbdffd06b8fe3",
+    "bytes": 2031409,
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB"
+  },
+  "source_concept_git_blob": "21d75fd91aabbff9029ac4bc0796af23ce82486b",
+  "generation": "ImageGen reference-conditioned, owner-approved v2",
+  "views": [
+    "front",
+    "right_side",
+    "rear"
+  ],
+  "segmentation": {
+    "method": "three largest 4-connected non-background components, border median RGB threshold20",
+    "bounds_xyxy_inclusive": [
+      [
+        61,
+        27,
+        537,
+        974
+      ],
+      [
+        583,
+        27,
+        892,
+        972
+      ],
+      [
+        1010,
+        27,
+        1485,
+        972
+      ]
+    ],
+    "notes": "all three isolated silhouettes; several cross fixed 512-column boundaries; use component bounds; long cape/robes occlude some legs and back, head & equipment layers required; not certified maker parser."
+  },
+  "unseen_surfaces": "reference-constrained inferred; matching to be checked by maker",
+  "pending": [
+    "head",
+    "equipment",
+    "flags",
+    "final card after actual 3D review"
+  ],
+  "approval": "concept approved, body source review pending"
+}
