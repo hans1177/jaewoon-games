@@ -1,0 +1,43 @@
+{
+  "request": "Claude director #23747 comment8314879481, common special card neutral silver hex symbol only",
+  "path": "godot-games/three-act-war/art/ui-source/common_special.png",
+  "status": "SOURCE_ONLY_REVIEW",
+  "source_style_refs": [
+    {
+      "path": "assets/ui/cost_gem.svg",
+      "git": "31cd7d9714a5ccf0221b490ccd33a733ce9e5806"
+    },
+    {
+      "path": "assets/ui/gold_frame.svg",
+      "git": "52a523992805444f179a0a41c59d17b6169ef86d"
+    },
+    {
+      "path": "assets/ui/act_one.svg",
+      "git": "849151ac066cd52e852f46d9e2dac8e89e5f35e0"
+    }
+  ],
+  "existing_duplicate_check": "main assets/ui contains act_one/two/three, cost_gem, gold_frame SVG only, assets/menu only icon.svg/title_background, assets/skills JSON; no common symbol. Card art existing unaffected.",
+  "design": "Original grayscale silver hexagonal token with dark drop silhouette, silver rim, two linked angular loops indicating shared/common. 64 logical coordinate design, supersampled 8× and antialiased to 128×128 RGBA. Exact grayscale (max channel difference zero), no faction color, no text, not a card frame.",
+  "qa": {
+    "size": [
+      128,
+      128
+    ],
+    "mode": "RGBA",
+    "bytes": 10973,
+    "sha256": "f1a37f6d464c491e3846a2e8df0c03d61542b02c2a7fb599a4fadb53b24d8fad",
+    "git": "2200dea0ccb793484857b629d4dedada4ebb00b9",
+    "bounds": [
+      15,
+      4,
+      112,
+      120
+    ],
+    "transparent": 7975,
+    "partial": 1036,
+    "opaque": 7373,
+    "max_chroma": 0
+  },
+  "render_recipe": "import io,json,hashlib,base64\nfrom PIL import Image,ImageDraw\nimport numpy as np\nS=8;N=64*S\ndef xy(p):return [(round(x*S),round(y*S)) for x,y in p]\ndef poly(m,p,fill):ImageDraw.Draw(m).polygon(xy(p),fill=fill)\n# Neutral UI token; native interface visual grammar (thick outlined rounded glyph).\n# Supersampled small geometric design, no AI image generation.\nshadow=[(32,5),(55,18),(55,46),(32,59),(9,46),(9,18)]\nouter=[(32,4),(54,17),(54,43),(32,56),(10,43),(10,17)]\nim=Image.new('RGBA',(N,N))\npoly(im,shadow,(64,64,64,255))\nm=Image.new('L',(N,N));poly(m,outer,255)\nv=np.linspace(233,143,N).round().astype(np.uint8);a=np.repeat(v[:,None],N,axis=1);g=Image.fromarray(np.stack([a,a,a,np.array(m)],2),'RGBA');im.alpha_composite(g)\nd=ImageDraw.Draw(im);d.line(xy(outer+[outer[0]]),fill=(244,244,244,255),width=round(1.8*S),joint='curve')\ninner=[(32,10),(48,20),(48,40),(32,50),(16,40),(16,20)]\nd.line(xy(inner+[inner[0]]),fill=(111,111,111,255),width=round(1.25*S),joint='curve')\n# A linked pair of open diamonds, clearly a universal/shared token rather than faction crest.\nglyph1=[(31,23),(24,16),(14,26),(24,36),(31,29)]\nglyph2=[(33,29),(40,22),(50,32),(40,42),(33,35)]\nfor p in [glyph1,glyph2]:\n d.line(xy([(x,y+1) for x,y in p]),fill=(250,250,250,255),width=round(5*S),joint='curve')\n d.line(xy(p),fill=(66,66,66,255),width=round(3.5*S),joint='curve')\n for x,y in (p[0],p[-1]):d.ellipse((round((x-1.75)*S),round((y-1.75)*S),round((x+1.75)*S),round((y+1.75)*S)),fill=(66,66,66,255))\nim=im.resize((128,128),Image.Resampling.LANCZOS);a=np.array(im);alpha=a[:,:,3];a[alpha==0]=0;im=Image.fromarray(a);f=io.BytesIO();im.save(f,format='PNG',optimize=True);b=f.getvalue();yy,xx=np.where(alpha>0);chroma=int(np.max(a[alpha>0,:3].max(1).astype(int)-a[alpha>0,:3].min(1).astype(int)));print(json.dumps(dict(size=im.size,mode=im.mode,bytes=len(b),sha256=hashlib.sha256(b).hexdigest(),git=hashlib.sha1(b'blob '+str(len(b)).encode()+b'\\0'+b).hexdigest(),bounds=[int(xx.min()),int(yy.min()),int(xx.max()),int(yy.max())],transparent=int((alpha==0).sum()),partial=int(((alpha>0)&(alpha<255)).sum()),opaque=int((alpha==255).sum()),max_chroma=chroma)),flush=True)\nprint(base64.b64encode(b).decode(),flush=True)\n",
+  "runtime": "None; director owns UI and card border. No maker/game changes."
+}
