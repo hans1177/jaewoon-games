@@ -1,0 +1,43 @@
+{
+  "source_side_git": "fa38074aceb34924d8337dc01d3f51c35a6aa209",
+  "before_sha256": "2f516031cf18fcc58fe3943633d542425eb7576afdd891edafd7c9254075833a",
+  "after_sha256": "3ef4ddea6259466df8207a291f29b26fd6603f2da0fdd7953e2113f87f8a1d50",
+  "after_git_blob": "a9cdc5cb27b319ad41c04a7dd289510e97579dc4",
+  "regions": {
+    "tassets": {
+      "rear_vertices_moved": 148,
+      "max_z_displacement_mm": 106.99999999999943,
+      "root_rear_vertex_nearest_before_median_mm": 122.98248394278674,
+      "root_rear_vertex_nearest_after_median_mm": 36.60531781801668,
+      "root_rear_max_before_mm": 144.753637835857,
+      "root_rear_max_after_mm": 54.88811961454747
+    },
+    "tabard_long": {
+      "rear_vertices_moved": 474,
+      "max_z_displacement_mm": 107.0,
+      "root_rear_vertex_nearest_before_median_mm": 125.46369231464116,
+      "root_rear_vertex_nearest_after_median_mm": 39.16480948231725,
+      "root_rear_max_before_mm": 142.05009663565954,
+      "root_rear_max_after_mm": 58.67491470178937
+    }
+  },
+  "changed_old_positions": 622,
+  "changed_old_normals": 554,
+  "changed_old_weights": 64,
+  "new_connector_vertices": 216,
+  "triangles_before": 15198,
+  "triangles_after": 15614,
+  "new_triangles": 416,
+  "head_and_all_unaffected_geometry_exact": true,
+  "all_original_UV_exact": true,
+  "rig_old_motion_and_BIN_prefix_exact": true,
+  "source_isolated_atlas_patch": [
+    512,
+    934,
+    1018,
+    1070
+  ],
+  "outside_atlas_pixel_data_exact": true,
+  "existing_triangle_bbox_overlap_with_patch_3px_margin": 0,
+  "scope": "rear tabard/tasset root seam fit and side source-clear hip plate connectors only; no other geometry, no source motion/ground rewrite"
+}
