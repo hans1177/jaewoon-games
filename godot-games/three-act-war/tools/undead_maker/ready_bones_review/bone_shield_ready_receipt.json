@@ -1,0 +1,2535 @@
+{
+  "source_git": "5b661df4259adc2485115c3563815b5feea41589",
+  "source_sha256": "bcaa42c5e964d55b8f2a5cb2fd5150870beb26b273d27f464ecf3850b11a80da",
+  "candidate_git": "6e3f05c193e59fbdb7faba5ef92ecdc76989752b",
+  "candidate_sha256": "5efc11b71a7211b417e3ba9bc5f3b015fc01de85679f6cd753eaaf39508d3e6f",
+  "reference_smooth_motion_git": "6a016474bde0255cc283c4121e75dd7abaf04b4d",
+  "existing_objects_original_binary_prefix_exact": true,
+  "source_clip": "block",
+  "source_center_s": 0.45999999999999996,
+  "source_phase_amp_s": 0.018,
+  "source_block_rank": [
+    [
+      0.05208707716226344,
+      0.45999999999999996,
+      [
+        0.21884632002723944,
+        1.1788353353004282,
+        0.4859619527011745
+      ],
+      0.17086237471594373,
+      0.8410269762909863,
+      0.23780281529610012
+    ],
+    [
+      0.05276162593672933,
+      0.44499999999999995,
+      [
+        0.17298587671020618,
+        1.1811068396657027,
+        0.4883061422005772
+      ],
+      0.15574794278140996,
+      0.8469495355822494,
+      0.23681506674334532
+    ],
+    [
+      0.06170131972277744,
+      0.475,
+      [
+        0.2559946629121256,
+        1.175828664674918,
+        0.4796845783999904
+      ],
+      0.18477237519472914,
+      0.8351575143934229,
+      0.23330168865923281
+    ],
+    [
+      0.06258574216390761,
+      0.42999999999999994,
+      [
+        0.12178846272541625,
+        1.1833755661766387,
+        0.48625048292065115
+      ],
+      0.14142979001531975,
+      0.8515395331032821,
+      0.23020673773671252
+    ],
+    [
+      0.07613309200327548,
+      0.49,
+      [
+        0.2835706340832799,
+        1.1716920451705182,
+        0.47082995431762553
+      ],
+      0.19598589238621036,
+      0.829135013843157,
+      0.22560352206961007
+    ]
+  ],
+  "duration": 2.5,
+  "original_clip_count": 11,
+  "new_track_count": 48,
+  "max_rotation_deg_s": 38.18105910279343,
+  "loop_endpoint_arrays_exact": true,
+  "sole_displacement_max_mm": 0.0,
+  "mesh_floor_min_mm": 4.0000000000000036,
+  "source_base_ground_offset_mm": 0.05827853061745811,
+  "source_method": "actual main block frame selected by plate/contact metrics, same source small phase and rigid hand delta rebase of plate/straps, not proof of volumetric collision",
+  "rows_120hz": [
+    {
+      "t": 0.0,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 841.0852548216038,
+      "plate_to_torso_vertex_gap_mm": 170.8623747159437,
+      "plate_center_to_left_hand_mm": 237.80281529609977
+    },
+    {
+      "t": 0.008333333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 840.8990409934795,
+      "plate_to_torso_vertex_gap_mm": 171.2477891755866,
+      "plate_center_to_left_hand_mm": 237.73027160854255
+    },
+    {
+      "t": 0.016666666666666666,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 840.7142144645339,
+      "plate_to_torso_vertex_gap_mm": 171.633297775465,
+      "plate_center_to_left_hand_mm": 237.64818342701483
+    },
+    {
+      "t": 0.025,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 840.5307633580384,
+      "plate_to_torso_vertex_gap_mm": 172.01888425723467,
+      "plate_center_to_left_hand_mm": 237.55654163223747
+    },
+    {
+      "t": 0.03333333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 840.3486757842509,
+      "plate_to_torso_vertex_gap_mm": 172.40453391627514,
+      "plate_center_to_left_hand_mm": 237.45533728148374
+    },
+    {
+      "t": 0.041666666666666664,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 840.1685511477941,
+      "plate_to_torso_vertex_gap_mm": 172.7881371625582,
+      "plate_center_to_left_hand_mm": 237.34962290775164
+    },
+    {
+      "t": 0.05,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 839.9897503516025,
+      "plate_to_torso_vertex_gap_mm": 173.17178946273182,
+      "plate_center_to_left_hand_mm": 237.23446792492985
+    },
+    {
+      "t": 0.058333333333333334,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 839.8122617222434,
+      "plate_to_torso_vertex_gap_mm": 173.55548019823212,
+      "plate_center_to_left_hand_mm": 237.10986400290435
+    },
+    {
+      "t": 0.06666666666666667,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 839.6360735740427,
+      "plate_to_torso_vertex_gap_mm": 173.93920020238625,
+      "plate_center_to_left_hand_mm": 236.9758029736236
+    },
+    {
+      "t": 0.075,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 839.463001956938,
+      "plate_to_torso_vertex_gap_mm": 174.31814893859107,
+      "plate_center_to_left_hand_mm": 236.8385125948431
+    },
+    {
+      "t": 0.08333333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 839.2911745431237,
+      "plate_to_torso_vertex_gap_mm": 174.69712178445198,
+      "plate_center_to_left_hand_mm": 236.69201916473196
+    },
+    {
+      "t": 0.09166666666666666,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 839.1205801041532,
+      "plate_to_torso_vertex_gap_mm": 175.07611338999624,
+      "plate_center_to_left_hand_mm": 236.53631523618515
+    },
+    {
+      "t": 0.1,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 838.951207400398,
+      "plate_to_torso_vertex_gap_mm": 175.45511972441588,
+      "plate_center_to_left_hand_mm": 236.37139350704334
+    },
+    {
+      "t": 0.10833333333333334,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 838.7860215892927,
+      "plate_to_torso_vertex_gap_mm": 175.82666526396395,
+      "plate_center_to_left_hand_mm": 236.2050426391208
+    },
+    {
+      "t": 0.11666666666666667,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 838.6219872267412,
+      "plate_to_torso_vertex_gap_mm": 176.1982282803892,
+      "plate_center_to_left_hand_mm": 236.02985343309797
+    },
+    {
+      "t": 0.125,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 838.4590937498382,
+      "plate_to_torso_vertex_gap_mm": 176.56980802905161,
+      "plate_center_to_left_hand_mm": 235.84581937514454
+    },
+    {
+      "t": 0.13333333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 838.2973305857674,
+      "plate_to_torso_vertex_gap_mm": 176.94140493008774,
+      "plate_center_to_left_hand_mm": 235.65293407766885
+    },
+    {
+      "t": 0.14166666666666666,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 838.1232279276354,
+      "plate_to_torso_vertex_gap_mm": 177.26929202364536,
+      "plate_center_to_left_hand_mm": 235.5479733051234
+    },
+    {
+      "t": 0.15,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 837.9500795055692,
+      "plate_to_torso_vertex_gap_mm": 177.59744047010994,
+      "plate_center_to_left_hand_mm": 235.43579633060114
+    },
+    {
+      "t": 0.15833333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 837.7778770960898,
+      "plate_to_torso_vertex_gap_mm": 177.9258419431718,
+      "plate_center_to_left_hand_mm": 235.31639681506292
+    },
+    {
+      "t": 0.16666666666666666,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 837.6066124688235,
+      "plate_to_torso_vertex_gap_mm": 178.25448897426242,
+      "plate_center_to_left_hand_mm": 235.1897685262462
+    },
+    {
+      "t": 0.175,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 837.4225841864067,
+      "plate_to_torso_vertex_gap_mm": 178.53530025212933,
+      "plate_center_to_left_hand_mm": 235.16189312886974
+    },
+    {
+      "t": 0.18333333333333332,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 837.2393203674999,
+      "plate_to_torso_vertex_gap_mm": 178.81666315262504,
+      "plate_center_to_left_hand_mm": 235.1284321344765
+    },
+    {
+      "t": 0.19166666666666665,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 837.0568149828676,
+      "plate_to_torso_vertex_gap_mm": 179.09856327823042,
+      "plate_center_to_left_hand_mm": 235.08937939539564
+    },
+    {
+      "t": 0.2,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 836.8750619988244,
+      "plate_to_torso_vertex_gap_mm": 179.38098682148615,
+      "plate_center_to_left_hand_mm": 235.04472885348628
+    },
+    {
+      "t": 0.20833333333333334,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 836.7017871798944,
+      "plate_to_torso_vertex_gap_mm": 179.65135369484483,
+      "plate_center_to_left_hand_mm": 234.99924102939158
+    },
+    {
+      "t": 0.21666666666666667,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 836.5291889829991,
+      "plate_to_torso_vertex_gap_mm": 179.92218188583783,
+      "plate_center_to_left_hand_mm": 234.94864086391595
+    },
+    {
+      "t": 0.225,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 836.3572621439191,
+      "plate_to_torso_vertex_gap_mm": 180.1934606393344,
+      "plate_center_to_left_hand_mm": 234.89292327098258
+    },
+    {
+      "t": 0.23333333333333334,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 836.1860013948426,
+      "plate_to_torso_vertex_gap_mm": 180.46517967883736,
+      "plate_center_to_left_hand_mm": 234.83208323549272
+    },
+    {
+      "t": 0.24166666666666667,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 836.0242681066363,
+      "plate_to_torso_vertex_gap_mm": 180.72275160322806,
+      "plate_center_to_left_hand_mm": 234.77196511470473
+    },
+    {
+      "t": 0.25,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 835.8631225639006,
+      "plate_to_torso_vertex_gap_mm": 180.98070630388554,
+      "plate_center_to_left_hand_mm": 234.7072586278782
+    },
+    {
+      "t": 0.2583333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 835.7025603019828,
+      "plate_to_torso_vertex_gap_mm": 181.2390360801427,
+      "plate_center_to_left_hand_mm": 234.637959677199
+    },
+    {
+      "t": 0.26666666666666666,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 835.5425768534379,
+      "plate_to_torso_vertex_gap_mm": 181.4977336051886,
+      "plate_center_to_left_hand_mm": 234.56406421918192
+    },
+    {
+      "t": 0.275,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 835.3930873919268,
+      "plate_to_torso_vertex_gap_mm": 181.7402885053306,
+      "plate_center_to_left_hand_mm": 234.49264278469948
+    },
+    {
+      "t": 0.2833333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 835.2440979958546,
+      "plate_to_torso_vertex_gap_mm": 181.98315815749797,
+      "plate_center_to_left_hand_mm": 234.41719230925932
+    },
+    {
+      "t": 0.2916666666666667,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 835.0956049996889,
+      "plate_to_torso_vertex_gap_mm": 182.22633730646808,
+      "plate_center_to_left_hand_mm": 234.33770958755943
+    },
+    {
+      "t": 0.3,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 834.9476047358172,
+      "plate_to_torso_vertex_gap_mm": 182.469820977017,
+      "plate_center_to_left_hand_mm": 234.25419145427085
+    },
+    {
+      "t": 0.30833333333333335,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 834.8109817270157,
+      "plate_to_torso_vertex_gap_mm": 182.69527855317048,
+      "plate_center_to_left_hand_mm": 234.17503211195555
+    },
+    {
+      "t": 0.31666666666666665,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 834.6747743039565,
+      "plate_to_torso_vertex_gap_mm": 182.920991917238,
+      "plate_center_to_left_hand_mm": 234.09242195363322
+    },
+    {
+      "t": 0.325,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 834.5389795667797,
+      "plate_to_torso_vertex_gap_mm": 183.14695767652938,
+      "plate_center_to_left_hand_mm": 234.006358555695
+    },
+    {
+      "t": 0.3333333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 834.4035946141481,
+      "plate_to_torso_vertex_gap_mm": 183.37317263825574,
+      "plate_center_to_left_hand_mm": 233.91683952263668
+    },
+    {
+      "t": 0.3416666666666667,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 834.2803865201389,
+      "plate_to_torso_vertex_gap_mm": 183.57960603781586,
+      "plate_center_to_left_hand_mm": 233.8336330322913
+    },
+    {
+      "t": 0.35,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 834.1575144729879,
+      "plate_to_torso_vertex_gap_mm": 183.7862439104716,
+      "plate_center_to_left_hand_mm": 233.74755582143246
+    },
+    {
+      "t": 0.35833333333333334,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 834.0349762760732,
+      "plate_to_torso_vertex_gap_mm": 183.9930842053243,
+      "plate_center_to_left_hand_mm": 233.6586061292543
+    },
+    {
+      "t": 0.36666666666666664,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 833.9127697317819,
+      "plate_to_torso_vertex_gap_mm": 184.20012500640658,
+      "plate_center_to_left_hand_mm": 233.56678221366516
+    },
+    {
+      "t": 0.375,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 833.8034555643744,
+      "plate_to_torso_vertex_gap_mm": 184.38577181188356,
+      "plate_center_to_left_hand_mm": 233.48322843864494
+    },
+    {
+      "t": 0.3833333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 833.69440430653,
+      "plate_to_torso_vertex_gap_mm": 184.57157825212565,
+      "plate_center_to_left_hand_mm": 233.39736881484217
+    },
+    {
+      "t": 0.39166666666666666,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 833.5856143792041,
+      "plate_to_torso_vertex_gap_mm": 184.75754318273076,
+      "plate_center_to_left_hand_mm": 233.309202123631
+    },
+    {
+      "t": 0.4,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 833.4770842027298,
+      "plate_to_torso_vertex_gap_mm": 184.9436655444082,
+      "plate_center_to_left_hand_mm": 233.21872715806464
+    },
+    {
+      "t": 0.4083333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 833.3820773459688,
+      "plate_to_torso_vertex_gap_mm": 185.1069387178521,
+      "plate_center_to_left_hand_mm": 233.1384191686881
+    },
+    {
+      "t": 0.4166666666666667,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 833.2872678453288,
+      "plate_to_torso_vertex_gap_mm": 185.27033234523364,
+      "plate_center_to_left_hand_mm": 233.05633833183688
+    },
+    {
+      "t": 0.425,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 833.1926546375736,
+      "plate_to_torso_vertex_gap_mm": 185.43384584918118,
+      "plate_center_to_left_hand_mm": 232.97248385428645
+    },
+    {
+      "t": 0.43333333333333335,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 833.0982366591064,
+      "plate_to_torso_vertex_gap_mm": 185.59747870163918,
+      "plate_center_to_left_hand_mm": 232.88685494951693
+    },
+    {
+      "t": 0.44166666666666665,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 833.0178877915505,
+      "plate_to_torso_vertex_gap_mm": 185.73697777123593,
+      "plate_center_to_left_hand_mm": 232.81316698517108
+    },
+    {
+      "t": 0.45,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 832.9376792303419,
+      "plate_to_torso_vertex_gap_mm": 185.87656334493508,
+      "plate_center_to_left_hand_mm": 232.7381916007867
+    },
+    {
+      "t": 0.4583333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 832.8576103181766,
+      "plate_to_torso_vertex_gap_mm": 186.01623516750487,
+      "plate_center_to_left_hand_mm": 232.66192832025138
+    },
+    {
+      "t": 0.4666666666666667,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 832.7776803975668,
+      "plate_to_torso_vertex_gap_mm": 186.15599300927127,
+      "plate_center_to_left_hand_mm": 232.5843766708998
+    },
+    {
+      "t": 0.475,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 832.7122795804438,
+      "plate_to_torso_vertex_gap_mm": 186.2705154361671,
+      "plate_center_to_left_hand_mm": 232.52035933055646
+    },
+    {
+      "t": 0.48333333333333334,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 832.6469712082751,
+      "plate_to_torso_vertex_gap_mm": 186.38509558401663,
+      "plate_center_to_left_hand_mm": 232.45547812766685
+    },
+    {
+      "t": 0.49166666666666664,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 832.5817549200705,
+      "plate_to_torso_vertex_gap_mm": 186.49973335884997,
+      "plate_center_to_left_hand_mm": 232.38973280718847
+    },
+    {
+      "t": 0.5,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 832.5166303547576,
+      "plate_to_torso_vertex_gap_mm": 186.61442867803993,
+      "plate_center_to_left_hand_mm": 232.3231231155976
+    },
+    {
+      "t": 0.5083333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 832.4664084082793,
+      "plate_to_torso_vertex_gap_mm": 186.70298104422093,
+      "plate_center_to_left_hand_mm": 232.2714089127588
+    },
+    {
+      "t": 0.5166666666666666,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 832.4162407178337,
+      "plate_to_torso_vertex_gap_mm": 186.79156772906336,
+      "plate_center_to_left_hand_mm": 232.21918006601456
+    },
+    {
+      "t": 0.525,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 832.3661271175358,
+      "plate_to_torso_vertex_gap_mm": 186.88018870622244,
+      "plate_center_to_left_hand_mm": 232.16643646049653
+    },
+    {
+      "t": 0.5333333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 832.3160674414715,
+      "plate_to_torso_vertex_gap_mm": 186.96884395333225,
+      "plate_center_to_left_hand_mm": 232.1131779818759
+    },
+    {
+      "t": 0.5416666666666666,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 832.2811967659711,
+      "plate_to_torso_vertex_gap_mm": 187.0306523979143,
+      "plate_center_to_left_hand_mm": 232.0759000763568
+    },
+    {
+      "t": 0.55,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 832.2463521507177,
+      "plate_to_torso_vertex_gap_mm": 187.09247751552172,
+      "plate_center_to_left_hand_mm": 232.03837212895309
+    },
+    {
+      "t": 0.5583333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 832.2115335395606,
+      "plate_to_torso_vertex_gap_mm": 187.1543193014623,
+      "plate_center_to_left_hand_mm": 232.00059410136777
+    },
+    {
+      "t": 0.5666666666666667,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 832.1767408763421,
+      "plate_to_torso_vertex_gap_mm": 187.2161777519724,
+      "plate_center_to_left_hand_mm": 231.96256595542582
+    },
+    {
+      "t": 0.575,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 832.1573358866028,
+      "plate_to_torso_vertex_gap_mm": 187.25069697409282,
+      "plate_center_to_left_hand_mm": 231.94129247172197
+    },
+    {
+      "t": 0.5833333333333334,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 832.1379389473278,
+      "plate_to_torso_vertex_gap_mm": 187.28522139011667,
+      "plate_center_to_left_hand_mm": 231.91994114338303
+    },
+    {
+      "t": 0.5916666666666667,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 832.1185500487667,
+      "plate_to_torso_vertex_gap_mm": 187.31975099970737,
+      "plate_center_to_left_hand_mm": 231.89851196382716
+    },
+    {
+      "t": 0.6,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 832.0991691811679,
+      "plate_to_torso_vertex_gap_mm": 187.3542858026188,
+      "plate_center_to_left_hand_mm": 231.87700492648037
+    },
+    {
+      "t": 0.6083333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 832.0952865122351,
+      "plate_to_torso_vertex_gap_mm": 187.36120595079888,
+      "plate_center_to_left_hand_mm": 231.8726907990358
+    },
+    {
+      "t": 0.6166666666666667,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 832.0914041652547,
+      "plate_to_torso_vertex_gap_mm": 187.36812630759545,
+      "plate_center_to_left_hand_mm": 231.86837354612393
+    },
+    {
+      "t": 0.625,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 832.0875221401482,
+      "plate_to_torso_vertex_gap_mm": 187.3750468730082,
+      "plate_center_to_left_hand_mm": 231.86405316769216
+    },
+    {
+      "t": 0.6333333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 832.0836404368366,
+      "plate_to_torso_vertex_gap_mm": 187.3819676470366,
+      "plate_center_to_left_hand_mm": 231.85972966368738
+    },
+    {
+      "t": 0.6416666666666666,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 832.09527905054,
+      "plate_to_torso_vertex_gap_mm": 187.36121852010643,
+      "plate_center_to_left_hand_mm": 231.87268742710748
+    },
+    {
+      "t": 0.65,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 832.1069205582619,
+      "plate_to_torso_vertex_gap_mm": 187.34047126805137,
+      "plate_center_to_left_hand_mm": 231.88561709387116
+    },
+    {
+      "t": 0.6583333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 832.1185649621166,
+      "plate_to_torso_vertex_gap_mm": 187.31972589090108,
+      "plate_center_to_left_hand_mm": 231.89851866539746
+    },
+    {
+      "t": 0.6666666666666666,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 832.130212264218,
+      "plate_to_torso_vertex_gap_mm": 187.29898238869683,
+      "plate_center_to_left_hand_mm": 231.9113921431124
+    },
+    {
+      "t": 0.675,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 832.1573135416685,
+      "plate_to_torso_vertex_gap_mm": 187.2507345628843,
+      "plate_center_to_left_hand_mm": 231.9412825247338
+    },
+    {
+      "t": 0.6833333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 832.1844305400597,
+      "plate_to_torso_vertex_gap_mm": 187.20249687350073,
+      "plate_center_to_left_hand_mm": 231.97102086046326
+    },
+    {
+      "t": 0.6916666666666667,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 832.2115632860048,
+      "plate_to_torso_vertex_gap_mm": 187.15426932168822,
+      "plate_center_to_left_hand_mm": 232.00060716830313
+    },
+    {
+      "t": 0.7,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 832.2387118061156,
+      "plate_to_torso_vertex_gap_mm": 187.10605190893034,
+      "plate_center_to_left_hand_mm": 232.03004146630207
+    },
+    {
+      "t": 0.7083333333333334,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 832.2811596580588,
+      "plate_to_torso_vertex_gap_mm": 187.03071465049666,
+      "plate_center_to_left_hand_mm": 232.07588405515378
+    },
+    {
+      "t": 0.7166666666666667,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 832.323646201133,
+      "plate_to_torso_vertex_gap_mm": 186.95540212013458,
+      "plate_center_to_left_hand_mm": 232.12135528703465
+    },
+    {
+      "t": 0.725,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 832.3661715369486,
+      "plate_to_torso_vertex_gap_mm": 186.88011432776523,
+      "plate_center_to_left_hand_mm": 232.16645523144544
+    },
+    {
+      "t": 0.7333333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 832.4087357671012,
+      "plate_to_torso_vertex_gap_mm": 186.80485128537032,
+      "plate_center_to_left_hand_mm": 232.21118395816134
+    },
+    {
+      "t": 0.7416666666666667,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 832.4663567371937,
+      "plate_to_torso_vertex_gap_mm": 186.70306737337359,
+      "plate_center_to_left_hand_mm": 232.27138763374552
+    },
+    {
+      "t": 0.75,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 832.5240493220042,
+      "plate_to_torso_vertex_gap_mm": 186.60132869055096,
+      "plate_center_to_left_hand_mm": 232.33091169518508
+    },
+    {
+      "t": 0.7583333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 832.5818137731983,
+      "plate_to_torso_vertex_gap_mm": 186.49963528183233,
+      "plate_center_to_left_hand_mm": 232.38975631742662
+    },
+    {
+      "t": 0.7666666666666666,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 832.6396503423899,
+      "plate_to_torso_vertex_gap_mm": 186.39798719911715,
+      "plate_center_to_left_hand_mm": 232.4479216763543
+    },
+    {
+      "t": 0.775,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 832.7122136246303,
+      "plate_to_torso_vertex_gap_mm": 186.27062503124682,
+      "plate_center_to_left_hand_mm": 232.5203338988002
+    },
+    {
+      "t": 0.7833333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 832.784891107754,
+      "plate_to_torso_vertex_gap_mm": 186.14333402109986,
+      "plate_center_to_left_hand_mm": 232.59167833381272
+    },
+    {
+      "t": 0.7916666666666666,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 832.8576832876711,
+      "plate_to_torso_vertex_gap_mm": 186.01611431038782,
+      "plate_center_to_left_hand_mm": 232.66195533350944
+    },
+    {
+      "t": 0.8,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 832.9305906601666,
+      "plate_to_torso_vertex_gap_mm": 185.88896605824826,
+      "plate_center_to_left_hand_mm": 232.7311652523513
+    },
+    {
+      "t": 0.8083333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 833.0178079069439,
+      "plate_to_torso_vertex_gap_mm": 185.7371096089586,
+      "plate_center_to_left_hand_mm": 232.81313875791363
+    },
+    {
+      "t": 0.8166666666666667,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 833.1051911810986,
+      "plate_to_torso_vertex_gap_mm": 185.5853552500813,
+      "plate_center_to_left_hand_mm": 232.89358776935268
+    },
+    {
+      "t": 0.825,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 833.192741329249,
+      "plate_to_torso_vertex_gap_mm": 185.43370333681423,
+      "plate_center_to_left_hand_mm": 232.97251290360686
+    },
+    {
+      "t": 0.8333333333333334,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 833.2804591977502,
+      "plate_to_torso_vertex_gap_mm": 185.28215426043545,
+      "plate_center_to_left_hand_mm": 233.04991478249104
+    },
+    {
+      "t": 0.8416666666666667,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 833.381983964659,
+      "plate_to_torso_vertex_gap_mm": 185.1070915752869,
+      "plate_center_to_left_hand_mm": 233.13838971042057
+    },
+    {
+      "t": 0.85,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 833.4837352371485,
+      "plate_to_torso_vertex_gap_mm": 184.9321666796429,
+      "plate_center_to_left_hand_mm": 233.22482830865437
+    },
+    {
+      "t": 0.8583333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 833.5857143234155,
+      "plate_to_torso_vertex_gap_mm": 184.75738033245224,
+      "plate_center_to_left_hand_mm": 233.30923156000327
+    },
+    {
+      "t": 0.8666666666666667,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 833.6879225311784,
+      "plate_to_torso_vertex_gap_mm": 184.5827333582312,
+      "plate_center_to_left_hand_mm": 233.39160045622157
+    },
+    {
+      "t": 0.875,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 833.8033491932051,
+      "plate_to_torso_vertex_gap_mm": 184.3859442811279,
+      "plate_center_to_left_hand_mm": 233.48319946914444
+    },
+    {
+      "t": 0.8833333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 833.9190707002775,
+      "plate_to_torso_vertex_gap_mm": 184.18933351860642,
+      "plate_center_to_left_hand_mm": 233.57221022262573
+    },
+    {
+      "t": 0.8916666666666666,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 834.035088929127,
+      "plate_to_torso_vertex_gap_mm": 183.9929025116217,
+      "plate_center_to_left_hand_mm": 233.65863417650658
+    },
+    {
+      "t": 0.9,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 834.1514057556933,
+      "plate_to_torso_vertex_gap_mm": 183.79665280930402,
+      "plate_center_to_left_hand_mm": 233.7424728055433
+    },
+    {
+      "t": 0.9083333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 834.2802677393136,
+      "plate_to_torso_vertex_gap_mm": 183.5797965418906,
+      "plate_center_to_left_hand_mm": 233.833606369243
+    },
+    {
+      "t": 0.9166666666666666,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 834.4094997448282,
+      "plate_to_torso_vertex_gap_mm": 183.36316437163418,
+      "plate_center_to_left_hand_mm": 233.92157587269773
+    },
+    {
+      "t": 0.9249999999999999,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 834.5391043122901,
+      "plate_to_torso_vertex_gap_mm": 183.14675879469053,
+      "plate_center_to_left_hand_mm": 234.00638336990292
+    },
+    {
+      "t": 0.9333333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 834.6690839805299,
+      "plate_to_torso_vertex_gap_mm": 182.9305824727111,
+      "plate_center_to_left_hand_mm": 234.08803093795487
+    },
+    {
+      "t": 0.9416666666666667,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 834.8108511887968,
+      "plate_to_torso_vertex_gap_mm": 182.6954853627342,
+      "plate_center_to_left_hand_mm": 234.17500960997552
+    },
+    {
+      "t": 0.95,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 834.9530691524392,
+      "plate_to_torso_vertex_gap_mm": 182.46066421162757,
+      "plate_center_to_left_hand_mm": 234.25824148162226
+    },
+    {
+      "t": 0.9583333333333334,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 835.0957411498085,
+      "plate_to_torso_vertex_gap_mm": 182.22612303555886,
+      "plate_center_to_left_hand_mm": 234.33772931911375
+    },
+    {
+      "t": 0.9666666666666667,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 835.2388704574923,
+      "plate_to_torso_vertex_gap_mm": 181.99186608880692,
+      "plate_center_to_left_hand_mm": 234.41347592239086
+    },
+    {
+      "t": 0.975,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 835.3929458194764,
+      "plate_to_torso_vertex_gap_mm": 181.74050975597845,
+      "plate_center_to_left_hand_mm": 234.49262627266776
+    },
+    {
+      "t": 0.9833333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 835.5475566780312,
+      "plate_to_torso_vertex_gap_mm": 181.4894884824931,
+      "plate_center_to_left_hand_mm": 234.56745727918374
+    },
+    {
+      "t": 0.9916666666666667,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 835.7027070984828,
+      "plate_to_torso_vertex_gap_mm": 181.23880834546245,
+      "plate_center_to_left_hand_mm": 234.63797253356944
+    },
+    {
+      "t": 1.0,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 835.8584011437338,
+      "plate_to_torso_vertex_gap_mm": 180.98847574734765,
+      "plate_center_to_left_hand_mm": 234.70417567430408
+    },
+    {
+      "t": 1.0083333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 836.0241162930196,
+      "plate_to_torso_vertex_gap_mm": 180.72298531328465,
+      "plate_center_to_left_hand_mm": 234.77195633340418
+    },
+    {
+      "t": 1.0166666666666666,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 836.1904538749036,
+      "plate_to_torso_vertex_gap_mm": 180.45789764669465,
+      "plate_center_to_left_hand_mm": 234.83487212842633
+    },
+    {
+      "t": 1.025,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 836.3574187591146,
+      "plate_to_torso_vertex_gap_mm": 180.19322147433505,
+      "plate_center_to_left_hand_mm": 234.89292757818387
+    },
+    {
+      "t": 1.0333333333333332,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 836.525015812198,
+      "plate_to_torso_vertex_gap_mm": 179.9289659480761,
+      "plate_center_to_left_hand_mm": 234.94612726388496
+    },
+    {
+      "t": 1.0416666666666667,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 836.701625987214,
+      "plate_to_torso_vertex_gap_mm": 179.65159778377793,
+      "plate_center_to_left_hand_mm": 234.9992415714239
+    },
+    {
+      "t": 1.05,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 836.8789456708696,
+      "plate_to_torso_vertex_gap_mm": 179.37471007885233,
+      "plate_center_to_left_hand_mm": 235.04698852575137
+    },
+    {
+      "t": 1.0583333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 837.0569805204358,
+      "plate_to_torso_vertex_gap_mm": 179.0983148057048,
+      "plate_center_to_left_hand_mm": 235.08937365621523
+    },
+    {
+      "t": 1.0666666666666667,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 837.2357361891649,
+      "plate_to_torso_vertex_gap_mm": 178.82242447057868,
+      "plate_center_to_left_hand_mm": 235.1264025722154
+    },
+    {
+      "t": 1.075,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 837.4213214370525,
+      "plate_to_torso_vertex_gap_mm": 178.5335173927679,
+      "plate_center_to_left_hand_mm": 235.1674210095658
+    },
+    {
+      "t": 1.0833333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 837.6077063858997,
+      "plate_to_torso_vertex_gap_mm": 178.24515739592124,
+      "plate_center_to_left_hand_mm": 235.2025647006589
+    },
+    {
+      "t": 1.0916666666666666,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 837.7948975019656,
+      "plate_to_torso_vertex_gap_mm": 177.9573597647269,
+      "plate_center_to_left_hand_mm": 235.2318401945702
+    },
+    {
+      "t": 1.1,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 837.9829012465481,
+      "plate_to_torso_vertex_gap_mm": 177.67014043808183,
+      "plate_center_to_left_hand_mm": 235.25525413951584
+    },
+    {
+      "t": 1.1083333333333334,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 838.1405971767541,
+      "plate_to_torso_vertex_gap_mm": 177.30322998072867,
+      "plate_center_to_left_hand_mm": 235.4607715056727
+    },
+    {
+      "t": 1.1166666666666667,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 838.29937395422,
+      "plate_to_torso_vertex_gap_mm": 176.93634308350371,
+      "plate_center_to_left_hand_mm": 235.6576655347775
+    },
+    {
+      "t": 1.125,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 838.4592417451858,
+      "plate_to_torso_vertex_gap_mm": 176.56947742400558,
+      "plate_center_to_left_hand_mm": 235.84594215139543
+    },
+    {
+      "t": 1.1333333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 838.6202107066707,
+      "plate_to_torso_vertex_gap_mm": 176.20263176232461,
+      "plate_center_to_left_hand_mm": 236.0256073967058
+    },
+    {
+      "t": 1.1416666666666666,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 838.7858706654893,
+      "plate_to_torso_vertex_gap_mm": 175.82699897120182,
+      "plate_center_to_left_hand_mm": 236.20492695764784
+    },
+    {
+      "t": 1.15,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 838.9527080350712,
+      "plate_to_torso_vertex_gap_mm": 175.45138021369686,
+      "plate_center_to_left_hand_mm": 236.37519665427013
+    },
+    {
+      "t": 1.1583333333333332,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 839.1207337474686,
+      "plate_to_torso_vertex_gap_mm": 175.07577719488233,
+      "plate_center_to_left_hand_mm": 236.53642333496973
+    },
+    {
+      "t": 1.1666666666666667,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 839.2899587241681,
+      "plate_to_torso_vertex_gap_mm": 174.7001928639058,
+      "plate_center_to_left_hand_mm": 236.68861398386773
+    },
+    {
+      "t": 1.175,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 839.4628458119372,
+      "plate_to_torso_vertex_gap_mm": 174.31848700478486,
+      "plate_center_to_left_hand_mm": 236.83841250836122
+    },
+    {
+      "t": 1.1833333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 839.6369957872951,
+      "plate_to_torso_vertex_gap_mm": 173.93680083363589,
+      "plate_center_to_left_hand_mm": 236.97885716850988
+    },
+    {
+      "t": 1.1916666666666667,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 839.812420142084,
+      "plate_to_torso_vertex_gap_mm": 173.55514087952957,
+      "plate_center_to_left_hand_mm": 237.10995570811772
+    },
+    {
+      "t": 1.2,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 839.9891303564046,
+      "plate_to_torso_vertex_gap_mm": 173.17351506036766,
+      "plate_center_to_left_hand_mm": 237.23171602475574
+    },
+    {
+      "t": 1.2083333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 840.1683906890578,
+      "plate_to_torso_vertex_gap_mm": 172.7884771142201,
+      "plate_center_to_left_hand_mm": 237.34953989024604
+    },
+    {
+      "t": 1.2166666666666666,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 840.3489851675089,
+      "plate_to_torso_vertex_gap_mm": 172.40348288959058,
+      "plate_center_to_left_hand_mm": 237.45783693200758
+    },
+    {
+      "t": 1.225,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 840.5309256105785,
+      "plate_to_torso_vertex_gap_mm": 172.01854429226626,
+      "plate_center_to_left_hand_mm": 237.55661571954585
+    },
+    {
+      "t": 1.2333333333333334,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 840.7142238244214,
+      "plate_to_torso_vertex_gap_mm": 171.63367473523968,
+      "plate_center_to_left_hand_mm": 237.6458849920681
+    },
+    {
+      "t": 1.2416666666666667,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 840.8988772013774,
+      "plate_to_torso_vertex_gap_mm": 171.24812853508925,
+      "plate_center_to_left_hand_mm": 237.73020662902994
+    },
+    {
+      "t": 1.25,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 841.0849188974364,
+      "plate_to_torso_vertex_gap_mm": 170.86266997170026,
+      "plate_center_to_left_hand_mm": 237.8049641688484
+    },
+    {
+      "t": 1.2583333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 841.2723608102676,
+      "plate_to_torso_vertex_gap_mm": 170.47731656330654,
+      "plate_center_to_left_hand_mm": 237.870166893847
+    },
+    {
+      "t": 1.2666666666666666,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 841.4612148242702,
+      "plate_to_torso_vertex_gap_mm": 170.09208741864106,
+      "plate_center_to_left_hand_mm": 237.92582426883746
+    },
+    {
+      "t": 1.275,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 841.6501479912608,
+      "plate_to_torso_vertex_gap_mm": 169.70892216329776,
+      "plate_center_to_left_hand_mm": 237.97607142420682
+    },
+    {
+      "t": 1.2833333333333332,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 841.8405041146281,
+      "plate_to_torso_vertex_gap_mm": 169.32590779188467,
+      "plate_center_to_left_hand_mm": 238.0168535414248
+    },
+    {
+      "t": 1.2916666666666667,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 842.0322949197849,
+      "plate_to_torso_vertex_gap_mm": 168.94306730439453,
+      "plate_center_to_left_hand_mm": 238.04818046037911
+    },
+    {
+      "t": 1.3,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 842.2255321186434,
+      "plate_to_torso_vertex_gap_mm": 168.56042533254907,
+      "plate_center_to_left_hand_mm": 238.07006221212228
+    },
+    {
+      "t": 1.3083333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 842.4174954156143,
+      "plate_to_torso_vertex_gap_mm": 168.18256829720977,
+      "plate_center_to_left_hand_mm": 238.0866193579058
+    },
+    {
+      "t": 1.3166666666666667,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 842.6108948757308,
+      "plate_to_torso_vertex_gap_mm": 167.80494196701417,
+      "plate_center_to_left_hand_mm": 238.09394350165888
+    },
+    {
+      "t": 1.325,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 842.8057418104993,
+      "plate_to_torso_vertex_gap_mm": 167.42757430824597,
+      "plate_center_to_left_hand_mm": 238.09204484708962
+    },
+    {
+      "t": 1.3333333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 843.0020475180911,
+      "plate_to_torso_vertex_gap_mm": 167.05049491363604,
+      "plate_center_to_left_hand_mm": 238.08093379287487
+    },
+    {
+      "t": 1.3416666666666666,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 843.1956556205581,
+      "plate_to_torso_vertex_gap_mm": 166.68087426407806,
+      "plate_center_to_left_hand_mm": 238.06511587703733
+    },
+    {
+      "t": 1.35,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 843.3906904492901,
+      "plate_to_torso_vertex_gap_mm": 166.31157583044288,
+      "plate_center_to_left_hand_mm": 238.04042274212426
+    },
+    {
+      "t": 1.3583333333333334,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 843.5871626814244,
+      "plate_to_torso_vertex_gap_mm": 165.94263166251582,
+      "plate_center_to_left_hand_mm": 238.00686473066386
+    },
+    {
+      "t": 1.3666666666666667,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 843.7850829813174,
+      "plate_to_torso_vertex_gap_mm": 165.57407538347104,
+      "plate_center_to_left_hand_mm": 237.96445237856517
+    },
+    {
+      "t": 1.375,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 843.9788203136052,
+      "plate_to_torso_vertex_gap_mm": 165.21557422042596,
+      "plate_center_to_left_hand_mm": 237.9184519825241
+    },
+    {
+      "t": 1.3833333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 844.1739518594952,
+      "plate_to_torso_vertex_gap_mm": 164.85749179479376,
+      "plate_center_to_left_hand_mm": 237.86404904480634
+    },
+    {
+      "t": 1.3916666666666666,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 844.3704874727902,
+      "plate_to_torso_vertex_gap_mm": 164.49986304431798,
+      "plate_center_to_left_hand_mm": 237.80125380100017
+    },
+    {
+      "t": 1.4,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 844.5684369954258,
+      "plate_to_torso_vertex_gap_mm": 164.14272438163889,
+      "plate_center_to_left_hand_mm": 237.73007667293004
+    },
+    {
+      "t": 1.4083333333333332,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 844.7606682210522,
+      "plate_to_torso_vertex_gap_mm": 163.79812836530635,
+      "plate_center_to_left_hand_mm": 237.65688647130182
+    },
+    {
+      "t": 1.4166666666666667,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 844.9542384883895,
+      "plate_to_torso_vertex_gap_mm": 163.4540447138736,
+      "plate_center_to_left_hand_mm": 237.57586719590708
+    },
+    {
+      "t": 1.425,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 845.1491566787262,
+      "plate_to_torso_vertex_gap_mm": 163.11050983362355,
+      "plate_center_to_left_hand_mm": 237.48702872228446
+    },
+    {
+      "t": 1.4333333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 845.34543166269,
+      "plate_to_torso_vertex_gap_mm": 162.7675614678213,
+      "plate_center_to_left_hand_mm": 237.39038109974965
+    },
+    {
+      "t": 1.4416666666666667,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 845.5344174486746,
+      "plate_to_torso_vertex_gap_mm": 162.43950345338976,
+      "plate_center_to_left_hand_mm": 237.29369428082748
+    },
+    {
+      "t": 1.45,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 845.7246657408011,
+      "plate_to_torso_vertex_gap_mm": 162.1120401675036,
+      "plate_center_to_left_hand_mm": 237.18983576544872
+    },
+    {
+      "t": 1.4583333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 845.9161843442273,
+      "plate_to_torso_vertex_gap_mm": 161.78520795772602,
+      "plate_center_to_left_hand_mm": 237.0788148242729
+    },
+    {
+      "t": 1.4666666666666666,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 846.1089810548667,
+      "plate_to_torso_vertex_gap_mm": 161.45904434053432,
+      "plate_center_to_left_hand_mm": 236.96064088461705
+    },
+    {
+      "t": 1.475,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 846.2690095774194,
+      "plate_to_torso_vertex_gap_mm": 161.14596571288845,
+      "plate_center_to_left_hand_mm": 236.9289075666827
+    },
+    {
+      "t": 1.4833333333333334,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 846.4302518102918,
+      "plate_to_torso_vertex_gap_mm": 160.83310611928027,
+      "plate_center_to_left_hand_mm": 236.89050082714292
+    },
+    {
+      "t": 1.4916666666666667,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 846.5927144236776,
+      "plate_to_torso_vertex_gap_mm": 160.52048883809334,
+      "plate_center_to_left_hand_mm": 236.84542751752517
+    },
+    {
+      "t": 1.5,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 846.7564040796283,
+      "plate_to_torso_vertex_gap_mm": 160.2081380703222,
+      "plate_center_to_left_hand_mm": 236.79369459967572
+    },
+    {
+      "t": 1.5083333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 846.8849779454639,
+      "plate_to_torso_vertex_gap_mm": 159.9097604099024,
+      "plate_center_to_left_hand_mm": 236.83363832162686
+    },
+    {
+      "t": 1.5166666666666666,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 847.0146969010215,
+      "plate_to_torso_vertex_gap_mm": 159.61129375416007,
+      "plate_center_to_left_hand_mm": 236.86746626975906
+    },
+    {
+      "t": 1.525,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 847.1455664723254,
+      "plate_to_torso_vertex_gap_mm": 159.31274927454876,
+      "plate_center_to_left_hand_mm": 236.89518307920548
+    },
+    {
+      "t": 1.5333333333333332,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 847.2775921784852,
+      "plate_to_torso_vertex_gap_mm": 159.01413882930692,
+      "plate_center_to_left_hand_mm": 236.91679345675257
+    },
+    {
+      "t": 1.5416666666666667,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 847.4009948235994,
+      "plate_to_torso_vertex_gap_mm": 158.7367307528504,
+      "plate_center_to_left_hand_mm": 236.93407456203101
+    },
+    {
+      "t": 1.55,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 847.5254058121648,
+      "plate_to_torso_vertex_gap_mm": 158.45927984911503,
+      "plate_center_to_left_hand_mm": 236.9460778657245
+    },
+    {
+      "t": 1.5583333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 847.6508295719453,
+      "plate_to_torso_vertex_gap_mm": 158.18179702779403,
+      "plate_center_to_left_hand_mm": 236.95280729964065
+    },
+    {
+      "t": 1.5666666666666667,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 847.7772705254405,
+      "plate_to_torso_vertex_gap_mm": 157.90429372940713,
+      "plate_center_to_left_hand_mm": 236.95426685180988
+    },
+    {
+      "t": 1.575,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 847.8938492133944,
+      "plate_to_torso_vertex_gap_mm": 157.64988960182058,
+      "plate_center_to_left_hand_mm": 236.9532244797476
+    },
+    {
+      "t": 1.5833333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 848.0112911854536,
+      "plate_to_torso_vertex_gap_mm": 157.39548185597855,
+      "plate_center_to_left_hand_mm": 236.94774650441315
+    },
+    {
+      "t": 1.5916666666666666,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 848.1295998518019,
+      "plate_to_torso_vertex_gap_mm": 157.1410803493009,
+      "plate_center_to_left_hand_mm": 236.9378361180135
+    },
+    {
+      "t": 1.6,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 848.2487786188258,
+      "plate_to_torso_vertex_gap_mm": 156.88669532734446,
+      "plate_center_to_left_hand_mm": 236.9234965544885
+    },
+    {
+      "t": 1.6083333333333334,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 848.3568972902972,
+      "plate_to_torso_vertex_gap_mm": 156.65712766936255,
+      "plate_center_to_left_hand_mm": 236.90858736942883
+    },
+    {
+      "t": 1.6166666666666667,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 848.4657309446284,
+      "plate_to_torso_vertex_gap_mm": 156.42758540337942,
+      "plate_center_to_left_hand_mm": 236.89006574938514
+    },
+    {
+      "t": 1.625,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 848.5752820876953,
+      "plate_to_torso_vertex_gap_mm": 156.19807678640242,
+      "plate_center_to_left_hand_mm": 236.86793415580877
+    },
+    {
+      "t": 1.6333333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 848.6855532228079,
+      "plate_to_torso_vertex_gap_mm": 155.96861034117381,
+      "plate_center_to_left_hand_mm": 236.84219507913983
+    },
+    {
+      "t": 1.6416666666666666,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 848.767504971619,
+      "plate_to_torso_vertex_gap_mm": 155.76548834995336,
+      "plate_center_to_left_hand_mm": 236.81784072373307
+    },
+    {
+      "t": 1.65,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 848.843698494599,
+      "plate_to_torso_vertex_gap_mm": 155.56240904727517,
+      "plate_center_to_left_hand_mm": 236.7906555825015
+    },
+    {
+      "t": 1.6583333333333332,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 848.9204373107675,
+      "plate_to_torso_vertex_gap_mm": 155.35937881341573,
+      "plate_center_to_left_hand_mm": 236.76064143830385
+    },
+    {
+      "t": 1.6666666666666667,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 848.9977232198282,
+      "plate_to_torso_vertex_gap_mm": 155.15640419654662,
+      "plate_center_to_left_hand_mm": 236.7278000925761
+    },
+    {
+      "t": 1.675,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 849.0648027056585,
+      "plate_to_torso_vertex_gap_mm": 154.98110195517341,
+      "plate_center_to_left_hand_mm": 236.69823973316193
+    },
+    {
+      "t": 1.6833333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 849.1322933855226,
+      "plate_to_torso_vertex_gap_mm": 154.8058482568577,
+      "plate_center_to_left_hand_mm": 236.6665675961044
+    },
+    {
+      "t": 1.6916666666666667,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 849.200196420346,
+      "plate_to_torso_vertex_gap_mm": 154.63064759392532,
+      "plate_center_to_left_hand_mm": 236.63278487482154
+    },
+    {
+      "t": 1.7,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 849.2685129701873,
+      "plate_to_torso_vertex_gap_mm": 154.45550455450405,
+      "plate_center_to_left_hand_mm": 236.5968927734661
+    },
+    {
+      "t": 1.7083333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 849.3258393675031,
+      "plate_to_torso_vertex_gap_mm": 154.30915882081027,
+      "plate_center_to_left_hand_mm": 236.5660448357299
+    },
+    {
+      "t": 1.7166666666666666,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 849.3834563677264,
+      "plate_to_torso_vertex_gap_mm": 154.16285791885986,
+      "plate_center_to_left_hand_mm": 236.53372227068252
+    },
+    {
+      "t": 1.7249999999999999,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 849.4413646484911,
+      "plate_to_torso_vertex_gap_mm": 154.01660466555842,
+      "plate_center_to_left_hand_mm": 236.49992579788642
+    },
+    {
+      "t": 1.7333333333333334,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 849.4995648870037,
+      "plate_to_torso_vertex_gap_mm": 153.87040192552917,
+      "plate_center_to_left_hand_mm": 236.46465614232366
+    },
+    {
+      "t": 1.7416666666666667,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 849.5460972187116,
+      "plate_to_torso_vertex_gap_mm": 153.75391821602727,
+      "plate_center_to_left_hand_mm": 236.43599293797982
+    },
+    {
+      "t": 1.75,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 849.5928158806431,
+      "plate_to_torso_vertex_gap_mm": 153.63746914292528,
+      "plate_center_to_left_hand_mm": 236.4063935507463
+    },
+    {
+      "t": 1.7583333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 849.6397212156903,
+      "plate_to_torso_vertex_gap_mm": 153.52105621455866,
+      "plate_center_to_left_hand_mm": 236.37585835461257
+    },
+    {
+      "t": 1.7666666666666666,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 849.6868135665707,
+      "plate_to_torso_vertex_gap_mm": 153.40468095883378,
+      "plate_center_to_left_hand_mm": 236.34438772581433
+    },
+    {
+      "t": 1.775,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 849.7216828502084,
+      "plate_to_torso_vertex_gap_mm": 153.3187456600648,
+      "plate_center_to_left_hand_mm": 236.3208261955976
+    },
+    {
+      "t": 1.7833333333333332,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 849.7566545397555,
+      "plate_to_torso_vertex_gap_mm": 153.23283204823701,
+      "plate_center_to_left_hand_mm": 236.29675412558888
+    },
+    {
+      "t": 1.7916666666666667,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 849.7917287733438,
+      "plate_to_torso_vertex_gap_mm": 153.14694075746712,
+      "plate_center_to_left_hand_mm": 236.27217166963092
+    },
+    {
+      "t": 1.8,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 849.8269056890548,
+      "plate_to_torso_vertex_gap_mm": 153.0610724277709,
+      "plate_center_to_left_hand_mm": 236.24707898224878
+    },
+    {
+      "t": 1.8083333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 849.8494408297859,
+      "plate_to_torso_vertex_gap_mm": 153.00616801627072,
+      "plate_center_to_left_hand_mm": 236.2308902547144
+    },
+    {
+      "t": 1.8166666666666667,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 849.8720180745798,
+      "plate_to_torso_vertex_gap_mm": 152.95127333168574,
+      "plate_center_to_left_hand_mm": 236.21449278866382
+    },
+    {
+      "t": 1.825,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 849.8946374595585,
+      "plate_to_torso_vertex_gap_mm": 152.89638854481947,
+      "plate_center_to_left_hand_mm": 236.19788662492653
+    },
+    {
+      "t": 1.8333333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 849.9172990208347,
+      "plate_to_torso_vertex_gap_mm": 152.84151382747046,
+      "plate_center_to_left_hand_mm": 236.18107180445392
+    },
+    {
+      "t": 1.8416666666666666,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 849.9270471439897,
+      "plate_to_torso_vertex_gap_mm": 152.81793405627533,
+      "plate_center_to_left_hand_mm": 236.17381171877514
+    },
+    {
+      "t": 1.8499999999999999,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 849.9368030676181,
+      "plate_to_torso_vertex_gap_mm": 152.79435618024056,
+      "plate_center_to_left_hand_mm": 236.16651309135503
+    },
+    {
+      "t": 1.8583333333333334,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 849.9465667945861,
+      "plate_to_torso_vertex_gap_mm": 152.77078021315313,
+      "plate_center_to_left_hand_mm": 236.15917592545884
+    },
+    {
+      "t": 1.8666666666666667,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 849.9563383277608,
+      "plate_to_torso_vertex_gap_mm": 152.7472061688343,
+      "plate_center_to_left_hand_mm": 236.151800224361
+    },
+    {
+      "t": 1.875,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 849.953078738225,
+      "plate_to_torso_vertex_gap_mm": 152.755068316494,
+      "plate_center_to_left_hand_mm": 236.15426240804473
+    },
+    {
+      "t": 1.8833333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 849.9498200172463,
+      "plate_to_torso_vertex_gap_mm": 152.76293067882787,
+      "plate_center_to_left_hand_mm": 236.15672030520503
+    },
+    {
+      "t": 1.8916666666666666,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 849.9465621647183,
+      "plate_to_torso_vertex_gap_mm": 152.770793255322,
+      "plate_center_to_left_hand_mm": 236.15917391572052
+    },
+    {
+      "t": 1.9,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 849.9433051805345,
+      "plate_to_torso_vertex_gap_mm": 152.7786560454635,
+      "plate_center_to_left_hand_mm": 236.16162323947162
+    },
+    {
+      "t": 1.9083333333333332,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 849.927056386144,
+      "plate_to_torso_vertex_gap_mm": 152.81790798870296,
+      "plate_center_to_left_hand_mm": 236.17381578053335
+    },
+    {
+      "t": 1.9166666666666667,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 849.9108292104291,
+      "plate_to_torso_vertex_gap_mm": 152.85716519608957,
+      "plate_center_to_left_hand_mm": 236.18590151471187
+    },
+    {
+      "t": 1.925,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 849.8946236401648,
+      "plate_to_torso_vertex_gap_mm": 152.8964276041784,
+      "plate_center_to_left_hand_mm": 236.19788042694623
+    },
+    {
+      "t": 1.9333333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 849.8784396621224,
+      "plate_to_torso_vertex_gap_mm": 152.93569514978802,
+      "plate_center_to_left_hand_mm": 236.20975250220687
+    },
+    {
+      "t": 1.9416666666666667,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 849.8494591741454,
+      "plate_to_torso_vertex_gap_mm": 153.00611601575147,
+      "plate_center_to_left_hand_mm": 236.2308987143204
+    },
+    {
+      "t": 1.95,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 849.8205479699104,
+      "plate_to_torso_vertex_gap_mm": 153.0765529624561,
+      "plate_center_to_left_hand_mm": 236.25170150319516
+    },
+    {
+      "t": 1.9583333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 849.7917059731654,
+      "plate_to_torso_vertex_gap_mm": 153.14700563127735,
+      "plate_center_to_left_hand_mm": 236.27216078287088
+    },
+    {
+      "t": 1.9666666666666666,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 849.7629331076355,
+      "plate_to_torso_vertex_gap_mm": 153.21747366627633,
+      "plate_center_to_left_hand_mm": 236.29227646769894
+    },
+    {
+      "t": 1.9749999999999999,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 849.7217100206474,
+      "plate_to_torso_vertex_gap_mm": 153.3186679983667,
+      "plate_center_to_left_hand_mm": 236.32083971373947
+    },
+    {
+      "t": 1.9833333333333334,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 849.6806289854584,
+      "plate_to_torso_vertex_gap_mm": 153.41989263910108,
+      "plate_center_to_left_hand_mm": 236.34869496259375
+    },
+    {
+      "t": 1.9916666666666667,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 849.6396897763842,
+      "plate_to_torso_vertex_gap_mm": 153.52114656087554,
+      "plate_center_to_left_hand_mm": 236.3758419639315
+    },
+    {
+      "t": 2.0,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 849.5988921676425,
+      "plate_to_torso_vertex_gap_mm": 153.6224287473755,
+      "plate_center_to_left_hand_mm": 236.40228046871172
+    },
+    {
+      "t": 2.0083333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 849.5461328103238,
+      "plate_to_torso_vertex_gap_mm": 153.7538153065895,
+      "plate_center_to_left_hand_mm": 236.43601247719337
+    },
+    {
+      "t": 2.0166666666666666,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 849.4936105970686,
+      "plate_to_torso_vertex_gap_mm": 153.8852464374285,
+      "plate_center_to_left_hand_mm": 236.46855343291796
+    },
+    {
+      "t": 2.025,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 849.4413250355254,
+      "plate_to_torso_vertex_gap_mm": 154.01671999802522,
+      "plate_center_to_left_hand_mm": 236.49990280174467
+    },
+    {
+      "t": 2.033333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 849.3892756330615,
+      "plate_to_torso_vertex_gap_mm": 154.14823387798737,
+      "plate_center_to_left_hand_mm": 236.53006005312704
+    },
+    {
+      "t": 2.0416666666666665,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 849.3258828573341,
+      "plate_to_torso_vertex_gap_mm": 154.30903122434984,
+      "plate_center_to_left_hand_mm": 236.56607162687627
+    },
+    {
+      "t": 2.05,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 849.2628410163304,
+      "plate_to_torso_vertex_gap_mm": 154.4698835855406,
+      "plate_center_to_left_hand_mm": 236.60030323337222
+    },
+    {
+      "t": 2.058333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 849.2001492107399,
+      "plate_to_torso_vertex_gap_mm": 154.6307872760783,
+      "plate_center_to_left_hand_mm": 236.63275392393905
+    },
+    {
+      "t": 2.0666666666666664,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 849.1378065406301,
+      "plate_to_torso_vertex_gap_mm": 154.79173867945102,
+      "plate_center_to_left_hand_mm": 236.6634227576804
+    },
+    {
+      "t": 2.075,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 849.0648534663617,
+      "plate_to_torso_vertex_gap_mm": 154.9809503851477,
+      "plate_center_to_left_hand_mm": 236.69827523186837
+    },
+    {
+      "t": 2.0833333333333335,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 848.9923794989326,
+      "plate_to_torso_vertex_gap_mm": 155.17022002694299,
+      "plate_center_to_left_hand_mm": 236.73066847039584
+    },
+    {
+      "t": 2.091666666666667,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 848.9203831781662,
+      "plate_to_torso_vertex_gap_mm": 155.35954205378565,
+      "plate_center_to_left_hand_mm": 236.76060098388152
+    },
+    {
+      "t": 2.1,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 848.8488630427178,
+      "plate_to_torso_vertex_gap_mm": 155.5489110432957,
+      "plate_center_to_left_hand_mm": 236.78807129727534
+    },
+    {
+      "t": 2.1083333333333334,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 848.7675622875199,
+      "plate_to_torso_vertex_gap_mm": 155.76531367657097,
+      "plate_center_to_left_hand_mm": 236.81788655778237
+    },
+    {
+      "t": 2.1166666666666667,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 848.6791328128243,
+      "plate_to_torso_vertex_gap_mm": 155.98176672390875,
+      "plate_center_to_left_hand_mm": 236.84449100628854
+    },
+    {
+      "t": 2.125,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 848.5752006538654,
+      "plate_to_torso_vertex_gap_mm": 156.19826263568046,
+      "plate_center_to_left_hand_mm": 236.8678825062036
+    },
+    {
+      "t": 2.1333333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 848.4719097661193,
+      "plate_to_torso_vertex_gap_mm": 156.41479407585726,
+      "plate_center_to_left_hand_mm": 236.88805894440642
+    },
+    {
+      "t": 2.1416666666666666,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 848.356982663843,
+      "plate_to_torso_vertex_gap_mm": 156.65693092096225,
+      "plate_center_to_left_hand_mm": 236.90864527835865
+    },
+    {
+      "t": 2.15,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 848.2428506529484,
+      "plate_to_torso_vertex_gap_mm": 156.89909860691856,
+      "plate_center_to_left_hand_mm": 236.92521708372652
+    },
+    {
+      "t": 2.158333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 848.1295107944043,
+      "plate_to_torso_vertex_gap_mm": 157.1412877006505,
+      "plate_center_to_left_hand_mm": 236.9377715024898
+    },
+    {
+      "t": 2.1666666666666665,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 848.0169601460303,
+      "plate_to_torso_vertex_gap_mm": 157.3834890931436,
+      "plate_center_to_left_hand_mm": 236.94630571172863
+    },
+    {
+      "t": 2.175,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 847.8939416920597,
+      "plate_to_torso_vertex_gap_mm": 157.64967196271357,
+      "plate_center_to_left_hand_mm": 236.95329624817344
+    },
+    {
+      "t": 2.183333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 847.7718675907527,
+      "plate_to_torso_vertex_gap_mm": 157.91585411387098,
+      "plate_center_to_left_hand_mm": 236.95543819428752
+    },
+    {
+      "t": 2.1916666666666664,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 847.6507339399624,
+      "plate_to_torso_vertex_gap_mm": 158.18202462096505,
+      "plate_center_to_left_hand_mm": 236.9527279375322
+    },
+    {
+      "t": 2.2,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 847.5305368330377,
+      "plate_to_torso_vertex_gap_mm": 158.44817301567056,
+      "plate_center_to_left_hand_mm": 236.94516191417637
+    },
+    {
+      "t": 2.2083333333333335,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 847.4010933369217,
+      "plate_to_torso_vertex_gap_mm": 158.73649355718752,
+      "plate_center_to_left_hand_mm": 236.9341619484462
+    },
+    {
+      "t": 2.216666666666667,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 847.2727378310545,
+      "plate_to_torso_vertex_gap_mm": 159.02477170667242,
+      "plate_center_to_left_hand_mm": 236.9174718461591
+    },
+    {
+      "t": 2.225,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 847.1454653523402,
+      "plate_to_torso_vertex_gap_mm": 159.31299570400336,
+      "plate_center_to_left_hand_mm": 236.8950872526626
+    },
+    {
+      "t": 2.2333333333333334,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 847.0192709316108,
+      "plate_to_torso_vertex_gap_mm": 159.6011543967351,
+      "plate_center_to_left_hand_mm": 236.86700387718653
+    },
+    {
+      "t": 2.2416666666666667,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 846.8834847087054,
+      "plate_to_torso_vertex_gap_mm": 159.909189419292,
+      "plate_center_to_left_hand_mm": 236.83935979502039
+    },
+    {
+      "t": 2.25,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 846.748916437452,
+      "plate_to_torso_vertex_gap_mm": 160.2171521610253,
+      "plate_center_to_left_hand_mm": 236.8052141152881
+    },
+    {
+      "t": 2.2583333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 846.6155600321479,
+      "plate_to_torso_vertex_gap_mm": 160.52503021580407,
+      "plate_center_to_left_hand_mm": 236.764561715716
+    },
+    {
+      "t": 2.2666666666666666,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 846.4834093993379,
+      "plate_to_torso_vertex_gap_mm": 160.83281194851546,
+      "plate_center_to_left_hand_mm": 236.71739755456875
+    },
+    {
+      "t": 2.275,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 846.2930531447839,
+      "plate_to_torso_vertex_gap_mm": 161.14968052356116,
+      "plate_center_to_left_hand_mm": 236.8446862615828
+    },
+    {
+      "t": 2.283333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 846.1039282389603,
+      "plate_to_torso_vertex_gap_mm": 161.46725083062728,
+      "plate_center_to_left_hand_mm": 236.9651754421715
+    },
+    {
+      "t": 2.2916666666666665,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 845.9160274469859,
+      "plate_to_torso_vertex_gap_mm": 161.78548604484183,
+      "plate_center_to_left_hand_mm": 237.07885606611208
+    },
+    {
+      "t": 2.3,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 845.7293435254913,
+      "plate_to_torso_vertex_gap_mm": 162.10435041849564,
+      "plate_center_to_left_hand_mm": 237.1857192498503
+    },
+    {
+      "t": 2.308333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 845.534576826817,
+      "plate_to_torso_vertex_gap_mm": 162.43921744878932,
+      "plate_center_to_left_hand_mm": 237.2936589656606
+    },
+    {
+      "t": 2.3166666666666664,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 845.3411301536011,
+      "plate_to_torso_vertex_gap_mm": 162.77471434646492,
+      "plate_center_to_left_hand_mm": 237.3941083272382
+    },
+    {
+      "t": 2.325,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 845.1489951626397,
+      "plate_to_torso_vertex_gap_mm": 163.11080328598254,
+      "plate_center_to_left_hand_mm": 237.4870575663087
+    },
+    {
+      "t": 2.3333333333333335,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 844.9581635007552,
+      "plate_to_torso_vertex_gap_mm": 163.4474476978305,
+      "plate_center_to_left_hand_mm": 237.57249708032882
+    },
+    {
+      "t": 2.341666666666667,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 844.7608315349671,
+      "plate_to_torso_vertex_gap_mm": 163.7978279569084,
+      "plate_center_to_left_hand_mm": 237.65686460575577
+    },
+    {
+      "t": 2.35,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 844.5648877245533,
+      "plate_to_torso_vertex_gap_mm": 164.1487477797103,
+      "plate_center_to_left_hand_mm": 237.73312507559737
+    },
+    {
+      "t": 2.3583333333333334,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 844.3703226973603,
+      "plate_to_torso_vertex_gap_mm": 164.50016989672963,
+      "plate_center_to_left_hand_mm": 237.8012682221466
+    },
+    {
+      "t": 2.3666666666666667,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 844.1771270699381,
+      "plate_to_torso_vertex_gap_mm": 164.85205844881582,
+      "plate_center_to_left_hand_mm": 237.86128395833202
+    },
+    {
+      "t": 2.375,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 843.9789862189098,
+      "plate_to_torso_vertex_gap_mm": 165.21526145455317,
+      "plate_center_to_left_hand_mm": 237.91844542627547
+    },
+    {
+      "t": 2.3833333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 843.7822792778686,
+      "plate_to_torso_vertex_gap_mm": 165.57890363287947,
+      "plate_center_to_left_hand_mm": 237.9669752940825
+    },
+    {
+      "t": 2.3916666666666666,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 843.5869959724095,
+      "plate_to_torso_vertex_gap_mm": 165.94294979461944,
+      "plate_center_to_left_hand_mm": 238.00686305066893
+    },
+    {
+      "t": 2.4,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 843.3931260157617,
+      "plate_to_torso_vertex_gap_mm": 166.30736628012633,
+      "plate_center_to_left_hand_mm": 238.0380983754546
+    },
+    {
+      "t": 2.408333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 843.1958228133071,
+      "plate_to_torso_vertex_gap_mm": 166.68055132777408,
+      "plate_center_to_left_hand_mm": 238.06512611204963
+    },
+    {
+      "t": 2.4166666666666665,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 842.9999759594507,
+      "plate_to_torso_vertex_gap_mm": 167.05407364081807,
+      "plate_center_to_left_hand_mm": 238.0831054174313
+    },
+    {
+      "t": 2.425,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 842.8055744471643,
+      "plate_to_torso_vertex_gap_mm": 167.4279014737929,
+      "plate_center_to_left_hand_mm": 238.09202579390592
+    },
+    {
+      "t": 2.433333333333333,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 842.6126072563173,
+      "plate_to_torso_vertex_gap_mm": 167.80200468706167,
+      "plate_center_to_left_hand_mm": 238.0918769386521
+    },
+    {
+      "t": 2.4416666666666664,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 842.4176626437611,
+      "plate_to_torso_vertex_gap_mm": 168.18223748846907,
+      "plate_center_to_left_hand_mm": 238.08664743409966
+    },
+    {
+      "t": 2.45,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 842.224173444617,
+      "plate_to_torso_vertex_gap_mm": 168.5627120485839,
+      "plate_center_to_left_hand_mm": 238.0720729408232
+    },
+    {
+      "t": 2.4583333333333335,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 842.0321281247494,
+      "plate_to_torso_vertex_gap_mm": 168.9434011609673,
+      "plate_center_to_left_hand_mm": 238.0481432169276
+    },
+    {
+      "t": 2.466666666666667,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 841.8415151365548,
+      "plate_to_torso_vertex_gap_mm": 169.32427925424273,
+      "plate_center_to_left_hand_mm": 238.01484821423833
+    },
+    {
+      "t": 2.475,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 841.6503140635039,
+      "plate_to_torso_vertex_gap_mm": 169.70858586187705,
+      "plate_center_to_left_hand_mm": 237.97611791670528
+    },
+    {
+      "t": 2.4833333333333334,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 841.4605448750284,
+      "plate_to_torso_vertex_gap_mm": 170.09305164937848,
+      "plate_center_to_left_hand_mm": 237.9278754802341
+    },
+    {
+      "t": 2.4916666666666667,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 841.2721957419369,
+      "plate_to_torso_vertex_gap_mm": 170.47765470055782,
+      "plate_center_to_left_hand_mm": 237.8701111343808
+    },
+    {
+      "t": 2.5,
+      "mesh_floor_mm": 4.0000000000000036,
+      "sole_max_displacement_mm": 0.0,
+      "plate_min_floor_mm": 841.0852548216039,
+      "plate_to_torso_vertex_gap_mm": 170.86237471594362,
+      "plate_center_to_left_hand_mm": 237.8028152960997
+    }
+  ],
+  "angular_speed_by_track": {
+    "pelvis:rotation": 0.0,
+    "spine_01:rotation": 0.008940942144989333,
+    "spine_02:rotation": 0.6657939838352628,
+    "spine_03:rotation": 3.2983783754953833,
+    "clavicle_l:rotation": 1.247703392720983,
+    "upperarm_l:rotation": 11.375639081607106,
+    "lowerarm_l:rotation": 10.872241892043212,
+    "hand_l:rotation": 9.667905070561709,
+    "clavicle_r:rotation": 5.7358198341254896e-06,
+    "upperarm_r:rotation": 3.9909477390640107,
+    "lowerarm_r:rotation": 2.0607591330706696,
+    "hand_r:rotation": 0.3703400180334435,
+    "neck_01:rotation": 2.342151661904587,
+    "head:rotation": 1.880061732490831,
+    "thigh_l:rotation": 0.0,
+    "calf_l:rotation": 0.0,
+    "foot_l:rotation": 0.0,
+    "ball_l:rotation": 0.0,
+    "thigh_r:rotation": 0.0,
+    "calf_r:rotation": 0.0,
+    "foot_r:rotation": 0.0,
+    "ball_r:rotation": 0.0,
+    "elbow_h_l:rotation": 5.428882270977582,
+    "knee_h_l:rotation": 0.0,
+    "shoulder_h_l:rotation": 5.74465276295511,
+    "hip_h_l:rotation": 0.0,
+    "wrist_h_l:rotation": 4.835947527712251,
+    "ankle_h_l:rotation": 0.0,
+    "elbow_h_r:rotation": 1.0303387399690274,
+    "knee_h_r:rotation": 0.0,
+    "shoulder_h_r:rotation": 2.01122832188651,
+    "hip_h_r:rotation": 0.0,
+    "wrist_h_r:rotation": 0.18539821085629718,
+    "ankle_h_r:rotation": 0.0,
+    "forearm_tw_l:rotation": 2.667166665079072,
+    "forearm_tw_r:rotation": 0.24495922363573108,
+    "upperarm_tw_l:rotation": 6.81261238883346,
+    "upperarm_tw_r:rotation": 1.7677414084466851,
+    "shield_plate:rotation": 21.16585577134824,
+    "shield_grip_strap_a:rotation": 25.689238566244654,
+    "shield_grip_strap_b:rotation": 38.18105910279343
+  }
+}
