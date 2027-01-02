@@ -479895,14 +479895,87 @@
       "impactComponents": null,
       "createdAt": "2027-01-02T14:28:46.511Z",
       "updatedAt": "2027-01-02T14:28:46.511Z"
+    },
+    {
+      "id": "sys-qa-source-sync-37f3c1972d030455f7ebf92b",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "three-act-war",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/three-act-war/scripts/arena_view.gd",
+        "godot-games/three-act-war/tools/character_maker/autopick.py",
+        "godot-games/three-act-war/tools/character_maker/cast.py",
+        "godot-games/three-act-war/tools/character_maker/godot/soldier.gd"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:a4082287d20d0ed18529135ddb2b653f2c738c67",
+        "qa-auto-source-head:ceab1684adbf3a7542c8f41cc1732aa2ca737112",
+        "qa-auto-source-blob:01ef9d2355cb44bd29c48d1cd45c2b0f0537d4dc:godot-games/three-act-war/scripts/arena_view.gd",
+        "qa-auto-source-blob:45a86c356fc70c93f5b29db7c0cab37238e7c2e3:godot-games/three-act-war/tools/character_maker/autopick.py",
+        "qa-auto-source-blob:1a5db0f1a54d3b973dc08839f7a3e9f6a5fb24c3:godot-games/three-act-war/tools/character_maker/cast.py",
+        "qa-auto-source-blob:ed6d3cb0b26efb2877b7a9d3785d7341928eec20:godot-games/three-act-war/tools/character_maker/godot/soldier.gd"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:three-act-war"
+    },
+    {
+      "id": "sys-qa-source-sync-53f936ba903a0c6f2a5236d3",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/scripts/narrative_context.gd"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:ae54a6d5456ed32c07f7f5641f98fd97ba8973a1",
+        "qa-auto-source-head:8a534cb590bd3e347957150b11e2d8a95c63c010",
+        "qa-auto-source-blob:940c22ae62ac41b4e47e2e82c9494b8a30e99b62:godot-games/sea-ledger/scripts/narrative_context.gd"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
     }
   ],
   "qaAssignmentReceipts": [
-    {
-      "runId": "51967467621",
-      "head": "f183199c97ded36c181e85273db987143e032f25",
-      "createdAt": "2026-12-26T15:21:50.000Z"
-    },
     {
       "runId": "51972588587",
       "head": "30028fc939c1aac58c4894469a9578a15ac37af5",
@@ -481634,6 +481707,11 @@
       "createdAt": "2026-12-31T15:51:31.000Z"
     },
     {
+      "runId": "52994454938",
+      "head": "8a534cb590bd3e347957150b11e2d8a95c63c010",
+      "createdAt": "2026-12-31T15:53:39.000Z"
+    },
+    {
       "runId": "52996385091",
       "head": "9c8c3f98d245874e9e4e28b2beeff69a5f5d7a3f",
       "createdAt": "2026-12-31T16:06:40.000Z"
@@ -482112,6 +482190,11 @@
       "runId": "53307964509",
       "head": "8b9a9402ff7eb18ae1bb8d928bc2570f0c2fcbb6",
       "createdAt": "2027-01-02T14:05:22.000Z"
+    },
+    {
+      "runId": "53317241952",
+      "head": "ceab1684adbf3a7542c8f41cc1732aa2ca737112",
+      "createdAt": "2027-01-02T15:25:16.000Z"
     }
   ]
 }
