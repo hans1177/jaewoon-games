@@ -21,126 +21,6 @@
   "traces": [
     {
       "version": 2,
-      "traceId": "prtrace_580e9608fb58704ed941c373",
-      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
-      "source": "MERGED_PULL_REQUEST_PROVENANCE",
-      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
-      "task": {
-        "taskId": "merged-pr-10544",
-        "workKey": null,
-        "gameId": null,
-        "target": null,
-        "roadmapVersion": null,
-        "baseMainSha": "c4ce3e61be9037500406c2c55db319e89f322bd4",
-        "variant": "merged-pr",
-        "goal": null
-      },
-      "provenance": {
-        "pullRequestNumber": 10544,
-        "baseBranch": "main",
-        "headBranch": "fix/vibe-work-order-recovery-20261027",
-        "baseSha": "c4ce3e61be9037500406c2c55db319e89f322bd4",
-        "headSha": "f39d1f326fdb40363e90733856a2d4748c799348",
-        "mergeCommitSha": "9ecebc04b82f7a0043c28c098be2907e945807ae",
-        "mergedAt": "2026-10-27T03:41:45Z",
-        "authorLogin": "hans1177",
-        "titleHash": "925b0e258c01f9fcc1f5268146983ff9dd7cd69178301ae944791de50ee834bd",
-        "titleHashAlgorithm": "sha256",
-        "titleStored": false,
-        "prBodyStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawPatchStored": false,
-        "rawSourceStored": false,
-        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
-      },
-      "decision": {
-        "strategy": null,
-        "responsibilityConfidence": null,
-        "primaryTargets": [],
-        "primarySystems": [],
-        "dependentSystems": [],
-        "contextMode": null,
-        "contextBytes": 0,
-        "failureFingerprint": null,
-        "patchRecipeMode": null,
-        "architectureDriftStatus": null,
-        "architectureDriftRisk": null
-      },
-      "execution": {
-        "generationAttempts": 0,
-        "generationAttemptBudget": 0,
-        "recoveryUsed": false,
-        "candidateBranch": "fix/vibe-work-order-recovery-20261027",
-        "candidateSha": "f39d1f326fdb40363e90733856a2d4748c799348"
-      },
-      "changeStats": {
-        "changedFileCount": 3,
-        "codingRelevantFileCount": 3,
-        "addedLineCount": 107,
-        "deletedLineCount": 3,
-        "changedFiles": [
-          ".github/workflows/vibe2-continuous-core.yml",
-          "qa/vibe2-queue-control.test.mjs",
-          "tools/vibe2-queue-control.mjs"
-        ],
-        "codingRelevantFiles": [
-          ".github/workflows/vibe2-continuous-core.yml",
-          "qa/vibe2-queue-control.test.mjs",
-          "tools/vibe2-queue-control.mjs"
-        ],
-        "rawPatchStored": false,
-        "rawCodeStored": false
-      },
-      "verification": {
-        "workerOutcome": "MERGED_PROVENANCE_ONLY",
-        "blocker": null,
-        "candidateFailureClass": null,
-        "roleResults": {
-          "exploration": "UNKNOWN",
-          "implementation": "UNKNOWN",
-          "test": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "regression": "UNKNOWN",
-          "review": "UNKNOWN"
-        },
-        "incrementalQaPass": false,
-        "performancePass": false,
-        "fullRegressionPass": false,
-        "reviewPass": false,
-        "causalReplayStatus": "NOT_APPLICABLE",
-        "causalReplayExecuted": false,
-        "causalReplayPrepatchReproduced": false,
-        "mergeIsNotCapabilityVerification": true,
-        "freshTaskQaRequiredBeforeReusablePromotion": true
-      },
-      "metrics": {
-        "workerTotalMs": 0,
-        "candidateMs": 0,
-        "qaMs": 0
-      },
-      "evidenceRefs": [
-        "pull-request:10544",
-        "merge-commit:9ecebc04b82f7a0043c28c098be2907e945807ae",
-        "base-main:c4ce3e61be9037500406c2c55db319e89f322bd4"
-      ],
-      "capabilityDomains": [],
-      "safety": {
-        "hiddenChainOfThoughtStored": false,
-        "rawModelOutputStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawCodeStored": false,
-        "rawTitleStored": false,
-        "prBodyStored": false,
-        "secretsOrCredentialsStored": false,
-        "reusableBeforeVerification": false,
-        "directProductionAuthority": false,
-        "directMainWriteAuthority": false,
-        "automaticPromotionAuthority": false,
-        "authorityExpanded": false
-      }
-    },
-    {
-      "version": 2,
       "traceId": "prtrace_e4b5c7983fa56d6a6b956075",
       "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
       "source": "MERGED_PULL_REQUEST_PROVENANCE",
@@ -712503,6 +712383,158 @@
       "evidenceRefs": [
         "pull-request:23696",
         "merge-commit:1a9e77e38fac47751c99b78efeb75eeb5d5dba8b",
+        "base-main:64b1c25b97b94164faefe7ada36f8da7459d5640"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_ad396ef456f16212e206c764",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-23693",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "64b1c25b97b94164faefe7ada36f8da7459d5640",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 23693,
+        "baseBranch": "main",
+        "headBranch": "dot/triwar-sfx-preview-20270103",
+        "baseSha": "64b1c25b97b94164faefe7ada36f8da7459d5640",
+        "headSha": "bddf0043eb7303e9ef6e0982259f88b152b4458b",
+        "mergeCommitSha": "8fa689a0358812176e0c8953ae8267248baae501",
+        "mergedAt": "2027-01-02T17:06:53Z",
+        "authorLogin": "hans1177",
+        "titleHash": "d0b3632ed32725781c147c356256d248ba7bbd9718f996a5ff87eef13ac46c8b",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "dot/triwar-sfx-preview-20270103",
+        "candidateSha": "bddf0043eb7303e9ef6e0982259f88b152b4458b"
+      },
+      "changeStats": {
+        "changedFileCount": 30,
+        "codingRelevantFileCount": 8,
+        "addedLineCount": 3149,
+        "deletedLineCount": 514,
+        "changedFiles": [
+          "godot-games/three-act-war/art/characters/maker-input/archer-v2/archer_head2.png",
+          "godot-games/three-act-war/assets/arena/README.md",
+          "godot-games/three-act-war/assets/audio/sfx_preview/bless.ogg",
+          "godot-games/three-act-war/assets/audio/sfx_preview/charge_hit.ogg",
+          "godot-games/three-act-war/assets/audio/sfx_preview/cleanse.ogg",
+          "godot-games/three-act-war/assets/audio/sfx_preview/fire.ogg",
+          "godot-games/three-act-war/assets/audio/sfx_preview/heal.ogg",
+          "godot-games/three-act-war/assets/audio/sfx_preview/metal_hit.ogg",
+          "godot-games/three-act-war/assets/audio/sfx_preview/mist.ogg",
+          "godot-games/three-act-war/assets/audio/sfx_preview/order.ogg",
+          "godot-games/three-act-war/assets/audio/sfx_preview/ranged_hit.ogg",
+          "godot-games/three-act-war/assets/audio/sfx_preview/revive.ogg",
+          "godot-games/three-act-war/assets/characters/README.md",
+          "godot-games/three-act-war/assets/characters/archer.glb",
+          "godot-games/three-act-war/scripts/main.gd",
+          "godot-games/three-act-war/scripts/sfx_preview.gd",
+          "godot-games/three-act-war/tools/character_maker/README.md",
+          "godot-games/three-act-war/tools/character_maker/cast.py",
+          "godot-games/three-act-war/tools/character_maker/evolve.py",
+          "godot-games/three-act-war/tools/character_maker/inspector.py",
+          "godot-games/three-act-war/tools/character_maker/recipes/a_archer.json",
+          "godot-games/three-act-war/tools/character_maker/recipes/a_shieldman.json",
+          "godot-games/three-act-war/tools/character_maker/touchup.py",
+          "godot-games/three-act-war/tools/generate_sfx_preview.py",
+          "godot-games/three-act-war/tools/sfx_preview_review/README.md",
+          "godot-games/three-act-war/tools/sfx_preview_review/baseline.log",
+          "godot-games/three-act-war/tools/sfx_preview_review/main_smoke.log",
+          "godot-games/three-act-war/tools/sfx_preview_review/receipt.json",
+          "godot-games/three-act-war/tools/sfx_preview_review/sfx_smoke.log",
+          "godot-games/three-act-war/tools/sfx_preview_smoke.gd"
+        ],
+        "codingRelevantFiles": [
+          "godot-games/three-act-war/tools/character_maker/cast.py",
+          "godot-games/three-act-war/tools/character_maker/evolve.py",
+          "godot-games/three-act-war/tools/character_maker/inspector.py",
+          "godot-games/three-act-war/tools/character_maker/recipes/a_archer.json",
+          "godot-games/three-act-war/tools/character_maker/recipes/a_shieldman.json",
+          "godot-games/three-act-war/tools/character_maker/touchup.py",
+          "godot-games/three-act-war/tools/generate_sfx_preview.py",
+          "godot-games/three-act-war/tools/sfx_preview_review/receipt.json"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:23693",
+        "merge-commit:8fa689a0358812176e0c8953ae8267248baae501",
         "base-main:64b1c25b97b94164faefe7ada36f8da7459d5640"
       ],
       "capabilityDomains": [],
