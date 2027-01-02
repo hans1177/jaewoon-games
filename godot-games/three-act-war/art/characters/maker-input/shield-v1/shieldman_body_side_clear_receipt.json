@@ -1,0 +1,116 @@
+{
+  "schema": "triwar.side-clear-source.v1",
+  "role": "shieldman",
+  "source_path": "godot-games/three-act-war/art/characters/maker-input/shield-v1/shield_body.png",
+  "path": "godot-games/three-act-war/art/characters/maker-input/shield-v1/shieldman_body_side_clear.png",
+  "supervisor_comment": 8313182387,
+  "source_exact": true,
+  "qa": {
+    "source": {
+      "sha256": "b1bcb0f38e7d8b272b489ff8a0a8750a2f2987d60cce6f343874b3c3caf5c05b",
+      "git_blob": "8105d63f528f06727b618bf2714f2cb126232897",
+      "bytes": 1854382
+    },
+    "generated": {
+      "sha256": "f58fb0a541c46740072ee5f6430c9edd4d18e5c4248bc69415c2eb9ddd1610ee",
+      "git_blob": "9b7ecc0891642daefe4a185a447cd6fe5ead7a27",
+      "bytes": 1905462
+    },
+    "final": {
+      "sha256": "bf4be122cfca9c4efe86e91b5f19f55140a608bea04fd5c4b0d1174fa898ed01",
+      "git_blob": "6a5dc8251c73f5a2b4208f6bc421442c2e314fe9",
+      "bytes": 1626420
+    },
+    "base64_len": 2168560,
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "mask_polygon": [
+      [
+        630,
+        347
+      ],
+      [
+        656,
+        347
+      ],
+      [
+        666,
+        342
+      ],
+      [
+        677,
+        336
+      ],
+      [
+        691,
+        329
+      ],
+      [
+        705,
+        325
+      ],
+      [
+        720,
+        322
+      ],
+      [
+        739,
+        322
+      ],
+      [
+        755,
+        325
+      ],
+      [
+        770,
+        330
+      ],
+      [
+        783,
+        338
+      ],
+      [
+        796,
+        339
+      ],
+      [
+        816,
+        339
+      ],
+      [
+        858,
+        339
+      ],
+      [
+        858,
+        619
+      ],
+      [
+        630,
+        619
+      ]
+    ],
+    "mask_bounds": [
+      630,
+      322,
+      859,
+      620
+    ],
+    "mask_pixels": 65347,
+    "changed_pixels": 52120,
+    "outside_mask_diff": 0,
+    "front_diff": 0,
+    "rear_diff": 0,
+    "head_diff": 0,
+    "lower_leg_diff": 0,
+    "skin_proxy_before": 8112,
+    "skin_proxy_after": 1869
+  },
+  "method": "Imagegen edit sole exact original as source. Strict arm silhouette patch rejected because gold edges and residual hand disconnected. Accepted localized continuity polygon x630..858/y322..619, 5px inward feather, exact original elsewhere. Exact original backdrop pixels preserved where both foreground masks see backdrop; only newly uncovered backdrop sampled from adjacent original backdrop. Side-local edited area includes immediately adjacent visible armor seams and covered regions to obtain continuous plates, not just exact arm silhouette. Head/side upper region above y322, lower region after y619, complete front/rear exact. Source pauldron color boundary visually unchanged; coarse gold-color diagnostic found 43 changed pixels x782..795/y339..348 at shoulder/chest overlap; do not claim semantic pauldron all-pixel equality at that boundary. Use for maker review only.",
+  "visual": "Right-facing torso shows smooth steel side cuirass, brown belt, TWO silver gold-edged waist plate tiers, navy blue rear and front tabard edges, navy trousers. No hanging hand or bracer, natural continuous contours. Hidden regions inferred from supplied front/rear orthos, not observed. No native 62→70 claim. User said no video.",
+  "generated_prompt": "Precise technical revision of ONLY the center right-facing SIDE VIEW in this exact 1536x1024 Three Act War shieldman turnaround. Do not change any part of the front and rear views OR the side head, full gold-edged shoulder pauldron, feet, shins, knees, existing unobscured torso front/back outlines. Center image only: erase the visible upper arm, bracer and hanging hand below the bottom edge of the blue-and-gold shoulder pauldron (around y328 to y618; x670–794). This is a production modeling X-ray-like clothing silhouette where the arm is temporarily omitted so the torso side and belt and hip armor can be reconstructed. Reconstruct what arm obscured directly behind it: a dark silver/steel fitted side cuirass matching front/rear silver side panel, wide dark brown horizontal belt at same y-height and gold edging at same heights as other views, two distinct successive SILVER waist armor plate tiers with thick GOLD trim, a rear navy BLUE cloth tabard panel with gold trim matching existing rear edge and front panel shape, then the smooth dark navy trousers revealed below. All as seen from side; no new design, no dark-blue blank arm-sized region, no extra arms, no detached arm, no shoulder gap. The side torso silhouette should connect neatly from shoulder pauldron to hip and existing thigh. MATCH the original exactly: 1536×1024, identical positions, original warm neutral gray background, colors, lighting, outlines, coat lengths. Use exact supplied image, do not move/scale characters, preserve existing head/pauldron/legs. No text, no annotations, no crop. Only change center hanging arm region to hidden armor.",
+  "status": "SOURCE_REVIEW_ONLY"
+}
