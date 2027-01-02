@@ -1,0 +1,55 @@
+{
+  "v3b": {
+    "hair": {
+      "samples": 9224,
+      "median_luma": 32.333333333333336,
+      "bright_neutral_count": 0,
+      "warm_skin_like_count": 0,
+      "bright_neutral_percent": 0.0,
+      "warm_skin_like_percent": 0.0
+    },
+    "rag_layers": {
+      "samples": 1536,
+      "median_luma": 69.5,
+      "bright_neutral_count": 59,
+      "warm_skin_like_count": 61,
+      "bright_neutral_percent": 3.8411458333333335,
+      "warm_skin_like_percent": 3.9713541666666665
+    },
+    "teal_tabard": {
+      "samples": 432,
+      "median_luma": 85.0,
+      "bright_neutral_count": 9,
+      "warm_skin_like_count": 1,
+      "bright_neutral_percent": 2.083333333333333,
+      "warm_skin_like_percent": 0.23148148148148145
+    }
+  },
+  "v4_final": {
+    "hair": {
+      "samples": 14752,
+      "median_luma": 62.666666666666664,
+      "bright_neutral_count": 0,
+      "warm_skin_like_count": 0,
+      "bright_neutral_percent": 0.0,
+      "warm_skin_like_percent": 0.0
+    },
+    "rag_layers": {
+      "samples": 7680,
+      "median_luma": 46.333333333333336,
+      "bright_neutral_count": 0,
+      "warm_skin_like_count": 0,
+      "bright_neutral_percent": 0.0,
+      "warm_skin_like_percent": 0.0
+    },
+    "teal_tabard": {
+      "samples": 432,
+      "median_luma": 82.33333333333333,
+      "bright_neutral_count": 5,
+      "warm_skin_like_count": 0,
+      "bright_neutral_percent": 1.1574074074074074,
+      "warm_skin_like_percent": 0.0
+    }
+  },
+  "sampling": "actual emitted UV triangle centroid and 3 interior barycentric points, exact embedded atlas nearest texel; hue/luma heuristic not semantic classifier"
+}
