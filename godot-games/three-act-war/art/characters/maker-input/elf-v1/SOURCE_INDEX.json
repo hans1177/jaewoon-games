@@ -51,12 +51,104 @@
         "status": "BODY_3VIEW_SOURCE_QA_PASS_NARROW_TOP_MARGIN"
       },
       "head": {
-        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE",
-        "proposed_path": "godot-games/three-act-war/art/characters/elf_forest_sword_face.png"
+        "path": "godot-games/three-act-war/art/characters/elf_forest_sword_face.png",
+        "git_blob": "7c68d6dab5b25aafb5f9344e99961a2afcb7046d",
+        "sha256": "77a224b06314860f39f509ff2bb17f6c593fb002700aac8e17193f377eaf1607",
+        "source_parent_git_blob": "87ccd4602f49039d5703cb82bdf275cd7c8246fc",
+        "visual": "Exact V2 body used as sole reference; same ash-brown swept hair, clean jaw, ears and green silver-lined collar. Natural front/back collar cut differs 31px; maker anchor normalization pending.",
+        "status": "SOURCE_REVIEW_ONLY",
+        "raw_png": {
+          "id": "elf_sword_head_v2",
+          "size": [
+            1536,
+            1024
+          ],
+          "mode": "RGB",
+          "bytes": 1915673,
+          "sha256": "77a224b06314860f39f509ff2bb17f6c593fb002700aac8e17193f377eaf1607",
+          "git_blob": "7c68d6dab5b25aafb5f9344e99961a2afcb7046d",
+          "bounds": [
+            [
+              60,
+              177,
+              483,
+              813
+            ],
+            [
+              527,
+              184,
+              998,
+              810
+            ],
+            [
+              1057,
+              178,
+              1485,
+              782
+            ]
+          ],
+          "gaps": [
+            44,
+            59
+          ],
+          "baseline": 31,
+          "bg": [
+            230,
+            229,
+            229
+          ]
+        },
+        "supervisor_comment": 8312108241,
+        "receipt": "godot-games/three-act-war/art/characters/elf_forest_sword_face_receipt.json"
       },
       "props": {
-        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE",
-        "proposed_directory": "godot-games/three-act-war/art/characters/maker-input/elf_forest_sword/"
+        "status": "GEAR_ORIGINAL_REVIEW_CANDIDATE",
+        "files": [
+          {
+            "path": "godot-games/three-act-war/art/characters/maker-input/elf_forest_sword/sword.png",
+            "git_blob": "13f192bca4414271851244820c0dc2b9fb83c65b",
+            "sha256": "8f56e02d5727b23fa86f98b9924745794ce6bc2eb28a60b7db8458f7a29cf6ad",
+            "source_parent_git_blob": "87ccd4602f49039d5703cb82bdf275cd7c8246fc",
+            "visual": "Original narrow leaf fantasy silver blade and green leaf guard, two aligned orthographic views.",
+            "status": "SOURCE_REVIEW_ONLY",
+            "raw_png": {
+              "id": "elf_sword_gear_v2",
+              "size": [
+                1536,
+                1024
+              ],
+              "mode": "RGB",
+              "bytes": 802785,
+              "sha256": "8f56e02d5727b23fa86f98b9924745794ce6bc2eb28a60b7db8458f7a29cf6ad",
+              "git_blob": "13f192bca4414271851244820c0dc2b9fb83c65b",
+              "bounds": [
+                [
+                  453,
+                  38,
+                  644,
+                  973
+                ],
+                [
+                  960,
+                  38,
+                  1010,
+                  974
+                ]
+              ],
+              "gaps": [
+                316
+              ],
+              "baseline": 1,
+              "bg": [
+                145,
+                145,
+                144
+              ]
+            },
+            "supervisor_comment": 8312108241,
+            "receipt": "godot-games/three-act-war/art/characters/maker-input/elf_forest_sword/sword_receipt.json"
+          }
+        ]
       },
       "activation": false,
       "proposed_source_id": "elf_forest_sword",
@@ -164,7 +256,7 @@
         "side_silhouette_area_pct": -3.51,
         "prompt": "Edit the ONE exact elf forest swordsman turnaround shown. Preserve identity closely: same head, ash-brown short swept hair, face, skin tone, pointed ears, and neck/collar exact; same front/right side/back arrangement and flat neutral background. Replace ONLY his clothing design to strongly distinguish a swift light infantry swordsman from armored shield tank. No full breastplate armor. He wears a fitted short forest green cloth jacket with a diagonal brown leather harness (small silver leaf-scale panels on one side only, one SMALL curved silver leaf pauldron on left shoulder, opposite shoulder entirely cloth), subtle silver leaf embroidery; change long V-shaped skirt panels to a short asymmetrical single split hip flap on one side, balanced brown belt and practical narrow dark leather trousers and ankle-length strapped boots, one light leaf bracer, one leather wrap bracer. Keep adult lean mobile athletic proportions, no exaggerated head, no bulky shoulders, no huge decorative armor, no cape. Sword NOT present, hands empty. Make front/back arms clearly symmetric A-pose with visible fingers separated from torso. Right profile faces right, hand down. All three consistent exact design side/back, all full heads/feet have generous 35px margin, same baseline, no floor shadow or props, solid identical light gray background, 1536x1024 landscape. Original Three Act War green/silver semi-realistic 3D cartoon maker source. Minimal ornate decorations, distinct shape via material contrast and asymmetric short clothing, not recolor.",
         "visual": "same face/collar from v1, short asymmetrical dark green jacket, one silver leaf pauldron and small scales, uncovered opposite shoulder, one silver bracer, shorter boots. Removed broad full silver cuirass and long layered hip silhouette; body alone distinct light infantry.",
-        "status": "VISUAL_REVIEW_CANDIDATE_ONLY; no active path replacement without director approval"
+        "status": "DIRECTOR_V2_RECOMMENDED_FOR_SELECTION_OWNER_FINAL_PENDING"
       }
     },
     {
@@ -355,6 +447,57 @@
         "prompt": "Edit the one exact female elf forest shield guard turnaround shown. Preserve same adult identity, dark auburn low braided bun and loose strands, exact face, ear shape, skin, high dark green collar with thin silver edge. Change ONLY below her collar to create a distinctly defensive bulwark role, not same V-shaped light infantry panels. Grounded sturdy athletic adult body, noticeably broader chest/shoulder silhouette than slender sword elf, thick padded dark green gambeson under a wide rounded smooth SILVER protective chest shell with one large broad engraved stylized oak-leaf insignia. Two strong rounded domed shoulder guards with curved overlapping rim plates (not pointed layered V shapes), wider rounded gauntlet-like wrist bracers, wide protective leather belt with solid silver rounded buckle, short straight layered horizontal lamellar armored hip fauld on both sides ending mid-thigh, no long pointed V skirt or split decorative tabs. Chunky but realistic stable knee protection and dark leather tall armored boots with practical flat wide sole, visible lower legs, usable color/material boundaries. Not oversexualized; chest armor continuous protective material not breast cups. Use same three front/right side/back full-body orthographic views in 1536x1024 landscape on uniform light gray backdrop, no text/ground/shadows/pedestal, full feet and hair with generous margins. Both front/rear arms angled apart A-pose and legs shoulder-width. Right-facing side hand down. All views exact matched same costume geometry. No weapons, no shield, no props; hands empty. Original forest green and silver fantasy semi-realistic 3D-cartoon role-specific maker source. Clear larger silhouette and heavier defensive armor, not a human knight clone.",
         "visual": "same face/collar from v1, rounded broad shoulder guards and wider chest shell with oak leaf, horizontal layered fauld, pronounced padded sleeves, wider knee/boot protection; stronger defense silhouette without shield. Body alone distinct heavily defended role.",
         "status": "VISUAL_REVIEW_CANDIDATE_ONLY; no active path replacement without director approval"
+      },
+      "body_revision_v3": {
+        "path": "godot-games/three-act-war/art/characters/maker-input/elf-v1/revision-candidates/forest_shield_guard_body_v3.png",
+        "git_blob": "a79b85f2db59d58563aa637911a6ec8a00801887",
+        "sha256": "3374b8b4a852edc352569add0013bf845d19b03276c0010f464462496b57afff",
+        "source_parent_git_blob": "3d97a640f7b78cc5141b0f7e969044d0410c9c5f",
+        "visual": "V3 bark/large oak green leaf plates, silver edge only; broad stance and face preserved. Top 13px narrow margin; direct padding still needed.",
+        "status": "SOURCE_REVIEW_ONLY",
+        "raw_png": {
+          "id": "elf_shield_v3",
+          "size": [
+            1536,
+            1024
+          ],
+          "mode": "RGB",
+          "bytes": 1993487,
+          "sha256": "3374b8b4a852edc352569add0013bf845d19b03276c0010f464462496b57afff",
+          "git_blob": "a79b85f2db59d58563aa637911a6ec8a00801887",
+          "bounds": [
+            [
+              54,
+              14,
+              564,
+              991
+            ],
+            [
+              647,
+              13,
+              871,
+              992
+            ],
+            [
+              974,
+              14,
+              1485,
+              991
+            ]
+          ],
+          "gaps": [
+            83,
+            103
+          ],
+          "baseline": 1,
+          "bg": [
+            230,
+            230,
+            230
+          ]
+        },
+        "supervisor_comment": 8312108241,
+        "receipt": "godot-games/three-act-war/art/characters/maker-input/elf-v1/revision-candidates/forest_shield_guard_body_v3_receipt.json"
       }
     },
     {
@@ -1151,5 +1294,7 @@
     "file_format": "art/characters/<id>.png, <id>_face.png, maker-input/<id>/ gear front/side, same identity and costume collar. Source ids not runtime IDs."
   },
   "revision_note": "Owner questioned role similarity at 01:41. V1 top-level exact sources preserved, v2 candidates in review subfolder only; no duplicate identical pixels and no activation. Sword V2 vs shield V2 roles differ in silhouette and armor type; supervisor review before top-level choice.",
-  "leader_note": "3 distinct new leaders, each body+head+standalone representative prop+flag; hunter arrow/quiver reuse candidates from longbow source, no duplicate. 12 new leader PNG total; official 3 named leaders separate from 35 card units; no runtime registration."
+  "leader_note": "3 distinct new leaders, each body+head+standalone representative prop+flag; hunter arrow/quiver reuse candidates from longbow source, no duplicate. 12 new leader PNG total; official 3 named leaders separate from 35 card units; no runtime registration.",
+  "correction_comment": 8312108241,
+  "correction_note": "V1/V2 exact originals preserved; shield V3 candidate; sword V2 selected recommendation only; original body path unchanged; no activation."
 }
