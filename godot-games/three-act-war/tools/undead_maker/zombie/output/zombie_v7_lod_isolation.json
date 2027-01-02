@@ -1,0 +1,106 @@
+{
+  "final_review_sha256": "3bbfb1adf7c4c9fe7d4d5ac312c4f3aa2cb4c9c5af2fd783d4a74075aad3469d",
+  "V6_warning_count": 0,
+  "V7_warning_count": 1,
+  "warning_location": "Godot 4.3 importer_mesh.cpp:521; after simplified indices remapped through vertex_inverse_remap the face cross product can become zero/nonfinite",
+  "official_reference": "https://github.com/godotengine/godot/blob/4.3-stable/scene/resources/3d/importer_mesh.cpp#L480-L535",
+  "tests": {
+    "without_hair": {
+      "temporary_glb_sha256": "dcc50573bbf0b86a01287f4ff0789a5fdfe53a69db808ecdcea4c42fbdb2565c",
+      "native_warning_count": 0,
+      "native_error_count": 0,
+      "godot_log": "Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org"
+    },
+    "without_rags": {
+      "temporary_glb_sha256": "1e77b2d7fcb78052961b09ea83fa0718e5ab6ac9e1fcb9b64b3e10e466dd6b95",
+      "native_warning_count": 1,
+      "native_error_count": 0,
+      "godot_log": "Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org\n\nWARNING: Ignoring face with non-finite normal in LOD generation.\n     at: generate_lods (scene/resources/3d/importer_mesh.cpp:521)"
+    },
+    "without_tabard": {
+      "temporary_glb_sha256": "ea0f4d508b45b1e8968e47486eb72dc6295a9b626d962ff18cbfa85829705dd5",
+      "native_warning_count": 0,
+      "native_error_count": 0,
+      "godot_log": "Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org"
+    },
+    "without_straps": {
+      "temporary_glb_sha256": "a537c11477f36365d774b02a3b4a577446418768a15165c6d9b34a6aaf35d775",
+      "native_warning_count": 1,
+      "native_error_count": 0,
+      "godot_log": "Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org\n\nWARNING: Ignoring face with non-finite normal in LOD generation.\n     at: generate_lods (scene/resources/3d/importer_mesh.cpp:521)"
+    },
+    "without_sleeves": {
+      "temporary_glb_sha256": "f280ac222b6cdc19e6a00b59d1fb0245a8a8f31cd5d4c3d9fe4a576b5fe5cc55",
+      "native_warning_count": 1,
+      "native_error_count": 0,
+      "godot_log": "Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org\n\nWARNING: Ignoring face with non-finite normal in LOD generation.\n     at: generate_lods (scene/resources/3d/importer_mesh.cpp:521)"
+    },
+    "only_new_hair": {
+      "temporary_glb_sha256": "2e66b8af7d309f012368dc00656a473718238dacdb866e5819354f30d289504f",
+      "native_warning_count": 0,
+      "native_error_count": 0,
+      "godot_log": "Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org"
+    },
+    "only_new_rags": {
+      "temporary_glb_sha256": "2e19f7c24699b89634adc69a50b865640ae7f02ef9d2b2fa30a69b2ddfa90f6e",
+      "native_warning_count": 0,
+      "native_error_count": 0,
+      "godot_log": "Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org"
+    },
+    "only_straps": {
+      "temporary_glb_sha256": "33b5be8e69cac125b772859b8015d35a577aee85bd828e2337ed75df32c87ae7",
+      "native_warning_count": 0,
+      "native_error_count": 0,
+      "godot_log": "Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org"
+    },
+    "only_sleeves": {
+      "temporary_glb_sha256": "7d35a4fc877b47fe31cd79b1e238fc2a92ea8748e6d8f4aa876f97eaa18be251",
+      "native_warning_count": 0,
+      "native_error_count": 0,
+      "godot_log": "Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org"
+    },
+    "only_tabard": {
+      "temporary_glb_sha256": "02241c28bcc573222e6bb09368d215e5fec68b053640d07ed3310c798e9bf9d2",
+      "native_warning_count": 0,
+      "native_error_count": 0,
+      "godot_log": "Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org"
+    },
+    "recalc_tabard": {
+      "temporary_glb_sha256": "4c53aa60a826e083e4088f266830de39c5cdb95d957fe48677472ffc8c6101ec",
+      "native_warning_count": 1,
+      "native_error_count": 0,
+      "godot_log": "Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org\n\nWARNING: Ignoring face with non-finite normal in LOD generation.\n     at: generate_lods (scene/resources/3d/importer_mesh.cpp:521)"
+    },
+    "recalc_tabard_top": {
+      "temporary_glb_sha256": "13f92a9ba07b9526641e45e9ed065d07bc6b352c803a0972031eb40f6c2483d4",
+      "native_warning_count": 1,
+      "native_error_count": 0,
+      "godot_log": "Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org\n\nWARNING: Ignoring face with non-finite normal in LOD generation.\n     at: generate_lods (scene/resources/3d/importer_mesh.cpp:521)"
+    },
+    "recalc_hair": {
+      "temporary_glb_sha256": "62c5b55af2138e5320d789451a03926562cbbb745ab12196321f47056f4d546f",
+      "native_warning_count": 1,
+      "native_error_count": 0,
+      "godot_log": "Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org\n\nWARNING: Ignoring face with non-finite normal in LOD generation.\n     at: generate_lods (scene/resources/3d/importer_mesh.cpp:521)"
+    },
+    "order_tabard_y": {
+      "temporary_glb_sha256": "87450960ec5ca08f9872eda50055403cc417ffdb5518f67ccd731491a3a079f0",
+      "native_warning_count": 1,
+      "native_error_count": 0,
+      "godot_log": "Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org\n\nWARNING: Ignoring face with non-finite normal in LOD generation.\n     at: generate_lods (scene/resources/3d/importer_mesh.cpp:521)"
+    },
+    "order_hair_y": {
+      "temporary_glb_sha256": "21b1b0c3d9bd2148de7a5f2d9dd4f09281b3aa655b56a2c448ee475c9898c447",
+      "native_warning_count": 1,
+      "native_error_count": 0,
+      "godot_log": "Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org\n\nWARNING: Ignoring face with non-finite normal in LOD generation.\n     at: generate_lods (scene/resources/3d/importer_mesh.cpp:521)"
+    },
+    "order_tabard_z": {
+      "temporary_glb_sha256": "a0f850007f082fa37ace6345cc65fb2d1fd2212da0c6dc5a87b81f0f17656a21",
+      "native_warning_count": 1,
+      "native_error_count": 0,
+      "godot_log": "Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org\n\nWARNING: Ignoring face with non-finite normal in LOD generation.\n     at: generate_lods (scene/resources/3d/importer_mesh.cpp:521)"
+    }
+  },
+  "conclusion": "Warning depends on whole-mesh simplifier traversal with retained tabard and hair present; neither isolated group reproduced warning alone. Removing rags/straps/sleeves did not clear warning. Normal-only recalculation and oriented-face traversal reordering all failed to clear. No specific malformed source face identified. No candidate accepted; final V7 unchanged; no LOD settings modified."
+}
