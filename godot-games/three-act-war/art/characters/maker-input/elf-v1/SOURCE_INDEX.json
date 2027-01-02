@@ -19,7 +19,7 @@
     "generated_props": 0,
     "game_activation": 0
   },
-  "priority_candidate_note": "10 named human-like units are proposed source production order only; no runtime card registrations or final roster approval. Specialist mount/spirit/guardian designs stay on their own maker routes. Never substitute generic blade for no weapon or bow/shield/staff.",
+  "priority_candidate_note": "Prior ten human-like candidate order documented for traceability, superseded by director comment 8311545604; first four only, second batch after approval. No runtime card registrations or final roster approval.",
   "source_inventory_check": {
     "main": "No elf path in main art/characters or maker-input listing.",
     "open_leader_PRs": [
@@ -40,19 +40,22 @@
       "gear_candidate": "blade",
       "priority_candidate": 1,
       "body": {
-        "path": "forest_swordsman/forest_swordsman_body.png",
-        "receipt": "forest_swordsman/body_receipt.json",
+        "path": "godot-games/three-act-war/art/characters/elf_forest_sword.png",
+        "receipt": "godot-games/three-act-war/art/characters/maker-input/elf-v1/forest_swordsman/body_receipt.json",
         "git_blob": "abce1215841dda4bd1d5cc55ec03f3e8e97b2f9c",
         "sha256": "9b1c642e7e1ebef172a1c1924cc5976889f68515b0fdeb9a34c122073d6e8553",
         "status": "BODY_3VIEW_SOURCE_QA_PASS_NARROW_TOP_MARGIN"
       },
       "head": {
-        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE",
+        "proposed_path": "godot-games/three-act-war/art/characters/elf_forest_sword_face.png"
       },
       "props": {
-        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE",
+        "proposed_directory": "godot-games/three-act-war/art/characters/maker-input/elf_forest_sword/"
       },
-      "activation": false
+      "activation": false,
+      "proposed_source_id": "elf_forest_sword"
     },
     {
       "source_key": "dual_blade",
@@ -82,19 +85,22 @@
       "gear_candidate": "thorn spear",
       "priority_candidate": 4,
       "body": {
-        "path": "thorn_spearman/thorn_spearman_body.png",
-        "receipt": "thorn_spearman/body_receipt.json",
+        "path": "godot-games/three-act-war/art/characters/elf_thorn_spear.png",
+        "receipt": "godot-games/three-act-war/art/characters/maker-input/elf-v1/thorn_spearman/body_receipt.json",
         "git_blob": "5999c3d21387e9fcbd62601ff3abad3df9f6ccc7",
         "sha256": "56192b0e27849a52c3902978576af5b82bdb3475698fa725080045b5954ef4b0",
         "status": "BODY_3VIEW_SOURCE_QA_PASS_NARROW_TOP_MARGIN"
       },
       "head": {
-        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE",
+        "proposed_path": "godot-games/three-act-war/art/characters/elf_thorn_spear_face.png"
       },
       "props": {
-        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE",
+        "proposed_directory": "godot-games/three-act-war/art/characters/maker-input/elf_thorn_spear/"
       },
-      "activation": false
+      "activation": false,
+      "proposed_source_id": "elf_thorn_spear"
     },
     {
       "source_key": "forest_shield_guard",
@@ -105,19 +111,22 @@
       "gear_candidate": "shield plus weapon subject to director",
       "priority_candidate": 2,
       "body": {
-        "path": "forest_shield_guard/forest_shield_guard_body.png",
-        "receipt": "forest_shield_guard/body_receipt.json",
+        "path": "godot-games/three-act-war/art/characters/elf_forest_shield.png",
+        "receipt": "godot-games/three-act-war/art/characters/maker-input/elf-v1/forest_shield_guard/body_receipt.json",
         "git_blob": "1d842ce86ece46a899ed81ab6015aae2fd58a4a1",
         "sha256": "363e0050f00a1cc34a45ae967cfe078538e4c8ea787a8566ce73a56d6ddb83e2",
         "status": "BODY_3VIEW_SOURCE_QA_PASS_NARROW_TOP_MARGIN"
       },
       "head": {
-        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE",
+        "proposed_path": "godot-games/three-act-war/art/characters/elf_forest_shield_face.png"
       },
       "props": {
-        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE",
+        "proposed_directory": "godot-games/three-act-war/art/characters/maker-input/elf_forest_shield/"
       },
-      "activation": false
+      "activation": false,
+      "proposed_source_id": "elf_forest_shield"
     },
     {
       "source_key": "longbow_archer",
@@ -128,19 +137,22 @@
       "gear_candidate": "bow arrow quiver",
       "priority_candidate": 3,
       "body": {
-        "path": "longbow_archer/longbow_archer_body.png",
-        "receipt": "longbow_archer/body_receipt.json",
+        "path": "godot-games/three-act-war/art/characters/elf_longbow.png",
+        "receipt": "godot-games/three-act-war/art/characters/maker-input/elf-v1/longbow_archer/body_receipt.json",
         "git_blob": "53aabb5736767bc40d35a79d1294828faa9c45a7",
         "sha256": "c58b9c0d245b1013198ccd54dc8a12d358cda36b707d160eca56e0751accc954",
         "status": "BODY_3VIEW_SOURCE_QA_PASS_NARROW_TOP_MARGIN"
       },
       "head": {
-        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE",
+        "proposed_path": "godot-games/three-act-war/art/characters/elf_longbow_face.png"
       },
       "props": {
-        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE",
+        "proposed_directory": "godot-games/three-act-war/art/characters/maker-input/elf_longbow/"
       },
-      "activation": false
+      "activation": false,
+      "proposed_source_id": "elf_longbow"
     },
     {
       "source_key": "poison_archer",
@@ -772,5 +784,22 @@
       "activation": false,
       "notes": "DECK_EXTERNAL; new original design authorized by owner after archival source unavailable. Not a card ID."
     }
-  ]
+  ],
+  "director_spec": {
+    "board_comment": 8311545604,
+    "first_batch": [
+      "숲의 검사",
+      "장궁병",
+      "가시창병",
+      "숲의 방패병"
+    ],
+    "second_batch": [
+      "숲의 척후병",
+      "단검 암살자",
+      "드루이드",
+      "달빛사제"
+    ],
+    "gate": "Only first 4 original body sheets pending director visual confirmation, first 4 matching heads and equipment as appropriate; no second/new unit batch before review. Remaining 35 roster inventory retained, priority candidate superseded by this sequence.",
+    "file_format": "art/characters/<id>.png, <id>_face.png, maker-input/<id>/ gear front/side, same identity and costume collar. Source ids not runtime IDs."
+  }
 }
