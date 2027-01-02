@@ -1,0 +1,44 @@
+{
+  "name": "대원수",
+  "slot": "head",
+  "status": "SOURCE_REVIEW_ONLY",
+  "image": {
+    "git_blob": "e9a5dc9a2d4a4c88ae38cec2c5e20a8d18e65439",
+    "sha256": "e8793e75f61958b21758a4de3ecd3ec5dc151b2ccb8923f9e097fb9371fce8cf",
+    "bytes": 1867986,
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB"
+  },
+  "parent_body_git_blob": "162f0053b3e31286eed0f9c28f01659516a7834d",
+  "generation": "ImageGen body-conditioned, owner-approved v2",
+  "views": [
+    "front",
+    "right_side",
+    "rear"
+  ],
+  "segmentation": {
+    "method": "three largest 4-connected foreground components border median threshold20",
+    "bounds_xyxy_inclusive": [
+      [
+        55,
+        183,
+        474,
+        785
+      ],
+      [
+        518,
+        191,
+        1001,
+        785
+      ],
+      [
+        1075,
+        183,
+        1494,
+        779
+      ]
+    ]
+  },
+  "notes": "visible ears, neck and short beard; head-body exact proportional fit not yet proven, no generated model; actual maker adjust using body dimensions"
+}

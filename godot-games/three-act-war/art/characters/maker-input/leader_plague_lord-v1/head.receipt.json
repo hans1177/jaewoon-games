@@ -1,0 +1,44 @@
+{
+  "name": "역병 군주",
+  "slot": "head",
+  "status": "SOURCE_REVIEW_ONLY",
+  "image": {
+    "git_blob": "309ddc728725f404de589f41dd2f138d1e2b217c",
+    "sha256": "de7572235d83a5999412c80e10f9799d8b3b38b206e4284252ffdbde3453799d",
+    "bytes": 1955489,
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB"
+  },
+  "parent_body_git_blob": "fdadf78634b729100fc8aee543ed6326f93d6cef",
+  "generation": "ImageGen body-conditioned, owner-approved v2",
+  "views": [
+    "front",
+    "right_side",
+    "rear"
+  ],
+  "segmentation": {
+    "method": "three largest 4-connected foreground components border median threshold20",
+    "bounds_xyxy_inclusive": [
+      [
+        49,
+        187,
+        465,
+        787
+      ],
+      [
+        533,
+        197,
+        1017,
+        787
+      ],
+      [
+        1064,
+        188,
+        1479,
+        785
+      ]
+    ]
+  },
+  "notes": "closed faceplate/hood exception; omitted back tank from head-only sheet, preserve body equipment; head-body exact proportional fit not yet proven, no generated model; actual maker adjust using body dimensions"
+}

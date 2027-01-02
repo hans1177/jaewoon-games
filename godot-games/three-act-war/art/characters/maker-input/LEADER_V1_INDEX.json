@@ -1,0 +1,88 @@
+{
+  "scope": "first six leader maker-input sources; not regular cards and no new roles",
+  "status": "SOURCE_REVIEW_ONLY",
+  "owner_approval": "V2 concepts approved 23:08 KST, at least one female per faction",
+  "concept_parents": {
+    "human": "4946d897e0282f3e80cb7870a86cd98896660bc3",
+    "undead": "21d75fd91aabbff9029ac4bc0796af23ce82486b"
+  },
+  "counts": {
+    "leaders": 6,
+    "body": 6,
+    "head": 6,
+    "weapon_and_shield": 7,
+    "flags": 6,
+    "total_png": 25
+  },
+  "leaders": [
+    {
+      "folder": "leader_marshal-v1",
+      "name": "대원수",
+      "faction": "human",
+      "body": "162f0053b3e31286eed0f9c28f01659516a7834d",
+      "head": "e9a5dc9a2d4a4c88ae38cec2c5e20a8d18e65439",
+      "sword": "621c2635ad186347e088d46e419a87e12bd9f39e",
+      "flag": "361bcb25aaa5231daf9b37a6d811ce0d2909fff1"
+    },
+    {
+      "folder": "leader_ironwall-v1",
+      "name": "철벽기사",
+      "faction": "human",
+      "body": "c16118c1bed76e034a0b2360bb2955cf11ae5b18",
+      "head": "3a8a710bb1ca09023e01d87c144f2a95825ff302",
+      "mace": "aed892c36aa2abdebf3ecbbe96da92ac7536d74c",
+      "shield": "6ef4e664d1d05b7e4fe8da94f7419f5554687157",
+      "flag": "122092316796aa84a24e50b6357279eedc8d276f"
+    },
+    {
+      "folder": "leader_high_priest-v1",
+      "name": "대사제",
+      "gender": "female",
+      "faction": "human",
+      "body": "c5641598cabd787db1fe19f1bb4d61495239a3da",
+      "head": "21d10a79b3be550daa41e4bc81f84c8093f3968f",
+      "staff": "9fc9a7f1bfe24a40f366e41d166c6669b6b49198",
+      "flag": "51cad295c732ad35af79e86f429898dbf428d57e"
+    },
+    {
+      "folder": "leader_immortal_king-v1",
+      "name": "불멸왕",
+      "faction": "undead",
+      "body": "3c10f1cc9af6699c1e07d025c9e05a5f7ad7135e",
+      "head": "bdc3b20872100448f60e966f7cfe9c6683ead848",
+      "sword": "a5baf79b06b1585227a92b74643af684fa34eae6",
+      "flag": "6e39c6e0fe291cd96c5219eaca34d6ecbfda7712"
+    },
+    {
+      "folder": "leader_arch_necromancer-v1",
+      "name": "대강령술사",
+      "gender": "female",
+      "faction": "undead",
+      "body": "846606a1547af91e95338392c2f70170a9638ddc",
+      "head": "3395a70e8b14461ec4dabf82bbd3d089f927bb2a",
+      "staff": "ebdd0d28be55e252ffea8629cebcbc2921ae0a3d",
+      "flag": "46c0e393268b78db90c3c684decfc76c6c25b1f0"
+    },
+    {
+      "folder": "leader_plague_lord-v1",
+      "name": "역병 군주",
+      "faction": "undead",
+      "body": "fdadf78634b729100fc8aee543ed6326f93d6cef",
+      "head": "309ddc728725f404de589f41dd2f138d1e2b217c",
+      "censer": "9604a9b46f931d025d0cc4461be7721d16bab352",
+      "flag": "82fc72adabdbedc25f06a1fee76096879aab6df3"
+    }
+  ],
+  "required_review": [
+    "body-head proportional fit, closed head exceptions, cape/hood layering, exact side pose and hands, long hair mismatches visible in receipt",
+    "per image view bounds: use explicit component bounds rather than fixed 512 thirds when crossing; some margins <40 but visually complete",
+    "cloth flags/reins/prop size/attachment and motion native checks; no production approval",
+    "final card portraits after matching 3D exterior is approved per owner workflow"
+  ],
+  "not_done": [
+    "actual GLB/model rig/motion",
+    "final leader card illustrations",
+    "leader ability implementation and game activation",
+    "other 12 leaders"
+  ]
+}

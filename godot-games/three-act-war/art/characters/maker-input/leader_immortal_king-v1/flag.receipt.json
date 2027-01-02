@@ -1,0 +1,45 @@
+{
+  "slot": "flag",
+  "role": "immortal_king",
+  "status": "SOURCE_REVIEW_ONLY",
+  "image": {
+    "git_blob": "6e39c6e0fe291cd96c5219eaca34d6ecbfda7712",
+    "sha256": "116dba01278d82880c64b35c665d02c24678dfa0576f7c935f40eee4cef2b3ad",
+    "bytes": 1934843,
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB"
+  },
+  "parent_concept_git_blob": "21d75fd91aabbff9029ac4bc0796af23ce82486b",
+  "generation": "ImageGen reference-conditioned, fictional decorative banner",
+  "views": [
+    "front",
+    "right_side",
+    "rear"
+  ],
+  "segmentation": {
+    "method": "three largest 4-connected foreground components border median threshold20",
+    "bounds_xyxy_inclusive": [
+      [
+        140,
+        25,
+        645,
+        992
+      ],
+      [
+        739,
+        24,
+        797,
+        993
+      ],
+      [
+        892,
+        25,
+        1397,
+        992
+      ]
+    ],
+    "notes": "all three visibly complete, margins below40/variable columns, use bounds; no automatic parser certification"
+  },
+  "notes": "Cloth movement and attachment separate; reverse blank cloth intentional in source."
+}

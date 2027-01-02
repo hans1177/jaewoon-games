@@ -1,0 +1,45 @@
+{
+  "slot": "flag",
+  "role": "plague_lord",
+  "status": "SOURCE_REVIEW_ONLY",
+  "image": {
+    "git_blob": "82fc72adabdbedc25f06a1fee76096879aab6df3",
+    "sha256": "2d9f8861922fcd21f0a80612af7340cebc68caf7bc67f22f9e5641c3eebc1101",
+    "bytes": 1758950,
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB"
+  },
+  "parent_concept_git_blob": "21d75fd91aabbff9029ac4bc0796af23ce82486b",
+  "generation": "ImageGen reference-conditioned, fictional decorative banner",
+  "views": [
+    "front",
+    "right_side",
+    "rear"
+  ],
+  "segmentation": {
+    "method": "three largest 4-connected foreground components border median threshold20",
+    "bounds_xyxy_inclusive": [
+      [
+        175,
+        21,
+        619,
+        991
+      ],
+      [
+        731,
+        20,
+        802,
+        992
+      ],
+      [
+        915,
+        21,
+        1360,
+        992
+      ]
+    ],
+    "notes": "all three visibly complete, margins below40/variable columns, use bounds; no automatic parser certification"
+  },
+  "notes": "Cloth movement and attachment separate; reverse blank cloth intentional in source."
+}

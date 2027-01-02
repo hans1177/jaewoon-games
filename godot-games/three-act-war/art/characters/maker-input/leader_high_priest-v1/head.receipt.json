@@ -1,0 +1,44 @@
+{
+  "name": "대사제(여성)",
+  "slot": "head",
+  "status": "SOURCE_REVIEW_ONLY",
+  "image": {
+    "git_blob": "21d10a79b3be550daa41e4bc81f84c8093f3968f",
+    "sha256": "e3132e856146920a724fca4a74bd2b2796d76115b5e4c59fbb249df8a9d71fae",
+    "bytes": 1823502,
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB"
+  },
+  "parent_body_git_blob": "c5641598cabd787db1fe19f1bb4d61495239a3da",
+  "generation": "ImageGen body-conditioned, owner-approved v2",
+  "views": [
+    "front",
+    "right_side",
+    "rear"
+  ],
+  "segmentation": {
+    "method": "three largest 4-connected foreground components border median threshold20",
+    "bounds_xyxy_inclusive": [
+      [
+        37,
+        220,
+        492,
+        734
+      ],
+      [
+        535,
+        222,
+        980,
+        737
+      ],
+      [
+        1033,
+        220,
+        1494,
+        746
+      ]
+    ]
+  },
+  "notes": "head/neck only, full long hair length in body source; leaf ornament and face retained; head-body exact proportional fit not yet proven, no generated model; actual maker adjust using body dimensions"
+}

@@ -1,0 +1,45 @@
+{
+  "slot": "flag",
+  "role": "ironwall",
+  "status": "SOURCE_REVIEW_ONLY",
+  "image": {
+    "git_blob": "122092316796aa84a24e50b6357279eedc8d276f",
+    "sha256": "2361ab44adb528dedf98a5c2c0ccdd27b27a2d40c383e39ff56f2af2bb1ced63",
+    "bytes": 1774892,
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB"
+  },
+  "parent_concept_git_blob": "4946d897e0282f3e80cb7870a86cd98896660bc3",
+  "generation": "ImageGen reference-conditioned, fictional game art",
+  "views": [
+    "front",
+    "right_side",
+    "rear"
+  ],
+  "segmentation": {
+    "method": "three largest 4-connected foreground components border median threshold20",
+    "bounds_xyxy_inclusive": [
+      [
+        146,
+        34,
+        597,
+        908
+      ],
+      [
+        743,
+        34,
+        794,
+        908
+      ],
+      [
+        940,
+        34,
+        1390,
+        908
+      ]
+    ],
+    "notes": "all visibly complete; some margins below40 and different column widths; use exact bounds; maker parser not certified"
+  },
+  "notes": "Banner fabric/crossbar require separate cloth movement and attachment validation; no final flag activation."
+}

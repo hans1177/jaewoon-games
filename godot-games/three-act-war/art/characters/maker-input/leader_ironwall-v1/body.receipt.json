@@ -1,0 +1,52 @@
+{
+  "name": "철벽기사",
+  "slot": "body",
+  "status": "SOURCE_REVIEW_ONLY",
+  "image": {
+    "git_blob": "c16118c1bed76e034a0b2360bb2955cf11ae5b18",
+    "sha256": "ab8da728799973896cd7a6c0020336d58650c695a146edc2bbaad8acdeb8b319",
+    "bytes": 2098331,
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB"
+  },
+  "source_concept_git_blob": "4946d897e0282f3e80cb7870a86cd98896660bc3",
+  "generation": "ImageGen reference-conditioned, owner-approved v2",
+  "views": [
+    "front",
+    "right_side",
+    "rear"
+  ],
+  "segmentation": {
+    "method": "three largest 4-connected non-background components, border median RGB threshold20",
+    "bounds_xyxy_inclusive": [
+      [
+        45,
+        29,
+        558,
+        966
+      ],
+      [
+        654,
+        29,
+        870,
+        964
+      ],
+      [
+        987,
+        29,
+        1494,
+        964
+      ]
+    ],
+    "notes": "all three isolated complete silhouettes; several cross fixed 512-column boundaries, use component bounds; not certified maker parser. No weapons or backgrounds added."
+  },
+  "unseen_surfaces": "reference-constrained inferred; view matching to be checked by maker",
+  "pending": [
+    "head",
+    "equipment",
+    "flags",
+    "final card after actual 3D review"
+  ],
+  "approval": "concept approved, body source review pending"
+}

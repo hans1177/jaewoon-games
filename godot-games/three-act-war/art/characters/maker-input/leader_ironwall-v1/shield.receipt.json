@@ -1,0 +1,45 @@
+{
+  "slot": "shield",
+  "role": "ironwall",
+  "status": "SOURCE_REVIEW_ONLY",
+  "image": {
+    "git_blob": "6ef4e664d1d05b7e4fe8da94f7419f5554687157",
+    "sha256": "209ec47073bb875ec055d6b4345b3f2e5cdc37eb93961daabf41ba647221c77e",
+    "bytes": 2038795,
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB"
+  },
+  "parent_concept_git_blob": "4946d897e0282f3e80cb7870a86cd98896660bc3",
+  "generation": "ImageGen reference-conditioned, fictional game prop",
+  "views": [
+    "front",
+    "right_side",
+    "rear"
+  ],
+  "segmentation": {
+    "method": "three largest connected foreground components threshold20 versus border median",
+    "bounds_xyxy_inclusive": [
+      [
+        131,
+        23,
+        597,
+        992
+      ],
+      [
+        744,
+        23,
+        812,
+        993
+      ],
+      [
+        937,
+        23,
+        1408,
+        992
+      ]
+    ],
+    "notes": "all visibly complete, smaller than 40px outer margins, no clipping; use bounds not fixed third split; maker parser not certified"
+  },
+  "notes": "Inferred unseen visual faces from approved design. Actual source scaling, attachment and collision validation separate."
+}
