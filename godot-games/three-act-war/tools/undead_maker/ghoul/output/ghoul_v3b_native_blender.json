@@ -1,0 +1,127 @@
+{
+  "v2_attack_compare": {
+    "actual_armature_counts": [
+      69
+    ],
+    "actual_mesh_triangle_counts": [
+      [
+        "ghoul_mesh",
+        12635
+      ],
+      [
+        "Icosphere",
+        80
+      ]
+    ],
+    "frames": {
+      "attack": {
+        "frame": 6.50001,
+        "actions": {
+          "ghoul_ground_correction": "attack_ghoul_ground_correction",
+          "human": "attack_human"
+        },
+        "views": [
+          "front",
+          "side",
+          "threequarter"
+        ]
+      }
+    }
+  },
+  "v3b_attack": {
+    "actual_armature_counts": [
+      69
+    ],
+    "actual_mesh_triangle_counts": [
+      [
+        "ghoul",
+        12635
+      ],
+      [
+        "Icosphere",
+        80
+      ]
+    ],
+    "frames": {
+      "attack": {
+        "frame": 6.50001,
+        "actions": {
+          "ghoul_ground_correction": "attack_ghoul_ground_correction",
+          "human": "attack_human",
+          "shape_keys_ghoul": "attack_ghoul"
+        },
+        "views": [
+          "front",
+          "side",
+          "threequarter"
+        ]
+      }
+    }
+  },
+  "v2_death_compare": {
+    "actual_armature_counts": [
+      69
+    ],
+    "actual_mesh_triangle_counts": [
+      [
+        "ghoul_mesh",
+        12635
+      ],
+      [
+        "Icosphere",
+        80
+      ]
+    ],
+    "frames": {
+      "death": {
+        "frame": 46.0,
+        "actions": {
+          "ghoul_ground_correction": "death_ghoul_ground_correction",
+          "human": "death_human"
+        },
+        "views": [
+          "front",
+          "side",
+          "threequarter"
+        ]
+      }
+    }
+  },
+  "v3b_death": {
+    "actual_armature_counts": [
+      69
+    ],
+    "actual_mesh_triangle_counts": [
+      [
+        "ghoul",
+        12635
+      ],
+      [
+        "Icosphere",
+        80
+      ]
+    ],
+    "frames": {
+      "death": {
+        "frame": 46.0,
+        "actions": {
+          "ghoul_ground_correction": "death_ghoul_ground_correction",
+          "human": "death_human",
+          "shape_keys_ghoul": "death_ghoul"
+        },
+        "views": [
+          "front",
+          "side",
+          "threequarter"
+        ]
+      }
+    }
+  },
+  "v2_sha256": "94e8cf238cf4a9aeb6d4be0c6b633778e1e0d815012acb68fb331bd9752d0fed",
+  "v3b_sha256": "d04ab4a154d95e33c30d9cb4a4da685cbfcaf78310805ae8c86f1ce765b2b06e",
+  "actual_views": 12,
+  "active_morphs": {
+    "attack": "attack_tabard_2=.16665, attack_tabard_3=.83335",
+    "death": "death_underbody_5=1.0"
+  }
+}

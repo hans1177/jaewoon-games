@@ -1,0 +1,95 @@
+{
+  "actual_armature_counts": [
+    69
+  ],
+  "actual_mesh_triangle_counts": [
+    [
+      "ghoul_mesh",
+      12635
+    ],
+    [
+      "Icosphere",
+      80
+    ]
+  ],
+  "frames": {
+    "idle": {
+      "frame": 5.808000183105468,
+      "actions": {
+        "ghoul_ground_correction": "idle_ghoul_ground_correction",
+        "human": "idle_human"
+      },
+      "views": [
+        "front",
+        "side",
+        "threequarter"
+      ]
+    },
+    "walk": {
+      "frame": 9.099963283538818,
+      "actions": {
+        "ghoul_ground_correction": "walk_ghoul_ground_correction",
+        "human": "walk_human"
+      },
+      "views": [
+        "front",
+        "side",
+        "threequarter"
+      ]
+    },
+    "run": {
+      "frame": 8.09996738433838,
+      "actions": {
+        "ghoul_ground_correction": "run_ghoul_ground_correction",
+        "human": "run_human"
+      },
+      "views": [
+        "front",
+        "side",
+        "threequarter"
+      ]
+    },
+    "attack": {
+      "frame": 13.5,
+      "actions": {
+        "ghoul_ground_correction": "attack_ghoul_ground_correction",
+        "human": "attack_human"
+      },
+      "views": [
+        "front",
+        "side",
+        "threequarter"
+      ]
+    },
+    "hit": {
+      "frame": 8.59999942779541,
+      "actions": {
+        "ghoul_ground_correction": "hit_ghoul_ground_correction",
+        "human": "hit_human"
+      },
+      "views": [
+        "front",
+        "side",
+        "threequarter"
+      ]
+    },
+    "death": {
+      "frame": 39.1,
+      "actions": {
+        "ghoul_ground_correction": "death_ghoul_ground_correction",
+        "human": "death_human"
+      },
+      "views": [
+        "front",
+        "side",
+        "threequarter"
+      ]
+    }
+  },
+  "glb_sha256": "94e8cf238cf4a9aeb6d4be0c6b633778e1e0d815012acb68fb331bd9752d0fed",
+  "actual_main_view_count": 18,
+  "supplementary_views": [
+    "3 face closeups",
+    "4 bind/rest"
+  ]
+}
