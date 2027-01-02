@@ -1,0 +1,45 @@
+{
+  "slot": "flag",
+  "role": "arch_necromancer",
+  "status": "SOURCE_REVIEW_ONLY",
+  "image": {
+    "git_blob": "46c0e393268b78db90c3c684decfc76c6c25b1f0",
+    "sha256": "60df6e24a0a84bfb889844e2f4814704cec70ecf8850517c8d8199b508ea7c8a",
+    "bytes": 1789821,
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB"
+  },
+  "parent_concept_git_blob": "21d75fd91aabbff9029ac4bc0796af23ce82486b",
+  "generation": "ImageGen reference-conditioned, fictional decorative banner",
+  "views": [
+    "front",
+    "right_side",
+    "rear"
+  ],
+  "segmentation": {
+    "method": "three largest 4-connected foreground components border median threshold20",
+    "bounds_xyxy_inclusive": [
+      [
+        172,
+        24,
+        623,
+        996
+      ],
+      [
+        741,
+        23,
+        794,
+        996
+      ],
+      [
+        915,
+        24,
+        1365,
+        998
+      ]
+    ],
+    "notes": "all three visibly complete, margins below40/variable columns, use bounds; no automatic parser certification"
+  },
+  "notes": "Cloth movement and attachment separate; reverse blank cloth intentional in source."
+}
