@@ -1,0 +1,173 @@
+{
+  "baseline_git": "6a9d4600338c177d108dc93af7a2355fb565cffc",
+  "candidate_git": "0105903e366fe645e7858b9a14cbfa8d412028f4",
+  "candidate_sha256": "2cf336e0ce0864c66e05b3c456cfd917001b4aa055c3d1e13e07bcf1093cfae5",
+  "material_only": true,
+  "all_nonimage_bufferviews_exact": 559,
+  "all_accessors_exact": 559,
+  "all_other_json_exact": true,
+  "source_body_git": "f588afc84bf8234bd6f72cda667af12d05578708",
+  "source_rgb": {
+    "shoulder_front": {
+      "median_rgb": [
+        103.0,
+        101.5,
+        104.0
+      ],
+      "luma_p10_p50_p90": [
+        46.0,
+        102.83333333333334,
+        175.80000000000004
+      ]
+    },
+    "shoulder_side": {
+      "median_rgb": [
+        108.0,
+        105.0,
+        108.0
+      ],
+      "luma_p10_p50_p90": [
+        71.33333333333333,
+        107.0,
+        163.83333333333331
+      ]
+    },
+    "shoulder_rear": {
+      "median_rgb": [
+        87.0,
+        85.0,
+        88.0
+      ],
+      "luma_p10_p50_p90": [
+        33.0,
+        87.33333333333333,
+        166.33333333333334
+      ]
+    },
+    "shoulder_rear_dark": {
+      "median_rgb": [
+        56.5,
+        60.0,
+        62.0
+      ],
+      "luma_p10_p50_p90": [
+        27.0,
+        59.0,
+        141.33333333333334
+      ]
+    },
+    "boots_rear": {
+      "median_rgb": [
+        49.0,
+        49.0,
+        50.0
+      ],
+      "luma_p10_p50_p90": [
+        39.666666666666664,
+        49.333333333333336,
+        65.0
+      ]
+    },
+    "boots_front": {
+      "median_rgb": [
+        58.0,
+        57.0,
+        58.0
+      ],
+      "luma_p10_p50_p90": [
+        42.333333333333336,
+        57.666666666666664,
+        174.33333333333334
+      ]
+    }
+  },
+  "rear_target_mask_pixels": 78653,
+  "rear_shared_pixels": 64332,
+  "shoulder_mask": 99589,
+  "shoulder_changed_eligible": 98361,
+  "shoulder_outside_overlap_protected": 1228,
+  "boots_mask": 97912,
+  "boots_changed_eligible": 97224,
+  "boots_outside_overlap_protected": 688,
+  "changed_pixels": 195585,
+  "unrelated_changed_pixels": 0,
+  "shoulders": {
+    "before": {
+      "median": [
+        89.0,
+        87.0,
+        89.0
+      ],
+      "luma_p10_p50_p90": [
+        32.666666666666664,
+        88.33333333333333,
+        148.0
+      ]
+    },
+    "after": {
+      "median": [
+        64.0,
+        64.0,
+        67.0
+      ],
+      "luma_p10_p50_p90": [
+        24.0,
+        64.66666666666667,
+        108.33333333333333
+      ]
+    }
+  },
+  "rear_shoulders": {
+    "before": {
+      "median": [
+        86.0,
+        83.0,
+        85.0
+      ],
+      "luma_p10_p50_p90": [
+        32.0,
+        84.66666666666667,
+        146.66666666666666
+      ]
+    },
+    "after": {
+      "median": [
+        62.0,
+        61.0,
+        64.0
+      ],
+      "luma_p10_p50_p90": [
+        23.333333333333332,
+        62.0,
+        107.33333333333333
+      ]
+    }
+  },
+  "boots": {
+    "before": {
+      "median": [
+        66.0,
+        64.0,
+        64.0
+      ],
+      "luma_p10_p50_p90": [
+        42.333333333333336,
+        64.66666666666667,
+        117.66666666666667
+      ]
+    },
+    "after": {
+      "median": [
+        49.0,
+        49.0,
+        50.0
+      ],
+      "luma_p10_p50_p90": [
+        32.333333333333336,
+        49.333333333333336,
+        89.66666666666667
+      ]
+    }
+  },
+  "limitations": "Shared rear/front/side shoulder UV; same steel region intentionally changed, unrelated protected. Material-only, not geometry/UV or motion correction. Mipmap/filter edge appearance not separately asserted."
+}
