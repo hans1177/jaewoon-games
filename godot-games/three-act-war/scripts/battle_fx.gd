@@ -84,6 +84,34 @@ func ring(at:Vector3,color:Color,size:float,life:float)->void: # 바닥에 퍼�
 	q.size=Vector2(size,size);q.material=m
 	_hold(q,m,at+Vector3(0,0.06,0),"ring",life,color)
 
+# 그림 이펙트: assets/vfx/<이름>.webp 가 있으면 그 그림을, 없으면 코드로 만든 고리·빛을 쓴다
+const ART := "res://assets/vfx/%s.webp"
+var art_cache := {}
+func art(name_:String,fallback:Texture2D)->Texture2D:
+	if not art_cache.has(name_):art_cache[name_]=load(ART%name_) if ResourceLoader.exists(ART%name_) else null
+	return art_cache[name_] if art_cache[name_]!=null else fallback
+
+func sigil(at:Vector3,side:int,size:float,life:float)->void: # 바닥에 그려지며 천천히 도는 진영 문양
+	if items.size()>=MAX_ITEMS:return
+	var color:=Color(TINT[side],0.8 if size<7.0 else 0.5)
+	var m:=StandardMaterial3D.new()
+	m.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED;m.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA;m.blend_mode=BaseMaterial3D.BLEND_MODE_ADD;m.cull_mode=BaseMaterial3D.CULL_DISABLED
+	m.albedo_texture=art("sigil_human" if side==0 else "sigil_undead",_halo());m.albedo_color=color
+	var q:=PlaneMesh.new()
+	q.size=Vector2(size,size);q.material=m
+	_hold(q,m,at+Vector3(0,0.05,0),"sigil",life,color)
+
+func soul(from:Vector3,to:Vector3)->void: # 쓰러진 언데드의 영혼이 떠올라 아군 뒤쪽으로 흘러간다
+	if items.size()>=MAX_ITEMS:return
+	items.append({"kind":"soul","node":_sprite(art("soul_flame",puff_tex),Color(0.42,1.0,0.88,0.9),true),"from":from+Vector3(0,0.5,0),"to":to+Vector3(0,2.6,0),"age":0.0,"life":randf_range(1.5,1.9),"sway":randf()*TAU,"tail":0.0})
+
+func heal(at:Vector3)->void: # 치유: 몸을 감싸며 떠오르는 작은 빛
+	if items.size()>=MAX_ITEMS:return
+	items.append({"kind":"spark","node":_sprite(art("heal_glow",puff_tex),Color(0.80,1.0,0.62,0.7),true),"at":at+Vector3(0,1.0,0),"age":0.0,"life":0.8,"size":2.0,"turn":0.0})
+	for i in range(5):
+		if items.size()>=MAX_ITEMS:return
+		items.append({"kind":"mote","node":_sprite(puff_tex,Color(0.9,1.0,0.6,0.9),true),"at":at+Vector3(randf_range(-0.45,0.45),randf_range(0.2,0.9),randf_range(-0.45,0.45)),"age":-i*0.07,"life":0.9,"size":0.16})
+
 func _hold(mesh:Mesh,m:StandardMaterial3D,at:Vector3,kind:String,life:float,color:Color)->void:
 	var n:=MeshInstance3D.new()
 	n.mesh=mesh;n.position=at;n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -181,6 +209,22 @@ func tick(d:float)->void:
 			"ring":
 				node.scale=Vector3.ONE*lerpf(0.25,1.0,1.0-pow(1.0-t,3.0))
 				(e.mat as StandardMaterial3D).albedo_color.a=float(e.alpha)*(1.0-t*t)
+			"sigil":
+				node.rotation.y+=d*0.35;node.scale=Vector3.ONE*lerpf(0.72,1.0,smoothstep(0.0,0.35,t))
+				(e.mat as StandardMaterial3D).albedo_color.a=float(e.alpha)*smoothstep(0.0,0.22,t)*(1.0-smoothstep(0.62,1.0,t))
+			"soul":
+				var flow:=smoothstep(0.25,1.0,t)
+				var side_:=Vector3(0,0,sin(e.age*4.0+e.sway)*0.35*sin(t*PI))
+				node.position=(e.from as Vector3).lerp(e.to,flow)+Vector3(0,1.5*smoothstep(0.0,0.4,t)*(1.0-flow),0)+side_
+				node.scale=Vector3.ONE*(0.95-0.35*t)
+				_fade(node,0.9*smoothstep(0.0,0.15,t)*(1.0-smoothstep(0.78,1.0,t)))
+				e.tail+=d
+				if e.tail>0.07 and items.size()<MAX_ITEMS-20:
+					e.tail=0.0;items.append({"kind":"mote","node":_sprite(puff_tex,Color(0.42,1.0,0.88,0.5),true),"at":node.position,"age":0.0,"life":0.45,"size":0.34})
+			"mote":
+				node.visible=e.age>0.0
+				node.position=e.at+Vector3(0,0.9*maxf(t,0.0),0);node.scale=Vector3.ONE*float(e.size)
+				_fade(node,0.8*(1.0-maxf(t,0.0)))
 			"mist":
 				node.visible=e.age>0.0
 				node.position=e.at+e.drift*e.age
