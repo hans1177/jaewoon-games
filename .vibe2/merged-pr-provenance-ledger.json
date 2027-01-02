@@ -21,124 +21,6 @@
   "traces": [
     {
       "version": 2,
-      "traceId": "prtrace_9d812a4424ae96faf361b131",
-      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
-      "source": "MERGED_PULL_REQUEST_PROVENANCE",
-      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
-      "task": {
-        "taskId": "merged-pr-10554",
-        "workKey": null,
-        "gameId": null,
-        "target": null,
-        "roadmapVersion": null,
-        "baseMainSha": "cacb238aa913aa6123591a82f86144a9b4cf78d5",
-        "variant": "merged-pr",
-        "goal": null
-      },
-      "provenance": {
-        "pullRequestNumber": 10554,
-        "baseBranch": "main",
-        "headBranch": "fix/fantasy-native-cc0-render-20261027",
-        "baseSha": "cacb238aa913aa6123591a82f86144a9b4cf78d5",
-        "headSha": "280662771ff6b89aaaa706714da0a8e31b9dfb06",
-        "mergeCommitSha": "b0006df50731b4c8f38382d65a150f267315c61a",
-        "mergedAt": "2026-10-27T04:10:42Z",
-        "authorLogin": "hans1177",
-        "titleHash": "8ea62b46f2308e29ed27fabab357ed2107b848d78665ab64862cafd09f4cafe3",
-        "titleHashAlgorithm": "sha256",
-        "titleStored": false,
-        "prBodyStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawPatchStored": false,
-        "rawSourceStored": false,
-        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
-      },
-      "decision": {
-        "strategy": null,
-        "responsibilityConfidence": null,
-        "primaryTargets": [],
-        "primarySystems": [],
-        "dependentSystems": [],
-        "contextMode": null,
-        "contextBytes": 0,
-        "failureFingerprint": null,
-        "patchRecipeMode": null,
-        "architectureDriftStatus": null,
-        "architectureDriftRisk": null
-      },
-      "execution": {
-        "generationAttempts": 0,
-        "generationAttemptBudget": 0,
-        "recoveryUsed": false,
-        "candidateBranch": "fix/fantasy-native-cc0-render-20261027",
-        "candidateSha": "280662771ff6b89aaaa706714da0a8e31b9dfb06"
-      },
-      "changeStats": {
-        "changedFileCount": 2,
-        "codingRelevantFileCount": 2,
-        "addedLineCount": 62,
-        "deletedLineCount": 50,
-        "changedFiles": [
-          "qa/fantasy-survival-native-3d-download.test.mjs",
-          "web-games/fantasy-survival/world3d.mjs"
-        ],
-        "codingRelevantFiles": [
-          "qa/fantasy-survival-native-3d-download.test.mjs",
-          "web-games/fantasy-survival/world3d.mjs"
-        ],
-        "rawPatchStored": false,
-        "rawCodeStored": false
-      },
-      "verification": {
-        "workerOutcome": "MERGED_PROVENANCE_ONLY",
-        "blocker": null,
-        "candidateFailureClass": null,
-        "roleResults": {
-          "exploration": "UNKNOWN",
-          "implementation": "UNKNOWN",
-          "test": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "regression": "UNKNOWN",
-          "review": "UNKNOWN"
-        },
-        "incrementalQaPass": false,
-        "performancePass": false,
-        "fullRegressionPass": false,
-        "reviewPass": false,
-        "causalReplayStatus": "NOT_APPLICABLE",
-        "causalReplayExecuted": false,
-        "causalReplayPrepatchReproduced": false,
-        "mergeIsNotCapabilityVerification": true,
-        "freshTaskQaRequiredBeforeReusablePromotion": true
-      },
-      "metrics": {
-        "workerTotalMs": 0,
-        "candidateMs": 0,
-        "qaMs": 0
-      },
-      "evidenceRefs": [
-        "pull-request:10554",
-        "merge-commit:b0006df50731b4c8f38382d65a150f267315c61a",
-        "base-main:cacb238aa913aa6123591a82f86144a9b4cf78d5"
-      ],
-      "capabilityDomains": [],
-      "safety": {
-        "hiddenChainOfThoughtStored": false,
-        "rawModelOutputStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawCodeStored": false,
-        "rawTitleStored": false,
-        "prBodyStored": false,
-        "secretsOrCredentialsStored": false,
-        "reusableBeforeVerification": false,
-        "directProductionAuthority": false,
-        "directMainWriteAuthority": false,
-        "automaticPromotionAuthority": false,
-        "authorityExpanded": false
-      }
-    },
-    {
-      "version": 2,
       "traceId": "prtrace_18e79cbfee99facc1965c90e",
       "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
       "source": "MERGED_PULL_REQUEST_PROVENANCE",
@@ -712601,6 +712483,132 @@
         "pull-request:23690",
         "merge-commit:2c5db4e295737777c681c6d23c92be1ff66d708c",
         "base-main:ceab1684adbf3a7542c8f41cc1732aa2ca737112"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_42c5e7e88bcd5ec84680e30e",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-23698",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "8fa689a0358812176e0c8953ae8267248baae501",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 23698,
+        "baseBranch": "main",
+        "headBranch": "undead-two",
+        "baseSha": "8fa689a0358812176e0c8953ae8267248baae501",
+        "headSha": "2256f5659bfdac34721e6ab6f76d11b345e27328",
+        "mergeCommitSha": "27e6c3d1b1a0aab1d6aafe0846ce1566cfad4d4d",
+        "mergedAt": "2027-01-02T17:07:56Z",
+        "authorLogin": "hans1177",
+        "titleHash": "2deec79474ab8ae9d56bfddd7aedd711c75f3b9b2e5320b6388295a0b0267520",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "undead-two",
+        "candidateSha": "2256f5659bfdac34721e6ab6f76d11b345e27328"
+      },
+      "changeStats": {
+        "changedFileCount": 8,
+        "codingRelevantFileCount": 4,
+        "addedLineCount": 77,
+        "deletedLineCount": 13,
+        "changedFiles": [
+          "godot-games/three-act-war/.gitattributes",
+          "godot-games/three-act-war/assets/characters/README.md",
+          "godot-games/three-act-war/assets/characters/ghoul.glb",
+          "godot-games/three-act-war/assets/characters/zombie.glb",
+          "godot-games/three-act-war/tools/character_maker/evolve.py",
+          "godot-games/three-act-war/tools/character_maker/touchup.py",
+          "roblox-games/mare-essentia/docs/free-ai/resident-speech.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/ResidentSpeechNation.luau"
+        ],
+        "codingRelevantFiles": [
+          "godot-games/three-act-war/tools/character_maker/evolve.py",
+          "godot-games/three-act-war/tools/character_maker/touchup.py",
+          "roblox-games/mare-essentia/docs/free-ai/resident-speech.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/ResidentSpeechNation.luau"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:23698",
+        "merge-commit:27e6c3d1b1a0aab1d6aafe0846ce1566cfad4d4d",
+        "base-main:8fa689a0358812176e0c8953ae8267248baae501"
       ],
       "capabilityDomains": [],
       "safety": {
