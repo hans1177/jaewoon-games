@@ -1,0 +1,3514 @@
+{
+  "seeds": [
+    20270116,
+    20270117
+  ],
+  "source_files": [
+    {
+      "file": "holdout_20270116_0.json",
+      "sha256": "9efd22940d09a39c65170d3016044f751a1c67e69cb569ce6c05ba88faf92ec0",
+      "rejected_fixtures": []
+    },
+    {
+      "file": "holdout_20270116_1.json",
+      "sha256": "e031acf025821f422927895d0f18c1ca8807d95c8ff0bbfba74e5a57e516db9f",
+      "rejected_fixtures": []
+    },
+    {
+      "file": "holdout_20270116_2.json",
+      "sha256": "9718ed005115ea70f9be87e3f3c66775ace6e4a76d2a7c74339472e150b0d6a3",
+      "rejected_fixtures": []
+    },
+    {
+      "file": "holdout_20270116_3.json",
+      "sha256": "880e77fd3a293cf0c4e721638b94cb98c0937627926689a2ae8e680cfc8e910b",
+      "rejected_fixtures": [
+        {
+          "error": "off absent"
+        }
+      ]
+    },
+    {
+      "file": "holdout_20270116_4.json",
+      "sha256": "fb852086610ae295a9873a7054e670dcc4a23d540df0a28aae70585be7afb7f3",
+      "rejected_fixtures": [
+        {
+          "error": "off absent"
+        },
+        {
+          "error": "off absent"
+        }
+      ]
+    },
+    {
+      "file": "holdout_20270116_5.json",
+      "sha256": "2a2810e982030485b6449af0ade59f88b71b2d17c1831129c2ac80e17b7236e9",
+      "rejected_fixtures": []
+    },
+    {
+      "file": "holdoutfix_20270116.json",
+      "sha256": "2b0b436b2b5990041d14232d9630c389c5ccbdd0da8f550bc57d70809437d7bf",
+      "rejected_fixtures": []
+    },
+    {
+      "file": "holdout_20270117_0.json",
+      "sha256": "9fedf8d471863469a755e3217236c3d18232c89c43d0f476a057fab91f7e5766",
+      "rejected_fixtures": []
+    },
+    {
+      "file": "holdout_20270117_1.json",
+      "sha256": "f4a4aed988cf4389106fb41b06fd4f46a5ec75cdbe56dc463f8cf4914d1b3ded",
+      "rejected_fixtures": []
+    },
+    {
+      "file": "holdout_20270117_2.json",
+      "sha256": "63cac431780c624b2ba8da5d80931aad01b38d8e94b2eaa9e0aa4d08ef251ecf",
+      "rejected_fixtures": []
+    },
+    {
+      "file": "holdout_20270117_3.json",
+      "sha256": "68e5033c68518912d190f0cf3657f3d04b4b238aebee17ffa1f03148e4ff7083",
+      "rejected_fixtures": [
+        {
+          "error": "off absent"
+        }
+      ]
+    },
+    {
+      "file": "holdout_20270117_4.json",
+      "sha256": "56326b2984d95b65d9df2c038ef6e916c98cdc934673d60604e0e34a9c79d274",
+      "rejected_fixtures": [
+        {
+          "error": "off absent"
+        }
+      ]
+    },
+    {
+      "file": "holdout_20270117_5.json",
+      "sha256": "9bc8eeee0cc36356bc92f2ec2d2aa997f406fc7c59308bb1e2e16157c4d7f240",
+      "rejected_fixtures": []
+    },
+    {
+      "file": "holdoutfix_20270117.json",
+      "sha256": "810354bdcc546d7fa88b28d8febd23527cbdccaeecdebb94eac36abbf7af9cca",
+      "rejected_fixtures": []
+    },
+    {
+      "file": "common_20270116_0.json",
+      "sha256": "c5909d8b1dcb2567deb556a9201b439a495be76b610ffa9a0a0f33fcaaca27aa",
+      "rejected_fixtures": []
+    },
+    {
+      "file": "common_20270117_0.json",
+      "sha256": "321a23f679e565caa0bfa2c196c52a95b3b10e74a08ab7bb3f568f8dd6d13207",
+      "rejected_fixtures": []
+    },
+    {
+      "file": "common_20270116_1.json",
+      "sha256": "6ead21cc5f21b929477ec86d5cd8ef22492f07e466e8ad2b6bc2dccac509c25a",
+      "rejected_fixtures": []
+    },
+    {
+      "file": "common_20270117_1.json",
+      "sha256": "eab94dfd72e5036fb4dc6345557cc8e523f0c674f5a19309bd00ceb27fe03656",
+      "rejected_fixtures": []
+    }
+  ],
+  "actual_battles": 11600,
+  "matrix": [
+    {
+      "id": 0,
+      "H": "wall",
+      "U": "revive",
+      "control": {
+        "wins": [
+          222,
+          178,
+          0
+        ],
+        "final": [
+          211,
+          189,
+          0
+        ],
+        "losses": [
+          184,
+          216
+        ],
+        "comeback": [
+          34,
+          28
+        ],
+        "first2": 329,
+        "peak": 29,
+        "casts": {
+          "0:arrow_rain": 157,
+          "0:bless": 529,
+          "0:cavalry_charge": 166,
+          "0:cleanse": 90,
+          "0:earthquake": 115,
+          "0:fire": 259,
+          "0:ironwall_formation": 472,
+          "0:order": 298,
+          "0:silence": 174,
+          "1:bone_prison": 136,
+          "1:earthquake": 192,
+          "1:fire": 230,
+          "1:mist": 235,
+          "1:plague_spread": 100,
+          "1:revive": 572,
+          "1:silence": 166,
+          "1:skeleton_legion": 194
+        },
+        "cast_games": {
+          "0:arrow_rain": 139,
+          "0:bless": 399,
+          "0:cavalry_charge": 150,
+          "0:cleanse": 87,
+          "0:earthquake": 105,
+          "0:fire": 217,
+          "0:ironwall_formation": 367,
+          "0:order": 244,
+          "0:silence": 155,
+          "1:bone_prison": 127,
+          "1:earthquake": 174,
+          "1:fire": 206,
+          "1:mist": 211,
+          "1:plague_spread": 94,
+          "1:revive": 350,
+          "1:silence": 144,
+          "1:skeleton_legion": 182
+        },
+        "events": {
+          "leader_active:0:ironwall": 400,
+          "leader_active:1:immortal": 221,
+          "leon_chain:0": 144,
+          "morden_group_revive:1": 11,
+          "revive:1": 1492,
+          "special_effect:0:arrow_rain": 157,
+          "special_effect:0:cavalry_charge": 224,
+          "special_effect:0:earthquake": 115,
+          "special_effect:0:silence": 174,
+          "special_effect:1:bone_prison": 136,
+          "special_effect:1:earthquake": 192,
+          "special_effect:1:plague_spread": 100,
+          "special_effect:1:silence": 166,
+          "special_effect:1:skeleton_legion": 194,
+          "spell_delayed_silence:0:bless": 34,
+          "spell_delayed_silence:0:cleanse": 20,
+          "spell_delayed_silence:0:earthquake": 16,
+          "spell_delayed_silence:0:fire": 19,
+          "spell_delayed_silence:0:silence": 18,
+          "spell_delayed_silence:1:bone_prison": 20,
+          "spell_delayed_silence:1:cleanse": 29,
+          "spell_delayed_silence:1:earthquake": 10,
+          "spell_delayed_silence:1:fire": 9,
+          "spell_delayed_silence:1:mist": 6,
+          "spell_delayed_silence:1:plague_spread": 22,
+          "spell_delayed_silence:1:revive": 70,
+          "spell_delayed_silence:1:silence": 8,
+          "spell_delayed_silence:1:skeleton_legion": 24
+        }
+      },
+      "seed_wins": [
+        [
+          116,
+          84,
+          0
+        ],
+        [
+          106,
+          94,
+          0
+        ]
+      ],
+      "fixture_sha256": [
+        "e8385ed2388ab31c5599ea18bd4f68c50151026b0b383ba9082cf5bf9e37ff49",
+        "cc0e07be6eadabf131932cf599fa4ffdf8ed2ed1be16bf2dc05ce4e917c127c5"
+      ],
+      "H_pct": 55.5,
+      "H_ci": [
+        50.6,
+        60.295
+      ]
+    },
+    {
+      "id": 1,
+      "H": "wall",
+      "U": "summon",
+      "control": {
+        "wins": [
+          181,
+          219,
+          0
+        ],
+        "final": [
+          177,
+          223,
+          0
+        ],
+        "losses": [
+          193,
+          207
+        ],
+        "comeback": [
+          20,
+          46
+        ],
+        "first2": 320,
+        "peak": 30,
+        "casts": {
+          "0:arrow_rain": 174,
+          "0:bless": 523,
+          "0:cavalry_charge": 153,
+          "0:cleanse": 88,
+          "0:earthquake": 124,
+          "0:fire": 227,
+          "0:ironwall_formation": 453,
+          "0:order": 284,
+          "0:silence": 171,
+          "1:bone_prison": 128,
+          "1:earthquake": 201,
+          "1:fire": 213,
+          "1:mist": 238,
+          "1:plague_spread": 86,
+          "1:revive": 224,
+          "1:silence": 101,
+          "1:skeleton_legion": 386
+        },
+        "cast_games": {
+          "0:arrow_rain": 149,
+          "0:bless": 399,
+          "0:cavalry_charge": 140,
+          "0:cleanse": 80,
+          "0:earthquake": 120,
+          "0:fire": 198,
+          "0:ironwall_formation": 362,
+          "0:order": 236,
+          "0:silence": 157,
+          "1:bone_prison": 114,
+          "1:earthquake": 182,
+          "1:fire": 188,
+          "1:mist": 214,
+          "1:plague_spread": 80,
+          "1:revive": 195,
+          "1:silence": 95,
+          "1:skeleton_legion": 305
+        },
+        "events": {
+          "leader_active:0:ironwall": 399,
+          "leader_active:1:arch_necro": 381,
+          "leon_chain:0": 104,
+          "morden_group_revive:1": 67,
+          "revive:1": 886,
+          "special_effect:0:arrow_rain": 174,
+          "special_effect:0:cavalry_charge": 215,
+          "special_effect:0:earthquake": 124,
+          "special_effect:0:silence": 171,
+          "special_effect:1:bone_prison": 128,
+          "special_effect:1:earthquake": 201,
+          "special_effect:1:plague_spread": 86,
+          "special_effect:1:silence": 101,
+          "special_effect:1:skeleton_legion": 386,
+          "spell_delayed_silence:0:bless": 19,
+          "spell_delayed_silence:0:cleanse": 14,
+          "spell_delayed_silence:0:earthquake": 18,
+          "spell_delayed_silence:0:fire": 9,
+          "spell_delayed_silence:0:silence": 7,
+          "spell_delayed_silence:1:bone_prison": 18,
+          "spell_delayed_silence:1:cleanse": 18,
+          "spell_delayed_silence:1:earthquake": 8,
+          "spell_delayed_silence:1:fire": 7,
+          "spell_delayed_silence:1:mist": 8,
+          "spell_delayed_silence:1:plague_spread": 25,
+          "spell_delayed_silence:1:revive": 32,
+          "spell_delayed_silence:1:silence": 4,
+          "spell_delayed_silence:1:skeleton_legion": 60
+        }
+      },
+      "seed_wins": [
+        [
+          100,
+          100,
+          0
+        ],
+        [
+          81,
+          119,
+          0
+        ]
+      ],
+      "fixture_sha256": [
+        "56807bde25b40c273c4b91950a524a0fdbbcf0f8984ac0406c93449bfaaa6ee5",
+        "41cbd304f981e4108b26b9f4c71577cd74678b8a6774b4cefb1a37dfec834782"
+      ],
+      "H_pct": 45.25,
+      "H_ci": [
+        40.44,
+        50.15
+      ]
+    },
+    {
+      "id": 2,
+      "H": "wall",
+      "U": "plague",
+      "control": {
+        "wins": [
+          202,
+          198,
+          0
+        ],
+        "final": [
+          184,
+          216,
+          0
+        ],
+        "losses": [
+          161,
+          239
+        ],
+        "comeback": [
+          16,
+          53
+        ],
+        "first2": 325,
+        "peak": 29,
+        "casts": {
+          "0:arrow_rain": 148,
+          "0:bless": 512,
+          "0:cavalry_charge": 186,
+          "0:cleanse": 155,
+          "0:earthquake": 64,
+          "0:fire": 236,
+          "0:ironwall_formation": 470,
+          "0:order": 297,
+          "0:silence": 178,
+          "1:bone_prison": 152,
+          "1:earthquake": 249,
+          "1:fire": 259,
+          "1:mist": 532,
+          "1:plague_spread": 427,
+          "1:revive": 230,
+          "1:silence": 160,
+          "1:skeleton_legion": 240
+        },
+        "cast_games": {
+          "0:arrow_rain": 135,
+          "0:bless": 398,
+          "0:cavalry_charge": 167,
+          "0:cleanse": 141,
+          "0:earthquake": 62,
+          "0:fire": 199,
+          "0:ironwall_formation": 363,
+          "0:order": 249,
+          "0:silence": 161,
+          "1:bone_prison": 133,
+          "1:earthquake": 216,
+          "1:fire": 217,
+          "1:mist": 400,
+          "1:plague_spread": 337,
+          "1:revive": 203,
+          "1:silence": 147,
+          "1:skeleton_legion": 214
+        },
+        "events": {
+          "leader_active:0:ironwall": 400,
+          "leader_active:1:plague": 371,
+          "leon_chain:0": 100,
+          "morden_group_revive:1": 79,
+          "revive:1": 791,
+          "special_effect:0:arrow_rain": 148,
+          "special_effect:0:cavalry_charge": 241,
+          "special_effect:0:earthquake": 64,
+          "special_effect:0:silence": 178,
+          "special_effect:1:bone_prison": 152,
+          "special_effect:1:earthquake": 249,
+          "special_effect:1:plague_spread": 427,
+          "special_effect:1:silence": 160,
+          "special_effect:1:skeleton_legion": 240,
+          "spell_delayed_silence:0:bless": 37,
+          "spell_delayed_silence:0:cleanse": 14,
+          "spell_delayed_silence:0:earthquake": 39,
+          "spell_delayed_silence:0:fire": 12,
+          "spell_delayed_silence:0:silence": 11,
+          "spell_delayed_silence:1:bone_prison": 23,
+          "spell_delayed_silence:1:cleanse": 27,
+          "spell_delayed_silence:1:earthquake": 11,
+          "spell_delayed_silence:1:fire": 9,
+          "spell_delayed_silence:1:mist": 19,
+          "spell_delayed_silence:1:plague_spread": 50,
+          "spell_delayed_silence:1:revive": 16,
+          "spell_delayed_silence:1:silence": 8,
+          "spell_delayed_silence:1:skeleton_legion": 19
+        }
+      },
+      "seed_wins": [
+        [
+          104,
+          96,
+          0
+        ],
+        [
+          98,
+          102,
+          0
+        ]
+      ],
+      "fixture_sha256": [
+        "b6fe63b59a022c502c2098c1724eb745a813e903d3c0946ec302c41111900686",
+        "69c2abd6d78e21f1da80622de720e5fb6a1c78b82a160c1b9e56ac2ef521fc82"
+      ],
+      "H_pct": 50.5,
+      "H_ci": [
+        45.619,
+        55.372
+      ]
+    },
+    {
+      "id": 3,
+      "H": "charge",
+      "U": "revive",
+      "control": {
+        "wins": [
+          202,
+          198,
+          0
+        ],
+        "final": [
+          189,
+          211,
+          0
+        ],
+        "losses": [
+          189,
+          211
+        ],
+        "comeback": [
+          18,
+          27
+        ],
+        "first2": 345,
+        "peak": 29,
+        "casts": {
+          "0:arrow_rain": 137,
+          "0:bless": 238,
+          "0:cavalry_charge": 398,
+          "0:cleanse": 146,
+          "0:earthquake": 114,
+          "0:fire": 223,
+          "0:ironwall_formation": 145,
+          "0:order": 454,
+          "0:silence": 241,
+          "1:bone_prison": 211,
+          "1:earthquake": 110,
+          "1:fire": 246,
+          "1:mist": 237,
+          "1:plague_spread": 106,
+          "1:revive": 557,
+          "1:silence": 141,
+          "1:skeleton_legion": 186
+        },
+        "cast_games": {
+          "0:arrow_rain": 124,
+          "0:bless": 205,
+          "0:cavalry_charge": 342,
+          "0:cleanse": 131,
+          "0:earthquake": 110,
+          "0:fire": 201,
+          "0:ironwall_formation": 131,
+          "0:order": 371,
+          "0:silence": 208,
+          "1:bone_prison": 188,
+          "1:earthquake": 104,
+          "1:fire": 211,
+          "1:mist": 201,
+          "1:plague_spread": 98,
+          "1:revive": 344,
+          "1:silence": 124,
+          "1:skeleton_legion": 173
+        },
+        "events": {
+          "leader_active:0:marshal": 357,
+          "leader_active:1:immortal": 218,
+          "leon_chain:0": 283,
+          "morden_group_revive:1": 10,
+          "revive:1": 1373,
+          "special_effect:0:arrow_rain": 137,
+          "special_effect:0:cavalry_charge": 603,
+          "special_effect:0:earthquake": 114,
+          "special_effect:0:silence": 241,
+          "special_effect:1:bone_prison": 211,
+          "special_effect:1:earthquake": 110,
+          "special_effect:1:plague_spread": 106,
+          "special_effect:1:silence": 141,
+          "special_effect:1:skeleton_legion": 186,
+          "spell_delayed_silence:0:bless": 18,
+          "spell_delayed_silence:0:cleanse": 28,
+          "spell_delayed_silence:0:earthquake": 19,
+          "spell_delayed_silence:0:fire": 10,
+          "spell_delayed_silence:0:silence": 16,
+          "spell_delayed_silence:1:bone_prison": 14,
+          "spell_delayed_silence:1:cleanse": 31,
+          "spell_delayed_silence:1:earthquake": 33,
+          "spell_delayed_silence:1:fire": 14,
+          "spell_delayed_silence:1:mist": 9,
+          "spell_delayed_silence:1:plague_spread": 43,
+          "spell_delayed_silence:1:revive": 94,
+          "spell_delayed_silence:1:silence": 16,
+          "spell_delayed_silence:1:skeleton_legion": 38
+        }
+      },
+      "seed_wins": [
+        [
+          96,
+          104,
+          0
+        ],
+        [
+          106,
+          94,
+          0
+        ]
+      ],
+      "fixture_sha256": [
+        "c2448a2229bd08e0faabdd9c0e03b4644a68cb9681a033fa0e03a69a208e6b12",
+        "ab65e59d7b1110f6e091784a94730dad92dd1b41c54b39245b58b81561209184"
+      ],
+      "H_pct": 50.5,
+      "H_ci": [
+        45.619,
+        55.372
+      ]
+    },
+    {
+      "id": 4,
+      "H": "charge",
+      "U": "summon",
+      "control": {
+        "wins": [
+          186,
+          214,
+          0
+        ],
+        "final": [
+          168,
+          232,
+          0
+        ],
+        "losses": [
+          201,
+          199
+        ],
+        "comeback": [
+          24,
+          37
+        ],
+        "first2": 336,
+        "peak": 30,
+        "casts": {
+          "0:arrow_rain": 142,
+          "0:bless": 202,
+          "0:cavalry_charge": 401,
+          "0:cleanse": 134,
+          "0:earthquake": 123,
+          "0:fire": 211,
+          "0:ironwall_formation": 147,
+          "0:order": 441,
+          "0:silence": 247,
+          "1:bone_prison": 194,
+          "1:earthquake": 97,
+          "1:fire": 206,
+          "1:mist": 225,
+          "1:plague_spread": 93,
+          "1:revive": 213,
+          "1:silence": 113,
+          "1:skeleton_legion": 367
+        },
+        "cast_games": {
+          "0:arrow_rain": 126,
+          "0:bless": 178,
+          "0:cavalry_charge": 337,
+          "0:cleanse": 125,
+          "0:earthquake": 114,
+          "0:fire": 185,
+          "0:ironwall_formation": 136,
+          "0:order": 365,
+          "0:silence": 211,
+          "1:bone_prison": 166,
+          "1:earthquake": 91,
+          "1:fire": 184,
+          "1:mist": 199,
+          "1:plague_spread": 85,
+          "1:revive": 184,
+          "1:silence": 102,
+          "1:skeleton_legion": 291
+        },
+        "events": {
+          "leader_active:0:marshal": 355,
+          "leader_active:1:arch_necro": 357,
+          "leon_chain:0": 291,
+          "morden_group_revive:1": 69,
+          "revive:1": 743,
+          "special_effect:0:arrow_rain": 142,
+          "special_effect:0:cavalry_charge": 629,
+          "special_effect:0:earthquake": 123,
+          "special_effect:0:silence": 247,
+          "special_effect:1:bone_prison": 194,
+          "special_effect:1:earthquake": 97,
+          "special_effect:1:plague_spread": 93,
+          "special_effect:1:silence": 113,
+          "special_effect:1:skeleton_legion": 367,
+          "spell_delayed_silence:0:cleanse": 29,
+          "spell_delayed_silence:0:earthquake": 19,
+          "spell_delayed_silence:0:fire": 12,
+          "spell_delayed_silence:0:silence": 15,
+          "spell_delayed_silence:1:bone_prison": 19,
+          "spell_delayed_silence:1:cleanse": 24,
+          "spell_delayed_silence:1:earthquake": 28,
+          "spell_delayed_silence:1:fire": 14,
+          "spell_delayed_silence:1:mist": 14,
+          "spell_delayed_silence:1:plague_spread": 38,
+          "spell_delayed_silence:1:revive": 48,
+          "spell_delayed_silence:1:silence": 10,
+          "spell_delayed_silence:1:skeleton_legion": 84,
+          "spell_delayed_silence:0:bless": 4
+        }
+      },
+      "seed_wins": [
+        [
+          87,
+          113,
+          0
+        ],
+        [
+          99,
+          101,
+          0
+        ]
+      ],
+      "fixture_sha256": [
+        "c93e190d7837292908994f3511096989494066e3680a37b7dff8434440594f9a",
+        "8574aca9b40f88c0aeb67fbff4b92821895e6970c05cadff01d94cf5c727b3d2"
+      ],
+      "H_pct": 46.5,
+      "H_ci": [
+        41.669,
+        51.398
+      ]
+    },
+    {
+      "id": 5,
+      "H": "charge",
+      "U": "plague",
+      "control": {
+        "wins": [
+          173,
+          227,
+          0
+        ],
+        "final": [
+          172,
+          228,
+          0
+        ],
+        "losses": [
+          201,
+          197
+        ],
+        "comeback": [
+          21,
+          45
+        ],
+        "first2": 320,
+        "peak": 30,
+        "casts": {
+          "0:arrow_rain": 150,
+          "0:bless": 234,
+          "0:cavalry_charge": 390,
+          "0:cleanse": 226,
+          "0:earthquake": 46,
+          "0:fire": 201,
+          "0:ironwall_formation": 121,
+          "0:order": 425,
+          "0:silence": 282,
+          "1:bone_prison": 216,
+          "1:earthquake": 98,
+          "1:fire": 254,
+          "1:mist": 536,
+          "1:plague_spread": 380,
+          "1:revive": 225,
+          "1:silence": 167,
+          "1:skeleton_legion": 235
+        },
+        "cast_games": {
+          "0:arrow_rain": 137,
+          "0:bless": 202,
+          "0:cavalry_charge": 327,
+          "0:cleanse": 196,
+          "0:earthquake": 39,
+          "0:fire": 180,
+          "0:ironwall_formation": 111,
+          "0:order": 359,
+          "0:silence": 241,
+          "1:bone_prison": 187,
+          "1:earthquake": 96,
+          "1:fire": 219,
+          "1:mist": 399,
+          "1:plague_spread": 310,
+          "1:revive": 201,
+          "1:silence": 148,
+          "1:skeleton_legion": 209
+        },
+        "events": {
+          "leader_active:0:marshal": 355,
+          "leader_active:1:plague": 342,
+          "leon_chain:0": 265,
+          "morden_group_revive:1": 73,
+          "revive:1": 779,
+          "special_effect:0:arrow_rain": 150,
+          "special_effect:0:cavalry_charge": 600,
+          "special_effect:0:earthquake": 46,
+          "special_effect:0:silence": 282,
+          "special_effect:1:bone_prison": 216,
+          "special_effect:1:earthquake": 98,
+          "special_effect:1:plague_spread": 380,
+          "special_effect:1:silence": 167,
+          "special_effect:1:skeleton_legion": 235,
+          "spell_delayed_silence:0:bless": 15,
+          "spell_delayed_silence:0:cleanse": 32,
+          "spell_delayed_silence:0:earthquake": 29,
+          "spell_delayed_silence:0:fire": 10,
+          "spell_delayed_silence:0:silence": 18,
+          "spell_delayed_silence:1:bone_prison": 28,
+          "spell_delayed_silence:1:cleanse": 39,
+          "spell_delayed_silence:1:earthquake": 35,
+          "spell_delayed_silence:1:fire": 13,
+          "spell_delayed_silence:1:mist": 26,
+          "spell_delayed_silence:1:plague_spread": 83,
+          "spell_delayed_silence:1:revive": 39,
+          "spell_delayed_silence:1:silence": 17,
+          "spell_delayed_silence:1:skeleton_legion": 33
+        }
+      },
+      "seed_wins": [
+        [
+          95,
+          105,
+          0
+        ],
+        [
+          78,
+          122,
+          0
+        ]
+      ],
+      "fixture_sha256": [
+        "aff052d11aedc598820d532f75265bbbfcdb298f8df78520b40260870939946a",
+        "54398bd8160a119be61e6c17afac64f157de5f7deb07dea215d7f4d707513b6e"
+      ],
+      "H_pct": 43.25,
+      "H_ci": [
+        38.482,
+        48.147
+      ]
+    },
+    {
+      "id": 6,
+      "H": "holy",
+      "U": "revive",
+      "control": {
+        "wins": [
+          207,
+          193,
+          0
+        ],
+        "final": [
+          195,
+          205,
+          0
+        ],
+        "losses": [
+          186,
+          214
+        ],
+        "comeback": [
+          35,
+          42
+        ],
+        "first2": 311,
+        "peak": 29,
+        "casts": {
+          "0:arrow_rain": 161,
+          "0:bless": 507,
+          "0:cavalry_charge": 193,
+          "0:cleanse": 263,
+          "0:earthquake": 121,
+          "0:fire": 227,
+          "0:ironwall_formation": 195,
+          "0:order": 294,
+          "0:silence": 120,
+          "1:bone_prison": 121,
+          "1:earthquake": 206,
+          "1:fire": 228,
+          "1:mist": 224,
+          "1:plague_spread": 119,
+          "1:revive": 554,
+          "1:silence": 165,
+          "1:skeleton_legion": 205
+        },
+        "cast_games": {
+          "0:arrow_rain": 146,
+          "0:bless": 398,
+          "0:cavalry_charge": 162,
+          "0:cleanse": 242,
+          "0:earthquake": 113,
+          "0:fire": 198,
+          "0:ironwall_formation": 173,
+          "0:order": 237,
+          "0:silence": 108,
+          "1:bone_prison": 115,
+          "1:earthquake": 176,
+          "1:fire": 202,
+          "1:mist": 200,
+          "1:plague_spread": 109,
+          "1:revive": 346,
+          "1:silence": 150,
+          "1:skeleton_legion": 190
+        },
+        "events": {
+          "leader_active:0:high_priest": 399,
+          "leader_active:1:immortal": 197,
+          "leon_chain:0": 148,
+          "morden_group_revive:1": 16,
+          "revive:1": 1388,
+          "special_effect:0:arrow_rain": 161,
+          "special_effect:0:cavalry_charge": 246,
+          "special_effect:0:earthquake": 121,
+          "special_effect:0:silence": 120,
+          "special_effect:1:bone_prison": 121,
+          "special_effect:1:earthquake": 206,
+          "special_effect:1:plague_spread": 119,
+          "special_effect:1:silence": 165,
+          "special_effect:1:skeleton_legion": 205,
+          "spell_delayed_silence:0:bless": 31,
+          "spell_delayed_silence:0:cleanse": 51,
+          "spell_delayed_silence:0:earthquake": 23,
+          "spell_delayed_silence:0:fire": 11,
+          "spell_delayed_silence:0:silence": 8,
+          "spell_delayed_silence:1:bone_prison": 12,
+          "spell_delayed_silence:1:cleanse": 18,
+          "spell_delayed_silence:1:earthquake": 9,
+          "spell_delayed_silence:1:fire": 9,
+          "spell_delayed_silence:1:mist": 6,
+          "spell_delayed_silence:1:plague_spread": 19,
+          "spell_delayed_silence:1:revive": 60,
+          "spell_delayed_silence:1:silence": 7,
+          "spell_delayed_silence:1:skeleton_legion": 19
+        }
+      },
+      "seed_wins": [
+        [
+          108,
+          92,
+          0
+        ],
+        [
+          99,
+          101,
+          0
+        ]
+      ],
+      "fixture_sha256": [
+        "80d9a92c4315e01980e38fd2486a825bc7d537b2b4da09e41da247a579abc0b5",
+        "15afbf53c196f891df160bc997cafc33077f2f5ca3a93df6af0eab2d811c59ae"
+      ],
+      "H_pct": 51.75,
+      "H_ci": [
+        46.86,
+        56.607
+      ]
+    },
+    {
+      "id": 7,
+      "H": "holy",
+      "U": "summon",
+      "control": {
+        "wins": [
+          168,
+          232,
+          0
+        ],
+        "final": [
+          162,
+          238,
+          0
+        ],
+        "losses": [
+          197,
+          203
+        ],
+        "comeback": [
+          13,
+          48
+        ],
+        "first2": 333,
+        "peak": 30,
+        "casts": {
+          "0:arrow_rain": 168,
+          "0:bless": 508,
+          "0:cavalry_charge": 222,
+          "0:cleanse": 257,
+          "0:earthquake": 115,
+          "0:fire": 234,
+          "0:ironwall_formation": 166,
+          "0:order": 295,
+          "0:silence": 136,
+          "1:bone_prison": 137,
+          "1:earthquake": 189,
+          "1:fire": 228,
+          "1:mist": 236,
+          "1:plague_spread": 93,
+          "1:revive": 220,
+          "1:silence": 112,
+          "1:skeleton_legion": 359
+        },
+        "cast_games": {
+          "0:arrow_rain": 154,
+          "0:bless": 396,
+          "0:cavalry_charge": 194,
+          "0:cleanse": 233,
+          "0:earthquake": 110,
+          "0:fire": 202,
+          "0:ironwall_formation": 151,
+          "0:order": 242,
+          "0:silence": 122,
+          "1:bone_prison": 124,
+          "1:earthquake": 166,
+          "1:fire": 196,
+          "1:mist": 197,
+          "1:plague_spread": 84,
+          "1:revive": 189,
+          "1:silence": 103,
+          "1:skeleton_legion": 283
+        },
+        "events": {
+          "leader_active:0:high_priest": 400,
+          "leader_active:1:arch_necro": 367,
+          "leon_chain:0": 173,
+          "morden_group_revive:1": 69,
+          "revive:1": 786,
+          "special_effect:0:arrow_rain": 168,
+          "special_effect:0:cavalry_charge": 284,
+          "special_effect:0:earthquake": 115,
+          "special_effect:0:silence": 136,
+          "special_effect:1:bone_prison": 137,
+          "special_effect:1:earthquake": 189,
+          "special_effect:1:plague_spread": 93,
+          "special_effect:1:silence": 112,
+          "special_effect:1:skeleton_legion": 359,
+          "spell_delayed_silence:0:bless": 20,
+          "spell_delayed_silence:0:cleanse": 39,
+          "spell_delayed_silence:0:earthquake": 8,
+          "spell_delayed_silence:0:fire": 12,
+          "spell_delayed_silence:0:silence": 10,
+          "spell_delayed_silence:1:bone_prison": 11,
+          "spell_delayed_silence:1:cleanse": 12,
+          "spell_delayed_silence:1:earthquake": 10,
+          "spell_delayed_silence:1:fire": 6,
+          "spell_delayed_silence:1:mist": 4,
+          "spell_delayed_silence:1:plague_spread": 16,
+          "spell_delayed_silence:1:revive": 25,
+          "spell_delayed_silence:1:skeleton_legion": 39,
+          "spell_delayed_silence:1:silence": 2
+        }
+      },
+      "seed_wins": [
+        [
+          80,
+          120,
+          0
+        ],
+        [
+          88,
+          112,
+          0
+        ]
+      ],
+      "fixture_sha256": [
+        "9863db185c30f85c0ee58d7f86f418d2e17f505372e69340d7c7ce8dd2d55da0",
+        "bec305a5cf1da4012ca93d5ac740ebe7296eabce63962fccdf398cc7ef18690b"
+      ],
+      "H_pct": 42.0,
+      "H_ci": [
+        37.262,
+        46.891
+      ]
+    },
+    {
+      "id": 8,
+      "H": "holy",
+      "U": "plague",
+      "control": {
+        "wins": [
+          209,
+          191,
+          0
+        ],
+        "final": [
+          197,
+          203,
+          0
+        ],
+        "losses": [
+          190,
+          210
+        ],
+        "comeback": [
+          27,
+          28
+        ],
+        "first2": 334,
+        "peak": 30,
+        "casts": {
+          "0:arrow_rain": 127,
+          "0:bless": 514,
+          "0:cavalry_charge": 202,
+          "0:cleanse": 410,
+          "0:earthquake": 53,
+          "0:fire": 216,
+          "0:ironwall_formation": 158,
+          "0:order": 295,
+          "0:silence": 140,
+          "1:bone_prison": 159,
+          "1:earthquake": 217,
+          "1:fire": 247,
+          "1:mist": 546,
+          "1:plague_spread": 412,
+          "1:revive": 234,
+          "1:silence": 189,
+          "1:skeleton_legion": 241
+        },
+        "cast_games": {
+          "0:arrow_rain": 115,
+          "0:bless": 398,
+          "0:cavalry_charge": 170,
+          "0:cleanse": 354,
+          "0:earthquake": 50,
+          "0:fire": 191,
+          "0:ironwall_formation": 143,
+          "0:order": 251,
+          "0:silence": 130,
+          "1:bone_prison": 147,
+          "1:earthquake": 183,
+          "1:fire": 215,
+          "1:mist": 398,
+          "1:plague_spread": 325,
+          "1:revive": 204,
+          "1:silence": 168,
+          "1:skeleton_legion": 219
+        },
+        "events": {
+          "leader_active:0:high_priest": 400,
+          "leader_active:1:plague": 362,
+          "leon_chain:0": 154,
+          "morden_group_revive:1": 56,
+          "revive:1": 776,
+          "special_effect:0:arrow_rain": 127,
+          "special_effect:0:cavalry_charge": 241,
+          "special_effect:0:earthquake": 53,
+          "special_effect:0:silence": 140,
+          "special_effect:1:bone_prison": 159,
+          "special_effect:1:earthquake": 217,
+          "special_effect:1:plague_spread": 412,
+          "special_effect:1:silence": 189,
+          "special_effect:1:skeleton_legion": 241,
+          "spell_delayed_silence:0:bless": 42,
+          "spell_delayed_silence:0:cleanse": 37,
+          "spell_delayed_silence:0:earthquake": 28,
+          "spell_delayed_silence:0:fire": 12,
+          "spell_delayed_silence:0:silence": 8,
+          "spell_delayed_silence:1:bone_prison": 16,
+          "spell_delayed_silence:1:cleanse": 19,
+          "spell_delayed_silence:1:earthquake": 9,
+          "spell_delayed_silence:1:fire": 8,
+          "spell_delayed_silence:1:mist": 20,
+          "spell_delayed_silence:1:plague_spread": 36,
+          "spell_delayed_silence:1:revive": 17,
+          "spell_delayed_silence:1:silence": 10,
+          "spell_delayed_silence:1:skeleton_legion": 21
+        }
+      },
+      "seed_wins": [
+        [
+          101,
+          99,
+          0
+        ],
+        [
+          108,
+          92,
+          0
+        ]
+      ],
+      "fixture_sha256": [
+        "4f6ffb63513b50e3568018b0b578835a2a9b750df2c72cb2df03c87033f933a2",
+        "d0787b15b9d4b35241a619a69b1c591470f262a8bfcb1b67d9358de2f3b3916c"
+      ],
+      "H_pct": 52.25,
+      "H_ci": [
+        47.357,
+        57.1
+      ]
+    }
+  ],
+  "counter_comparisons": [
+    {
+      "id": 9,
+      "H": "wall",
+      "U": "plague",
+      "control": {
+        "wins": [
+          167,
+          233,
+          0
+        ],
+        "final": [
+          155,
+          245,
+          0
+        ],
+        "losses": [
+          203,
+          197
+        ],
+        "comeback": [
+          21,
+          51
+        ],
+        "first2": 316,
+        "peak": 31,
+        "casts": {
+          "0:arrow_rain": 160,
+          "0:bless": 508,
+          "0:cavalry_charge": 142,
+          "0:cleanse": 156,
+          "0:earthquake": 65,
+          "0:fire": 244,
+          "0:ironwall_formation": 441,
+          "0:order": 320,
+          "0:silence": 199,
+          "1:bone_prison": 146,
+          "1:earthquake": 259,
+          "1:fire": 284,
+          "1:mist": 565,
+          "1:revive": 275,
+          "1:silence": 205,
+          "1:skeleton_legion": 248
+        },
+        "cast_games": {
+          "0:arrow_rain": 142,
+          "0:bless": 398,
+          "0:cavalry_charge": 125,
+          "0:cleanse": 140,
+          "0:earthquake": 56,
+          "0:fire": 209,
+          "0:ironwall_formation": 355,
+          "0:order": 264,
+          "0:silence": 169,
+          "1:bone_prison": 135,
+          "1:earthquake": 224,
+          "1:fire": 225,
+          "1:mist": 400,
+          "1:revive": 225,
+          "1:silence": 182,
+          "1:skeleton_legion": 205
+        },
+        "events": {
+          "leader_active:0:ironwall": 400,
+          "leader_active:1:plague": 358,
+          "leon_chain:0": 105,
+          "morden_group_revive:1": 69,
+          "revive:1": 865,
+          "special_effect:0:arrow_rain": 160,
+          "special_effect:0:cavalry_charge": 196,
+          "special_effect:0:earthquake": 65,
+          "special_effect:0:silence": 199,
+          "special_effect:1:bone_prison": 146,
+          "special_effect:1:earthquake": 259,
+          "special_effect:1:silence": 205,
+          "special_effect:1:skeleton_legion": 248,
+          "spell_delayed_silence:0:bless": 39,
+          "spell_delayed_silence:0:cleanse": 16,
+          "spell_delayed_silence:0:earthquake": 39,
+          "spell_delayed_silence:0:fire": 18,
+          "spell_delayed_silence:0:silence": 13,
+          "spell_delayed_silence:1:bone_prison": 26,
+          "spell_delayed_silence:1:cleanse": 37,
+          "spell_delayed_silence:1:earthquake": 12,
+          "spell_delayed_silence:1:fire": 14,
+          "spell_delayed_silence:1:mist": 26,
+          "spell_delayed_silence:1:revive": 35,
+          "spell_delayed_silence:1:silence": 12,
+          "spell_delayed_silence:1:skeleton_legion": 33
+        }
+      },
+      "seed_wins": [
+        [
+          82,
+          118,
+          0
+        ],
+        [
+          85,
+          115,
+          0
+        ]
+      ],
+      "fixture_sha256": [
+        "fd73d32a18f9b9cf1a7f15d416cf7603723a595c7b2bf3549e7f1e2970d51d07",
+        "36c993d75fd5fa22a0aa47e3a0b6d792bc78638aa39dfca095efa0ba2a84730e"
+      ],
+      "side": 1,
+      "off": "mist",
+      "on": "plague_spread",
+      "on_result": {
+        "wins": [
+          172,
+          228,
+          0
+        ],
+        "final": [
+          159,
+          241,
+          0
+        ],
+        "losses": [
+          201,
+          199
+        ],
+        "comeback": [
+          21,
+          48
+        ],
+        "first2": 319,
+        "peak": 31,
+        "casts": {
+          "0:arrow_rain": 160,
+          "0:bless": 509,
+          "0:cavalry_charge": 148,
+          "0:cleanse": 147,
+          "0:earthquake": 62,
+          "0:fire": 244,
+          "0:ironwall_formation": 444,
+          "0:order": 321,
+          "0:silence": 199,
+          "1:bone_prison": 150,
+          "1:earthquake": 259,
+          "1:fire": 284,
+          "1:mist": 165,
+          "1:plague_spread": 306,
+          "1:revive": 284,
+          "1:silence": 207,
+          "1:skeleton_legion": 251
+        },
+        "cast_games": {
+          "0:arrow_rain": 142,
+          "0:bless": 398,
+          "0:cavalry_charge": 127,
+          "0:cleanse": 133,
+          "0:earthquake": 54,
+          "0:fire": 209,
+          "0:ironwall_formation": 357,
+          "0:order": 263,
+          "0:silence": 169,
+          "1:bone_prison": 137,
+          "1:earthquake": 225,
+          "1:fire": 225,
+          "1:mist": 165,
+          "1:plague_spread": 306,
+          "1:revive": 232,
+          "1:silence": 184,
+          "1:skeleton_legion": 209
+        },
+        "events": {
+          "leader_active:0:ironwall": 400,
+          "leader_active:1:plague": 361,
+          "leon_chain:0": 107,
+          "morden_group_revive:1": 68,
+          "revive:1": 878,
+          "special_effect:0:arrow_rain": 160,
+          "special_effect:0:cavalry_charge": 201,
+          "special_effect:0:earthquake": 62,
+          "special_effect:0:silence": 199,
+          "special_effect:1:bone_prison": 150,
+          "special_effect:1:earthquake": 259,
+          "special_effect:1:plague_spread": 306,
+          "special_effect:1:silence": 207,
+          "special_effect:1:skeleton_legion": 251,
+          "spell_delayed_silence:0:bless": 39,
+          "spell_delayed_silence:0:cleanse": 18,
+          "spell_delayed_silence:0:earthquake": 39,
+          "spell_delayed_silence:0:fire": 18,
+          "spell_delayed_silence:0:silence": 12,
+          "spell_delayed_silence:1:bone_prison": 27,
+          "spell_delayed_silence:1:cleanse": 37,
+          "spell_delayed_silence:1:earthquake": 11,
+          "spell_delayed_silence:1:fire": 13,
+          "spell_delayed_silence:1:plague_spread": 49,
+          "spell_delayed_silence:1:revive": 35,
+          "spell_delayed_silence:1:silence": 13,
+          "spell_delayed_silence:1:skeleton_legion": 32,
+          "spell_delayed_silence:1:mist": 1
+        }
+      },
+      "paired": [
+        160,
+        7,
+        12,
+        221
+      ],
+      "delta_ci_pp": [
+        -1.25,
+        -3.385,
+        0.885
+      ],
+      "off_pct": 58.25,
+      "on_pct": 57.0,
+      "cast_games": 306,
+      "seed_pair": [
+        [
+          80,
+          2,
+          5,
+          113
+        ],
+        [
+          80,
+          5,
+          7,
+          108
+        ]
+      ]
+    },
+    {
+      "id": 10,
+      "H": "charge",
+      "U": "summon",
+      "control": {
+        "wins": [
+          182,
+          218,
+          0
+        ],
+        "final": [
+          169,
+          231,
+          0
+        ],
+        "losses": [
+          193,
+          207
+        ],
+        "comeback": [
+          19,
+          44
+        ],
+        "first2": 323,
+        "peak": 29,
+        "casts": {
+          "0:arrow_rain": 152,
+          "0:bless": 226,
+          "0:cavalry_charge": 402,
+          "0:cleanse": 175,
+          "0:earthquake": 98,
+          "0:fire": 215,
+          "0:ironwall_formation": 146,
+          "0:order": 447,
+          "0:silence": 247,
+          "1:earthquake": 89,
+          "1:fire": 206,
+          "1:mist": 505,
+          "1:plague_spread": 90,
+          "1:revive": 223,
+          "1:silence": 89,
+          "1:skeleton_legion": 381
+        },
+        "cast_games": {
+          "0:arrow_rain": 138,
+          "0:bless": 200,
+          "0:cavalry_charge": 333,
+          "0:cleanse": 161,
+          "0:earthquake": 93,
+          "0:fire": 186,
+          "0:ironwall_formation": 127,
+          "0:order": 360,
+          "0:silence": 219,
+          "1:earthquake": 81,
+          "1:fire": 184,
+          "1:mist": 399,
+          "1:plague_spread": 80,
+          "1:revive": 199,
+          "1:silence": 85,
+          "1:skeleton_legion": 302
+        },
+        "events": {
+          "leader_active:0:marshal": 364,
+          "leader_active:1:arch_necro": 374,
+          "leon_chain:0": 289,
+          "morden_group_revive:1": 72,
+          "revive:1": 743,
+          "special_effect:0:arrow_rain": 152,
+          "special_effect:0:cavalry_charge": 637,
+          "special_effect:0:earthquake": 98,
+          "special_effect:0:silence": 247,
+          "special_effect:1:earthquake": 89,
+          "special_effect:1:plague_spread": 90,
+          "special_effect:1:silence": 89,
+          "special_effect:1:skeleton_legion": 381,
+          "spell_delayed_silence:0:bless": 9,
+          "spell_delayed_silence:0:cleanse": 12,
+          "spell_delayed_silence:0:earthquake": 8,
+          "spell_delayed_silence:0:fire": 9,
+          "spell_delayed_silence:0:silence": 11,
+          "spell_delayed_silence:1:cleanse": 26,
+          "spell_delayed_silence:1:earthquake": 34,
+          "spell_delayed_silence:1:fire": 11,
+          "spell_delayed_silence:1:mist": 18,
+          "spell_delayed_silence:1:plague_spread": 28,
+          "spell_delayed_silence:1:revive": 39,
+          "spell_delayed_silence:1:silence": 8,
+          "spell_delayed_silence:1:skeleton_legion": 68
+        }
+      },
+      "seed_wins": [
+        [
+          89,
+          111,
+          0
+        ],
+        [
+          93,
+          107,
+          0
+        ]
+      ],
+      "fixture_sha256": [
+        "9a3737cf0e75ba61fb9b2be31467025bfe58162b8c8d482adf76ffac18fdc695",
+        "15da8ab449aef5d119f31686ad2a242054dc9a1928aba5cafe84cf295af7837b"
+      ],
+      "side": 1,
+      "off": "mist",
+      "on": "bone_prison",
+      "on_result": {
+        "wins": [
+          199,
+          201,
+          0
+        ],
+        "final": [
+          189,
+          211,
+          0
+        ],
+        "losses": [
+          182,
+          218
+        ],
+        "comeback": [
+          25,
+          44
+        ],
+        "first2": 323,
+        "peak": 30,
+        "casts": {
+          "0:arrow_rain": 148,
+          "0:bless": 227,
+          "0:cavalry_charge": 409,
+          "0:cleanse": 128,
+          "0:earthquake": 95,
+          "0:fire": 215,
+          "0:ironwall_formation": 148,
+          "0:order": 450,
+          "0:silence": 244,
+          "1:bone_prison": 307,
+          "1:earthquake": 90,
+          "1:fire": 206,
+          "1:mist": 106,
+          "1:plague_spread": 85,
+          "1:revive": 234,
+          "1:silence": 92,
+          "1:skeleton_legion": 383
+        },
+        "cast_games": {
+          "0:arrow_rain": 134,
+          "0:bless": 201,
+          "0:cavalry_charge": 337,
+          "0:cleanse": 118,
+          "0:earthquake": 91,
+          "0:fire": 186,
+          "0:ironwall_formation": 129,
+          "0:order": 364,
+          "0:silence": 216,
+          "1:bone_prison": 307,
+          "1:earthquake": 83,
+          "1:fire": 184,
+          "1:mist": 106,
+          "1:plague_spread": 77,
+          "1:revive": 209,
+          "1:silence": 88,
+          "1:skeleton_legion": 301
+        },
+        "events": {
+          "leader_active:0:marshal": 363,
+          "leader_active:1:arch_necro": 373,
+          "leon_chain:0": 307,
+          "morden_group_revive:1": 78,
+          "revive:1": 780,
+          "special_effect:0:arrow_rain": 148,
+          "special_effect:0:cavalry_charge": 617,
+          "special_effect:0:earthquake": 95,
+          "special_effect:0:silence": 244,
+          "special_effect:1:bone_prison": 307,
+          "special_effect:1:earthquake": 90,
+          "special_effect:1:plague_spread": 85,
+          "special_effect:1:silence": 92,
+          "special_effect:1:skeleton_legion": 383,
+          "spell_delayed_silence:0:bless": 9,
+          "spell_delayed_silence:0:cleanse": 15,
+          "spell_delayed_silence:0:earthquake": 8,
+          "spell_delayed_silence:0:fire": 9,
+          "spell_delayed_silence:0:silence": 11,
+          "spell_delayed_silence:1:bone_prison": 24,
+          "spell_delayed_silence:1:cleanse": 26,
+          "spell_delayed_silence:1:earthquake": 33,
+          "spell_delayed_silence:1:fire": 9,
+          "spell_delayed_silence:1:mist": 7,
+          "spell_delayed_silence:1:plague_spread": 29,
+          "spell_delayed_silence:1:revive": 39,
+          "spell_delayed_silence:1:silence": 8,
+          "spell_delayed_silence:1:skeleton_legion": 72
+        }
+      },
+      "paired": [
+        173,
+        9,
+        26,
+        192
+      ],
+      "delta_ci_pp": [
+        -4.25,
+        -7.122,
+        -1.378
+      ],
+      "off_pct": 54.5,
+      "on_pct": 50.25,
+      "cast_games": 307,
+      "seed_pair": [
+        [
+          86,
+          3,
+          12,
+          99
+        ],
+        [
+          87,
+          6,
+          14,
+          93
+        ]
+      ]
+    },
+    {
+      "id": 11,
+      "H": "holy",
+      "U": "plague",
+      "control": {
+        "wins": [
+          123,
+          277,
+          0
+        ],
+        "final": [
+          105,
+          295,
+          0
+        ],
+        "losses": [
+          233,
+          167
+        ],
+        "comeback": [
+          15,
+          59
+        ],
+        "first2": 317,
+        "peak": 29,
+        "casts": {
+          "0:arrow_rain": 179,
+          "0:bless": 503,
+          "0:cavalry_charge": 170,
+          "0:cleanse": 412,
+          "0:earthquake": 50,
+          "0:fire": 231,
+          "0:ironwall_formation": 175,
+          "0:order": 278,
+          "0:silence": 119,
+          "1:bone_prison": 136,
+          "1:earthquake": 215,
+          "1:fire": 246,
+          "1:mist": 528,
+          "1:plague_spread": 409,
+          "1:revive": 190,
+          "1:skeleton_legion": 184
+        },
+        "cast_games": {
+          "0:arrow_rain": 161,
+          "0:bless": 394,
+          "0:cavalry_charge": 152,
+          "0:cleanse": 362,
+          "0:earthquake": 44,
+          "0:fire": 201,
+          "0:ironwall_formation": 160,
+          "0:order": 232,
+          "0:silence": 108,
+          "1:bone_prison": 123,
+          "1:earthquake": 188,
+          "1:fire": 215,
+          "1:mist": 398,
+          "1:plague_spread": 327,
+          "1:revive": 172,
+          "1:skeleton_legion": 166
+        },
+        "events": {
+          "leader_active:0:high_priest": 400,
+          "leader_active:1:plague": 330,
+          "leon_chain:0": 102,
+          "morden_group_revive:1": 61,
+          "revive:1": 696,
+          "special_effect:0:arrow_rain": 179,
+          "special_effect:0:cavalry_charge": 214,
+          "special_effect:0:earthquake": 50,
+          "special_effect:0:silence": 119,
+          "special_effect:1:bone_prison": 136,
+          "special_effect:1:earthquake": 215,
+          "special_effect:1:plague_spread": 409,
+          "special_effect:1:skeleton_legion": 184,
+          "spell_delayed_silence:1:bone_prison": 13,
+          "spell_delayed_silence:1:cleanse": 10,
+          "spell_delayed_silence:1:earthquake": 13,
+          "spell_delayed_silence:1:fire": 8,
+          "spell_delayed_silence:1:mist": 13,
+          "spell_delayed_silence:1:plague_spread": 34,
+          "spell_delayed_silence:1:revive": 13,
+          "spell_delayed_silence:1:skeleton_legion": 23
+        }
+      },
+      "seed_wins": [
+        [
+          55,
+          145,
+          0
+        ],
+        [
+          68,
+          132,
+          0
+        ]
+      ],
+      "fixture_sha256": [
+        "80c5fc74771ea707eba2d7d4e0cf45fb27d37d8f901b7b05d376f078580c6b3d",
+        "e6ad0b31804ae5b00b30c08741d5aed85fd27782a9fce6b64d031332df884290"
+      ],
+      "side": 1,
+      "off": "bone_archer",
+      "on": "silence",
+      "on_result": {
+        "wins": [
+          243,
+          157,
+          0
+        ],
+        "final": [
+          233,
+          167,
+          0
+        ],
+        "losses": [
+          157,
+          243
+        ],
+        "comeback": [
+          34,
+          34
+        ],
+        "first2": 321,
+        "peak": 27,
+        "casts": {
+          "0:arrow_rain": 133,
+          "0:bless": 510,
+          "0:cavalry_charge": 202,
+          "0:cleanse": 419,
+          "0:earthquake": 48,
+          "0:fire": 228,
+          "0:ironwall_formation": 185,
+          "0:order": 301,
+          "0:silence": 117,
+          "1:bone_prison": 160,
+          "1:earthquake": 228,
+          "1:fire": 250,
+          "1:mist": 532,
+          "1:plague_spread": 419,
+          "1:revive": 224,
+          "1:silence": 358,
+          "1:skeleton_legion": 217
+        },
+        "cast_games": {
+          "0:arrow_rain": 122,
+          "0:bless": 398,
+          "0:cavalry_charge": 178,
+          "0:cleanse": 367,
+          "0:earthquake": 42,
+          "0:fire": 200,
+          "0:ironwall_formation": 168,
+          "0:order": 251,
+          "0:silence": 106,
+          "1:bone_prison": 138,
+          "1:earthquake": 198,
+          "1:fire": 219,
+          "1:mist": 399,
+          "1:plague_spread": 332,
+          "1:revive": 200,
+          "1:silence": 358,
+          "1:skeleton_legion": 193
+        },
+        "events": {
+          "leader_active:0:high_priest": 400,
+          "leader_active:1:plague": 369,
+          "leon_chain:0": 162,
+          "morden_group_revive:1": 72,
+          "revive:1": 804,
+          "special_effect:0:arrow_rain": 133,
+          "special_effect:0:cavalry_charge": 264,
+          "special_effect:0:earthquake": 48,
+          "special_effect:0:silence": 117,
+          "special_effect:1:bone_prison": 160,
+          "special_effect:1:earthquake": 228,
+          "special_effect:1:plague_spread": 419,
+          "special_effect:1:silence": 358,
+          "special_effect:1:skeleton_legion": 217,
+          "spell_delayed_silence:0:bless": 69,
+          "spell_delayed_silence:0:cleanse": 80,
+          "spell_delayed_silence:0:earthquake": 57,
+          "spell_delayed_silence:0:fire": 35,
+          "spell_delayed_silence:0:silence": 17,
+          "spell_delayed_silence:1:bone_prison": 13,
+          "spell_delayed_silence:1:cleanse": 10,
+          "spell_delayed_silence:1:earthquake": 12,
+          "spell_delayed_silence:1:fire": 8,
+          "spell_delayed_silence:1:mist": 12,
+          "spell_delayed_silence:1:plague_spread": 35,
+          "spell_delayed_silence:1:revive": 11,
+          "spell_delayed_silence:1:silence": 10,
+          "spell_delayed_silence:1:skeleton_legion": 22
+        }
+      },
+      "paired": [
+        123,
+        0,
+        120,
+        157
+      ],
+      "delta_ci_pp": [
+        -30.0,
+        -34.497,
+        -25.503
+      ],
+      "off_pct": 69.25,
+      "on_pct": 39.25,
+      "cast_games": 358,
+      "seed_pair": [
+        [
+          55,
+          0,
+          59,
+          86
+        ],
+        [
+          68,
+          0,
+          61,
+          71
+        ]
+      ]
+    },
+    {
+      "id": 12,
+      "H": "holy",
+      "U": "revive",
+      "control": {
+        "wins": [
+          250,
+          150,
+          0
+        ],
+        "final": [
+          262,
+          138,
+          0
+        ],
+        "losses": [
+          159,
+          241
+        ],
+        "comeback": [
+          34,
+          25
+        ],
+        "first2": 325,
+        "peak": 30,
+        "casts": {
+          "0:arrow_rain": 126,
+          "0:bless": 494,
+          "0:cavalry_charge": 216,
+          "0:cleanse": 261,
+          "0:earthquake": 87,
+          "0:fire": 166,
+          "0:ironwall_formation": 158,
+          "0:order": 341,
+          "1:bone_prison": 157,
+          "1:earthquake": 217,
+          "1:fire": 234,
+          "1:mist": 218,
+          "1:plague_spread": 116,
+          "1:revive": 584,
+          "1:silence": 176,
+          "1:skeleton_legion": 204
+        },
+        "cast_games": {
+          "0:arrow_rain": 112,
+          "0:bless": 398,
+          "0:cavalry_charge": 184,
+          "0:cleanse": 238,
+          "0:earthquake": 83,
+          "0:fire": 152,
+          "0:ironwall_formation": 136,
+          "0:order": 270,
+          "1:bone_prison": 137,
+          "1:earthquake": 185,
+          "1:fire": 205,
+          "1:mist": 194,
+          "1:plague_spread": 106,
+          "1:revive": 361,
+          "1:silence": 153,
+          "1:skeleton_legion": 189
+        },
+        "events": {
+          "leader_active:0:high_priest": 400,
+          "leader_active:1:immortal": 249,
+          "leon_chain:0": 170,
+          "morden_group_revive:1": 16,
+          "revive:1": 1584,
+          "special_effect:0:arrow_rain": 126,
+          "special_effect:0:cavalry_charge": 290,
+          "special_effect:0:earthquake": 87,
+          "special_effect:1:bone_prison": 157,
+          "special_effect:1:earthquake": 217,
+          "special_effect:1:plague_spread": 116,
+          "special_effect:1:silence": 176,
+          "special_effect:1:skeleton_legion": 204,
+          "spell_delayed_silence:0:bless": 37,
+          "spell_delayed_silence:0:cleanse": 58,
+          "spell_delayed_silence:0:earthquake": 11,
+          "spell_delayed_silence:0:fire": 12
+        }
+      },
+      "seed_wins": [
+        [
+          133,
+          67,
+          0
+        ],
+        [
+          117,
+          83,
+          0
+        ]
+      ],
+      "fixture_sha256": [
+        "d7f7a9bdd93e17366b6764f48fe006d6a2798ab46071963120f4871b70e8b09c",
+        "e503d10ed817f29504894dfc39731b01bf22dc966ee01a917bf9e4d7f6078125"
+      ],
+      "side": 0,
+      "off": "archer",
+      "on": "silence",
+      "on_result": {
+        "wins": [
+          172,
+          228,
+          0
+        ],
+        "final": [
+          152,
+          248,
+          0
+        ],
+        "losses": [
+          206,
+          194
+        ],
+        "comeback": [
+          17,
+          39
+        ],
+        "first2": 332,
+        "peak": 29,
+        "casts": {
+          "0:arrow_rain": 134,
+          "0:bless": 488,
+          "0:cavalry_charge": 207,
+          "0:cleanse": 268,
+          "0:earthquake": 101,
+          "0:fire": 167,
+          "0:ironwall_formation": 154,
+          "0:order": 328,
+          "0:silence": 398,
+          "1:bone_prison": 154,
+          "1:earthquake": 207,
+          "1:fire": 230,
+          "1:mist": 218,
+          "1:plague_spread": 123,
+          "1:revive": 484,
+          "1:silence": 177,
+          "1:skeleton_legion": 170
+        },
+        "cast_games": {
+          "0:arrow_rain": 119,
+          "0:bless": 396,
+          "0:cavalry_charge": 180,
+          "0:cleanse": 243,
+          "0:earthquake": 95,
+          "0:fire": 153,
+          "0:ironwall_formation": 134,
+          "0:order": 261,
+          "0:silence": 398,
+          "1:bone_prison": 134,
+          "1:earthquake": 179,
+          "1:fire": 201,
+          "1:mist": 194,
+          "1:plague_spread": 111,
+          "1:revive": 323,
+          "1:silence": 155,
+          "1:skeleton_legion": 165
+        },
+        "events": {
+          "leader_active:0:high_priest": 400,
+          "leader_active:1:immortal": 172,
+          "leon_chain:0": 153,
+          "morden_group_revive:1": 10,
+          "revive:1": 1287,
+          "special_effect:0:arrow_rain": 134,
+          "special_effect:0:cavalry_charge": 273,
+          "special_effect:0:earthquake": 101,
+          "special_effect:0:silence": 398,
+          "special_effect:1:bone_prison": 154,
+          "special_effect:1:earthquake": 207,
+          "special_effect:1:plague_spread": 123,
+          "special_effect:1:silence": 177,
+          "special_effect:1:skeleton_legion": 170,
+          "spell_delayed_silence:0:bless": 36,
+          "spell_delayed_silence:0:cleanse": 59,
+          "spell_delayed_silence:0:earthquake": 11,
+          "spell_delayed_silence:0:fire": 10,
+          "spell_delayed_silence:0:silence": 20,
+          "spell_delayed_silence:1:bone_prison": 39,
+          "spell_delayed_silence:1:cleanse": 49,
+          "spell_delayed_silence:1:earthquake": 30,
+          "spell_delayed_silence:1:fire": 18,
+          "spell_delayed_silence:1:mist": 12,
+          "spell_delayed_silence:1:plague_spread": 54,
+          "spell_delayed_silence:1:revive": 180,
+          "spell_delayed_silence:1:silence": 15,
+          "spell_delayed_silence:1:skeleton_legion": 64
+        }
+      },
+      "paired": [
+        150,
+        0,
+        78,
+        172
+      ],
+      "delta_ci_pp": [
+        -19.5,
+        -23.388,
+        -15.612
+      ],
+      "off_pct": 62.5,
+      "on_pct": 43.0,
+      "cast_games": 398,
+      "seed_pair": [
+        [
+          67,
+          0,
+          40,
+          93
+        ],
+        [
+          83,
+          0,
+          38,
+          79
+        ]
+      ]
+    },
+    {
+      "id": 13,
+      "H": "wall",
+      "U": "summon",
+      "control": {
+        "wins": [
+          181,
+          219,
+          0
+        ],
+        "final": [
+          170,
+          230,
+          0
+        ],
+        "losses": [
+          205,
+          195
+        ],
+        "comeback": [
+          28,
+          42
+        ],
+        "first2": 323,
+        "peak": 30,
+        "casts": {
+          "0:arrow_rain": 177,
+          "0:bless": 524,
+          "0:cavalry_charge": 178,
+          "0:cleanse": 123,
+          "0:earthquake": 167,
+          "0:ironwall_formation": 475,
+          "0:order": 309,
+          "0:silence": 178,
+          "1:bone_prison": 110,
+          "1:earthquake": 206,
+          "1:fire": 226,
+          "1:mist": 227,
+          "1:plague_spread": 110,
+          "1:revive": 217,
+          "1:silence": 97,
+          "1:skeleton_legion": 366
+        },
+        "cast_games": {
+          "0:arrow_rain": 158,
+          "0:bless": 397,
+          "0:cavalry_charge": 151,
+          "0:cleanse": 115,
+          "0:earthquake": 145,
+          "0:ironwall_formation": 377,
+          "0:order": 257,
+          "0:silence": 157,
+          "1:bone_prison": 99,
+          "1:earthquake": 182,
+          "1:fire": 198,
+          "1:mist": 197,
+          "1:plague_spread": 100,
+          "1:revive": 186,
+          "1:silence": 90,
+          "1:skeleton_legion": 290
+        },
+        "events": {
+          "leader_active:0:ironwall": 399,
+          "leader_active:1:arch_necro": 378,
+          "leon_chain:0": 100,
+          "morden_group_revive:1": 65,
+          "revive:1": 841,
+          "special_effect:0:arrow_rain": 177,
+          "special_effect:0:cavalry_charge": 231,
+          "special_effect:0:earthquake": 167,
+          "special_effect:0:silence": 178,
+          "special_effect:1:bone_prison": 110,
+          "special_effect:1:earthquake": 206,
+          "special_effect:1:plague_spread": 110,
+          "special_effect:1:silence": 97,
+          "special_effect:1:skeleton_legion": 366,
+          "spell_delayed_silence:0:bless": 17,
+          "spell_delayed_silence:0:cleanse": 18,
+          "spell_delayed_silence:0:earthquake": 19,
+          "spell_delayed_silence:0:silence": 9,
+          "spell_delayed_silence:1:bone_prison": 17,
+          "spell_delayed_silence:1:cleanse": 20,
+          "spell_delayed_silence:1:earthquake": 9,
+          "spell_delayed_silence:1:fire": 8,
+          "spell_delayed_silence:1:mist": 4,
+          "spell_delayed_silence:1:plague_spread": 22,
+          "spell_delayed_silence:1:revive": 38,
+          "spell_delayed_silence:1:silence": 9,
+          "spell_delayed_silence:1:skeleton_legion": 53
+        }
+      },
+      "seed_wins": [
+        [
+          100,
+          100,
+          0
+        ],
+        [
+          81,
+          119,
+          0
+        ]
+      ],
+      "fixture_sha256": [
+        "790430b23b588b1681b1cf4a59f80a6d587dec061e77a48d4a53e2d5c83e29c5",
+        "30873a6553390744d38af6a721c0a5a356884bcf04391b25ab7d2b19b5ea1eb8"
+      ],
+      "side": 0,
+      "off": "bless",
+      "on": "fire",
+      "on_result": {
+        "wins": [
+          178,
+          222,
+          0
+        ],
+        "final": [
+          171,
+          229,
+          0
+        ],
+        "losses": [
+          202,
+          198
+        ],
+        "comeback": [
+          19,
+          39
+        ],
+        "first2": 327,
+        "peak": 28,
+        "casts": {
+          "0:arrow_rain": 173,
+          "0:bless": 127,
+          "0:cavalry_charge": 176,
+          "0:cleanse": 122,
+          "0:earthquake": 162,
+          "0:fire": 400,
+          "0:ironwall_formation": 471,
+          "0:order": 307,
+          "0:silence": 176,
+          "1:bone_prison": 109,
+          "1:earthquake": 205,
+          "1:fire": 225,
+          "1:mist": 227,
+          "1:plague_spread": 113,
+          "1:revive": 220,
+          "1:silence": 96,
+          "1:skeleton_legion": 376
+        },
+        "cast_games": {
+          "0:arrow_rain": 155,
+          "0:bless": 127,
+          "0:cavalry_charge": 150,
+          "0:cleanse": 114,
+          "0:earthquake": 141,
+          "0:fire": 400,
+          "0:ironwall_formation": 375,
+          "0:order": 255,
+          "0:silence": 155,
+          "1:bone_prison": 98,
+          "1:earthquake": 181,
+          "1:fire": 198,
+          "1:mist": 197,
+          "1:plague_spread": 102,
+          "1:revive": 191,
+          "1:silence": 89,
+          "1:skeleton_legion": 301
+        },
+        "events": {
+          "leader_active:0:ironwall": 400,
+          "leader_active:1:arch_necro": 377,
+          "leon_chain:0": 103,
+          "morden_group_revive:1": 60,
+          "revive:1": 832,
+          "special_effect:0:arrow_rain": 173,
+          "special_effect:0:cavalry_charge": 222,
+          "special_effect:0:earthquake": 162,
+          "special_effect:0:silence": 176,
+          "special_effect:1:bone_prison": 109,
+          "special_effect:1:earthquake": 205,
+          "special_effect:1:plague_spread": 113,
+          "special_effect:1:silence": 96,
+          "special_effect:1:skeleton_legion": 376,
+          "spell_delayed_silence:0:cleanse": 19,
+          "spell_delayed_silence:0:earthquake": 19,
+          "spell_delayed_silence:0:fire": 14,
+          "spell_delayed_silence:0:silence": 9,
+          "spell_delayed_silence:1:bone_prison": 16,
+          "spell_delayed_silence:1:cleanse": 20,
+          "spell_delayed_silence:1:earthquake": 9,
+          "spell_delayed_silence:1:fire": 8,
+          "spell_delayed_silence:1:mist": 4,
+          "spell_delayed_silence:1:plague_spread": 22,
+          "spell_delayed_silence:1:revive": 35,
+          "spell_delayed_silence:1:silence": 9,
+          "spell_delayed_silence:1:skeleton_legion": 52,
+          "spell_delayed_silence:0:bless": 2
+        }
+      },
+      "paired": [
+        207,
+        12,
+        15,
+        166
+      ],
+      "delta_ci_pp": [
+        -0.75,
+        -3.298,
+        1.798
+      ],
+      "off_pct": 45.25,
+      "on_pct": 44.5,
+      "cast_games": 400,
+      "seed_pair": [
+        [
+          97,
+          3,
+          11,
+          89
+        ],
+        [
+          110,
+          9,
+          4,
+          77
+        ]
+      ]
+    },
+    {
+      "id": 14,
+      "H": "holy",
+      "U": "plague",
+      "control": {
+        "wins": [
+          273,
+          127,
+          0
+        ],
+        "final": [
+          281,
+          119,
+          0
+        ],
+        "losses": [
+          142,
+          258
+        ],
+        "comeback": [
+          36,
+          21
+        ],
+        "first2": 334,
+        "peak": 30,
+        "casts": {
+          "0:arrow_rain": 132,
+          "0:bless": 512,
+          "0:cavalry_charge": 200,
+          "0:earthquake": 53,
+          "0:fire": 224,
+          "0:ironwall_formation": 206,
+          "0:order": 313,
+          "0:silence": 163,
+          "1:bone_prison": 157,
+          "1:earthquake": 206,
+          "1:fire": 248,
+          "1:mist": 539,
+          "1:plague_spread": 442,
+          "1:revive": 240,
+          "1:silence": 203,
+          "1:skeleton_legion": 271
+        },
+        "cast_games": {
+          "0:arrow_rain": 123,
+          "0:bless": 399,
+          "0:cavalry_charge": 176,
+          "0:earthquake": 47,
+          "0:fire": 192,
+          "0:ironwall_formation": 179,
+          "0:order": 256,
+          "0:silence": 148,
+          "1:bone_prison": 140,
+          "1:earthquake": 183,
+          "1:fire": 214,
+          "1:mist": 400,
+          "1:plague_spread": 342,
+          "1:revive": 214,
+          "1:silence": 181,
+          "1:skeleton_legion": 231
+        },
+        "events": {
+          "leader_active:0:high_priest": 400,
+          "leader_active:1:plague": 378,
+          "leon_chain:0": 149,
+          "morden_group_revive:1": 78,
+          "revive:1": 853,
+          "special_effect:0:arrow_rain": 132,
+          "special_effect:0:cavalry_charge": 265,
+          "special_effect:0:earthquake": 53,
+          "special_effect:0:silence": 163,
+          "special_effect:1:bone_prison": 157,
+          "special_effect:1:earthquake": 206,
+          "special_effect:1:plague_spread": 442,
+          "special_effect:1:silence": 203,
+          "special_effect:1:skeleton_legion": 271,
+          "spell_delayed_silence:0:bless": 35,
+          "spell_delayed_silence:0:earthquake": 30,
+          "spell_delayed_silence:0:fire": 13,
+          "spell_delayed_silence:0:silence": 10,
+          "spell_delayed_silence:1:bone_prison": 19,
+          "spell_delayed_silence:1:cleanse": 22,
+          "spell_delayed_silence:1:earthquake": 4,
+          "spell_delayed_silence:1:fire": 9,
+          "spell_delayed_silence:1:mist": 11,
+          "spell_delayed_silence:1:plague_spread": 44,
+          "spell_delayed_silence:1:revive": 6,
+          "spell_delayed_silence:1:silence": 7,
+          "spell_delayed_silence:1:skeleton_legion": 24
+        }
+      },
+      "seed_wins": [
+        [
+          136,
+          64,
+          0
+        ],
+        [
+          137,
+          63,
+          0
+        ]
+      ],
+      "fixture_sha256": [
+        "cef48443170be36ab33a3b63534342afdc4311a0fc2f58d46223b2ff868c1231",
+        "833ef594c8ee3a8d3cced01cfaeb324417df80c6311e03c09266989fdd670d63"
+      ],
+      "side": 0,
+      "off": "archer",
+      "on": "cleanse",
+      "on_result": {
+        "wins": [
+          196,
+          204,
+          0
+        ],
+        "final": [
+          187,
+          213,
+          0
+        ],
+        "losses": [
+          188,
+          212
+        ],
+        "comeback": [
+          31,
+          47
+        ],
+        "first2": 310,
+        "peak": 28,
+        "casts": {
+          "0:arrow_rain": 152,
+          "0:bless": 509,
+          "0:cavalry_charge": 187,
+          "0:cleanse": 358,
+          "0:earthquake": 57,
+          "0:fire": 226,
+          "0:ironwall_formation": 200,
+          "0:order": 301,
+          "0:silence": 163,
+          "1:bone_prison": 151,
+          "1:earthquake": 204,
+          "1:fire": 248,
+          "1:mist": 539,
+          "1:plague_spread": 437,
+          "1:revive": 215,
+          "1:silence": 200,
+          "1:skeleton_legion": 235
+        },
+        "cast_games": {
+          "0:arrow_rain": 139,
+          "0:bless": 396,
+          "0:cavalry_charge": 164,
+          "0:cleanse": 358,
+          "0:earthquake": 51,
+          "0:fire": 193,
+          "0:ironwall_formation": 173,
+          "0:order": 248,
+          "0:silence": 148,
+          "1:bone_prison": 134,
+          "1:earthquake": 181,
+          "1:fire": 214,
+          "1:mist": 400,
+          "1:plague_spread": 340,
+          "1:revive": 193,
+          "1:silence": 178,
+          "1:skeleton_legion": 209
+        },
+        "events": {
+          "leader_active:0:high_priest": 400,
+          "leader_active:1:plague": 376,
+          "leon_chain:0": 146,
+          "morden_group_revive:1": 70,
+          "revive:1": 784,
+          "special_effect:0:arrow_rain": 152,
+          "special_effect:0:cavalry_charge": 242,
+          "special_effect:0:earthquake": 57,
+          "special_effect:0:silence": 163,
+          "special_effect:1:bone_prison": 151,
+          "special_effect:1:earthquake": 204,
+          "special_effect:1:plague_spread": 437,
+          "special_effect:1:silence": 200,
+          "special_effect:1:skeleton_legion": 235,
+          "spell_delayed_silence:0:bless": 35,
+          "spell_delayed_silence:0:cleanse": 38,
+          "spell_delayed_silence:0:earthquake": 28,
+          "spell_delayed_silence:0:fire": 14,
+          "spell_delayed_silence:0:silence": 10,
+          "spell_delayed_silence:1:bone_prison": 19,
+          "spell_delayed_silence:1:cleanse": 22,
+          "spell_delayed_silence:1:earthquake": 6,
+          "spell_delayed_silence:1:fire": 9,
+          "spell_delayed_silence:1:mist": 11,
+          "spell_delayed_silence:1:plague_spread": 43,
+          "spell_delayed_silence:1:revive": 10,
+          "spell_delayed_silence:1:silence": 8,
+          "spell_delayed_silence:1:skeleton_legion": 25
+        }
+      },
+      "paired": [
+        127,
+        0,
+        77,
+        196
+      ],
+      "delta_ci_pp": [
+        -19.25,
+        -23.119,
+        -15.381
+      ],
+      "off_pct": 68.25,
+      "on_pct": 49.0,
+      "cast_games": 358,
+      "seed_pair": [
+        [
+          64,
+          0,
+          38,
+          98
+        ],
+        [
+          63,
+          0,
+          39,
+          98
+        ]
+      ]
+    },
+    {
+      "id": 15,
+      "H": "wall",
+      "U": "revive",
+      "control": {
+        "wins": [
+          210,
+          190,
+          0
+        ],
+        "final": [
+          192,
+          208,
+          0
+        ],
+        "losses": [
+          178,
+          222
+        ],
+        "comeback": [
+          23,
+          35
+        ],
+        "first2": 333,
+        "peak": 29,
+        "casts": {
+          "0:arrow_rain": 156,
+          "0:bless": 522,
+          "0:cavalry_charge": 177,
+          "0:cleanse": 111,
+          "0:earthquake": 142,
+          "0:fire": 244,
+          "0:ironwall_formation": 467,
+          "0:order": 314,
+          "0:silence": 167,
+          "1:bone_prison": 126,
+          "1:fire": 241,
+          "1:mist": 521,
+          "1:plague_spread": 112,
+          "1:revive": 574,
+          "1:silence": 133,
+          "1:skeleton_legion": 193
+        },
+        "cast_games": {
+          "0:arrow_rain": 141,
+          "0:bless": 400,
+          "0:cavalry_charge": 152,
+          "0:cleanse": 105,
+          "0:earthquake": 131,
+          "0:fire": 213,
+          "0:ironwall_formation": 371,
+          "0:order": 250,
+          "0:silence": 156,
+          "1:bone_prison": 116,
+          "1:fire": 208,
+          "1:mist": 400,
+          "1:plague_spread": 102,
+          "1:revive": 361,
+          "1:silence": 123,
+          "1:skeleton_legion": 182
+        },
+        "events": {
+          "leader_active:0:ironwall": 400,
+          "leader_active:1:immortal": 200,
+          "leon_chain:0": 109,
+          "morden_group_revive:1": 12,
+          "revive:1": 1469,
+          "special_effect:0:arrow_rain": 156,
+          "special_effect:0:cavalry_charge": 237,
+          "special_effect:0:earthquake": 142,
+          "special_effect:0:silence": 167,
+          "special_effect:1:bone_prison": 126,
+          "special_effect:1:plague_spread": 112,
+          "special_effect:1:silence": 133,
+          "special_effect:1:skeleton_legion": 193,
+          "spell_delayed_silence:0:bless": 26,
+          "spell_delayed_silence:0:cleanse": 20,
+          "spell_delayed_silence:0:earthquake": 23,
+          "spell_delayed_silence:0:fire": 16,
+          "spell_delayed_silence:0:silence": 8,
+          "spell_delayed_silence:1:bone_prison": 13,
+          "spell_delayed_silence:1:cleanse": 16,
+          "spell_delayed_silence:1:fire": 10,
+          "spell_delayed_silence:1:mist": 10,
+          "spell_delayed_silence:1:plague_spread": 25,
+          "spell_delayed_silence:1:revive": 67,
+          "spell_delayed_silence:1:silence": 13,
+          "spell_delayed_silence:1:skeleton_legion": 25
+        }
+      },
+      "seed_wins": [
+        [
+          113,
+          87,
+          0
+        ],
+        [
+          97,
+          103,
+          0
+        ]
+      ],
+      "fixture_sha256": [
+        "db8a6988af0c40059d1439ca058a510f6c1cd727178faa1da7664abe93b0cb6b",
+        "253d80fc42d031e5cbb411eb2051536c3406e1f153e6569f98bbbd9422b4c693"
+      ],
+      "side": 1,
+      "off": "mist",
+      "on": "earthquake",
+      "on_result": {
+        "wins": [
+          222,
+          178,
+          0
+        ],
+        "final": [
+          213,
+          187,
+          0
+        ],
+        "losses": [
+          167,
+          233
+        ],
+        "comeback": [
+          25,
+          36
+        ],
+        "first2": 330,
+        "peak": 31,
+        "casts": {
+          "0:arrow_rain": 161,
+          "0:bless": 523,
+          "0:cavalry_charge": 181,
+          "0:cleanse": 85,
+          "0:earthquake": 140,
+          "0:fire": 244,
+          "0:ironwall_formation": 470,
+          "0:order": 315,
+          "0:silence": 167,
+          "1:bone_prison": 130,
+          "1:earthquake": 346,
+          "1:fire": 241,
+          "1:mist": 121,
+          "1:plague_spread": 99,
+          "1:revive": 569,
+          "1:silence": 133,
+          "1:skeleton_legion": 199
+        },
+        "cast_games": {
+          "0:arrow_rain": 146,
+          "0:bless": 400,
+          "0:cavalry_charge": 155,
+          "0:cleanse": 81,
+          "0:earthquake": 130,
+          "0:fire": 213,
+          "0:ironwall_formation": 372,
+          "0:order": 249,
+          "0:silence": 156,
+          "1:bone_prison": 119,
+          "1:earthquake": 346,
+          "1:fire": 208,
+          "1:mist": 121,
+          "1:plague_spread": 90,
+          "1:revive": 362,
+          "1:silence": 123,
+          "1:skeleton_legion": 186
+        },
+        "events": {
+          "leader_active:0:ironwall": 399,
+          "leader_active:1:immortal": 218,
+          "leon_chain:0": 117,
+          "morden_group_revive:1": 14,
+          "revive:1": 1476,
+          "special_effect:0:arrow_rain": 161,
+          "special_effect:0:cavalry_charge": 243,
+          "special_effect:0:earthquake": 140,
+          "special_effect:0:silence": 167,
+          "special_effect:1:bone_prison": 130,
+          "special_effect:1:earthquake": 346,
+          "special_effect:1:plague_spread": 99,
+          "special_effect:1:silence": 133,
+          "special_effect:1:skeleton_legion": 199,
+          "spell_delayed_silence:0:bless": 26,
+          "spell_delayed_silence:0:cleanse": 20,
+          "spell_delayed_silence:0:earthquake": 23,
+          "spell_delayed_silence:0:fire": 16,
+          "spell_delayed_silence:0:silence": 8,
+          "spell_delayed_silence:1:bone_prison": 12,
+          "spell_delayed_silence:1:cleanse": 16,
+          "spell_delayed_silence:1:earthquake": 11,
+          "spell_delayed_silence:1:fire": 10,
+          "spell_delayed_silence:1:mist": 3,
+          "spell_delayed_silence:1:plague_spread": 27,
+          "spell_delayed_silence:1:revive": 66,
+          "spell_delayed_silence:1:silence": 13,
+          "spell_delayed_silence:1:skeleton_legion": 23
+        }
+      },
+      "paired": [
+        204,
+        6,
+        18,
+        172
+      ],
+      "delta_ci_pp": [
+        -3.0,
+        -5.385,
+        -0.615
+      ],
+      "off_pct": 47.5,
+      "on_pct": 44.5,
+      "cast_games": 346,
+      "seed_pair": [
+        [
+          111,
+          2,
+          6,
+          81
+        ],
+        [
+          93,
+          4,
+          12,
+          91
+        ]
+      ]
+    },
+    {
+      "id": 16,
+      "H": "wall",
+      "U": "revive",
+      "control": {
+        "wins": [
+          224,
+          176,
+          0
+        ],
+        "final": [
+          211,
+          189,
+          0
+        ],
+        "losses": [
+          156,
+          244
+        ],
+        "comeback": [
+          22,
+          42
+        ],
+        "first2": 329,
+        "peak": 31,
+        "casts": {
+          "0:bless": 527,
+          "0:cavalry_charge": 180,
+          "0:cleanse": 126,
+          "0:earthquake": 151,
+          "0:fire": 213,
+          "0:ironwall_formation": 483,
+          "0:order": 321,
+          "0:silence": 183,
+          "1:bone_prison": 117,
+          "1:earthquake": 215,
+          "1:fire": 260,
+          "1:mist": 228,
+          "1:plague_spread": 107,
+          "1:revive": 576,
+          "1:silence": 158,
+          "1:skeleton_legion": 183
+        },
+        "cast_games": {
+          "0:bless": 398,
+          "0:cavalry_charge": 156,
+          "0:cleanse": 114,
+          "0:earthquake": 138,
+          "0:fire": 183,
+          "0:ironwall_formation": 364,
+          "0:order": 262,
+          "0:silence": 172,
+          "1:bone_prison": 112,
+          "1:earthquake": 190,
+          "1:fire": 229,
+          "1:mist": 203,
+          "1:plague_spread": 97,
+          "1:revive": 349,
+          "1:silence": 141,
+          "1:skeleton_legion": 171
+        },
+        "events": {
+          "leader_active:0:ironwall": 399,
+          "leader_active:1:immortal": 206,
+          "leon_chain:0": 119,
+          "morden_group_revive:1": 10,
+          "revive:1": 1495,
+          "special_effect:0:cavalry_charge": 232,
+          "special_effect:0:earthquake": 151,
+          "special_effect:0:silence": 183,
+          "special_effect:1:bone_prison": 117,
+          "special_effect:1:earthquake": 215,
+          "special_effect:1:plague_spread": 107,
+          "special_effect:1:silence": 158,
+          "special_effect:1:skeleton_legion": 183,
+          "spell_delayed_silence:0:bless": 37,
+          "spell_delayed_silence:0:cleanse": 19,
+          "spell_delayed_silence:0:earthquake": 15,
+          "spell_delayed_silence:0:fire": 15,
+          "spell_delayed_silence:0:silence": 10,
+          "spell_delayed_silence:1:bone_prison": 20,
+          "spell_delayed_silence:1:cleanse": 25,
+          "spell_delayed_silence:1:earthquake": 20,
+          "spell_delayed_silence:1:fire": 6,
+          "spell_delayed_silence:1:mist": 4,
+          "spell_delayed_silence:1:plague_spread": 33,
+          "spell_delayed_silence:1:revive": 83,
+          "spell_delayed_silence:1:silence": 4,
+          "spell_delayed_silence:1:skeleton_legion": 23
+        }
+      },
+      "seed_wins": [
+        [
+          115,
+          85,
+          0
+        ],
+        [
+          109,
+          91,
+          0
+        ]
+      ],
+      "fixture_sha256": [
+        "8113332b76a99406e04f907d732da977e72a62d5b10c2f74def1a1e87cf236d7",
+        "afeb5a6ecea4010e4134e8d13b2f365f43c7e8f7ddcfc7ab5dda6e358ba40a56"
+      ],
+      "side": 0,
+      "off": "bless",
+      "on": "arrow_rain",
+      "on_result": {
+        "wins": [
+          212,
+          188,
+          0
+        ],
+        "final": [
+          201,
+          199,
+          0
+        ],
+        "losses": [
+          163,
+          237
+        ],
+        "comeback": [
+          22,
+          47
+        ],
+        "first2": 324,
+        "peak": 29,
+        "casts": {
+          "0:arrow_rain": 280,
+          "0:bless": 129,
+          "0:cavalry_charge": 177,
+          "0:cleanse": 126,
+          "0:earthquake": 155,
+          "0:fire": 212,
+          "0:ironwall_formation": 478,
+          "0:order": 323,
+          "0:silence": 181,
+          "1:bone_prison": 116,
+          "1:earthquake": 214,
+          "1:fire": 260,
+          "1:mist": 227,
+          "1:plague_spread": 104,
+          "1:revive": 567,
+          "1:silence": 155,
+          "1:skeleton_legion": 182
+        },
+        "cast_games": {
+          "0:arrow_rain": 280,
+          "0:bless": 129,
+          "0:cavalry_charge": 153,
+          "0:cleanse": 115,
+          "0:earthquake": 142,
+          "0:fire": 182,
+          "0:ironwall_formation": 361,
+          "0:order": 263,
+          "0:silence": 170,
+          "1:bone_prison": 112,
+          "1:earthquake": 190,
+          "1:fire": 229,
+          "1:mist": 202,
+          "1:plague_spread": 95,
+          "1:revive": 351,
+          "1:silence": 138,
+          "1:skeleton_legion": 172
+        },
+        "events": {
+          "leader_active:0:ironwall": 400,
+          "leader_active:1:immortal": 195,
+          "leon_chain:0": 108,
+          "morden_group_revive:1": 11,
+          "revive:1": 1453,
+          "special_effect:0:arrow_rain": 280,
+          "special_effect:0:cavalry_charge": 228,
+          "special_effect:0:earthquake": 155,
+          "special_effect:0:silence": 181,
+          "special_effect:1:bone_prison": 116,
+          "special_effect:1:earthquake": 214,
+          "special_effect:1:plague_spread": 104,
+          "special_effect:1:silence": 155,
+          "special_effect:1:skeleton_legion": 182,
+          "spell_delayed_silence:0:bless": 8,
+          "spell_delayed_silence:0:cleanse": 18,
+          "spell_delayed_silence:0:earthquake": 15,
+          "spell_delayed_silence:0:fire": 15,
+          "spell_delayed_silence:0:silence": 11,
+          "spell_delayed_silence:1:bone_prison": 20,
+          "spell_delayed_silence:1:cleanse": 25,
+          "spell_delayed_silence:1:earthquake": 20,
+          "spell_delayed_silence:1:fire": 6,
+          "spell_delayed_silence:1:mist": 4,
+          "spell_delayed_silence:1:plague_spread": 33,
+          "spell_delayed_silence:1:revive": 81,
+          "spell_delayed_silence:1:silence": 3,
+          "spell_delayed_silence:1:skeleton_legion": 21
+        }
+      },
+      "paired": [
+        170,
+        6,
+        18,
+        206
+      ],
+      "delta_ci_pp": [
+        -3.0,
+        -5.385,
+        -0.615
+      ],
+      "off_pct": 56.0,
+      "on_pct": 53.0,
+      "cast_games": 280,
+      "seed_pair": [
+        [
+          84,
+          1,
+          7,
+          108
+        ],
+        [
+          86,
+          5,
+          11,
+          98
+        ]
+      ]
+    }
+  ],
+  "common_mixed": [
+    {
+      "side": 0,
+      "common": {
+        "wins": [
+          235,
+          165,
+          0
+        ],
+        "final": [
+          239,
+          161,
+          0
+        ],
+        "losses": [
+          175,
+          225
+        ],
+        "comeback": [
+          38,
+          28
+        ],
+        "first2": 327,
+        "peak": 28,
+        "casts": {
+          "0:cleanse": 271,
+          "0:earthquake": 306,
+          "0:fire": 790,
+          "1:bone_prison": 180,
+          "1:earthquake": 151,
+          "1:fire": 229,
+          "1:mist": 335,
+          "1:plague_spread": 211,
+          "1:revive": 367,
+          "1:silence": 173,
+          "1:skeleton_legion": 295
+        },
+        "cast_games": {
+          "0:cleanse": 271,
+          "0:earthquake": 219,
+          "0:fire": 399,
+          "1:bone_prison": 159,
+          "1:earthquake": 138,
+          "1:fire": 196,
+          "1:mist": 279,
+          "1:plague_spread": 176,
+          "1:revive": 265,
+          "1:silence": 152,
+          "1:skeleton_legion": 246
+        },
+        "events": {
+          "leader_active:0:ironwall": 397,
+          "leader_active:1:arch_necro": 126,
+          "leader_active:1:immortal": 77,
+          "leader_active:1:plague": 124,
+          "leon_chain:0": 219,
+          "morden_group_revive:1": 55,
+          "revive:1": 1097,
+          "special_effect:0:earthquake": 306,
+          "special_effect:1:bone_prison": 180,
+          "special_effect:1:earthquake": 151,
+          "special_effect:1:plague_spread": 211,
+          "special_effect:1:silence": 173,
+          "special_effect:1:skeleton_legion": 295,
+          "spell_delayed_silence:0:cleanse": 41,
+          "spell_delayed_silence:0:earthquake": 77,
+          "spell_delayed_silence:0:fire": 60
+        }
+      },
+      "mixed": {
+        "wins": [
+          238,
+          162,
+          0
+        ],
+        "final": [
+          243,
+          157,
+          0
+        ],
+        "losses": [
+          170,
+          230
+        ],
+        "comeback": [
+          33,
+          25
+        ],
+        "first2": 331,
+        "peak": 28,
+        "casts": {
+          "0:bless": 398,
+          "0:cleanse": 266,
+          "0:earthquake": 166,
+          "0:fire": 390,
+          "0:ironwall_formation": 291,
+          "1:bone_prison": 182,
+          "1:earthquake": 163,
+          "1:fire": 230,
+          "1:mist": 335,
+          "1:plague_spread": 209,
+          "1:revive": 366,
+          "1:silence": 167,
+          "1:skeleton_legion": 293
+        },
+        "cast_games": {
+          "0:bless": 398,
+          "0:cleanse": 266,
+          "0:earthquake": 166,
+          "0:fire": 390,
+          "0:ironwall_formation": 291,
+          "1:bone_prison": 159,
+          "1:earthquake": 148,
+          "1:fire": 197,
+          "1:mist": 279,
+          "1:plague_spread": 173,
+          "1:revive": 266,
+          "1:silence": 148,
+          "1:skeleton_legion": 243
+        },
+        "events": {
+          "leader_active:0:ironwall": 398,
+          "leader_active:1:arch_necro": 127,
+          "leader_active:1:immortal": 85,
+          "leader_active:1:plague": 127,
+          "leon_chain:0": 228,
+          "morden_group_revive:1": 51,
+          "revive:1": 1099,
+          "special_effect:0:earthquake": 166,
+          "special_effect:1:bone_prison": 182,
+          "special_effect:1:earthquake": 163,
+          "special_effect:1:plague_spread": 209,
+          "special_effect:1:silence": 167,
+          "special_effect:1:skeleton_legion": 293,
+          "spell_delayed_silence:0:bless": 29,
+          "spell_delayed_silence:0:cleanse": 42,
+          "spell_delayed_silence:0:earthquake": 42,
+          "spell_delayed_silence:0:fire": 29
+        }
+      },
+      "paired": [
+        144,
+        21,
+        18,
+        217
+      ],
+      "delta_ci_pp": [
+        0.75,
+        -2.313,
+        3.813
+      ],
+      "common_pct": 58.75,
+      "mixed_pct": 59.5,
+      "seed_pair": [
+        [
+          72,
+          11,
+          10,
+          107
+        ],
+        [
+          72,
+          10,
+          8,
+          110
+        ]
+      ],
+      "by_opponent": [
+        {
+          "0": [
+            67,
+            38,
+            38
+          ],
+          "1": [
+            67,
+            37,
+            38
+          ],
+          "2": [
+            66,
+            42,
+            42
+          ]
+        },
+        {
+          "0": [
+            67,
+            39,
+            39
+          ],
+          "1": [
+            67,
+            38,
+            41
+          ],
+          "2": [
+            66,
+            41,
+            40
+          ]
+        }
+      ],
+      "fixture_sha256": [
+        "f86430b6f21b47ad409effdec553435b7986e0317503699841741fff8d19666d",
+        "fe4c3eb4bc827e5e2e2394567db56e4246406b3edb84f75f04ac8f5cc03eedbc"
+      ]
+    },
+    {
+      "side": 1,
+      "common": {
+        "wins": [
+          105,
+          295,
+          0
+        ],
+        "final": [
+          86,
+          314,
+          0
+        ],
+        "losses": [
+          243,
+          157
+        ],
+        "comeback": [
+          6,
+          58
+        ],
+        "first2": 326,
+        "peak": 28,
+        "casts": {
+          "0:arrow_rain": 198,
+          "0:bless": 419,
+          "0:cavalry_charge": 212,
+          "0:cleanse": 195,
+          "0:earthquake": 85,
+          "0:fire": 239,
+          "0:ironwall_formation": 243,
+          "0:order": 328,
+          "0:silence": 200,
+          "1:earthquake": 513,
+          "1:fire": 766
+        },
+        "cast_games": {
+          "0:arrow_rain": 178,
+          "0:bless": 328,
+          "0:cavalry_charge": 190,
+          "0:cleanse": 175,
+          "0:earthquake": 74,
+          "0:fire": 208,
+          "0:ironwall_formation": 207,
+          "0:order": 276,
+          "0:silence": 172,
+          "1:earthquake": 322,
+          "1:fire": 394
+        },
+        "events": {
+          "leader_active:0:high_priest": 132,
+          "leader_active:0:ironwall": 134,
+          "leader_active:0:marshal": 110,
+          "leader_active:1:plague": 240,
+          "leon_chain:0": 113,
+          "morden_group_revive:1": 133,
+          "revive:1": 1054,
+          "special_effect:0:arrow_rain": 198,
+          "special_effect:0:cavalry_charge": 310,
+          "special_effect:0:earthquake": 85,
+          "special_effect:0:silence": 200,
+          "special_effect:1:earthquake": 513,
+          "spell_delayed_silence:1:cleanse": 63,
+          "spell_delayed_silence:1:earthquake": 61,
+          "spell_delayed_silence:1:fire": 43
+        }
+      },
+      "mixed": {
+        "wins": [
+          109,
+          291,
+          0
+        ],
+        "final": [
+          83,
+          317,
+          0
+        ],
+        "losses": [
+          232,
+          168
+        ],
+        "comeback": [
+          5,
+          64
+        ],
+        "first2": 323,
+        "peak": 28,
+        "casts": {
+          "0:arrow_rain": 197,
+          "0:bless": 422,
+          "0:cavalry_charge": 218,
+          "0:cleanse": 240,
+          "0:earthquake": 86,
+          "0:fire": 240,
+          "0:ironwall_formation": 250,
+          "0:order": 338,
+          "0:silence": 200,
+          "1:earthquake": 269,
+          "1:fire": 375,
+          "1:mist": 400,
+          "1:plague_spread": 222
+        },
+        "cast_games": {
+          "0:arrow_rain": 176,
+          "0:bless": 330,
+          "0:cavalry_charge": 195,
+          "0:cleanse": 216,
+          "0:earthquake": 75,
+          "0:fire": 209,
+          "0:ironwall_formation": 213,
+          "0:order": 282,
+          "0:silence": 172,
+          "1:earthquake": 269,
+          "1:fire": 375,
+          "1:mist": 400,
+          "1:plague_spread": 222
+        },
+        "events": {
+          "leader_active:0:high_priest": 132,
+          "leader_active:0:ironwall": 134,
+          "leader_active:0:marshal": 112,
+          "leader_active:1:plague": 274,
+          "leon_chain:0": 114,
+          "morden_group_revive:1": 140,
+          "revive:1": 1091,
+          "special_effect:0:arrow_rain": 197,
+          "special_effect:0:cavalry_charge": 312,
+          "special_effect:0:earthquake": 86,
+          "special_effect:0:silence": 200,
+          "special_effect:1:earthquake": 269,
+          "special_effect:1:plague_spread": 222,
+          "spell_delayed_silence:1:cleanse": 63,
+          "spell_delayed_silence:1:earthquake": 33,
+          "spell_delayed_silence:1:fire": 25,
+          "spell_delayed_silence:1:mist": 14,
+          "spell_delayed_silence:1:plague_spread": 39
+        }
+      },
+      "paired": [
+        92,
+        13,
+        17,
+        278
+      ],
+      "delta_ci_pp": [
+        -1.0,
+        -3.685,
+        1.685
+      ],
+      "common_pct": 73.75,
+      "mixed_pct": 72.75,
+      "seed_pair": [
+        [
+          47,
+          7,
+          8,
+          138
+        ],
+        [
+          45,
+          6,
+          9,
+          140
+        ]
+      ],
+      "by_opponent": [
+        {
+          "0": [
+            67,
+            44,
+            43
+          ],
+          "1": [
+            67,
+            53,
+            52
+          ],
+          "2": [
+            66,
+            49,
+            50
+          ]
+        },
+        {
+          "0": [
+            67,
+            47,
+            49
+          ],
+          "1": [
+            67,
+            51,
+            50
+          ],
+          "2": [
+            66,
+            51,
+            47
+          ]
+        }
+      ],
+      "fixture_sha256": [
+        "ab4e629048f0e48c435350a760994bcf06b8c7f63ebd0a79b3f49c466cb8c34c",
+        "9c15848d53fb18471773d37e98a0b7646962c17f71ee115c969d48a203b4a6c6"
+      ]
+    }
+  ],
+  "matrix_total": {
+    "wins": [
+      1750,
+      1850,
+      0
+    ],
+    "final": [
+      1655,
+      1945,
+      0
+    ],
+    "losses": [
+      1702,
+      1896
+    ],
+    "comeback": [
+      208,
+      354
+    ],
+    "first2": 2953,
+    "peak": 30,
+    "casts": {
+      "0:arrow_rain": 1364,
+      "0:bless": 3767,
+      "0:cavalry_charge": 2311,
+      "0:cleanse": 1769,
+      "0:earthquake": 875,
+      "0:fire": 2034,
+      "0:ironwall_formation": 2327,
+      "0:order": 3083,
+      "0:silence": 1689,
+      "1:bone_prison": 1454,
+      "1:earthquake": 1559,
+      "1:fire": 2111,
+      "1:mist": 3009,
+      "1:plague_spread": 1816,
+      "1:revive": 3029,
+      "1:silence": 1314,
+      "1:skeleton_legion": 2413
+    },
+    "cast_games": {
+      "0:arrow_rain": 1225,
+      "0:bless": 2973,
+      "0:cavalry_charge": 1989,
+      "0:cleanse": 1589,
+      "0:earthquake": 823,
+      "0:fire": 1771,
+      "0:ironwall_formation": 1937,
+      "0:order": 2554,
+      "0:silence": 1493,
+      "1:bone_prison": 1301,
+      "1:earthquake": 1388,
+      "1:fire": 1838,
+      "1:mist": 2419,
+      "1:plague_spread": 1522,
+      "1:revive": 2216,
+      "1:silence": 1181,
+      "1:skeleton_legion": 2066
+    },
+    "events": {
+      "leader_active:0:ironwall": 1199,
+      "leader_active:1:immortal": 636,
+      "leon_chain:0": 1662,
+      "morden_group_revive:1": 450,
+      "revive:1": 9014,
+      "special_effect:0:arrow_rain": 1364,
+      "special_effect:0:cavalry_charge": 3283,
+      "special_effect:0:earthquake": 875,
+      "special_effect:0:silence": 1689,
+      "special_effect:1:bone_prison": 1454,
+      "special_effect:1:earthquake": 1559,
+      "special_effect:1:plague_spread": 1816,
+      "special_effect:1:silence": 1314,
+      "special_effect:1:skeleton_legion": 2413,
+      "spell_delayed_silence:0:bless": 220,
+      "spell_delayed_silence:0:cleanse": 264,
+      "spell_delayed_silence:0:earthquake": 199,
+      "spell_delayed_silence:0:fire": 107,
+      "spell_delayed_silence:0:silence": 111,
+      "spell_delayed_silence:1:bone_prison": 161,
+      "spell_delayed_silence:1:cleanse": 217,
+      "spell_delayed_silence:1:earthquake": 153,
+      "spell_delayed_silence:1:fire": 89,
+      "spell_delayed_silence:1:mist": 112,
+      "spell_delayed_silence:1:plague_spread": 332,
+      "spell_delayed_silence:1:revive": 401,
+      "spell_delayed_silence:1:silence": 82,
+      "spell_delayed_silence:1:skeleton_legion": 337,
+      "leader_active:1:arch_necro": 1105,
+      "leader_active:1:plague": 1075,
+      "leader_active:0:marshal": 1067,
+      "leader_active:0:high_priest": 1199
+    }
+  },
+  "matrix_H_pct": 48.611111111111114,
+  "matrix_U_pct": 51.388888888888886,
+  "matrix_H_ci": [
+    46.981,
+    50.244
+  ],
+  "human_deck_means": [
+    50.416666666666664,
+    46.75,
+    48.666666666666664
+  ],
+  "undead_deck_means": [
+    47.416666666666664,
+    55.416666666666664,
+    51.333333333333336
+  ],
+  "loss_to_comeback_pct": [
+    12.220916568742656,
+    18.670886075949365
+  ],
+  "outcomes_sha256": "60b21d7be5ca9141be03cbd03b3ec7f76844a87e81661daf46dcb60d1045e56c",
+  "engine_sha256": "7b19ff1453de88abc4f03a4054f1e5932bfa3f86f425525345c2e7b7c8985c37",
+  "cards_sha256": "a5f5482c758bf343dddd0da83423dd49f9f1697366faf5a09f103a8fc530c2b2",
+  "comparison_sha256": "d21e2388718f8ed032f413c6f8fdee0e3a4f6b93c5b4134e2b7a2a8393899c5e",
+  "common_sha256": "1284c0cf0f5695056cb597980817f38f7b878178771b806aaa5ecde9a4d10396"
+}
