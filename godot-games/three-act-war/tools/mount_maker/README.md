@@ -1,41 +1,42 @@
-# 삼막전쟁 말 제작기 V3 — 비율 리타기팅 독립 검토본
+# 삼막전쟁 말 제작기 V4 — 원화 투영·형상 자동화·실제 네이티브 QA
 
-**TECHNICAL PASS · VISUAL REVIEW HOLD · runtime/게임/APK 미연결.** 이 폴더 외에는 수정하지 않는다. 기존 character_maker와 Sea Ledger 원본은 변경하지 않았다. 원화 5종은 기존 승인본 Git blob 해시를 검증하여 사용한다.
+**TECHNICAL PASS / VISUAL REVIEW HOLD / 게임·런타임·APK 미연결.** 승인된 원화 5종과 Sea Ledger 원본 말 GLB의 해시를 검증한다. 기존 character_maker 및 원화는 읽기 전용. V3 보고서/인간 10종 판독은 보존하고 이 독립 폴더만 변경한다.
 
-## 재현
+## 재현 (단일 명령)
 
 ```sh
-python stage_inputs.py /path/to/jaewoon-games
-python mount_maker.py --output intermediate
-python proportion_retarget.py
-python validate_glb.py
-blender -b -t 8 --python render_mounts.py
-blender -b -t 4 --python check_ground.py
-python compose_preview.py
-/path/to/Godot_v4.3-stable_linux.x86_64 --headless --path . --script native_test.gd
-# 과거 V2 GLB 두 개를 previous/ 안에 복사한 후:
-python silhouette_compare.py
+python run_maker.py --repo /path/to/jaewoon-games \
+  --godot /path/to/Godot_v4.3-stable_linux.x86_64 \
+  --previous /path/to/confirmed-v3-output
+python saddle_contact.py
 ```
 
-원본 horse GLB와 원화는 기존 저장소 파일을 그대로 가져오며, 중간 파일/로그/캐시는 저장소에 넣지 않는다. 이전 후보 GLB는 PR의 8d3de51b089f633c8def59ec30e492f6a4d0b636 커밋의 출력 두 개다.
+이미 입력 5종을 정확히 staging 했다면 --repo 생략. 실제 실행: Python maker → 비율 retarget → 구조 검증 → 독립 재실행 바이트 비교 → Godot 4.3 움직임·안장·실제 editor LOD import → Blender 4.3.2 18 프레임→ 바닥 검사·원화 비교. 실제 전체 실행 exit 0. 원화나 중간 파일을 중복 저장하거나 게임에 등록하지 않는다. --technical-only는 명시적 기술 검토용이며 시각 검수 증거로 취급하지 않는다.
 
-## 실제 V3 결과
+## 제작기 자체 고도화
 
-| 변형 | 삼각형 | 관절 | 기존 모션 | 재질 / 이미지 |
-|---|---:|---:|---:|---:|
-| 기병마 | 11,978 | 39 | 20 | 1 / 1 |
-| 해골마 | 10,575 | 39 | 20 | 1 / 1 |
+- `horse_projection.py` : 실제 픽셀에서 수동 지정된 해부학 영역 12개 × 정면/옆/후면 crop 36개를 단일 2048² atlas에 넣는다. 배경·가림 영역은 같은 원화의 최근접 유효 픽셀로 채우고 각 실제 면의 법선에 따라 시점별 UV를 분리한다. 범용 AI 추론이 아니라 승인된 말 원화 family용 결정적 보조기다.
+- `horse_style.py` : 닫힌 한쪽 갈기 연속 볼륨·겹친 곡선 락·큰 꼬리 중심+분리 뭉치, 얇고 굵은 관절머리를 가진 곡선 뼈 샤프트, Bevel 견갑판, 실제 골반 개구부. 해골마 갈비뼈 세로 휨을 키우고 앞뒤 길이 차이를 주었다.
+- `proportion_retarget.py` : 원화 정면의 발목/발굽 픽셀 폭 비율 기병 .3902/해골 .4340에 따라 하퇴 수축 계수 각각 .3504/.3351 적용. V3 목/다리/골반 rest 비율 유지, 기존 760 회전 채널/키 바이트 그대로. 기존 39 관절명, 20 모션, 원본 BIN prefix 보존. Rest 위치와 inverse bind, 골반 translation 및 saddle 전용 translation/rotation은 재계산한다. 절대 포즈 동일이라고 주장하지 않는다.
+- `maker_qa.py` : 실제 사용 정점의 유한값/단위 법선, UV 범위, 면적, triangle limit, semantic face count, 원본 해시, 실제 재실행 동일성을 검사한다. 원래 귀 압축에서 상쇄되던 232개 zero normal을 실제 면 법선으로 복원, remap 미사용 정점을 제거. 살아 있는 말 본체 rump의 미세면 7개(면 두배 면적 1e-6 미만)만 제거하여 native LOD 경고를 해결했다. 두 출력 모두 최종 GLB 바이트 완전 동일 재실행 확인.
+- `audit_native_lods.py` + `lod_probe.gd` : 실제 Godot editor import로 생성한 ArrayMesh의 직렬화 LOD 인덱스를 직접 검사한다. 단순 예상 LOD가 아니다.
 
-- V2의 흰색/청록 UV 번짐 차단, 실제 단면에 맞춘 갈색 안장 및 몸통 띠, 목 갈기, 7개의 개별 꼬리 뭉치, 발굽/무릎 분리, 실체 해골 형상을 유지하고 비율을 개선했다. V3는 목 경사를 키우고 목/하퇴 폭을 줄이며 토르소를 18cm 들어 올려 다리를 늘렸다. 꼬리는 더 길고 두껍게, 해골마는 둥근 흰색 안와 외곽을 제거하고 어두운 안와와 안쪽 작은 청록빛, 굽은 갈비뼈를 반영했다.
-- **정확히 같은 신체 스케일 및 골반/발바닥에 맞춰 원화·V2·V3 옆실루엣 비교:** 원화 수동 관절 추정 각도 기병 56.05°, 해골 55.43°, 실제 가슴→머리 관절 각도 35.43°→50.67°. 앞다리 견갑→발끝 높이 1.545→1.716m, 뒷다리 골반→발끝 1.145→1.313m. 원화 마스크와 투영 T-pose 기하의 IoU 기병 .3775→.5226, 해골 .2438→.3610. 원화는 마구가 없는 형태이며 모델 마스크에는 마구가 포함되므로 IoU는 비교 참고값이지 외형 승인 점수가 아니다.
-- 원본 GLB BIN prefix 바이트 그대로, 모든 관절 이름/순서 39개, **기존 760개 회전 채널과 키 바이트 완전 동일**. 원본 rest rotation은 동일하나 rest 위치와 inverse bind matrix는 수정, 20개 pelvis translation은 새 골반 높이로 retarget, idle/walk/trot/run의 원래 최저 발굽 높이를 유지하는 수직 보정 포함. 따라서 기존 절대 관절 포즈가 동일하다고 주장하지 않는다.
-- 원래 모든 clip 이름/길이 유지. 원본 saddle 기준점은 +Y up/+Z forward 관계 유지, 새 기본 좌표 (0,1.914,.035)m. 별도 Node3D를 spine2 실제 키에 따라 계산해 40개 기존과 분리된 전용 채널로 붙인다. Godot 4.3 native 실제 idle/walk/run 24샘플 × 39관절의 로컬 회전 basis 최대 차이 0, saddle 최대 위치 오차 0.237mm 및 basis 최대 0.00000956.
-- 키 시점 pelvis 보정 절댓값 최대 idle 0.37mm, walk 13.21mm, run 87.16mm. 원래 최저 발굽 높이와의 수학적 차이 최대 2.3e-9m. Blender 연속 보간 샘플에서 실제 최저점 idle −0.4mm, walk −0.9~4.8mm, run −24~242mm. 원본의 공중 보폭과 지면 침투가 남아 있어 모든 순간 접지/승마 완성이라고 주장하지 않는다.
-- 각 9장 총18장 실제 Blender4.3.2 정면/옆/45도 캡처. 원화+마구 및 실제 3시점 비교 2장. 같은 크기의 옆실루엣 비교 2장(회색 원화/금색 실제 투영/백색 공통).
-- 모델 2개 면적0 삼각형 0개, 단일 2048×2048 PNG 임베디드 텍스처/재질/UV, 39관절. 외형 원화와의 차이는 남아 있으며, 승마 캐릭터 actual 파지·좌석·관통은 검수 미완료.
+## 실제 산출
 
-## 검증 증거
+| 모델 | 삼각형 | 골격 | 원본 클립 | atlas/재질 | 원화 투영면 정면/옆/후면 |
+|---|---:|---:|---:|---:|---:|
+| 기병마 | 11,723 | 39 | 20 | 1/1 | 267 / 515 / 222 |
+| 해골마 | 10,587 | 39 | 20 | 1/1 | 1,964 / 3,249 / 1,907 |
 
-`output/build_receipt.json` 최종 GLB SHA/원화 SHA; `output/structural_validation.json` 구조 검사; `output/proportion_retarget.json` 실제 rest 위치/회전 보존/접지 보정; `output/silhouette_metrics.json` 동일 스케일 측정; `output/native_godot43.json`, `output/native_blender_*.json`, `output/ground_samples.json` 실제 네이티브 실행 결과. V2 결과인 `output/revision_metrics.json`은 이전 변경 수치 보존용이다. `output/*_motion_contact.jpg`는 18장 실제 3×3 캡처, `output/*_source_vs_actual.jpg`는 원화/실제 비교, `output/*_silhouette_same_scale.jpg`는 동일 크기 외형 비교.
+해골마의 ribs, pelvis, shoulder, upper/lower_leg, neck_bone, skull, jaw, joint와 hair에 원화 투영. 기병마 본체는 원래 원화 전신 투영을 유지하고 헤어·꼬리의 새 표면에 독립 시점 투영. 실제 마구 원화의 안장/천/고삐는 V3 유지. 모델 tri ≤ 12k, 면적0 면 0개, 단일 텍스처/재질. 동일 스케일 원화 마스크 IoU 기병 .5255→.5240 (소폭 낮아짐), 해골 .3633→.3782 (개선). 원화는 마구 없는 모습이고 모델의 마구가 포함되어 정확한 상용 승인 점수가 아니다. 외형의 세부 원화 차이, 갈기/꼬리 밀도, 해골 목·턱·갈비뼈 표현은 시각 검수 HOLD.
 
-**기술 통과에 한정하며 상용 외형·게임 반영은 감독 승인 대기.** 인간 10종 읽기 전용 판독 보고서는 기존 그대로 유지한다.
+## 실제 네이티브 검증
+
+- Godot4.3 source-relative rotation basis 최대차 0, 39 관절 이름·20 클립 그대로. 안장 Node3D 위치 오차 최대 .237mm, basis 9.56e-6. 원본 발굽 최저량 보존용 골반 보정 최대 idle .371mm, walk 13.213mm, run 87.172mm. Blender 보간 실측 idle −.4mm, walk −.9…4.8mm, run −24…242mm. 원본 달리기의 공중 구간/침투는 남아 있으며 완전 접지 승인 아님.
+- 실제 안장 벽면의 하단 모서리 56개와 안장보 140면 최근접 거리(24 시점): 최대 중앙값 기병 6.75mm/해골 10.87mm, 최대 edge 17.61/25.02mm. unsigned 거리이며 라이더 접촉/관통 완전 검증은 아님.
+- 실제 Godot4.3 editor LOD 수준 기병 9/해골 7; 실제 index 범위 오류 0, index degenerate 0, nonfinite-normal 경고 0(직전 1). 기병 본체 8785→6119→3059→1529→765; 해골 골격 7444→4832→2416→1208. 소형 mouth는 LOD 없음. 시각 LOD 승인은 별도. Headless test 종료시 dummy renderer mesh null teardown 메시지 1회는 테스트 실패가 아니며 기록은 native JSON 기준이다.
+- 실제 Blender4.3.2 밝은 회색 스튜디오 이미지 18장(대기/걷기/달리기 정면/옆/45°). 원화 대 실제 비교 2장 및 V3 대비 고정 스케일 겹침 비교 2장. CPU Blender의 denoiser 미지원으로 실제 16 samples 원본 캡처 그대로 사용했다.
+
+## 증거 파일
+
+`output/cavalry_mount.glb`, `output/knight_mount.glb` 실제 파일. `build_receipt.json`, `structural_validation.json`, `maker_qa.json`, `proportion_retarget.json`, `native_godot43.json`, `native_blender_*.json`, `native_lod_audit.json`, `ground_samples.json`, `saddle_contact.json`, `silhouette_metrics.json` 모두 실제 실행 결과. `*_motion_contact.jpg` 18 실제 캡처; `*_source_vs_actual.jpg` 2 비교; `*_silhouette_same_scale.jpg` 2 동일 스케일 겹침. V2 `revision_metrics.json` 및 인간 10종 판독은 보존. 게임 등록/병합/상용 승인 미실시.

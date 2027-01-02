@@ -1,0 +1,189 @@
+{
+  "native_version": "Godot 4.3",
+  "non_finite_normal_warning_count": 0,
+  "roles": {
+    "cavalry": {
+      "glb_sha256": "439f75aae6a316351ec926be05db2c3184e4154eeab5c6710868cb79f2c79fe4",
+      "native_generate_lods": true,
+      "mesh_rows": [
+        {
+          "mesh": "cavalry_0_body.tres",
+          "base_triangles": 8785,
+          "vertices": 7770,
+          "lod_levels": [
+            {
+              "distance_threshold": 0.0194651,
+              "triangle_count": 6119,
+              "index_max": 7769,
+              "index_degenerate_triangles": 0
+            },
+            {
+              "distance_threshold": 0.0380073,
+              "triangle_count": 3059,
+              "index_max": 7318,
+              "index_degenerate_triangles": 0
+            },
+            {
+              "distance_threshold": 0.0451075,
+              "triangle_count": 1529,
+              "index_max": 6829,
+              "index_degenerate_triangles": 0
+            },
+            {
+              "distance_threshold": 0.235254,
+              "triangle_count": 765,
+              "index_max": 6208,
+              "index_degenerate_triangles": 0
+            }
+          ],
+          "lod_count": 4
+        },
+        {
+          "mesh": "cavalry_1_ears.tres",
+          "base_triangles": 638,
+          "vertices": 1197,
+          "lod_levels": [
+            {
+              "distance_threshold": 0.00941735,
+              "triangle_count": 462,
+              "index_max": 1196,
+              "index_degenerate_triangles": 0
+            }
+          ],
+          "lod_count": 1
+        },
+        {
+          "mesh": "cavalry_2_mouth.tres",
+          "base_triangles": 224,
+          "vertices": 192,
+          "lod_levels": [
+            {
+              "distance_threshold": 0.00196201,
+              "triangle_count": 120,
+              "index_max": 191,
+              "index_degenerate_triangles": 0
+            },
+            {
+              "distance_threshold": 0.00308278,
+              "triangle_count": 60,
+              "index_max": 173,
+              "index_degenerate_triangles": 0
+            },
+            {
+              "distance_threshold": 0.00923875,
+              "triangle_count": 30,
+              "index_max": 173,
+              "index_degenerate_triangles": 0
+            }
+          ],
+          "lod_count": 3
+        },
+        {
+          "mesh": "cavalry_3_source_tack.tres",
+          "base_triangles": 2076,
+          "vertices": 2366,
+          "lod_levels": [
+            {
+              "distance_threshold": 0.335959,
+              "triangle_count": 842,
+              "index_max": 2365,
+              "index_degenerate_triangles": 0
+            }
+          ],
+          "lod_count": 1
+        }
+      ],
+      "total_lod_levels": 9,
+      "bad_lod_index_degeneracy": 0
+    },
+    "knight": {
+      "glb_sha256": "5e5cdcb7abf8f1184da06e29e8199fa73cafaf584a630f1c720f72d50986849e",
+      "native_generate_lods": true,
+      "mesh_rows": [
+        {
+          "mesh": "knight_0_body.tres",
+          "base_triangles": 417,
+          "vertices": 614,
+          "lod_levels": [
+            {
+              "distance_threshold": 0.0284578,
+              "triangle_count": 237,
+              "index_max": 613,
+              "index_degenerate_triangles": 0
+            },
+            {
+              "distance_threshold": 0.0807164,
+              "triangle_count": 119,
+              "index_max": 513,
+              "index_degenerate_triangles": 0
+            }
+          ],
+          "lod_count": 2
+        },
+        {
+          "mesh": "knight_1_ears.tres",
+          "base_triangles": 638,
+          "vertices": 1197,
+          "lod_levels": [
+            {
+              "distance_threshold": 0.00941735,
+              "triangle_count": 462,
+              "index_max": 1196,
+              "index_degenerate_triangles": 0
+            }
+          ],
+          "lod_count": 1
+        },
+        {
+          "mesh": "knight_2_mouth.tres",
+          "base_triangles": 12,
+          "vertices": 25,
+          "lod_levels": [],
+          "lod_count": 0
+        },
+        {
+          "mesh": "knight_3_open_ribs_and_bone_limbs.tres",
+          "base_triangles": 7444,
+          "vertices": 14925,
+          "lod_levels": [
+            {
+              "distance_threshold": 0.0836409,
+              "triangle_count": 4832,
+              "index_max": 14924,
+              "index_degenerate_triangles": 0
+            },
+            {
+              "distance_threshold": 0.164052,
+              "triangle_count": 2416,
+              "index_max": 10294,
+              "index_degenerate_triangles": 0
+            },
+            {
+              "distance_threshold": 0.217027,
+              "triangle_count": 1208,
+              "index_max": 7568,
+              "index_degenerate_triangles": 0
+            }
+          ],
+          "lod_count": 3
+        },
+        {
+          "mesh": "knight_4_source_tack.tres",
+          "base_triangles": 2076,
+          "vertices": 2325,
+          "lod_levels": [
+            {
+              "distance_threshold": 0.335577,
+              "triangle_count": 842,
+              "index_max": 2324,
+              "index_degenerate_triangles": 0
+            }
+          ],
+          "lod_count": 1
+        }
+      ],
+      "total_lod_levels": 7,
+      "bad_lod_index_degeneracy": 0
+    }
+  }
+}

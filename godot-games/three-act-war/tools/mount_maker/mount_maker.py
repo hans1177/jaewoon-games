@@ -10,6 +10,8 @@ import numpy as np
 from PIL import Image
 from scipy.ndimage import distance_transform_edt, binary_fill_holes
 from scipy.spatial.transform import Rotation
+from horse_projection import HorseProjector,source_profile
+from horse_style import mane_tail,bone_shaft,bone_plate,pelvis_ring
 ROOT=Path(__file__).resolve().parent
 TAU=2*math.pi
 SOURCE_GIT={
@@ -146,6 +148,8 @@ class Atlas:
    row=np.array([[np.interp(q,[0,1,2],c[:,channel]) for channel in range(3)] for q in t],np.uint8)
    self.img.paste(Image.fromarray(np.repeat(row[None,:,:],170,axis=0)),(X,Y))
    for k,dx in zip(keys,[12,85,157]):self.sw[k]=((X+dx)/self.W,(Y+85)/self.H)
+  self.projector=HorseProjector(self)
+  self.source_profile=source_profile(self.source)
  def uv(self,p,chart='side'):
   # exact canonical sheet view boxes and rest pose mapping; y up, horse forward +z
   x,y,z=np.asarray(p);k=chart.replace('tack_','');x0,y0,x1,y1=self.crops[k]
@@ -274,7 +278,9 @@ class Geometry:
   f=np.asarray(self.f,np.int64);p=np.asarray(self.p,np.float32);n=np.asarray(self.n,np.float32)
   tri=p[f];gn=np.cross(tri[:,1]-tri[:,0],tri[:,2]-tri[:,0]);target=n[f].mean(1)
   wrong=(gn*target).sum(1)<0;f[wrong]=f[wrong][:,[0,2,1]]
-  attrs={'POSITION':w.arr(p,'VEC3',limits=True),'NORMAL':w.arr(n,'VEC3'),'TEXCOORD_0':w.arr(self.uv,'VEC2'),'JOINTS_0':w.arr(self.j,'VEC4',5123),'WEIGHTS_0':w.arr(self.w,'VEC4')}
+  # Remove obsolete vertices from semantic seam remapping; native LOD sees only actual surface data.
+  keep,inv=np.unique(f.reshape(-1),return_inverse=True);f=inv.reshape(-1,3)
+  attrs={'POSITION':w.arr(p[keep],'VEC3',limits=True),'NORMAL':w.arr(n[keep],'VEC3'),'TEXCOORD_0':w.arr(np.asarray(self.uv)[keep],'VEC2'),'JOINTS_0':w.arr(np.asarray(self.j)[keep],'VEC4',5123),'WEIGHTS_0':w.arr(np.asarray(self.w)[keep],'VEC4')}
   return {'attributes':attrs,'indices':w.arr(f.astype(np.uint32).reshape(-1),'SCALAR',5125,34963),'material':0,'mode':4}
 def get_global(j):
  out={}
@@ -332,12 +338,14 @@ def horse_primitive(w,a,rawp,role,meshname):
   T=p[f];areas=np.linalg.norm(np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]),axis=1);f=f[areas>1e-9]
   if role=='knight':f=f[:12]
  out=Geometry(a);index={}
- for tri in f:
-  normal=np.mean(n[tri],axis=0);chart='side'
+ for faceid,tri in enumerate(f):
+  face_n=unit(np.cross(p[tri[1]]-p[tri[0]],p[tri[2]]-p[tri[0]]));normal=np.mean(n[tri],axis=0)
+  if np.linalg.norm(normal)<.1:normal=face_n
+  chart='side'
   if abs(normal[2])>abs(normal[0])*1.22 and abs(normal[2])>.23:chart='front' if normal[2]>0 else 'rear'
   pc=p[tri].mean(0);region='projected'
   if meshname=='mouth':region='dark'
-  elif meshname=='body' and pc[1]<.12:region='hoof_dark'
+  elif meshname=='body' and pc[1]<.125:region='hoof_dark'
   elif meshname=='body' and pc[1]<.155:region='hoof'
   elif role=='cavalry' and meshname=='body' and abs(pc[0])>.10:
    # exact reference grey fur at carpal/hock and ankles, with clear band above hoof.
@@ -346,10 +354,11 @@ def horse_primitive(w,a,rawp,role,meshname):
    if any(abs(y-v)<(.055 if v>.2 else .035) for v in targets):region='joint'
   ids=[]
   for i in tri:
-   key=(int(i),chart,region)
+   zero=np.linalg.norm(n[i])<.1
+   key=(int(i),chart,region,faceid if zero else -1)
    if key not in index:
     uv=a.uv(p[i],chart) if region=='projected' else a.sw[region]
-    index[key]=out.vert(p[i],n[i],uv,(J[i],W[i]))
+    index[key]=out.vert(p[i],face_n if zero else n[i],uv,(J[i],W[i]))
    ids.append(index[key])
   out.triangle(*ids)
  return out.primitive(w),len(f)
@@ -357,12 +366,15 @@ def skeletal_geometry(a,g,role):
  out=Geometry(a)
  def bonepos(i):return g[i+1]
  # 8 visible ribs around true open cross sections. Each ring uses original torso-spine weights.
+ rib_start=len(out.f)
  for k,z in enumerate(np.linspace(-.42,.51,9)):
   center=1.24;rx=.27+.075*math.sin(math.pi*k/8);ry=.32+.045*math.sin(math.pi*k/8)
   th=np.linspace(.18,TAU-.18,18)
-  pts=[(rx*math.sin(t),center+ry*math.cos(t),z+.075*math.cos(t)+.025*math.sin(t)**2) for t in th]
-  out.tube(pts,[.024+.009*math.sin(t)**2 for t in th],[bone_blend(z)]*len(pts),'bone',6)
+  pts=[(rx*math.sin(t),center+ry*math.cos(t),z+(.16-.006*k)*(1-math.cos(t))*.5+.10*math.sin(t)**2) for t in th]
+  out.tube(pts,[.026+.013*math.sin(t)**2 for t in th],[bone_blend(z)]*len(pts),'bone',6,ellipse=.75)
+ a.projector.apply(out,rib_start,'ribs')
  # Spine and neck vertebrae with relief collars. Native joint skin names/weights untouched.
+ vertebra_start=len(out.f)
  for z in np.linspace(-.69,.64,12):
   y=1.48+max(z-.25,0)*.14
   out.ellipsoid((0,y,z),(.11,.09,.077),bone_blend(z),'bone',9,5)
@@ -370,26 +382,28 @@ def skeletal_geometry(a,g,role):
   p=bonepos(i);q=bonepos(i+1)
   for t in np.linspace(0,.8,count):
    x=p*(1-t)+q*t;out.ellipsoid(x,(.10,.105,.10),i,'bone',9,5)
+ a.projector.apply(out,vertebra_start,'neck_bone')
  # Pelvic/scapula plate shapes along exact native limb chain, real open space between legs.
  for s,start in [(1,16),(-1,28)]:
   hip=bonepos(start);knee=bonepos(start+1);hock=bonepos(start+2);paw=bonepos(start+3)
-  out.ellipsoid((s*.14,1.38,-.57),(.092,.125,.218),start,'bone',9,5)
+  pelvis_ring(out,s,start)
   for i,(p,q,r) in enumerate([(hip,knee,.073),(knee,hock,.056),(hock,paw,.042)]):
    jj=start+i;mid=(p+q)/2
-   out.tube([p,p*.75+q*.25,mid,p*.25+q*.75,q],[r*1.28,r*.83,r*.72,r*.87,r*1.22],jj,'bone',8)
-   out.ellipsoid(q,(r*1.11,r*.83,r*1.10),jj+1,'joint',8,5)
+   bone_shaft(out,p,q,r,jj,'upper_leg' if i==0 else 'lower_leg',s,.022)
+   k=len(out.f);out.ellipsoid(q,(r*1.07,r*.75,r*1.06),jj+1,'joint',8,5);a.projector.apply(out,k,'joint')
  for s,start in [(1,21),(-1,33)]:
   scap=bonepos(start);shl=bonepos(start+1);elb=bonepos(start+2);wri=bonepos(start+3);paw=bonepos(start+4)
-  out.ellipsoid((s*.18,1.44,.56),(.079,.178,.218),start,'bone',10,6)
+  bone_plate(out,[(1.58,.43),(1.63,.53),(1.57,.69),(1.42,.79),(1.25,.78),(1.18,.70),(1.29,.57),(1.45,.45)],.116,.105,start,'shoulder',s)
   for i,(p,q,r) in enumerate([(scap,shl,.071),(shl,elb,.064),(elb,wri,.049),(wri,paw,.039)]):
-   jj=start+i;out.tube([p,p*.75+q*.25,(p+q)/2,p*.25+q*.75,q],[r*1.23,r*.86,r*.74,r*.87,r*1.23],jj,'bone',8)
-   if i>0:out.ellipsoid(q,(r*1.13,r*.85,r*1.11),jj+1,'joint',8,5)
+   jj=start+i;bone_shaft(out,p,q,r,jj,'upper_leg' if i<2 else 'lower_leg',s,.018)
+   if i>0:
+    k=len(out.f);out.ellipsoid(q,(r*1.10,r*.77,r*1.07),jj+1,'joint',8,5);a.projector.apply(out,k,'joint')
  # Actual elongated skull, not a recolored horse head. Upper cranium/bridge
  # on head, lower jaw on original jaw, cut/recessed cheek and orbital details.
  sections=[(1.105,1.885,.083,.102),(1.18,1.888,.135,.135),(1.255,1.88,.144,.143),
            (1.34,1.84,.132,.134),(1.42,1.765,.103,.116),(1.50,1.683,.077,.092),
            (1.59,1.615,.067,.076),(1.653,1.587,.055,.060)]
- out.skull_loft(sections,7,'bone',16)
+ k=len(out.f);out.skull_loft(sections,7,'bone',16);a.projector.apply(out,k,'skull')
  for sign in [-1,1]:
   # eye socket dark recess inside raised cream bony orbital rim, cyan source eye.
   cx=sign*.141;cy=1.914;cz=1.31
@@ -406,8 +420,8 @@ def skeletal_geometry(a,g,role):
    [.029,.023,.017,.014],7,'bone_light',7)
   # Lower jaw bar deliberately separate from upper muzzle; open mouth slit
   # and rows of ivory teeth between. Actual original jaw bone retained.
-  out.tube([(sign*.105,1.77,1.235),(sign*.113,1.68,1.31),(sign*.082,1.57,1.49),(sign*.055,1.528,1.63)],
-   [.030,.035,.022,.018],8,'bone',8)
+  k=len(out.f);out.tube([(sign*.105,1.77,1.235),(sign*.113,1.68,1.31),(sign*.082,1.57,1.49),(sign*.055,1.528,1.63)],
+   [.034,.039,.026,.019],8,'bone',8);a.projector.apply(out,k,'jaw')
   out.ellipsoid((sign*.103,1.745,1.287),(.036,.060,.047),8,'bone_light',8,5)
   for k in range(5):
    z=1.40+k*.035;y=np.interp(z,[1.40,1.54],[1.674,1.575]);x=sign*np.interp(z,[1.40,1.54],[.093,.063])
@@ -528,9 +542,6 @@ def tack_geometry(a,role,barrel):
  for s in [-1,1]:
   d.tube([(s*.107,1.595,1.535),(s*.134,1.76,1.405),(s*.123,1.935,1.29)],.013,7,'leather',5)
  # Source mane broad continuous root, then individually swept tapered locks.
- zvals=np.linspace(.44,1.27,11)
- if role=='cavalry':dorsal=np.interp(zvals,[.4,.55,.7,.85,1.,1.15,1.27],[1.68,1.74,1.82,1.91,2.,2.04,2.015])
- else:dorsal=np.interp(zvals,[.44,.64,.85,1.07,1.27],[1.53,1.58,1.645,1.85,1.96])
  def neck_weight(z):
   if z<.76:
    v=np.clip((.76-z)/.32,0,1);return ((4,5,0,0),(v,1-v,0,0))
@@ -539,43 +550,7 @@ def tack_geometry(a,role,barrel):
   if z<1.26:
    v=(1.26-z)/.24;return ((6,7,0,0),(v,1-v,0,0))
   return 7
- for sign in [-1,1]:
-  rows=[]
-  for k,(z,y) in enumerate(zip(zvals,dorsal)):
-   row=[];weight=neck_weight(z)
-   for q in range(4):
-    t=q/3;x=sign*(.014+.155*t);v=np.array([x,y+.012-.08*t-.13*t*t,z-.11*t])
-    color='hair_high' if q==1 else 'hair_shadow' if q==3 else 'hair'
-    row.append(d.vert(v,unit([sign*.8,.7,0]),a.sw[color],weight))
-   rows.append(row)
-  for k in range(len(rows)-1):
-   for q in range(3):d.quad(rows[k][q],rows[k+1][q],rows[k+1][q+1],rows[k][q+1])
-  for k,(z,y) in enumerate(zip(zvals,dorsal)):
-   if k in (0,2,5):continue
-   w=neck_weight(z);L=.16+.035*math.sin(k*1.2)
-   d.hair_volume([(sign*.050,y+.029,z+.035),(sign*.114,y-.046,z-.05),(sign*.166,y-L,z-.13),(sign*.169,y-L-.035,z-.165)],
-   [.017,.033,.026,.0035],[w]*4,segments=5,flatten=.38)
- # Crest forelock at head, genuine source hair shape drapes over forehead.
- for sign in [-1,1]:
-  for k in range(3):
-   x=sign*(.025+.023*k)
-   d.clump([(x,2.028,1.225),(x*1.25,2.028,1.30),(x*1.42,1.974,1.39),(x*1.25,1.933-.013*k,1.39)],
-    [.019,.028,.026,.0035],7,['hair_shadow','hair_high'],[sign*.6,.5,.6])
- # Tail: 7 organically swept tapered locks, not a single smooth cone. Original
- # run tail bones extend nearly horizontally. Keep their tracks exactly, but
- # new fringe skin blend is increasingly weighted to pelvis (gravity-like)
- # with retained tail-root swing and staggered lock lengths.
- lengths=[1.06,1.04,1.00,.97,.93,.90,.85]
- for k,L in enumerate(lengths):
-  phase=(k-3)/3;off=.106*phase
-  P=[];W=[];width=[]
-  for t in np.linspace(0,1,6):
-   x=off*(.42+.58*t)+.022*math.sin(math.pi*t)*phase
-   y=1.51-L*(.91*t+.035*t*t);z=-.775-.26*t-.15*t*t-.045*abs(phase)*t
-   P.append((x,y,z));width.append(.010+.036*math.sin(math.pi*t)+.020*(1-t) if t<.99 else .003)
-   pelvis=min(.74,.15+.59*t);tail2=.12*t;tail1=1-pelvis-tail2
-   W.append(((1,10,11,0),(pelvis,tail1,tail2,0)))
-  d.hair_volume(P,width,W,segments=5,flatten=.72)
+ mane_tail(d,a,neck_weight,role)
  # Reins two paired leather lines follow exactly original head/neck/spine.
  for sign in [-1,1]:
   d.tube([(sign*.097,1.595,1.535),(sign*.15,1.36,1.23),(sign*.18,1.35,.95),(sign*.20,1.48,.65),(sign*.16,1.68,.40)],
@@ -640,7 +615,7 @@ def main():
   assert j['skins']==base_j['skins']
   assert all(a['channels'][:-2]==b['channels'] and a['samplers'][:-2]==b['samplers'] for a,b in zip(j['animations'],base_j['animations']))
   path=args.output/(role+'_mount.glb');w.save(path)
-  report[role]={'triangles':tri,'original_triangles':original_tris,'tack_triangles':len(g.f),'skeleton_body_triangles':len(sk.f) if sk else 0,'atlas_size':[a.W,a.H],'material_source_palette':a.palette,'source_ear_max_cluster_deviation_m':a.ear_dev,'saddle_bottom_gap_m':a.saddle_bottom_gap,'hair_tail_weight_strategy':'tail root + pelvis weighted distal locks; source tail animation channels unchanged','embedded_images':1,'materials':1,'joints':len(j['skins'][0]['joints']),'animations':[x['name'] for x in j['animations']],'saddle_rest_xyz':seat.tolist(),'saddle_parent':'horse','saddle_source_bone':'spine2','saddle_added_channels_per_clip':2,'saddle_source_local_offset':local.tolist(),'git_blob':sha_git(path.read_bytes()),'sha256':hashlib.sha256(path.read_bytes()).hexdigest(),'bytes':path.stat().st_size}
+  report[role]={'triangles':tri,'original_triangles':original_tris,'tack_triangles':len(g.f),'skeleton_body_triangles':len(sk.f) if sk else 0,'atlas_size':[a.W,a.H],'material_source_palette':a.palette,'projection_regions':a.projector.counts,'projection_crop_stats':a.projector.stats,'source_profile':a.source_profile,'source_ear_max_cluster_deviation_m':a.ear_dev,'saddle_bottom_gap_m':a.saddle_bottom_gap,'hair_tail_weight_strategy':'tail root + pelvis weighted distal locks; source tail animation channels unchanged','embedded_images':1,'materials':1,'joints':len(j['skins'][0]['joints']),'animations':[x['name'] for x in j['animations']],'saddle_rest_xyz':seat.tolist(),'saddle_parent':'horse','saddle_source_bone':'spine2','saddle_added_channels_per_clip':2,'saddle_source_local_offset':local.tolist(),'git_blob':sha_git(path.read_bytes()),'sha256':hashlib.sha256(path.read_bytes()).hexdigest(),'bytes':path.stat().st_size}
   print(role,report[role],flush=True)
  (args.output/'build_receipt.json').write_text(json.dumps({'source_git':SOURCE_GIT,'variants':report},indent=2,ensure_ascii=False)+'\n')
 if __name__=='__main__':main()

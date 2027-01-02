@@ -1,0 +1,288 @@
+{
+  "cavalry": {
+    "sha256": "439f75aae6a316351ec926be05db2c3184e4154eeab5c6710868cb79f2c79fe4",
+    "git_blob": "8bc15609d5ff7762202ebb36f69dc8469fb9182e",
+    "triangle_count": 11723,
+    "rows": [
+      {
+        "name": "body",
+        "triangles": 8785,
+        "used_vertices": 5668,
+        "unused_vertices": 0,
+        "min_double_area": 3.951493454223964e-06,
+        "normal_range": [
+          0.9999999403953552,
+          1.0
+        ],
+        "position_quantization_collapses": {
+          "1e-05": 0,
+          "5e-05": 0,
+          "0.0001": 0,
+          "0.0002": 0,
+          "0.0005": 1,
+          "0.001": 2
+        }
+      },
+      {
+        "name": "ears",
+        "triangles": 638,
+        "used_vertices": 1078,
+        "unused_vertices": 0,
+        "min_double_area": 4.688111221184954e-05,
+        "normal_range": [
+          0.9999999403953552,
+          1.0
+        ],
+        "position_quantization_collapses": {
+          "1e-05": 0,
+          "5e-05": 0,
+          "0.0001": 0,
+          "0.0002": 0,
+          "0.0005": 0,
+          "0.001": 0
+        }
+      },
+      {
+        "name": "mouth",
+        "triangles": 224,
+        "used_vertices": 180,
+        "unused_vertices": 0,
+        "min_double_area": 9.498716281086672e-06,
+        "normal_range": [
+          0.9999999403953552,
+          1.0
+        ],
+        "position_quantization_collapses": {
+          "1e-05": 0,
+          "5e-05": 0,
+          "0.0001": 0,
+          "0.0002": 0,
+          "0.0005": 0,
+          "0.001": 0
+        }
+      },
+      {
+        "name": "source_tack",
+        "triangles": 2076,
+        "used_vertices": 1834,
+        "unused_vertices": 0,
+        "min_double_area": 3.957879016525112e-06,
+        "normal_range": [
+          0.9999999403953552,
+          1.0
+        ],
+        "position_quantization_collapses": {
+          "1e-05": 0,
+          "5e-05": 0,
+          "0.0001": 0,
+          "0.0002": 0,
+          "0.0005": 0,
+          "0.001": 0
+        }
+      }
+    ],
+    "source_projection_faces": {
+      "mane": [
+        129,
+        317,
+        82
+      ],
+      "tail": [
+        138,
+        198,
+        140
+      ]
+    },
+    "projection_view_counts": [
+      267,
+      515,
+      222
+    ],
+    "semantic_patch_count": 36,
+    "source_profile": {
+      "front_ankle_width_px": 16.0,
+      "front_hoof_width_px": 41.0,
+      "ankle_hoof_ratio": 0.3902439024390244
+    },
+    "deterministic_rerun": {
+      "identical_glb_bytes": true,
+      "sha256": "439f75aae6a316351ec926be05db2c3184e4154eeab5c6710868cb79f2c79fe4",
+      "identical_intermediate_receipt": true
+    }
+  },
+  "knight": {
+    "sha256": "5e5cdcb7abf8f1184da06e29e8199fa73cafaf584a630f1c720f72d50986849e",
+    "git_blob": "7ca1f79076a603dbabd21afb343c1ec54b06cc19",
+    "triangle_count": 10587,
+    "rows": [
+      {
+        "name": "body",
+        "triangles": 417,
+        "used_vertices": 427,
+        "unused_vertices": 0,
+        "min_double_area": 7.1748647314962e-05,
+        "normal_range": [
+          0.9999999403953552,
+          1.0
+        ],
+        "position_quantization_collapses": {
+          "1e-05": 0,
+          "5e-05": 0,
+          "0.0001": 0,
+          "0.0002": 0,
+          "0.0005": 0,
+          "0.001": 0
+        }
+      },
+      {
+        "name": "ears",
+        "triangles": 638,
+        "used_vertices": 1078,
+        "unused_vertices": 0,
+        "min_double_area": 4.688111221184954e-05,
+        "normal_range": [
+          0.9999999403953552,
+          1.0
+        ],
+        "position_quantization_collapses": {
+          "1e-05": 0,
+          "5e-05": 0,
+          "0.0001": 0,
+          "0.0002": 0,
+          "0.0005": 0,
+          "0.001": 0
+        }
+      },
+      {
+        "name": "mouth",
+        "triangles": 12,
+        "used_vertices": 25,
+        "unused_vertices": 0,
+        "min_double_area": 1.18016969281598e-05,
+        "normal_range": [
+          0.9999999403953552,
+          1.0
+        ],
+        "position_quantization_collapses": {
+          "1e-05": 0,
+          "5e-05": 0,
+          "0.0001": 0,
+          "0.0002": 0,
+          "0.0005": 0,
+          "0.001": 0
+        }
+      },
+      {
+        "name": "open_ribs_and_bone_limbs",
+        "triangles": 7444,
+        "used_vertices": 6162,
+        "unused_vertices": 0,
+        "min_double_area": 4.9443075113231316e-05,
+        "normal_range": [
+          0.9999999403953552,
+          1.0
+        ],
+        "position_quantization_collapses": {
+          "1e-05": 0,
+          "5e-05": 0,
+          "0.0001": 0,
+          "0.0002": 0,
+          "0.0005": 0,
+          "0.001": 0
+        }
+      },
+      {
+        "name": "source_tack",
+        "triangles": 2076,
+        "used_vertices": 1834,
+        "unused_vertices": 0,
+        "min_double_area": 3.957879016525112e-06,
+        "normal_range": [
+          0.9999999403953552,
+          1.0
+        ],
+        "position_quantization_collapses": {
+          "1e-05": 0,
+          "5e-05": 0,
+          "0.0001": 0,
+          "0.0002": 0,
+          "0.0005": 0,
+          "0.001": 0
+        }
+      }
+    ],
+    "source_projection_faces": {
+      "mane": [
+        129,
+        317,
+        82
+      ],
+      "tail": [
+        138,
+        198,
+        140
+      ],
+      "ribs": [
+        667,
+        606,
+        671
+      ],
+      "neck_bone": [
+        378,
+        540,
+        378
+      ],
+      "pelvis": [
+        38,
+        172,
+        46
+      ],
+      "upper_leg": [
+        164,
+        276,
+        148
+      ],
+      "joint": [
+        192,
+        384,
+        192
+      ],
+      "lower_leg": [
+        224,
+        336,
+        224
+      ],
+      "shoulder": [
+        0,
+        96,
+        0
+      ],
+      "skull": [
+        4,
+        248,
+        4
+      ],
+      "jaw": [
+        30,
+        76,
+        22
+      ]
+    },
+    "projection_view_counts": [
+      1964,
+      3249,
+      1907
+    ],
+    "semantic_patch_count": 36,
+    "source_profile": {
+      "front_ankle_width_px": 23.0,
+      "front_hoof_width_px": 53.0,
+      "ankle_hoof_ratio": 0.4339622641509434
+    },
+    "deterministic_rerun": {
+      "identical_glb_bytes": true,
+      "sha256": "5e5cdcb7abf8f1184da06e29e8199fa73cafaf584a630f1c720f72d50986849e",
+      "identical_intermediate_receipt": true
+    }
+  }
+}

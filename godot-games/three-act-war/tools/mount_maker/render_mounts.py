@@ -21,11 +21,11 @@ for role in roles:
  scene.render.engine='CYCLES';scene.cycles.samples=16;scene.cycles.use_denoising=False
  scene.render.image_settings.file_format='PNG';scene.render.resolution_x=540;scene.render.resolution_y=420;scene.render.resolution_percentage=100
  scene.render.film_transparent=False
- scene.world=bpy.data.worlds.new('studio_world');scene.world.use_nodes=True;scene.world.node_tree.nodes['Background'].inputs[0].default_value=(.19,.20,.23,1);scene.world.node_tree.nodes['Background'].inputs[1].default_value=.55
+ scene.world=bpy.data.worlds.new('studio_world');scene.world.use_nodes=True;scene.world.node_tree.nodes['Background'].inputs[0].default_value=(.54,.55,.57,1);scene.world.node_tree.nodes['Background'].inputs[1].default_value=.72
  scene.view_settings.view_transform='AgX'
  # Neutral matte floor.
  bpy.ops.mesh.primitive_plane_add(size=200,location=(0,0,-.001));floor=bpy.context.object;floor.name='preview_floor'
- mat=bpy.data.materials.new('neutral slate');mat.diffuse_color=(.095,.115,.14,1);mat.use_nodes=True;mat.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value=(.095,.115,.14,1);mat.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value=.88;floor.data.materials.append(mat)
+ mat=bpy.data.materials.new('neutral slate');mat.diffuse_color=(.46,.48,.51,1);mat.use_nodes=True;mat.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value=(.46,.48,.51,1);mat.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value=.88;floor.data.materials.append(mat)
  area('key',(3,-4,7),1200,5,(0,0,1));area('fill',(-4,-1,4),680,5,(0,0,1));area('rim',(0,5,5),1250,4,(0,0,1))
  bpy.ops.object.camera_add();cam=bpy.context.object;scene.camera=cam;cam.data.type='ORTHO';cam.data.ortho_scale=3.65;cam.data.lens=50;cam.data.clip_end=100
  ad=rig.animation_data

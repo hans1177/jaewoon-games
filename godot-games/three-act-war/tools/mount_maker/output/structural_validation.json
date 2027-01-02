@@ -24,7 +24,7 @@
   ],
   "variants": {
     "cavalry": {
-      "triangles": 11978,
+      "triangles": 11723,
       "joint_count": 39,
       "original_animation_channels": 780,
       "extra_saddle_channels": 40,
@@ -36,7 +36,7 @@
       "mesh_rows": [
         {
           "name": "body",
-          "triangles": 8792,
+          "triangles": 8785,
           "area_zero_under_1e_9": 0,
           "weight_sum_max_error": 1.1920928955078125e-07,
           "max_joint_index": 37
@@ -57,7 +57,7 @@
         },
         {
           "name": "source_tack",
-          "triangles": 2324,
+          "triangles": 2076,
           "area_zero_under_1e_9": 0,
           "weight_sum_max_error": 0.0,
           "max_joint_index": 11
@@ -65,11 +65,11 @@
       ],
       "images": 1,
       "materials": 1,
-      "sha256": "4774bbc1342ae17973e8220637a31d2ca36ec194a4c7e7bad8f2f9256bb37eaf",
-      "git_blob": "24e878af2f947c810ade668faa25700b722d6504"
+      "sha256": "439f75aae6a316351ec926be05db2c3184e4154eeab5c6710868cb79f2c79fe4",
+      "git_blob": "8bc15609d5ff7762202ebb36f69dc8469fb9182e"
     },
     "knight": {
-      "triangles": 10575,
+      "triangles": 10587,
       "joint_count": 39,
       "original_animation_channels": 780,
       "extra_saddle_channels": 40,
@@ -102,14 +102,14 @@
         },
         {
           "name": "open_ribs_and_bone_limbs",
-          "triangles": 7184,
+          "triangles": 7444,
           "area_zero_under_1e_9": 0,
           "weight_sum_max_error": 0.0,
           "max_joint_index": 37
         },
         {
           "name": "source_tack",
-          "triangles": 2324,
+          "triangles": 2076,
           "area_zero_under_1e_9": 0,
           "weight_sum_max_error": 0.0,
           "max_joint_index": 11
@@ -117,8 +117,8 @@
       ],
       "images": 1,
       "materials": 1,
-      "sha256": "74af17a25305cbb4096a473a12abafafedf2e383f45eec06d472abd718fb3525",
-      "git_blob": "5b2053232d66cdcd381c25e23e2d061ac13f8f89"
+      "sha256": "5e5cdcb7abf8f1184da06e29e8199fa73cafaf584a630f1c720f72d50986849e",
+      "git_blob": "7ca1f79076a603dbabd21afb343c1ec54b06cc19"
     }
   }
 }
