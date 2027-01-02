@@ -1,0 +1,201 @@
+{
+  "source_commit": "ceab1684adbf3a7542c8f41cc1732aa2ca737112",
+  "engine": "Godot 4.3.stable.official.77dcf97d8",
+  "candidate_git": "774810e39b4615c33e3bf553c3ac7fa8aaede71d",
+  "candidate_sha256": "e2673fa82bbd966ba23fdcaea2bca4295913e782bfcd9834841038360f1eb288",
+  "harness_git": "29b8311666a086bb18826010ebb002d321ef947c",
+  "harness_sha256": "a75f149a8806aac6d78be9d4d0a583d3882c2992e3480b64b16b85cd2267c913",
+  "log_sha256": "a998374fb34736116eef9242fe621ae614e4adbb99cbe7b35c79d964d269e947",
+  "rows_sha256": "c7fd0f21ced6fe1f16efb560023414c3875704687c455382d20313eaac1a4762",
+  "rows_bytes": 189167,
+  "base_hp_atk_unchanged": true,
+  "parameters": "Existing Leon only chain candidate: during damage scheduling after hero hit, another allied charge within5m and reach, shift cooldown by .6s with .25s floor, max2/match and6s cooldown, no new health/damage or free attack events. Morden existing test soul-price group revive retained. Matched hero removal replacement uses 2 cards each side, preserve unit-vs-special and exact total cost, prefer identical phase costs. Hero early/late swap with existing unit only.",
+  "result": {
+    "cases": 45,
+    "failures": [],
+    "modes": {
+      "chain_both": {
+        "comeback": [
+          5,
+          3
+        ],
+        "final": [
+          26,
+          19,
+          0
+        ],
+        "first_two_decided": 36,
+        "leon_chain": 18,
+        "majority": [
+          27,
+          18,
+          0
+        ],
+        "morden_group_revive": 14
+      },
+      "control_both": {
+        "comeback": [
+          4,
+          3
+        ],
+        "final": [
+          25,
+          20,
+          0
+        ],
+        "first_two_decided": 36,
+        "leon_chain": 0,
+        "majority": [
+          26,
+          19,
+          0
+        ],
+        "morden_group_revive": 14
+      },
+      "early_early": {
+        "comeback": [
+          2,
+          1
+        ],
+        "final": [
+          23,
+          22,
+          0
+        ],
+        "first_two_decided": 42,
+        "leon_chain": 11,
+        "majority": [
+          22,
+          23,
+          0
+        ],
+        "morden_group_revive": 5
+      },
+      "early_late": {
+        "comeback": [
+          1,
+          7
+        ],
+        "final": [
+          28,
+          17,
+          0
+        ],
+        "first_two_decided": 36,
+        "leon_chain": 9,
+        "majority": [
+          25,
+          20,
+          0
+        ],
+        "morden_group_revive": 21
+      },
+      "human_nohero": {
+        "comeback": [
+          9,
+          1
+        ],
+        "final": [
+          27,
+          18,
+          0
+        ],
+        "first_two_decided": 35,
+        "leon_chain": 0,
+        "majority": [
+          26,
+          19,
+          0
+        ],
+        "morden_group_revive": 14
+      },
+      "late_early": {
+        "comeback": [
+          2,
+          3
+        ],
+        "final": [
+          17,
+          28,
+          0
+        ],
+        "first_two_decided": 40,
+        "leon_chain": 12,
+        "majority": [
+          16,
+          29,
+          0
+        ],
+        "morden_group_revive": 6
+      },
+      "late_late": {
+        "comeback": [
+          6,
+          5
+        ],
+        "final": [
+          28,
+          17,
+          0
+        ],
+        "first_two_decided": 34,
+        "leon_chain": 11,
+        "majority": [
+          26,
+          19,
+          0
+        ],
+        "morden_group_revive": 21
+      },
+      "neither": {
+        "comeback": [
+          6,
+          5
+        ],
+        "final": [
+          21,
+          24,
+          0
+        ],
+        "first_two_decided": 33,
+        "leon_chain": 0,
+        "majority": [
+          22,
+          23,
+          0
+        ],
+        "morden_group_revive": 0
+      },
+      "undead_nohero": {
+        "comeback": [
+          5,
+          6
+        ],
+        "final": [
+          26,
+          19,
+          0
+        ],
+        "first_two_decided": 32,
+        "leon_chain": 16,
+        "majority": [
+          25,
+          20,
+          0
+        ],
+        "morden_group_revive": 0
+      }
+    },
+    "phase_cost_matched_h_u": [
+      33,
+      39
+    ],
+    "regression": 0,
+    "seed": 20270111
+  },
+  "limits": [
+    "45 selected legal deck pairs cost70/75/80 with both heroes and 2-card substitutions feasible, 9 correlated modes, 405 trials. Initial 75/80/85 matching infeasible under attempt cap; sample not all budgets or full 30 heroes.",
+    "Phase costs unchanged H33/45 U39/45 in nohero variant; composition changes and some phase cost differences, cannot attribute all effects solely to hero presence.",
+    "Not balanced/activated game; 4.3 isolated actual, future more heroes and optimized decks require separate trials."
+  ]
+}
