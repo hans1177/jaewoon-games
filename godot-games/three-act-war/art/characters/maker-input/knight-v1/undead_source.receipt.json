@@ -1,0 +1,45 @@
+{
+  "schema": "triwar.undead-specialist-source.v1",
+  "role": "knight",
+  "source_only": true,
+  "provenance": "Generated concept with project-owned card and body image as visual references; authenticated generator model receipt unavailable.",
+  "scope": "Original body, head, existing gear and runtime unchanged. Parser screen is not 3D/rig/game approval. Existing bone sword, soul lantern, knight horse/tack, undead cape retained. Bow string, quiver contents and magic are candidate visual art; geometry/VFX approval pending.",
+  "files": [
+    {
+      "path": "knight-v1/knight_prop.png",
+      "name": "knight_prop.png",
+      "bytes": 948186,
+      "sha256": "a6a6babacadb25259f6afac7fcd920cc92a445576669242fc4a3f71e49ba22f9",
+      "git_blob": "140a2301fc717e6f707de4732eacb11cf4c0fa43",
+      "role": "knight",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "source_body_git": "a32b6e42fb35416ae8fee748d0ec02cb569cab41",
+      "source_card_git": "6a6234baf29b13dbcae52c02c02c2b68df87d467",
+      "expected_views": 2,
+      "actual_views": 2,
+      "boxes": [
+        [
+          451,
+          24,
+          609,
+          989
+        ],
+        [
+          968,
+          25,
+          1057,
+          990
+        ]
+      ],
+      "areas": [
+        48907,
+        34376
+      ],
+      "parser": "dbc00e382fa8cb85322322aa8eaf76419f315436",
+      "status": "SOURCE_SPLIT_SCREEN_PASS"
+    }
+  ]
+}
