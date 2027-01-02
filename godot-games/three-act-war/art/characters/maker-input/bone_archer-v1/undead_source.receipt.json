@@ -1,0 +1,117 @@
+{
+  "schema": "triwar.undead-specialist-source.v1",
+  "role": "bone_archer",
+  "source_only": true,
+  "provenance": "Generated concept with project-owned card and body image as visual references; authenticated generator model receipt unavailable.",
+  "scope": "Original body, head, existing gear and runtime unchanged. Parser screen is not 3D/rig/game approval. Existing bone sword, soul lantern, knight horse/tack, undead cape retained. Bow string, quiver contents and magic are candidate visual art; geometry/VFX approval pending.",
+  "files": [
+    {
+      "path": "bone_archer-v1/bow.png",
+      "name": "bow.png",
+      "bytes": 912653,
+      "sha256": "dbef18f4bfb47a70c110cc2d7e869c2c6c6c93067b9bf6382e60950508eb06f7",
+      "git_blob": "d9fa7859082aeb98ad09577d15e03e3f6922da27",
+      "role": "bone_archer",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "source_body_git": "fca4641e915365c48f5ad18241bb5c8f82baf696",
+      "source_card_git": "669a11fa2945c22e69019da9177e36a2b3041344",
+      "expected_views": 2,
+      "actual_views": 2,
+      "boxes": [
+        [
+          452,
+          27,
+          692,
+          987
+        ],
+        [
+          1021,
+          26,
+          1088,
+          988
+        ]
+      ],
+      "areas": [
+        148513,
+        41835
+      ],
+      "parser": "dbc00e382fa8cb85322322aa8eaf76419f315436",
+      "status": "SOURCE_SPLIT_SCREEN_PASS"
+    },
+    {
+      "path": "bone_archer-v1/arrow.png",
+      "name": "arrow.png",
+      "bytes": 763584,
+      "sha256": "a8d2f9d5f479a9f275676974f05211a9e8599acf7e8cd5f3cc13f969db8c366a",
+      "git_blob": "3ec903951e98ee04ed46ab3d19497026724eb1e8",
+      "role": "bone_archer",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "source_body_git": "fca4641e915365c48f5ad18241bb5c8f82baf696",
+      "source_card_git": "669a11fa2945c22e69019da9177e36a2b3041344",
+      "expected_views": 2,
+      "actual_views": 2,
+      "boxes": [
+        [
+          441,
+          35,
+          582,
+          984
+        ],
+        [
+          993,
+          32,
+          1056,
+          989
+        ]
+      ],
+      "areas": [
+        42880,
+        28871
+      ],
+      "parser": "dbc00e382fa8cb85322322aa8eaf76419f315436",
+      "status": "SOURCE_SPLIT_SCREEN_PASS"
+    },
+    {
+      "path": "bone_archer-v1/quiver.png",
+      "name": "quiver.png",
+      "bytes": 1484181,
+      "sha256": "6da0c09979b39858f2e8c39f880d400d59544571e4e2d0a505961f6a4dba7efd",
+      "git_blob": "9230a9065a01ee90a421118b0ea9e06286075e4c",
+      "role": "bone_archer",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "source_body_git": "fca4641e915365c48f5ad18241bb5c8f82baf696",
+      "source_card_git": "669a11fa2945c22e69019da9177e36a2b3041344",
+      "expected_views": 2,
+      "actual_views": 2,
+      "boxes": [
+        [
+          306,
+          43,
+          634,
+          960
+        ],
+        [
+          966,
+          43,
+          1148,
+          960
+        ]
+      ],
+      "areas": [
+        190281,
+        106770
+      ],
+      "parser": "dbc00e382fa8cb85322322aa8eaf76419f315436",
+      "status": "SOURCE_SPLIT_SCREEN_PASS"
+    }
+  ]
+}

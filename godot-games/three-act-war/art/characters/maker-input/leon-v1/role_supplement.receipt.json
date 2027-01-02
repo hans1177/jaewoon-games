@@ -1,0 +1,80 @@
+{
+  "schema": "triwar.human_role_source_supplement.v1",
+  "role": "leon",
+  "status": "SOURCE_ONLY_MAKER_REVIEW",
+  "source": "OpenAI built-in ImageGen, original game concept conditioned on existing art; authenticated model receipt unavailable",
+  "spec": "https://github.com/hans1177/jaewoon-games/issues/20742#issuecomment-8298357944",
+  "reference_git_blobs": {
+    "body": "db9533b7dc46f9392f6064b6b0fe2d7f88611374",
+    "card": "fa6cb8b1b2d317f5da79dae9a9c414c0fd6fbfc3",
+    "head": "751ef27d75349e7b8dac762ebc37ae8e959a7a41",
+    "shared_sword": "7fe45b6d822796ae4244b593fd30e960281cd1ad"
+  },
+  "notes": [
+    "Existing body and card images verified exact references; generated source-only visual game art, all RGB 1536×1024. Prop two views front/right, equal apparent height; ear supplements one profile with full ear visible. Bounds approximate from background contrast, narrow tips/margins may need parser review. No real-world technical or construction details.",
+    "No native import, actual skin/ear landmark retarget or gameplay/approval. Existing body and role/assets unchanged.",
+    "The card does not show a fully visible weapon; indexed shared sword is existing class reference. New gold lion-themed sword is a candidate visual variant, not confirmed specific canonical weapon silhouette; keep shared sword untouched until owner/maker approval."
+  ],
+  "assets": [
+    {
+      "path": "leon-v1/leon_ear_side.png",
+      "name": "leon_ear_side.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGB",
+      "bytes": 1628359,
+      "sha256": "63a56993b6d5395bb79cf258e236d2fca21b8c708dab46dbb40a452a92116b1b",
+      "git_blob": "ff4878e5133fc19c39feeb7310ef79fddaf33745",
+      "bounds": [
+        [
+          393,
+          28,
+          1087,
+          973
+        ]
+      ],
+      "view_heights": [
+        945
+      ],
+      "height_spread_pct": 0,
+      "baseline_spread_px": 0,
+      "outer_margin_px": 28
+    },
+    {
+      "path": "leon-v1/leon_prop.png",
+      "name": "leon_prop.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGB",
+      "bytes": 1044532,
+      "sha256": "403be7c05ccbd924fa45fda347d21850e4046c5f43087728c3904723bc04ccf4",
+      "git_blob": "06aae46a330616b8301247d626a71cc79d8afd1d",
+      "bounds": [
+        [
+          368,
+          18,
+          664,
+          999
+        ],
+        [
+          999,
+          18,
+          1112,
+          999
+        ]
+      ],
+      "view_heights": [
+        981,
+        981
+      ],
+      "height_spread_pct": 0,
+      "baseline_spread_px": 0,
+      "outer_margin_px": 18
+    }
+  ],
+  "game_activation": false
+}

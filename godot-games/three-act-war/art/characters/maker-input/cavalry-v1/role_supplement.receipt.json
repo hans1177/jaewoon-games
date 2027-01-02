@@ -1,0 +1,53 @@
+{
+  "schema": "triwar.human_role_source_supplement.v1",
+  "role": "cavalry",
+  "status": "SOURCE_ONLY_MAKER_REVIEW",
+  "source": "OpenAI built-in ImageGen, original game concept conditioned on existing art; authenticated model receipt unavailable",
+  "spec": "https://github.com/hans1177/jaewoon-games/issues/20742#issuecomment-8298357944",
+  "reference_git_blobs": {
+    "body": "bc71f850566a33e2546d03920d246d18b193b000",
+    "card": "e25302270a748b10be319db3f2f43c6359b74572",
+    "shared_spear": "07c1d06a6c055d74ce49fa26ce106221979a6ecb"
+  },
+  "notes": [
+    "Existing body and card images verified exact references; generated source-only visual game art, all RGB 1536×1024. Prop two views front/right, equal apparent height; ear supplements one profile with full ear visible. Bounds approximate from background contrast, narrow tips/margins may need parser review. No real-world technical or construction details.",
+    "No native import, actual skin/ear landmark retarget or gameplay/approval. Existing body and role/assets unchanged.",
+    "Existing cavalry_horse.png and shared spear preserved; mounted attachment and horse rig not implemented here."
+  ],
+  "assets": [
+    {
+      "path": "cavalry-v1/cavalry_prop.png",
+      "name": "cavalry_prop.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGB",
+      "bytes": 817393,
+      "sha256": "908a7bb2e2be21f19762a90d4f1802df4945797b6aeee357cf4ac323bfb984d4",
+      "git_blob": "750c978ab9efa9560757ca4aa402cb515aac6d49",
+      "bounds": [
+        [
+          495,
+          17,
+          556,
+          986
+        ],
+        [
+          989,
+          17,
+          1031,
+          986
+        ]
+      ],
+      "view_heights": [
+        969,
+        969
+      ],
+      "height_spread_pct": 0,
+      "baseline_spread_px": 0,
+      "outer_margin_px": 17
+    }
+  ],
+  "game_activation": false
+}

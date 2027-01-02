@@ -1,0 +1,45 @@
+{
+  "schema": "triwar.undead-specialist-source.v1",
+  "role": "necromancer",
+  "source_only": true,
+  "provenance": "Generated concept with project-owned card and body image as visual references; authenticated generator model receipt unavailable.",
+  "scope": "Original body, head, existing gear and runtime unchanged. Parser screen is not 3D/rig/game approval. Existing bone sword, soul lantern, knight horse/tack, undead cape retained. Bow string, quiver contents and magic are candidate visual art; geometry/VFX approval pending.",
+  "files": [
+    {
+      "path": "necromancer-v1/staff.png",
+      "name": "staff.png",
+      "bytes": 956330,
+      "sha256": "e8dc0665193c102bd1560dc47e29046f586e23b22b65510bf8af5232c850c19c",
+      "git_blob": "28f710f18e3f20d2402a9c06532c0fc6b337be5f",
+      "role": "necromancer",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "source_body_git": "db4d42c5f217ac04ab4d660c686ea72150c60dd0",
+      "source_card_git": "9b9d40b08efbe0e1ed6597b52e78df80607ddfc9",
+      "expected_views": 2,
+      "actual_views": 2,
+      "boxes": [
+        [
+          410,
+          19,
+          634,
+          1003
+        ],
+        [
+          928,
+          19,
+          1090,
+          1002
+        ]
+      ],
+      "areas": [
+        56421,
+        47701
+      ],
+      "parser": "dbc00e382fa8cb85322322aa8eaf76419f315436",
+      "status": "SOURCE_SPLIT_SCREEN_PASS"
+    }
+  ]
+}
