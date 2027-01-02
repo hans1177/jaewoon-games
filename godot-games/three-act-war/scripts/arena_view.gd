@@ -41,6 +41,7 @@ const DEATHS := {"charge":["death","death4"],"fire":["death","death4"],"ranged":
 const FLOORED := ["knockdown","getup","clash"] # 이 동작 중에는 새 공격 동작을 시작하지 않는다
 const HEROES := ["leon","morden"] # 영웅: 조금 크고 발밑이 은은하게 빛난다. 화려한 장면은 등장과 기술을 쓸 때만
 const HERO_SCALE := 1.18
+const BUILD := {"royal":1.15} # 정예는 일반병보다 조금 크다
 const MAX_CLASH := 2 # 힘겨루기는 한 화면에 두 쌍까지
 var clashes: Array[Dictionary] = []
 var tempo := 1.0
@@ -178,7 +179,7 @@ func _spawn_actor(u:Dictionary,p:Vector3)->Dictionary:
 			if rh>=0 and rp>=0:
 				var torso:float=sk.get_bone_global_rest(rh).origin.distance_to(sk.get_bone_global_rest(rp).origin)
 				if torso>0.05:model_scales[u.card]=clampf(MODEL_HEIGHT*RIDER_TORSO/torso,0.3,3.0)
-	if first and str(u.card) in HEROES:model_scales[u.card]*=HERO_SCALE
+	if first:model_scales[u.card]*=HERO_SCALE if str(u.card) in HEROES else float(BUILD.get(str(u.card),1.0))
 	if OS.has_feature("mobile"):
 		for m:MeshInstance3D in node.find_children("*","MeshInstance3D",true,false):m.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	node.scale=Vector3.ONE*float(model_scales[u.card])
