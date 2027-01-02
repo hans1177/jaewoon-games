@@ -1,0 +1,19 @@
+# Necromancer source-specific review candidate
+
+Existing card `necromancer` (강령술사, role raise). **Review only.** No game registration, active maker change, main merge or claim of authored necromancy animation.
+
+## Exact approved source
+
+- Body and face: `godot-games/three-act-war/art/characters/necromancer.png` Git db4d42c5f217ac04ab4d660c686ea72150c60dd0; `necromancer_face.png` Git 3bcbae163b4e6fc4569b769ea5152e16e6305f91.
+- Staff: `art/characters/maker-input/necromancer-v1/staff.png` Git 28f710f18e3f20d2402a9c06532c0fc6b337be5f, source split 2 views receipt Git 19b6b5acd9e67df9bb41621f901532c0dbfd45ad (not 3D approval).
+- Card: `assets/card_art/necromancer.webp` Git 9b9d40b08efbe0e1ed6597b52e78df80607ddfc9.
+- Original Sea Ledger humanoid `human_m.glb` Git 8c4c5315a13498b591b8ce2ca5f348bae2566304 (69 joints/rest/inverse bind retained). The same existing source used by other undead review assets. No new originals.
+- Read-only shared parent maker helper Git 6d50fd5f01ed387b7787574760ca30be572877d1.
+
+Place exact source files in local input folder. Run from this folder `OPENBLAS_NUM_THREADS=1 python3 necromancer_maker.py`, then `python3 attach_decor.py` to attach six actual detached decorative pieces. This reproduces first candidate and final attached candidate. The source helper is imported from existing parent tool directory; local source cache is not registered. Final GLB uses one 2048 atlas, actual source masks/2px interior colors, 15,892 triangles, exact 6,312 hand triangles and 69 original joints. 360-degree closed upper/lower robe shells, closed bell sleeves, geometric staff skull/horns/bronze vine, gold hair pins, long dark crown hair. Source artwork texture projection is per-face patch, not a generated new image.
+
+## Review artifacts
+
+**Final candidate** `output/necromancer_attached.glb` SHA256 4172ebc38d14d1a8f4e8399dcdcaa729d1745e6a5dfe2b1c884a718f1b28bcce, Git 3f59d19f2c3a8e470a98a59a3537cf0262faf5c8. Initial candidate Git 4d75e12795284dc2096dd8d92821642193d2aa78 had six detached chain/medallion components. Final attachment corrects exactly 142 positions, no UV/normal/index, joint, weight, original motion key or material changes; checker structural PASS, detached0, invalid0, degenerate0, reversed0%, max stretch0.14%, locomotion penetration0. Godot 4.3 actual import warning0, native six clips failures0. Source full 39 sampled animation channels × six clips exact; additional 12 static right digit curl channels for staff grasp plus parent ground channel. Actual rendered source comparison and pose sheets; native data receipt and independent 150 sampled pose comparison. Five upright clips body/foot +4mm, unchanged attachment body floor at 150 samples; source death staff intersects floor up to -168mm in dense initial build samples (geometry/ground track unchanged by attachment), independent 25-sample final death staff -99.44mm. **HOLD death prop placement.** The role-appropriate staff upright `idle_pole`, `walk_pole`, `run_pole`; `attack` aliases actual `taunt` gesture, not a verified raise/spell animation; `hit`, `die_back` exact. **HOLD visual/actual spell cast and final grip clearance.** Right thumb remains source rest; sampled radial skin overlap up to 9.50mm with shaft, no collision-volume claim. Source likeness and game-distance review required; do not advertise commercial acceptance.
+
+Godot native proof: copy `project.godot` and `native_necromancer.gd` with the output GLB to standalone temporary review project, use Godot 4.3 --headless --editor --import then --script res://native_necromancer.gd. Actual render harness uses Blender 4.3.2, `blender -b -P render_necromancer.py -- --model output/necromancer_attached.glb --output output/attached_renders --review`, then `python3 build_sheets.py`; `python3 audit_necromancer.py` independently checks source channels and actual posed data against initial candidate. No active runtime paths touched.
