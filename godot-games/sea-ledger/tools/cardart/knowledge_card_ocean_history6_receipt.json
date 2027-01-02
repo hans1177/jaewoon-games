@@ -1,0 +1,164 @@
+{
+  "schema": "sea-ledger-knowledge-card-originals-v1",
+  "platform": "godot",
+  "canonical_route": "scripts/explore.gd::art (assets/cards/<id>.webp)",
+  "canonical_catalog": "data/explore.json",
+  "source_origin": "generated_original",
+  "generator": "Built-in OpenAI ImageGen; original naturalistic game illustration, no external image or Roblox source.",
+  "source_archive_commit": "7e955512c29aa4d1e6d2bbec58a3779dc070b170",
+  "source_archive_runtime_import": false,
+  "source_format": "PNG RGB exact original; dimensions per record",
+  "runtime_format": "358x512 RGB opaque WebP, center crop without aspect distortion, quality 85",
+  "runtime_placements_unchanged": true,
+  "card_data_unchanged": true,
+  "quest_conditions_unchanged": true,
+  "chronology_availability_changed": false,
+  "geometry_produced": false,
+  "native_render_verified": false,
+  "production_activation": false,
+  "visual_approval": false,
+  "records": [
+    {
+      "id": "geo_gulf_stream",
+      "source_git_blob": "21e2d5fddaf14f64c04c92353398a966dfbbe8fa",
+      "source_path": "tools/cardart/references/geo_gulf_stream_reference.png",
+      "source_sha256": "f2ad0b64f13e9bec975fbbfc417a4bdb53a63bca06877ce4b62945ca8f464936",
+      "source_bytes": 2804515,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "ea0742650c2b699be46ba52ef3bc00667e38a37715ac4b2348b360223dd365f7",
+      "output_bytes": 46530,
+      "output_path": "assets/cards/geo_gulf_stream.webp",
+      "output_git_blob": "8b4a7dfcbfaf785141dabaa633c36ef4383d9e33",
+      "field": "Geography",
+      "canonical_sites": [
+        "survey_04",
+        "boston_whalers"
+      ],
+      "subject": "Representative ocean conditions of the named current, not exact visible current boundaries or a measured map.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "geo_labrador_current",
+      "source_git_blob": "53964defb5c9ccd5c861ed696bce4b05b336d2b6",
+      "source_path": "tools/cardart/references/geo_labrador_current_reference.png",
+      "source_sha256": "64a27f9dbf371557ea03e5e87155e7512f99aa9e7aa25122bb7f6b375a066c84",
+      "source_bytes": 2874230,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "884fec98156d5ea30e6fa93a5f018c43ce9edafafbf10827e2c18ad005f7033a",
+      "output_bytes": 30726,
+      "output_path": "assets/cards/geo_labrador_current.webp",
+      "output_git_blob": "6571f2584e811cca1d56662d2201d8776be4dd53",
+      "field": "Geography",
+      "canonical_sites": [
+        "halifax_citadel",
+        "louisbourg_fort"
+      ],
+      "subject": "Representative ocean conditions of the named current, not exact visible current boundaries or a measured map.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "am_pineapple",
+      "source_git_blob": "71b84b5d9bd0a675fa6671dd1a303f4d191de062",
+      "source_path": "tools/cardart/references/am_pineapple_reference.png",
+      "source_sha256": "60a9b7ed85ea0f46105af5fa8c34bea4a1ed7778fbec2c0f22f756485f40901c",
+      "source_bytes": 3167583,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "eb722fe6dfd0f6d1906414c1443581dfae8392a68b373de5f5980f2927d10fd2",
+      "output_bytes": 56250,
+      "output_path": "assets/cards/am_pineapple.webp",
+      "output_git_blob": "754fb51e5269504ad5a3856b8dfb6465d36bf076",
+      "field": "Botany",
+      "canonical_sites": [
+        "philadelphia_hall",
+        "havana_orchard"
+      ],
+      "subject": "Representative historical or natural subject, no exact artifact or site reconstruction asserted.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "relic_ogham_stone",
+      "source_git_blob": "d5c79417f6ba554dab36403e76ab65d4729685f8",
+      "source_path": "tools/cardart/references/relic_ogham_stone_reference.png",
+      "source_sha256": "4fab79716f6a8f2920f1543f77166e8f9d3dda89fdc1dca2eae03a3d389105f3",
+      "source_bytes": 3312272,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "7f8f8f7602b6e59ec73c01aacf51bcb587c1a1d8c280cdc06fc604dcfbb650cf",
+      "output_bytes": 52122,
+      "output_path": "assets/cards/relic_ogham_stone.webp",
+      "output_git_blob": "b63342668a75123d9181d51059accaa67be23158",
+      "field": "Relic",
+      "canonical_sites": [
+        "dublin_stones",
+        "glasgow_highlands",
+        "tunis_carthage",
+        "athens_acropolis"
+      ],
+      "subject": "Creative historical-inspired standing stone; marks decorative, not verified transcription of an inscription or specific historical artifact.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "relic_rune_stone",
+      "source_git_blob": "b1a579789ccbd535f6e8e04670950ebc6f40dfd5",
+      "source_path": "tools/cardart/references/relic_rune_stone_reference.png",
+      "source_sha256": "777c63c8ed43435c3f8e5c9c58c34a9dde7b1e998cfc58f85a46d90ad75f10db",
+      "source_bytes": 3665944,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "4f9d6da43a8bf7bd632e8735ed9523b1d5444a62a70967851e5874230d45f6cc",
+      "output_bytes": 68942,
+      "output_path": "assets/cards/relic_rune_stone.webp",
+      "output_git_blob": "e65ff15eea66d7f33f52d2545712ce828d5e8a2d",
+      "field": "Relic",
+      "canonical_sites": [
+        "stockholm_runes",
+        "oslo_viking_ships",
+        "alexandria_library",
+        "visby_ruins"
+      ],
+      "subject": "Creative historical-inspired standing stone; marks decorative, not verified transcription of an inscription or specific historical artifact.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "relic_hourglass",
+      "source_git_blob": "74497c35171f2d3b533538df8b92822cbf389f03",
+      "source_path": "tools/cardart/references/relic_hourglass_reference.png",
+      "source_sha256": "875eb3b8d99f3ef989938ff282a604d3bd621998d693ee181700dc0434415e78",
+      "source_bytes": 2791060,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "30548aeecc769178e97e36164231df98995f06260cf282344bfad656c1fd0b74",
+      "output_bytes": 39356,
+      "output_path": "assets/cards/relic_hourglass.webp",
+      "output_git_blob": "c9609d37c8c5a832515ae758c9d57e42c18419b6",
+      "field": "Relic",
+      "canonical_sites": [
+        "auto_relic_amsterdam_low",
+        "survey_31"
+      ],
+      "subject": "Representative historical or natural subject, no exact artifact or site reconstruction asserted.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    }
+  ]
+}

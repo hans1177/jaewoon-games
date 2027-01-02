@@ -1,0 +1,148 @@
+{
+  "schema": 1,
+  "scope": "SOURCE69_EQUIPMENT_SHIELD_UPPER_BODY_REVIEW_ONLY",
+  "source_profile_sha256": "a773c3b20a277eef7fc0b82fef2f91e00977ea0bec4dd5e07b1b40633bf572df",
+  "allowed_rotation_roles": [
+    "spine_01",
+    "spine_02",
+    "spine_03",
+    "clavicle_l",
+    "upperarm_l",
+    "lowerarm_l",
+    "upperarm_tw_l",
+    "forearm_tw_l",
+    "shoulder_h_l",
+    "elbow_h_l",
+    "wrist_h_l"
+  ],
+  "evidence": {
+    "walk": {
+      "filename": "new_shield_ready_native_review_evidence.zip",
+      "sha256": "e3491f5e83dafd669dd1593444ba53616ce9da5cadcb27bdd9f4fb66acb9ee00",
+      "library_file_id": "libfile_a2ca2cc2d41c81918033ce3f35fbcd14"
+    },
+    "run": {
+      "filename": "shield_ready_run_native_evidence.zip",
+      "sha256": "f8d9edf9d99081de2450b9c23c8a3820983b0880b471834cddbe48d0786b34c7",
+      "library_file_id": "libfile_cf89728fd150819186765d6bab177085"
+    },
+    "attack": {
+      "filename": "shield_ready_joint_attack_native_evidence.zip",
+      "sha256": "1d70c75292e6f89ec9c3987c6e6b15736f1d2f1d8199c150a09c4d6fa2c53b1f",
+      "library_file_id": "libfile_b961e1ee8f048191901f57c781e35a5d"
+    },
+    "mace": {
+      "filename": "joint_attack_mace_audit_evidence.zip",
+      "sha256": "d35583ebab96ef9b71b4038440efa115a941d173f1e529085eb714bfdaf7f266",
+      "library_file_id": "libfile_2589313d83308191bcac787f81938975"
+    },
+    "video": {
+      "filename": "mare_shield_ready_complete_actual.mp4",
+      "sha256": "ea8ff214bc42944332b31d4d84a85f9275222616071ba41d8dbe6d6e9bd470b5",
+      "library_file_id": "libfile_56fbef74d7d481919edb4ddea171f09e"
+    }
+  },
+  "archive_members": {
+    "walk": {
+      "shield_ready_design.py": "4fa63b15496a645b03ee530296cf97c898630a1cd6a7a8aa6df2dd9e24732c37",
+      "shield_ready_design.log": "2b925ec6c94697749552952a33c4a6dd97aadbde81d9de4e78e60790a82ea959",
+      "shield_ready_design_receipt.json": "48cbf0eff1d6b27f70abbcc714891d91514f25496f8a3615b57e0aa517381c20",
+      "shield_ready_overlay_rotations.json": "1005d38e43914a34569148446622a6012fab0ae86f5f623961dc9341a70b26da",
+      "shield_ready_upper_review_layer.gd": "5d4378cc2d6e2dbbbbfb1470e6aefe63fff7aa1bd2188fe551581241c95059e3",
+      "native_shield_ready_verify.gd": "d017e37b1d19e3e7616a0b3e6b467e605a91fe51a174b588ee54e513daffc231",
+      "native_shield_ready_verify.log": "da6e1839b98d77c7bee63750336c8d03ba25fd8707b147f4819bb8bd7073d557",
+      "native_shield_ready_verify.json": "02140715b4adec6f033985e8566e3d47c9aff7ea7d53c2b84cc9390a94bd4467",
+      "native_transition_extended.json": "d7eaa222d3b68c9b316e1ed1632c1677d1c06e4a0ba2f98b7f3c24fb9d4ccd66",
+      "envelope_hold_receipt.json": "3046d117013123265b1d70e58b82b5002abfcb5c9026334c521457cb644d969b",
+      "source69_geometry.py": "c87a0de1fc37807e80c3c1804b4fe1b06bcf879a80094052df8779ffa1f1f647",
+      "shield_ready_halfkeys.py": "90e823cb92ac94edf5111cf0ab459030db84ebe00ea7e2ebb1e37b189e5c58c0",
+      "shield_ready_halfkeys.log": "8a0e036fd1364c8696515f80b1ab646a1ab7809e10eafa26491a7e5a060ae4c7",
+      "shield_ready_halfkey_receipt.json": "7793e77f23cd2c7ed32de752b3b9f4fde192986b385b819d7b07886f4dd01c75"
+    },
+    "run": {
+      "capture_run_transition.gd": "6696e0c3517ddb5ef5a7c31be0b4ad2a134bfc1064bd51ceb1e07125767dc0ec",
+      "capture_run_transition.log": "6ed2a34ef3000809da1707b0ea58b412dc7203248ab4595e8052cb5bcf9dcaa9",
+      "native_run_transition.json": "04339b7c62132f0f82b645d770b0e40779b4e81ed2912b31cdcf6e7b55eb4b67",
+      "shield_ready_run_design.py": "c1e0d5e493ccd0d0b3895246d03d0308474894f840dae81da92470380da07c85",
+      "shield_ready_run_design.log": "d7d4792566c08040a24f582bc3af9c04a92e86b1a929bb17527fbef8a748a816",
+      "shield_ready_run_receipt.json": "5e608184ef2a65e8e55ee58c7dd93498b949ac4799595a03d4c4f9a0000780b9",
+      "shield_ready_run_overlay.json": "a5b9b74c21d142f2f9b7e924b50d309913802ad77863f9abd89401b266302ef1",
+      "shield_ready_run_review_layer.gd": "38497635346389944963cb6852b70970c8dfddac4a252bfa5e0e6404b41526a9",
+      "native_shield_ready_run_verify.gd": "127be9f754eab92b8f0821ad442547b018b07a33fb50b9cc0220456e02dc882b",
+      "native_shield_ready_run_verify.json": "947fd3de46885a3950ed6bbc4ca7a0c5c85631b968b1235bd1d1d501c00b2a80",
+      "native_shield_ready_run_verify.log": "a85c2c6ce27af9a0c01e291fd949c3b97e4aeb2c83c5252f4772de90e29d6698",
+      "source69_geometry.py": "c87a0de1fc37807e80c3c1804b4fe1b06bcf879a80094052df8779ffa1f1f647",
+      "source_adapter.gd": "66915d61ac7e07e9b035f41d1be83b1cbd40d2eaeac73c34911fc311fa7e9ceb"
+    },
+    "attack": {
+      "capture_attack_transition.gd": "e9a6c28ed070208d97248efb422c631a3bab42faac9b5c6b4110aa99b0b289e7",
+      "capture_attack_transition.log": "bff01e6f2facfa9f4d8bab8a38cabdd05f1b50e522dc71446a86b1ebd93cc789",
+      "native_attack_transition.json": "0155f5150a3e2b931584d8fc9b4bcdc180f4bf0179b6bb5dac3169de40feabb6",
+      "shield_ready_joint_attack_design.py": "8f9653cc2387b443a615f141681cbc37607be2410be75f4e29389e3cf4c2e22b",
+      "shield_ready_joint_attack_design.log": "4a5ea7ef1b1ce52f1a0c7f73860427fc42bc73f54461280a0ccd8dc033e8ad8e",
+      "shield_ready_joint_attack_receipt.json": "37dd15d06941978487e97949c9bb6e281474e7ece12f5fa95d1d0f6ad425c044",
+      "shield_ready_joint_attack_overlay.json": "da25c3c011493f5e6be46a6bdf52479fda1659a78b68631e19f14577ad202aca",
+      "shield_ready_joint_attack_review_layer.gd": "ef2cc1b4e862962a2782ab4169ae03a3883a3129e4e52d58a8bce9c2df9de90b",
+      "native_shield_ready_joint_attack_verify.gd": "22586e3d6cd2e7d96811f8c31c6b99ad420250ac260bf3adfacd1d47d07f455d",
+      "native_shield_ready_joint_attack_verify.log": "f7286e75379cecc80ae99c9c7bec5d569fb3779e7dce318ac5367a037255d1d3",
+      "native_shield_ready_joint_attack_verify.json": "22411011670abec58c7a9992a5a3ccc5df171cc381d6878f1c8db1b5d05a2833",
+      "source69_geometry.py": "c87a0de1fc37807e80c3c1804b4fe1b06bcf879a80094052df8779ffa1f1f647",
+      "source_adapter.gd": "66915d61ac7e07e9b035f41d1be83b1cbd40d2eaeac73c34911fc311fa7e9ceb"
+    },
+    "mace": {
+      "joint_attack_mace_visual_audit.py": "270185d9095356d7256fc0ab176a0a428d330d225e843404ba05b7f259d671df",
+      "joint_attack_mace_visual_audit.log": "9828fd182eb1ec1e0d477e552fa20586ea86115f53f3feb7106017d7fb0cb924",
+      "joint_attack_mace_visual_audit.json": "15f19c31412d96dcba3b48ed2c6eeb03a18db57404cb52fa1713e6ef91834c5d",
+      "joint_attack_mace_contact_localization.py": "713f29b0078c6ae48ff1ad86083671e3bda728e7de10540a3b24da13a979a005",
+      "joint_attack_mace_contact_localization.log": "3db1a3f432fc6edc71df1bbf1b911ef7758c3876b2dc2ea27557ece93e3b471e",
+      "joint_attack_mace_contact_localization.json": "aa90f34e064a6ba0766c614d4d9a566bc44acfbe192742f4339545ded4e9fc50"
+    }
+  },
+  "stages": [
+    {
+      "name": "walk",
+      "capture": "native_transition_extended.json",
+      "overlay": "shield_ready_overlay_rotations.json",
+      "receipt": "shield_ready_design_receipt.json",
+      "native": "native_shield_ready_verify.json",
+      "native_log": "native_shield_ready_verify.log",
+      "capture_hash_field": "source_native_capture_sha",
+      "preserved_field": "source_root_pelvis_legs_hand_digits_other_local_exact",
+      "total": 209,
+      "new": 209
+    },
+    {
+      "name": "run",
+      "capture": "native_run_transition.json",
+      "overlay": "shield_ready_run_overlay.json",
+      "receipt": "shield_ready_run_receipt.json",
+      "native": "native_shield_ready_run_verify.json",
+      "native_log": "native_shield_ready_run_verify.log",
+      "capture_hash_field": "capture_sha",
+      "preserved_field": "source_lowerbody_root_hand_digit_other_local_exact",
+      "prefix_field": "prior209_overlay_exact",
+      "total": 400,
+      "new": 191
+    },
+    {
+      "name": "attack",
+      "capture": "native_attack_transition.json",
+      "overlay": "shield_ready_joint_attack_overlay.json",
+      "receipt": "shield_ready_joint_attack_receipt.json",
+      "native": "native_shield_ready_joint_attack_verify.json",
+      "native_log": "native_shield_ready_joint_attack_verify.log",
+      "capture_hash_field": "capture_sha",
+      "preserved_field": "source_lowerbody_root_hand_digit_other_local_exact",
+      "prefix_field": "prior400_overlay_exact",
+      "total": 651,
+      "new": 251
+    }
+  ],
+  "unresolved": [
+    "Existing source shield and mace mounts, navy-gold wardrobe unchanged. Existing equipped finger function initializes thirty digit rotations independently; raw source animation digits are not claimed identical to equipped grip locals. Upper layer changes only eleven torso/left-chain rotations.",
+    "Retained geometry collision proof sampled 651 authored keys plus 650 midpoints; no fresh BVH/native/render execution or all-time collision guarantee.",
+    "Mace original visual triangle overlap baseline 560/50318 unchanged, localizes to original right hand/digits at four frames; not zero-contact or perfect grasp. Right hand global path changes with torso; local hand/digits exact equipped baseline.",
+    "Original ground contact residual not corrected here. Integrated actual video hash verified, commercial appearance/final motion/next character and game activation HOLD.",
+    "Earlier source hybrid and original-native profiles preserved; optional recipe may be adapted after exact asset/action evidence, not universal ready."
+  ]
+}

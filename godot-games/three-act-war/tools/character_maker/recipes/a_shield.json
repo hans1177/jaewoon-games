@@ -1,0 +1,54 @@
+{
+ "id": "a_shield",
+ "name": "방패병(자동)",
+ "art": {
+  "body": "shieldx_body.png",
+  "face_sheet": "shieldx_head.png",
+  "front_box": [
+   111,
+   2,
+   538,
+   619
+  ]
+ },
+ "frame": 1.119,
+ "body": {
+  "strong": 0.99,
+  "heavy": 0.34
+ },
+ "sleeve": 0.99,
+ "landmarks": "auto",
+ "parts": {
+  "cuirass": {},
+  "tabard_front": {},
+  "pauldron": {
+   "size": 1.0
+  },
+  "emblem": {
+   "z": 1.423,
+   "size": 0.88
+  },
+  "collar": {},
+  "tabard": {},
+  "tasset": {},
+  "vambrace": {},
+  "greave": {
+   "size": 0.98
+  },
+  "hair": {
+   "locks": "auto"
+  }
+ },
+ "arms": "cutlass",
+ "motion": {
+  "family": "blade",
+  "strength": 1.0
+ },
+ "palette": {
+  "iris": [
+   52,
+   89,
+   140
+  ]
+ }
+}

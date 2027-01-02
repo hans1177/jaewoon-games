@@ -1,0 +1,135 @@
+name: Three Act War mobile test build
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'godot-games/three-act-war/project.godot'
+      - 'godot-games/three-act-war/export_presets.cfg'
+      - 'godot-games/three-act-war/scripts/**'
+      - 'godot-games/three-act-war/scenes/**'
+      - 'godot-games/three-act-war/assets/**'
+      - '.github/workflows/three-act-war-build.yml'
+permissions:
+  contents: read
+env:
+  GODOT_VERSION: '4.3'
+  PROJECT_PATH: godot-games/three-act-war
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Official Godot, existing SDK and fixed Android key
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+          curl -fL --retry 3 --max-time 300 -o "$RUNNER_TEMP/godot.zip" "$base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          echo "GD=$RUNNER_TEMP/Godot_v${GODOT_VERSION}-stable_linux.x86_64" >> "$GITHUB_ENV"
+          curl -fL --retry 3 --max-time 600 -o "$RUNNER_TEMP/templates.tpz" "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          unzip -q "$RUNNER_TEMP/templates.tpz" -d "$RUNNER_TEMP/triwar-template"
+          mkdir -p "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable" "$HOME/.config/godot"
+          cp -a "$RUNNER_TEMP/triwar-template/templates/." "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable/"
+          # Match the existing Sea Ledger test signing policy, but fail closed without the fixed key.
+          # Do not create a random key: that would make future Android updates incompatible.
+          test -n "${KEYSTORE_B64:-}" || { echo "FIXED_ANDROID_SIGNING_KEY_MISSING"; exit 1; }
+          umask 077
+          printf "%s" "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/triwar-ci-debug.keystore"
+          test -s "$RUNNER_TEMP/triwar-ci-debug.keystore"
+          keytool -list -keystore "$RUNNER_TEMP/triwar-ci-debug.keystore" -storepass android -alias androiddebugkey >/dev/null
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+          test -d "$SDK_ROOT/build-tools" && test -d "$SDK_ROOT/platforms"
+          test -n "${JAVA_HOME:-}" && test -x "$JAVA_HOME/bin/java"
+          test "$GITHUB_RUN_NUMBER" -ge 1 && test "$GITHUB_RUN_NUMBER" -le 2100000000
+          sed -i "s|^version/code=.*|version/code=$GITHUB_RUN_NUMBER|" "$GITHUB_WORKSPACE/$PROJECT_PATH/export_presets.cfg"
+          printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\nexport/android/debug_keystore = "%s"\nexport/android/debug_keystore_user = "androiddebugkey"\nexport/android/debug_keystore_pass = "android"\n' "${ANDROID_SDK_ROOT:-$ANDROID_HOME}" "$JAVA_HOME" "$RUNNER_TEMP/triwar-ci-debug.keystore" > "$HOME/.config/godot/editor_settings-$GODOT_VERSION.tres"
+      - name: Import and export installable Android test APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          proj="$GITHUB_WORKSPACE/$PROJECT_PATH"
+          mkdir -p "$proj/build/android"
+          "$GD" --headless --path "$proj" --editor --import --quit
+          "$GD" --headless --path "$proj" -- --smoke | tee "$proj/build/android/smoke.txt"
+          grep -q 'TITLE_AND_LOADING=true LOADED=26/26' "$proj/build/android/smoke.txt"
+          grep -q 'FACTION_SELECTION=true AVAILABLE=2 LOCKED=4' "$proj/build/android/smoke.txt"
+          grep -q 'DEFAULT_COLLAPSED_DRAWERS=true' "$proj/build/android/smoke.txt"
+          grep -q 'FULLSCREEN_CINEMA=true VIEWPORT=(1280, 720)' "$proj/build/android/smoke.txt"
+          grep -q 'BATTLE_ICON_HUD=true' "$proj/build/android/smoke.txt"
+          grep -q 'RESULT_VIEW=true ACTS=3' "$proj/build/android/smoke.txt"
+          grep -q 'RESULT_NAVIGATION=true DECKS_PRESERVED=true' "$proj/build/android/smoke.txt"
+          grep -q 'RETURN_TO_DECK=true' "$proj/build/android/smoke.txt"
+          "$GD" --headless --path "$proj" --export-debug Android "$proj/build/android/ThreeActWar.apk"
+          test -s "$proj/build/android/ThreeActWar.apk"
+          APKSIGNER="$(find "${ANDROID_SDK_ROOT:-$ANDROID_HOME}/build-tools" -name apksigner -type f | sort -V | tail -1)"
+          test -x "$APKSIGNER"
+          "$APKSIGNER" verify --verbose --print-certs "$proj/build/android/ThreeActWar.apk" | tee "$proj/build/android/certificate.txt"
+          digest=$(sed -nE 's/^(Signer #[0-9]+|V[0-9]+(\.[0-9]+)? Signer): certificate SHA-256 digest: ([0-9a-fA-F]{64})$/\3/p' "$proj/build/android/certificate.txt" | tr A-F a-f | sort -u)
+          grep -qE "^Number of signers: 1$" "$proj/build/android/certificate.txt"
+          [[ "$digest" =~ ^[0-9a-f]{64}$ ]]
+          printf "%s\n" "$digest" > "$proj/build/android/certificate-sha256.txt"
+          AAPT="$(find "${ANDROID_SDK_ROOT:-$ANDROID_HOME}/build-tools" -name aapt -type f | sort -V | tail -1)"
+          test -x "$AAPT"
+          "$AAPT" dump badging "$proj/build/android/ThreeActWar.apk" > "$proj/build/android/package.txt"
+          grep -F "package: name='com.jaewoongames.threeactwar' versionCode='$GITHUB_RUN_NUMBER'" "$proj/build/android/package.txt"
+          printf "%s\n" "$GITHUB_RUN_NUMBER" > "$proj/build/android/version-code.txt"
+          printf '%s\n' "$GITHUB_SHA" > "$proj/build/android/commit-sha.txt"
+          (cd "$proj/build/android" && sha256sum ThreeActWar.apk > sha256.txt)
+          printf '%s\n' 'Fixed repository test signing key and increasing versionCode; test APK only. Do not uninstall another installation without preserving saves.' > "$proj/build/android/TEST_SIGNING.txt"
+      - name: Actual rendered title, loading, deck and arena screenshots
+        if: ${{ always() && env.GD != '' }}
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          proj="$GITHUB_WORKSPACE/$PROJECT_PATH"
+          mkdir -p "$proj/build/screens"
+          command -v xvfb-run || { sudo apt-get update && sudo apt-get install -y xvfb; }
+          timeout 120 xvfb-run -a -s "-screen 0 1280x720x24" "$GD" --path "$proj" --rendering-method gl_compatibility --resolution 1280x720 -- --capture-ui "--capture-dir=$proj/build/screens" | tee "$proj/build/screens/capture.txt"
+          for p in 01_title 02_loading 03_deck 04_arena 05_catalog 06_card_detail 07_opponent_deck 08_faction 09_result 10_cinema 11_own_deck 12_controls; do test -s "$proj/build/screens/$p.png"; done
+          grep -q 'RENDERED_CAPTURES=true' "$proj/build/screens/capture.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: three-act-war-android-${{ github.sha }}
+          path: godot-games/three-act-war/build/android/
+          if-no-files-found: error
+          retention-days: 14
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: three-act-war-rendered-ui-${{ github.sha }}
+          path: godot-games/three-act-war/build/screens/
+          if-no-files-found: ignore
+          retention-days: 14
+  publish-preview:
+    if: github.ref == 'refs/heads/main'
+    needs: [android]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    concurrency:
+      group: three-act-war-latest-publish
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: three-act-war-android-${{ github.sha }}
+          path: preview/android
+      - name: Package and safely publish verified latest mobile test download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: bash "$PROJECT_PATH/tools/publish_test_release.sh"

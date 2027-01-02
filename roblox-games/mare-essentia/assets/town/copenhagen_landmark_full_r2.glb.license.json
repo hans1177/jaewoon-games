@@ -1,0 +1,33 @@
+{
+  "source": "vibe-refine",
+  "ownerDirective": "2026-12-22-vibe-refine-all",
+  "refineVersion": 1,
+  "license": "CC0-1.0",
+  "author": "Quaternius; Tim Steer / The Base Mesh; glTF conversion M3-org",
+  "attribution": "Quaternius; Tim Steer / The Base Mesh; glTF conversion M3-org",
+  "original": {
+    "source": "https://opengameart.org/content/lowpoly-medieval-buildings",
+    "license": "CC0-1.0",
+    "author": "Quaternius; Tim Steer / The Base Mesh; glTF conversion M3-org"
+  },
+  "revisionOf": "Town/copenhagen_landmark_full",
+  "refinedFrom": "copenhagen_landmark_full.glb",
+  "originalSha256": "173fb7e32c62aa2dca92d8e157ad1cd35a443820856d4c5e21f819f671903049",
+  "operations": [
+    "color"
+  ],
+  "projectOriginal": false,
+  "derived": true,
+  "commercialUseAllowed": true,
+  "bytes": 1124132,
+  "sourceSha256": "b704c2a041eeee0640affe2d89d9271793968d6f1ee35ba6a89e62faa33b95ac",
+  "sha256": "b704c2a041eeee0640affe2d89d9271793968d6f1ee35ba6a89e62faa33b95ac",
+  "sourceGitBlobSha1": "6dca0dea9144da91dc480e00b8e38d9c471b6583",
+  "sourceScript": "tools/vibe_refine.py",
+  "workflowRun": "52236951372",
+  "automatedQa": {
+    "result": "PASS",
+    "rigAndMeshUnchanged": true,
+    "bytes": 1124132
+  }
+}

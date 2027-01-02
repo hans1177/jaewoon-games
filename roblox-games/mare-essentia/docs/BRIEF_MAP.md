@@ -5,6 +5,12 @@
 > ① 공통 3개(아래 0절)는 무조건 → ② 만드는 것의 **정본 1개**(굵은 글씨) → ③ 필요할 때만 "더 볼 것".
 > 정본과 "더 볼 것"이 다르면 제작 규격은 해당 유형의 정본을 따른다. 개발 검사·자동 검증기·Studio 점검은 [루트 AGENTS.md의 현재 개발 정책](../../../AGENTS.md#development-policy) 한 곳만 따른다.
 
+> **3D 자산을 블렌더 바이브 제작기로 직접 만들 때(원화 제외: 원경·동물·가로등·가판대·광장)**: 정본 **`VIBE_GENERATORS.md`** — 실행법·자동 등록 흐름·금지 사항·고도화 계획.
+
+> **스팀·고도(Godot) 완제품 '바다의 장부'(2026-12-25 오너 결정)**: 정본 **`STEAM_GODOT_EDITION.md`** — 엔진·출시·주인공(R15 금지)·역할(GPT/Claude/오너)·단계별 완성 기준.
+
+> **2026-12 생활·이야기 확장 실제 제작 현황**: `PRODUCTION_CHECKLIST_2026_12.md` (주문→생성→사람 확인→등록→연결→Studio 확인 단계별 체크).
+
 ## 제작 순서
 
 1. 실제 쓰이는 화면·퀘스트·지역과 슬롯/자산 ID부터 찾는다. 등록본이 있으면 재사용·수정 우선, 같은 슬롯의 원본을 중복 제작하지 않는다.
@@ -64,6 +70,7 @@
 | **보스(단계·스킬·모션·체력)** | **`BOSS_BRIEF.md`** | `FIELD_COMBAT_BRIEF.md` | `Monsters`·`Naval` | `kraken.glb` |
 | 동물 뼈대·움직임·몬스터 변형 | **`discoveries/ANIMAL_RIG_MOTION.md`** | `discoveries/README.md` | `Animals`·`Monsters` | `<카드id>.glb` |
 | **마을 가축 실사풍 재제작(고양이·개·소·말…)** | **`discoveries/ANIMAL_RIG_MOTION.md` 7절** (`<종>_v2` 이름이면 자동 교체) | — | `Animals` | `cow_v2.glb` |
+| **동물 동료 품종·믹스(개·맹금류·맹수)·사육장 소품** | **`ANIMAL_COMPANION_BREEDS_BRIEF.md`** | `DOMESTIC_ANIMAL_PRODUCTION_BRIEF.md`, `PRODUCTION_CHECKLIST_2026_12.md` | `Animals`·`Portraits` | `companion_saluki.glb` |
 | 탐험 발견물(식물·광물·유물·유적) | **`discoveries/README.md`** | `discoveries/MISSING.md` | `Animals`·`Terrain`·`Relics`·`Town` | `<카드id>.glb` |
 
 ## 5. 바다

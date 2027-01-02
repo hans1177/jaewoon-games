@@ -2311,7 +2311,7 @@ do
 		check("공방: 1517년 세이브에 원료 없이 장치·발전 정보를 강제로 생산할 수 없음",
 			not step(st, "assemble", { job = "assemble", quantity = 100, generator = true }) and not st.inductionWorkshop and not workshop(st))
 		check("공방: 런던 기존 투자와 등록 모델, 실제 세계 공방을 확인",
-			H.Invest(st, { amount = 1000 }, ctx) and D.AssetIds["Town/london_bld_smithy"] == 91912042400409
+			H.Invest(st, { amount = 1000 }, ctx) and D.AssetIds["Town/london_bld_smithy"] == 139203468999044
 				and (S.Econ.town(st, "london").buildings.workshop or 0) >= 1)
 		st.day = (1831 - st.startYear) * 365
 		check("공방: 현재 런던 현장·연구·보고로 물리학 사료를 확보",

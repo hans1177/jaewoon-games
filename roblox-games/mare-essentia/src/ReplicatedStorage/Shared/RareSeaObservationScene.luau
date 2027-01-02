@@ -19,6 +19,48 @@ local function encounterPosition(frame, pattern, index, elapsed)
 	return frame.origin + frame.forward * along + frame.right * across
 end
 
+-- Roblox built-in sea-foam texture already used by VoyageScene; no uploaded or paid texture.
+-- Each observation emits one small burst only, so touch devices use the same bounded budget.
+local surfaceBursts = {
+	zoo_squid_giant = { count = 10, reduced = 4, speed = { 3, 6 }, lifetime = { 0.55, 0.85 },
+		spread = { 72, 72 }, size = { 0.65, 2.15 }, transparency = { 0.35, 1 }, gravity = -2 },
+	zoo_orca = { count = 4, reduced = 1, speed = { 7, 12 }, lifetime = { 0.32, 0.60 },
+		spread = { 35, 48 }, size = { 0.32, 1.15 }, transparency = { 0.20, 1 }, gravity = -18 },
+}
+
+local function emitSurfaceBurst(scene, folder, native, frame, pattern, duration, reduced, cardId)
+	local style = surfaceBursts[cardId]
+	if not style then return end
+	-- Use the existing actor trajectory at the actual waterline, not an arbitrary mesh origin.
+	for index in scene.model do
+		local position = encounterPosition(frame, pattern, index, duration)
+		local anchor = native.instance("Part")
+		-- Record before setting any properties so even a partial visual setup is cleaned up.
+		table.insert(scene.surfaceFx, anchor)
+		anchor.Name = "RareSeaSurface_" .. cardId
+		anchor.Size = native.v3(0.12, 0.12, 0.12)
+		anchor.CFrame = native.cframe(native.v3(position.X, frame.waterline + 0.15, position.Z))
+		anchor.Anchored, anchor.Transparency, anchor.CastShadow = true, 1, false
+		anchor.CanCollide, anchor.CanQuery, anchor.CanTouch = false, false, false
+		anchor.Parent = folder
+		local emitter = native.instance("ParticleEmitter")
+		emitter.Name = "SurfaceFoam"
+		emitter.Texture = "rbxasset://textures/particles/smoke_main.dds"
+		emitter.Enabled, emitter.Rate = false, 0
+		emitter.Speed = native.range(style.speed[1], style.speed[2])
+		emitter.Lifetime = native.range(style.lifetime[1], style.lifetime[2])
+		emitter.SpreadAngle = native.v2(style.spread[1], style.spread[2])
+		emitter.EmissionDirection = native.emissionTop
+		emitter.Acceleration = native.v3(0, style.gravity, 0)
+		emitter.Size = native.sequence(style.size[1], style.size[2])
+		emitter.Transparency = native.sequence(style.transparency[1], style.transparency[2])
+		emitter.LightEmission, emitter.LightInfluence = 0.10, 0.55
+		emitter.LockedToPart = false
+		emitter.Parent = anchor
+		emitter:Emit(if reduced then style.reduced else style.count)
+	end
+end
+
 local routes = {
 	zoo_squid_giant = {
 		{ lo = -0.68, hi = -0.28, action = "idle" }, { lo = -0.68, hi = -0.28, action = "observe", steady = true },
@@ -40,7 +82,7 @@ function Scene.new(folder, hint, offer, submit, native)
 	local src = animals and animals:FindFirstChild(offer.cardId)
 	if not (src and src:IsA("Model") and src:FindFirstChildWhichIsA("MeshPart", true)
 		and src:FindFirstChildWhichIsA("Bone", true)) then return nil end
-	local scene = { status = offer, model = {}, done = false, pending = false, serial = 0, originalHint = hint.Text, stable = 0 }
+	local scene = { status = offer, model = {}, surfaceFx = {}, done = false, pending = false, serial = 0, originalHint = hint.Text, stable = 0 }
 	local function close(leave)
 		if scene.done then return end
 		scene.done = true
@@ -48,6 +90,8 @@ function Scene.new(folder, hint, offer, submit, native)
 		if scene.began and hint.Parent then hint.Text = scene.originalHint end
 		for _, actor in scene.model do actor.model:Destroy() end
 		table.clear(scene.model)
+		for _, anchor in scene.surfaceFx do anchor:Destroy() end
+		table.clear(scene.surfaceFx)
 		if leave and not scene.status.result then
 			local row = scene.status
 			native.spawn(function() pcall(submit, row.id, "leave", row.stage) end)
@@ -163,6 +207,11 @@ function Scene.new(folder, hint, offer, submit, native)
 			local center = native.v3(horizontal.X, frame.waterline - 0.06 * actor.height + bob - dive * (2 + actor.height), horizontal.Z)
 			local angle = course + (if actor.forwardX then 0 else math.pi / 2)
 			actor.model:PivotTo(native.cframe(center) * native.angles(0, angle, 0) * native.cframe(-actor.center))
+		end
+		if not self.surfaceShown and row.stage == 1 and surfaceBursts[row.cardId] then
+			self.surfaceShown = true
+			-- The cosmetic burst cannot interrupt server-confirmed observation or its instructions.
+			pcall(emitSurfaceBurst, self, folder, native, frame, pattern, duration, reduced, row.cardId)
 		end
 		if self.spray and not self.spouted and row.stage == 1 then
 			self.spouted = true

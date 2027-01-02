@@ -29,9 +29,30 @@ local Appearance=module("CaptainSpawnAppearance")
 local AssetIds=module("AssetIds")
 if not Skin or not Appearance or not AssetIds then return end
 local profiles = {
- captain_source_edo_m = { id = 114182035150475, meshes = 10, torso = "cut garment body edo-m" },
- captain_source_edo_f = { id = 74602038251488, meshes = 11, torso = "cut garment body edo-f", kosode = true },
+ captain_source_edo_m = { id = 122527791720580, meshes = 10, torso = "cut garment body edo-m" },
+ captain_source_edo_f = { id = 74431032609272, meshes = 11, torso = "cut garment body edo-f", kosode = true },
+ -- [복장 2단계 조선 2026-12-23] Studio 실측(run 51328842181): 에도와 같은 스킨 구조(뼈 11·Motor6D·cut garment body).
+ captain_source_joseon_m = { id = 78314310193844, meshes = 12, torso = "cut garment body joseon-m" },
+ captain_source_joseon_f = { id = 92763089687628, meshes = 9, torso = "cut garment body joseon-f", skirt = true },
+ -- [복장 2단계 명] Studio 실측(mare-captain-native-probe): 에도·조선과 같은 스킨 구조(뼈 11).
+ captain_source_ming_m = { id = 81093976476253, meshes = 9, torso = "cut garment body ming-m" },
+ captain_source_ming_f = { id = 138723677109704, meshes = 10, torso = "cut garment body ming-f", skirt = true },
 }
+-- [12국 스킨 의상 2026-12-24] west-twelve/build.py 산출(몸판 이름 'Cut garment body <나라>-<m|f>', 조각 수 고정).
+-- 등록 번호가 생긴 것만 켠다(번호는 AssetIds 에서 읽어 위 고정 번호들과 같은 검증을 받는다).
+do
+ -- Shared exact registered source-ID profile, including all 24 current skin3 assets.
+ for _, ver in { "skin", "skin2", "skin3" } do
+  for _, nation in { "england", "netherlands", "france", "denmark", "sweden", "venice", "spain", "portugal", "new_spain", "ottoman", "swahili", "malabar" } do
+   for _, g in { "m", "f" } do
+    local key = "captain_source_" .. nation .. "_" .. ver .. "_" .. g
+    local id = AssetIds["People/" .. key]
+    local profile = type(id) == "number" and id > 0 and Skin.westProfile(key, id)
+    if profile then profiles[key] = profile end
+   end
+  end
+ end
+end
 local people=child(child(rs,"MareAssets"),"People")
 local player=Players.LocalPlayer
 script:SetAttribute("MareEdoBoot", "READY")
@@ -91,6 +112,7 @@ local function wearLog(phase, old, profile, source, detail)
   "assetId", profile.id, "model", source and source.Name, "detail", detail)
 end
 
+local runtimeClosed = false
 local function prepare(char, old, source, sourceKey, profile)
  local function fallback(stage)
   wearLog("FALLBACK",old,profile,source,stage)
@@ -243,8 +265,71 @@ local function prepare(char, old, source, sourceKey, profile)
   return direction.Magnitude>0 and (x*fitX+y+z*fitZ) or nil
  end
  local pvt=m:GetPivot()
- -- Expand the cut torso only. Preserve the imported mesh-to-bone coordinate space for limbs.
- for _,a in {torso} do
+ -- Expand the cut torso. Exact Edo collar pieces are 100% UpperTorso-weighted,
+ -- just like this torso. Leaving them at the old depth buries both collar strips
+ -- when torso clearance expands. Apply the identical affine fit, never to limbs/sash.
+ local torsoFitParts = {torso}
+ local edoMale = sourceKey == "captain_source_edo_m" and registeredId == 122527791720580
+ local edoFemale = sourceKey == "captain_source_edo_f" and registeredId == 74431032609272
+ if edoMale or edoFemale then
+  local outer, inner
+  local duplicate = false
+  for _,piece in cloth do
+   local name=piece.Name:lower()
+   if name=="cloth collar line" or (edoFemale and name=="cloth collar line.001") then
+    if outer then duplicate=true else outer=piece end
+   elseif name=="inner collar" or (edoFemale and name=="inner collar.001") then
+    if inner then duplicate=true else inner=piece end
+   end
+  end
+  if outer and inner and not duplicate then
+   local function aligned(piece)
+    local cf=piece.CFrame
+    return localFactor(cf.RightVector) and localFactor(cf.UpVector) and localFactor(cf.LookVector)
+   end
+   if aligned(outer) and aligned(inner) then
+    table.insert(torsoFitParts,outer)
+    table.insert(torsoFitParts,inner)
+   end
+  end
+ end
+ -- The exact registered Joseon and Ming originals also bind their collar/ribbon
+ -- trim solely to UpperTorso. The torso-only expansion occludes their authored
+ -- layers; preserve the original relative fit with the same affine as the body.
+ -- Require the complete exact named set and aligned axes, never fit loose trim.
+ local trimGroups
+ if sourceKey=="captain_source_joseon_m" and registeredId==78314310193844 then
+  trimGroups={{"jeogori folded collar"},{"goreum ribbon"},{"goreum second tail"}}
+ elseif sourceKey=="captain_source_joseon_f" and registeredId==92763089687628 then
+  trimGroups={{"jeogori folded collar","jeogori folded collar.001"},{"goreum ribbon","goreum ribbon.001"},{"goreum second tail","goreum second tail.001"}}
+ elseif sourceKey=="captain_source_ming_m" and registeredId==81093976476253 then
+  trimGroups={{"round-collar yuanlingpao"},{"discreet wrap seam"}}
+ elseif sourceKey=="captain_source_ming_f" and registeredId==138723677109704 then
+  trimGroups={{"cloth collar line","cloth collar line.002"},{"inner collar","inner collar.002"}}
+ end
+ if trimGroups then
+  local exactTrim={}
+  local valid=true
+  for _,aliases in trimGroups do
+   local found
+   for _,piece in cloth do
+    if table.find(aliases,piece.Name:lower()) then
+     if found then valid=false; break end
+     found=piece
+    end
+   end
+   if not found then valid=false; break end
+   local cf=found.CFrame
+   if not (localFactor(cf.RightVector) and localFactor(cf.UpVector) and localFactor(cf.LookVector)) then
+    valid=false; break
+   end
+   table.insert(exactTrim,found)
+  end
+  if valid and #exactTrim==#trimGroups then
+   for _,piece in exactTrim do table.insert(torsoFitParts,piece) end
+  end
+ end
+ for _,a in torsoFitParts do
   local cf=a.CFrame
   local sx,sy,sz=localFactor(cf.RightVector),localFactor(cf.UpVector),localFactor(cf.LookVector)
   if not sx or not sy or not sz then warn("[CaptainEdoNativeGarment] unexpected torso axes", a.Name) m:Destroy() return end
@@ -288,6 +373,9 @@ local function prepare(char, old, source, sourceKey, profile)
  if not eligible(char, old, sourceKey, profile) or source.Parent ~= people then m:Destroy(); return end
  local bodyTorso = rest.UpperTorso.Position
  local selectedCoverage = coverage
+ -- [치마 2026-12-24 오너 실게임 영상] 치마는 얇은 겉면이라 움직이면 안이 보인다 → 다리를 숨기면 투명해 보임.
+ -- 치마 원본은 몸통·팔만 가리고 다리(바지·버선 색으로 칠해진 몸)는 그대로 둔다.
+ if profile.skirt then selectedCoverage = {"UpperTorso","LowerTorso","LeftUpperArm","RightUpperArm","LeftLowerArm","RightLowerArm"} end
  if profile.kosode then
  local actualRobeCenter, robeSize=bounds({robe})
  local hemAtRest=bodyTorso.Y+actualRobeCenter.Y-robeSize.Y*0.5-garmentAnchor.Y
@@ -301,7 +389,7 @@ local function prepare(char, old, source, sourceKey, profile)
   table.remove(selectedCoverage)
  end
  end
- local hidden, covered = {}, {}
+ local hidden, covered, tintedLegs = {}, {}, {}
  local weld, base, rows, conn, renderConn
  local frames, swapped = 0, false
  local function restore()
@@ -311,6 +399,11 @@ local function prepare(char, old, source, sourceKey, profile)
   for part, prior in covered do
    if part.Parent == char and part.Transparency == 1 then part.Transparency = prior end
   end
+  -- Restore only a tint this swap still owns; a newer gameplay/appearance update wins.
+  for part, change in tintedLegs do
+   if part.Parent == char and part.Color == change.applied then part.Color = change.prior end
+  end
+  table.clear(tintedLegs)
   table.clear(hidden)
   table.clear(covered)
   if m.Parent then m.Parent = nil end
@@ -330,6 +423,8 @@ local function prepare(char, old, source, sourceKey, profile)
   restore()
   m:Destroy()
   if reason then fallback(reason) else traceSwap(char, "SWAP_PENDING", "PREVIOUS_SWAP_CLEARED") end
+  -- [실행 중 끊김 복구 2026-12-23] 순간이동·장면 전환으로 한 프레임 위치가 튀어 닫힌 경우는 다시 입힐 수 있게 알린다.
+  if reason and (string.sub(reason, 1, 4) == "POSE" or string.sub(reason, 1, 8) == "POSITION" or string.sub(reason, 1, 8) == "GEOMETRY") then runtimeClosed = true end
  end
  local function pairOpenings(candidate)
   local cuffs={}
@@ -372,7 +467,9 @@ local function prepare(char, old, source, sourceKey, profile)
   if not eligible(char, old, sourceKey, profile) or source.Parent ~= people or root.Parent ~= char or human.Parent ~= char
    or upper.Parent ~= char or (rows and m.Parent ~= char) then close(); return end
   local cam = workspace.CurrentCamera
-  local wearing = cam and cam.CameraType == Enum.CameraType.Custom and cam.CameraSubject == human and not root.Anchored
+  -- Worn in every view: the harbour overview (Scriptable camera, anchored root), story shots and the
+  -- walking camera. Gating on the walking camera left the captain in the bare grey body elsewhere.
+  local wearing = cam ~= nil
   if not wearing then
    if rows then restore() end
    local reason = if not cam then "NO_CAMERA" elseif cam.CameraType ~= Enum.CameraType.Custom then "CAMERA_" .. cam.CameraType.Name
@@ -415,7 +512,7 @@ local function prepare(char, old, source, sourceKey, profile)
   if closed or not rows or not m:IsDescendantOf(workspace) then return end
   if not eligible(char,old,sourceKey,profile) then close(); return end
   local camera=workspace.CurrentCamera
-  if not camera or camera.CameraType~=Enum.CameraType.Custom or camera.CameraSubject~=human or root.Anchored then restore(); return end
+  if not camera then restore(); return end
   if not ((torso.Position-upper.Position).Magnitude<2.5) then close("POSITION: torso misaligned"); return end
   for _,piece in cloth do
    if not piece:IsDescendantOf(m) or piece.Anchored or piece.Transparency>=0.95
@@ -438,6 +535,34 @@ local function prepare(char, old, source, sourceKey, profile)
    local body=char:FindFirstChild(name)
    if body and neutral[body] then covered[body]=body.Transparency; body.Transparency=1 end
   end
+  -- [치마·바지 2026-12-24 오너 "바지 오류, 치마"] 치마는 다리를 숨기지 않으므로(투명해 보임 방지) 블록 다리가 치마 틈으로 보일 때
+  -- 흰 다리 대신 치마·바지 색으로 보이게 다리 몸판을 그 색으로 칠한다(발은 신발 색 유지).
+  if profile.skirt then
+   local tone
+   for _,piece in cloth do
+    local n=piece.Name:lower()
+    -- Western authored palettes have an exact long-skirt mesh, never select a belt/trim.
+    if (profile.skirtPiece and n == profile.skirtPiece)
+     or (not profile.skirtPiece and (n:find("skirt",1,true) or n:find("chima",1,true) or n:find("kosode",1,true))) then
+     tone=piece.Color; break
+    end
+   end
+   if tone then
+    for _,name in {"LeftUpperLeg","RightUpperLeg","LeftLowerLeg","RightLowerLeg"} do
+     local leg=char:FindFirstChild(name)
+     if leg and leg:IsA("BasePart") and leg.Color ~= tone then
+      tintedLegs[leg] = { prior = leg.Color, applied = tone }
+      leg.Color = tone
+     end
+    end
+   end
+  end
+  -- Repair only the original untextured official hands if they still carry source-default gray.
+  -- The actual native garment and its gold cuff facings are not modified.
+  if sourceKey=="captain_source_ottoman_skin3_m" and profile.id==114464367942426 then
+   local changed,receipt=Appearance.restoreOttomanNativeBareHands(char,people,AssetIds,Color3.fromRGB)
+   print("[CaptainWear][Client] OTTOMAN_BARE_HAND_COLOR",changed,receipt)
+  end
   swapped=true
   wearLog("SWAP_READY",old,profile,source,#cloth)
  end)
@@ -445,6 +570,7 @@ local function prepare(char, old, source, sourceKey, profile)
 end
 
 local attemptedOutfit, attemptedSource, release
+local recoveries = 0
 local attempts, retryAt = 0, 0
 local pendingOutfit, pendingSince, pendingWarned
 local lastCharacter, lastTrace
@@ -488,7 +614,17 @@ while script.Parent do
  end
  if old ~= attemptedOutfit or source ~= attemptedSource then
   if release then release(); release=nil end
-  attemptedOutfit,attemptedSource,attempts,retryAt=old,source,0,0
+  attemptedOutfit,attemptedSource,attempts,retryAt,recoveries=old,source,0,0,0
+  runtimeClosed = false
+ end
+ if runtimeClosed then
+  runtimeClosed = false
+  release = nil
+  if recoveries < 3 then
+   recoveries += 1
+   attempts, retryAt = 0, os.clock() + 2.5
+   traceSwap(char, "SWAP_PENDING", "RECOVER " .. recoveries)
+  end
  end
  if pendingOutfit~=old then pendingOutfit,pendingSince,pendingWarned=old,os.clock(),false end
  if profile and old then

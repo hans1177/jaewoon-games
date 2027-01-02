@@ -16,21 +16,7 @@ on:
       - 'qa/game-development-sync.test.mjs'
       - 'qa/game-development-qa-runner.test.mjs'
       - '.github/workflows/game-development-sync.yml'
-  pull_request:
-    paths:
-      - 'game-catalog.json'
-      - 'web-games/**'
-      - 'roblox-games/**'
-      - 'unity-games/**'
-      - 'godot-games/**'
-      - 'uefn-games/**'
-      - 'assets/**'
-      - 'qa/**'
-      - 'tools/**'
-      - 'tools/game-development-qa-runner.mjs'
-      - 'qa/game-development-sync.test.mjs'
-      - 'qa/game-development-qa-runner.test.mjs'
-      - '.github/workflows/game-development-sync.yml'
+  # [검사 최소화 2026-12-22 오너 "필수만 남겨, 가볍고 빠르게"] PR에서는 안 돈다. main 병합 때만 동기화.
   workflow_dispatch:
     inputs:
       game_id:

@@ -1,0 +1,58 @@
+{
+  "asset_id": "shield",
+  "component": "full_humanoid_source_bound",
+  "adapter": "full_humanoid_shield_v10",
+  "family_profile": "triwar_shield_exact_three_view_v10",
+  "source_sha256": "a664ea43d382de96130c06fcef975fcd5dd842d87d8a211c19726c1d486f45f6",
+  "source_size_px": [
+    1536,
+    1024
+  ],
+  "recipe_bundle": "shield_full/shield_v10_repro_source.zip",
+  "recipe_bundle_sha256": "1e8b5c3efbfeeba087b8f329fa7215c40e9f57127ed6d8dcaaa03e07362f0b55",
+  "recipe_bundle_git_blob": "35a3f8778e9acc6e799db840439722a34e88be78",
+  "reference_pc_sha256": "cbc9b5b14059bd1d34ab3bbb154f101e1ed5bb2714e9774cbf4587279d1390a8",
+  "body_source": {
+    "repository": "https://github.com/makehumancommunity/makehuman",
+    "commit": "a8bc2d54ff0ac92e78ff71431b1023eda42bf482",
+    "path": "makehuman/data/3dobjs/base.obj",
+    "git_blob": "d26635e9326e3cca30778fd7b9c00062b03cce09",
+    "sha256": "8e761e6624b8f54536409135d1636da63b32486a90d4897f84e121d144f6fb4c",
+    "license": "CC0-1.0"
+  },
+  "blender_version": "4.3.2",
+  "material": "exact original-mask projection and continuous lower garment atlas; no fabricated detail",
+  "lod": {
+    "pc": {
+      "recipe": "v10_full_original_uv_fixed",
+      "ring_sides": 32
+    },
+    "mobile": {
+      "recipe": "v10_mobile_batched_no_side_uv_regression",
+      "ring_sides": 18
+    }
+  },
+  "expected_rig": {
+    "joints": 17,
+    "clips": [
+      "idle",
+      "walk",
+      "attack",
+      "hit",
+      "death"
+    ]
+  },
+  "visual_approval": false,
+  "game_registration": false,
+  "reference_stage_sha256": {
+    "shared/anatomy": {
+      "anatomy_neutral.json": "25f83b0a815de0459612b3091c6245e0c0a2e5ed8cd9b2a70d99512488ab251c",
+      "anatomy_full.json": "e6346dfd8eb4d5a95cee3186e23548a2909d0aef5073184de1228f1308d34c94"
+    },
+    "shared/material": {
+      "source_projection.png": "f3dffa877882c9a5d655d21c5733d2796637e99d551b8d9ba02e57fe69cac172",
+      "material_tiles_v6.json": "d92b499edd69c452d482496ed69a749c591a201ba3204ba082a73c6b761de471",
+      "wrap_tiles_v10.json": "a6016ca8d48d13f84a4f55c99ed50edc525c6cb429377ea0e96615bb80c5962f"
+    }
+  }
+}

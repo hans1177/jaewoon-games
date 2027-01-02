@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/south_stall_timber",
+  "bytes": 135968,
+  "triangles": 331,
+  "sourceSha256": "fa82657b070a1cd3397708d16e2b3b5cf3a1692933c1301b8084710de5585350",
+  "sha256": "fa82657b070a1cd3397708d16e2b3b5cf3a1692933c1301b8084710de5585350",
+  "sourceGitBlobSha1": "56072ddbabe64cbc4f9d750276cc05c85e19e011",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "dbeb12f137c8865bf92af42be89989f428b7d757",
+  "workflowRun": "local",
+  "params": {
+    "port": "south",
+    "style": "iberia",
+    "good": "timber"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 331,
+    "bytes": 135968
+  }
+}

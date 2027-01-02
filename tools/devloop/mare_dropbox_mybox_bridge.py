@@ -164,7 +164,7 @@ def main():
         raise ValueError("N drive space low")
     ledger = json.loads((checkout / MARE / "assets/dropbox-imported.json").read_bytes())["files"]
     registry = json.loads((checkout / MARE / "assets-registered.json").read_bytes())
-    if str(registry["universeId"]) != "10775310508":
+    if str(registry["universeId"]) != "10792746752":
         raise ValueError("wrong universe")
     db = Dropbox()
     results = Counter()

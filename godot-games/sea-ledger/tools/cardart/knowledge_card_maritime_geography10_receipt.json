@@ -1,0 +1,242 @@
+{
+  "schema": "sea-ledger-knowledge-card-originals-v1",
+  "platform": "godot",
+  "canonical_route": "scripts/explore.gd::art (assets/cards/<id>.webp)",
+  "canonical_catalog": "data/explore.json",
+  "source_origin": "generated_original",
+  "generator": "Built-in OpenAI ImageGen; original naturalistic game illustration, no external image or Roblox source.",
+  "source_archive_commit": "6a9376fd70600fb45ad924128408052615fd6a6c",
+  "source_archive_runtime_import": false,
+  "source_format": "PNG RGB exact original; dimensions per record",
+  "runtime_format": "358x512 RGB opaque WebP, center crop without aspect distortion, quality 85",
+  "runtime_placements_unchanged": true,
+  "card_data_unchanged": true,
+  "quest_conditions_unchanged": true,
+  "chronology_availability_changed": false,
+  "geometry_produced": false,
+  "native_render_verified": false,
+  "production_activation": false,
+  "visual_approval": false,
+  "records": [
+    {
+      "id": "geo_coromandel_coast",
+      "source_git_blob": "a9fa059b3117e67225ce2943006d8141d574564a",
+      "source_path": "tools/cardart/references/geo_coromandel_coast_reference.png",
+      "source_sha256": "8d66d4e46285ec47207a4ca9527fb32cb17f48a3416d8fbb8560fa870be628a0",
+      "source_bytes": 3351346,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "e43003a6ed9424651a8e357f695c475f5a7293b084578ecf846b60bcc7f620f2",
+      "output_bytes": 55350,
+      "output_path": "assets/cards/geo_coromandel_coast.webp",
+      "output_git_blob": "a6d09b95f89aebc7d6cb5ae14c58cb09b6fdcef3",
+      "field": "Geography",
+      "canonical_sites": [
+        "madras_coast"
+      ],
+      "subject": "Representative natural maritime geographical or weather scene, not measured cartography or exact event reconstruction.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "geo_cape",
+      "source_git_blob": "366648473380d61f54d74d44ad60cb75b5ba5df3",
+      "source_path": "tools/cardart/references/geo_cape_reference.png",
+      "source_sha256": "9d24c474c34bd06c8a46e3c0cd32c512b1f5b2a88d2172b50f7298d55e9943eb",
+      "source_bytes": 3083514,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "351b36851b6b16f7edc5b70b50197829b70a62a7346dd32f069e2d83c95e3171",
+      "output_bytes": 45202,
+      "output_path": "assets/cards/geo_cape.webp",
+      "output_git_blob": "7c8c004b9d72257d127dedb93cc1c72052c57ca0",
+      "field": "Geography",
+      "canonical_sites": [
+        "survey_04"
+      ],
+      "subject": "Representative natural maritime geographical or weather scene, not measured cartography or exact event reconstruction.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "geo_florida_strait",
+      "source_git_blob": "3fae61c6244ff27829abfac684a78e3883792e0e",
+      "source_path": "tools/cardart/references/geo_florida_strait_reference.png",
+      "source_sha256": "28a5c01591c14b541ff49c305d1ea557321cd6582d7d3970de7afaff670cf6d6",
+      "source_bytes": 3048341,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "c7f2d7713f46364aff01eb90db3686184030f7c892a42225f1d31501aba87cbf",
+      "output_bytes": 52546,
+      "output_path": "assets/cards/geo_florida_strait.webp",
+      "output_git_blob": "773b2efb492c394751277780393256ddfecb8f6b",
+      "field": "Geography",
+      "canonical_sites": [
+        "havana_fort"
+      ],
+      "subject": "Representative natural maritime geographical or weather scene, not measured cartography or exact event reconstruction.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "geo_humboldt",
+      "source_git_blob": "179a47a76d446bc50e2788437e9b4800b048ad22",
+      "source_path": "tools/cardart/references/geo_humboldt_reference.png",
+      "source_sha256": "68ea33ff0bcaf98519fc5bb575d83feeee1b41b04f0f5710ea2d819ecc00f1b4",
+      "source_bytes": 2987820,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "8a05fbdca4508873b9346fbadc8df2531fc95102a30c9ca99281bee5a1b2e10f",
+      "output_bytes": 45224,
+      "output_path": "assets/cards/geo_humboldt.webp",
+      "output_git_blob": "3f65177cd82804d2a0c6034d03ebfde7ab924047",
+      "field": "Geography",
+      "canonical_sites": [
+        "pac_survey_17"
+      ],
+      "subject": "Representative cold current coastal habitat with penguin foreground, no exact visible current boundary or species assertion.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "geo_hurricane",
+      "source_git_blob": "2e7b53cf9350a00b70bc5c4575255116c894a218",
+      "source_path": "tools/cardart/references/geo_hurricane_reference.png",
+      "source_sha256": "7c3c3fb8534408b764495756c3a82ed577f9d0662600ba52b7cd12af1a5bb80e",
+      "source_bytes": 2697444,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "50ba28303fb7c4415508335ac92006cf44c5824fbdf5d34d556bb1f4d803790c",
+      "output_bytes": 32246,
+      "output_path": "assets/cards/geo_hurricane.webp",
+      "output_git_blob": "141aba6ef0eddd500e39dc23c29b8d30255f113a",
+      "field": "Geography",
+      "canonical_sites": [
+        "hurricane_sea"
+      ],
+      "subject": "Representative natural maritime geographical or weather scene, not measured cartography or exact event reconstruction.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "geo_kuroshio",
+      "source_git_blob": "de363d4c50022bbd286c390a92d20a954f2b670a",
+      "source_path": "tools/cardart/references/geo_kuroshio_reference.png",
+      "source_sha256": "416975e2c9f2442d1cfb6279d211ae63674c6e0f4b12c7df331b323bb51a2675",
+      "source_bytes": 2890791,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "e6f1e35ed169d6d2b8aac007965c7378e4dd734c59fcdd7d88ab9fceaf7813d6",
+      "output_bytes": 49356,
+      "output_path": "assets/cards/geo_kuroshio.webp",
+      "output_git_blob": "dc6e50bc5dd8b267cc2e2b1594b86f6b2eae67a9",
+      "field": "Geography",
+      "canonical_sites": [
+        "nagasaki_kuroshio"
+      ],
+      "subject": "Representative warm current coastal habitat with flying fish foreground, no exact visible current boundary or species assertion.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "geo_maldives_atoll",
+      "source_git_blob": "661adebabf67c329a5f6b14ab3b817c74d1f5419",
+      "source_path": "tools/cardart/references/geo_maldives_atoll_reference.png",
+      "source_sha256": "cc54a3b95f249904d613c236e1707c97efbcb0fd54b9f2aa678acc2a595af10e",
+      "source_bytes": 2804869,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "b4c37bc3d4bf85f8b45c6dc4461233d9a3e5cd30876dd3edeb752c08de281b8f",
+      "output_bytes": 36396,
+      "output_path": "assets/cards/geo_maldives_atoll.webp",
+      "output_git_blob": "81f08ff2a2c569ab2e44999f59f503ed28d701c2",
+      "field": "Geography",
+      "canonical_sites": [
+        "maldives_atoll"
+      ],
+      "subject": "Representative natural maritime geographical or weather scene, not measured cartography or exact event reconstruction.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "geo_north_sea_swell",
+      "source_git_blob": "ac88b12d9aad7b7dfad7e586e0281b6fd5377e48",
+      "source_path": "tools/cardart/references/geo_north_sea_swell_reference.png",
+      "source_sha256": "fba51ce77cd4505189c6a8ff835e3af154283f5aa32353bf046734f8405ac8f3",
+      "source_bytes": 3114301,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "a4935d594f89d9d697aa26d3b59c2979c47f3c6e4501ed8e2d29fc7365c00029",
+      "output_bytes": 37196,
+      "output_path": "assets/cards/geo_north_sea_swell.webp",
+      "output_git_blob": "4174e7dbdfb699a419d33b0a79afbb3fa0571a6e",
+      "field": "Geography",
+      "canonical_sites": [
+        "amsterdam_herring_quay"
+      ],
+      "subject": "Representative natural maritime geographical or weather scene, not measured cartography or exact event reconstruction.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "geo_niger_delta",
+      "source_git_blob": "d47e0b19a19a8f0e4a1fbb9ca7ba6e45b42fff79",
+      "source_path": "tools/cardart/references/geo_niger_delta_reference.png",
+      "source_sha256": "cda0212f31a6672da2e74c6568aba8cbe012634cdb3f13844158f9c3b0346ed0",
+      "source_bytes": 3208772,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "8c7c10acfd5a70a71d5b9cc604d9bcebf5697fc5129f47c6f8a5d16d293c8579",
+      "output_bytes": 53182,
+      "output_path": "assets/cards/geo_niger_delta.webp",
+      "output_git_blob": "88704496436ef07acb47e9ab542471a97fd17494",
+      "field": "Geography",
+      "canonical_sites": [
+        "calabar_delta"
+      ],
+      "subject": "Representative natural maritime geographical or weather scene, not measured cartography or exact event reconstruction.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "geo_st_elmo",
+      "source_git_blob": "8e51f0413595a57b5f6bfd67c31e4e0990d7ef1c",
+      "source_path": "tools/cardart/references/geo_st_elmo_reference.png",
+      "source_sha256": "fe01e056fd3c2649834fbef8f64fd8daff45a0f5e8cfb0df293c723d38198952",
+      "source_bytes": 2553851,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "9c21b16f42458631debcd1b6335c484074508b2f30f1936f2e2468041e7e31c5",
+      "output_bytes": 26214,
+      "output_path": "assets/cards/geo_st_elmo.webp",
+      "output_git_blob": "28c509439e40381ab338ff50f1997204fe131dc6",
+      "field": "Geography",
+      "canonical_sites": [
+        "survey_22"
+      ],
+      "subject": "Creative representative mast-tip corona; not measured electrical conditions.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    }
+  ]
+}

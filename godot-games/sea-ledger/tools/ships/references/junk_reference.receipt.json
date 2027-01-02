@@ -1,0 +1,68 @@
+{
+  "schema": "sea-ledger-ship-reference-intake-v1",
+  "platform": "godot",
+  "canonical_ship_id": "junk",
+  "reference": "junk_reference.png",
+  "reference_sha256": "b1a84bf8cd0069d2804dc311495688be077a954df2334eef5f4e038512606d9b",
+  "reference_git_blob": "6a0abbcbf986479ac87429279f2b3b68955b8c66",
+  "bytes": 2162180,
+  "image": {
+    "format": "PNG",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen, independent decorative game art; no external image, Roblox asset or existing model used as image source.",
+    "historical_text_reference": "https://press-files.anu.edu.au/downloads/press/p66561/html/ch01s05.html",
+    "period_inspiration": "early Ming-era coastal merchant junk inspiration",
+    "exact_archival_ship": false
+  },
+  "current_game_identity": {
+    "roster": "data/ports.json Ships",
+    "current_route_owner": "scripts/ship_feel.gd STAND_IN",
+    "existing_legacy_model": {
+      "path": "assets/ships/junk.glb",
+      "git_blob": "61866f605b149247dd427d56f7ee54526a2a6fc9",
+      "used_as_image_source": false
+    },
+    "current_surrogate_model": {
+      "path": "assets/ships/treasure_ship.glb",
+      "git_blob": "c5eaae54de085d3e1797b5dd71c2feaca7bb4acd",
+      "used_as_image_source": false
+    },
+    "keep_existing": true
+  },
+  "layout": {
+    "kind": "decorative_broadside_quarter_elevated_views",
+    "panels": [
+      {
+        "view": "broadside",
+        "region": "upper left"
+      },
+      {
+        "view": "quarter",
+        "region": "upper right"
+      },
+      {
+        "view": "elevated_oblique",
+        "region": "bottom"
+      }
+    ],
+    "status": "VISUAL_INSPECTION_ONLY_NOT_TECHNICAL_PLAN",
+    "notes": "Creative regional ship silhouette, not exact Ming wreck or archival vessel; lower fore/aft body partly perspective, near crop. Not the existing treasure ship."
+  },
+  "era_review": "EARLY_PERIOD_CANDIDATE_NOT_DATE_CERTIFIED",
+  "visual_observation": "Robust brown hull with three battened cream sails, broad transom, simple enclosed aft cabin.",
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false,
+  "chronology_activation": false
+}

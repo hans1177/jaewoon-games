@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "card_id": "spear",
+  "status": "SOURCE_ONLY_REVIEW",
+  "provider": "ChatGPT built-in image generation",
+  "authenticated_model_receipt": false,
+  "source_reference": "art/characters/maker-input/sword-v1/sword_body.png",
+  "workflow": "maker orthographic art -> actual 3D validation -> card art",
+  "notes": "Distinct shorter hair, mature beard, quilted navy coat and leather bracers; concept inputs only. Match head/coat against the actual model before card and gameplay activation.",
+  "images": [
+    {
+      "file": "spear_body.png",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "sha256": "56073b6929a65cbc1d401fe58bc4b5c0e90f8fef4a2ef85b251961f744533122",
+      "views": [
+        "front",
+        "right profile",
+        "rear"
+      ]
+    },
+    {
+      "file": "spear_head.png",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "sha256": "8e25f12104623c762ebdedf16c573027a300ade9d3c3e747c730f1acd53b8011",
+      "views": [
+        "front",
+        "right profile",
+        "rear"
+      ]
+    },
+    {
+      "file": "spear_prop.png",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "sha256": "a66657deadaaa502722ce8391df0c4f5c87455f55caf6d85121d90dab372d0a0",
+      "views": [
+        "front",
+        "side",
+        "back"
+      ]
+    }
+  ]
+}

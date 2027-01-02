@@ -1,0 +1,54 @@
+{
+  "status": "ACTUAL_STATIC_GEOMETRY_PROOF",
+  "baseline": {
+    "SuperHero_Male": {
+      "triangles": 2852,
+      "self_pairs": 0
+    },
+    "Eyes": {
+      "triangles": 768,
+      "self_pairs": 0
+    },
+    "Eyebrows": {
+      "triangles": 984,
+      "self_pairs": 0
+    },
+    "Hair_SimpleParted": {
+      "triangles": 5204,
+      "self_pairs": 0
+    },
+    "head_component_pairs": {
+      "Eyes": 190,
+      "Eyebrows": 454,
+      "Hair_SimpleParted": 466
+    }
+  },
+  "candidate": {
+    "SuperHero_Male": {
+      "triangles": 2852,
+      "self_pairs": 0
+    },
+    "Eyes": {
+      "triangles": 768,
+      "self_pairs": 0
+    },
+    "Eyebrows": {
+      "triangles": 984,
+      "self_pairs": 0
+    },
+    "Hair_SimpleParted": {
+      "triangles": 5204,
+      "self_pairs": 0
+    },
+    "head_component_pairs": {
+      "Eyes": 190,
+      "Eyebrows": 454,
+      "Hair_SimpleParted": 466
+    }
+  },
+  "exact_eye_brow_hair_geometry": true,
+  "exact_head_triangle_indices": true,
+  "exact_existing_head_component_intersection_pairs": true,
+  "output_sha256": "3a3f314ff521d5a4f9086a27e2218f090298f838c36a17f9e5c57663d7c772cd",
+  "limits": "Actual Blender4.3.2 rest static proof only, visual/render and full rig acceptance not inferred."
+}

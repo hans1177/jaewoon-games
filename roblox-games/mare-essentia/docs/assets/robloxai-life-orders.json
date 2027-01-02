@@ -1,0 +1,390 @@
+{
+ "schema": 1,
+ "note": "생활 콘텐츠 새 3D 소품(Life/*) 로블록스 AI 주문. 후보로만 쌓이고 게임 연결은 별도.",
+ "props": [
+  {
+   "key": "Life/fishing_net_spread",
+   "group": "fishing",
+   "height": 0.6,
+   "prompt": "a large hand-woven fishing net spread out with cork floats and lead weights, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/fishing_net_bundle",
+   "group": "fishing",
+   "height": 1.2,
+   "prompt": "a bundled wet fishing net with cork floats, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/fishing_rod",
+   "group": "fishing",
+   "height": 5,
+   "prompt": "a long wooden fishing rod with line and hook, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/lobster_pot",
+   "group": "fishing",
+   "height": 1.5,
+   "prompt": "a wicker lobster trap pot, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/fish_crate",
+   "group": "fishing",
+   "height": 1.4,
+   "prompt": "a wooden crate full of fresh fish on ice, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/salt_barrel",
+   "group": "fishing",
+   "height": 2.5,
+   "prompt": "an open wooden barrel of salted fish with coarse salt, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/fish_drying_rack",
+   "group": "fishing",
+   "height": 5,
+   "prompt": "a wooden drying rack with split cod hanging to dry, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/fish_cod",
+   "group": "fishing",
+   "height": 1.2,
+   "prompt": "a single large Atlantic cod fish, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/fish_herring",
+   "group": "fishing",
+   "height": 0.6,
+   "prompt": "a small bundle of silver herring fish, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/fish_tuna",
+   "group": "fishing",
+   "height": 2.4,
+   "prompt": "a single large tuna fish, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/oyster_basket",
+   "group": "fishing",
+   "height": 1,
+   "prompt": "a woven basket of oysters, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/hearth_stove",
+   "group": "cooking",
+   "height": 5,
+   "prompt": "a stone tavern cooking hearth with fire and iron hook, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/iron_cauldron",
+   "group": "cooking",
+   "height": 2,
+   "prompt": "a black iron cooking cauldron with bubbling stew, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/cutting_board",
+   "group": "cooking",
+   "height": 0.4,
+   "prompt": "a wooden cutting board with a knife and chopped vegetables, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/spice_jars",
+   "group": "cooking",
+   "height": 1,
+   "prompt": "a group of clay spice jars, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/dish_salt_fish",
+   "group": "cooking",
+   "height": 0.5,
+   "prompt": "a plate of salted fish with olive oil, Portuguese tavern dish, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/dish_fish_porridge",
+   "group": "cooking",
+   "height": 0.5,
+   "prompt": "a bowl of rice porridge with fish, Korean dish, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/dish_pepper_curry",
+   "group": "cooking",
+   "height": 0.5,
+   "prompt": "a bowl of peppery fish curry with rice, Malabar dish, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/dish_cocoa_maize",
+   "group": "cooking",
+   "height": 0.5,
+   "prompt": "steamed corn tamales with cocoa sauce on a clay plate, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/dish_tea_fish",
+   "group": "cooking",
+   "height": 0.6,
+   "prompt": "a steamed fish on tea leaves in a bamboo steamer, Cantonese dish, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/dish_cheese_soup",
+   "group": "cooking",
+   "height": 0.5,
+   "prompt": "a bowl of milk and cheese soup with bread, Dutch dish, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/dish_wine_fish",
+   "group": "cooking",
+   "height": 0.6,
+   "prompt": "a clay pot of fish stewed in wine, French dish, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/dish_pickled_fish",
+   "group": "cooking",
+   "height": 0.4,
+   "prompt": "a plate of pickled herring with rye bread, Danish dish, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/dish_saffron_rice",
+   "group": "cooking",
+   "height": 0.5,
+   "prompt": "a copper tray of golden saffron rice pilaf, Ottoman dish, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/dish_rice_ball",
+   "group": "cooking",
+   "height": 0.4,
+   "prompt": "salted fish rice balls on a wooden tray, Japanese dish, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/hunting_bow",
+   "group": "hunting",
+   "height": 4.5,
+   "prompt": "a wooden hunting longbow with arrow quiver, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/hunting_musket",
+   "group": "hunting",
+   "height": 1.2,
+   "prompt": "a 16th century matchlock arquebus musket with wooden stock and brass fittings, held horizontally, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/hunting_crossbow",
+   "group": "hunting",
+   "height": 1,
+   "prompt": "a medieval wooden hunting crossbow with steel bow arms and a loaded bolt, held horizontally, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/hunting_longbow_drawn",
+   "group": "hunting",
+   "height": 4.5,
+   "prompt": "a wooden longbow held vertically with an arrow nocked on the string, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/whaling_harpoon",
+   "group": "fishing",
+   "height": 6,
+   "prompt": "a long wooden whaling harpoon with iron barbed head and coiled rope tied to it, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/cast_net_throw",
+   "group": "fishing",
+   "height": 0.5,
+   "prompt": "a round hand-thrown cast net spread open in the air with lead weights around the edge, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/snare_trap",
+   "group": "hunting",
+   "height": 1,
+   "prompt": "a rope snare trap on a wooden stake, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/animal_tracks",
+   "group": "hunting",
+   "height": 0.2,
+   "prompt": "a flat patch of mud with deer hoof tracks, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/hide_rack",
+   "group": "hunting",
+   "height": 5,
+   "prompt": "a wooden frame stretching an animal hide to dry, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/smoking_rack",
+   "group": "hunting",
+   "height": 4,
+   "prompt": "a meat smoking rack over a small fire, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/glass_furnace",
+   "group": "workshop",
+   "height": 6,
+   "prompt": "a Venetian glassblowing furnace with glowing opening, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/weaving_loom",
+   "group": "workshop",
+   "height": 6,
+   "prompt": "a wooden weaving loom with half-woven cloth, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/tanning_vat",
+   "group": "workshop",
+   "height": 3,
+   "prompt": "a wooden tanning vat with leather hides, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/pottery_kiln",
+   "group": "workshop",
+   "height": 6,
+   "prompt": "a brick pottery kiln with ceramic vases, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/potters_wheel",
+   "group": "workshop",
+   "height": 3,
+   "prompt": "a wooden potter wheel with a clay pot, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/lacquer_bench",
+   "group": "workshop",
+   "height": 2.5,
+   "prompt": "a Japanese lacquer workbench with lacquered boxes, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/copper_still",
+   "group": "workshop",
+   "height": 4,
+   "prompt": "a copper distillation still, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/cloth_bolts",
+   "group": "workshop",
+   "height": 2,
+   "prompt": "a stack of colored cloth bolts, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/glassware_set",
+   "group": "workshop",
+   "height": 0.8,
+   "prompt": "a set of fine Venetian glass goblets, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/wooden_plow",
+   "group": "farming",
+   "height": 3,
+   "prompt": "a wooden ox plow, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/seed_sack",
+   "group": "farming",
+   "height": 1.5,
+   "prompt": "an open burlap sack of seed grain, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/water_bucket",
+   "group": "farming",
+   "height": 1.2,
+   "prompt": "a wooden water bucket with a dipper, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/crop_sprout",
+   "group": "farming",
+   "height": 0.6,
+   "prompt": "a small patch of green crop sprouts in tilled soil, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/crop_growing",
+   "group": "farming",
+   "height": 2,
+   "prompt": "a patch of half-grown wheat in tilled soil, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/crop_ripe",
+   "group": "farming",
+   "height": 3.5,
+   "prompt": "a patch of ripe golden wheat ready to harvest, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/hay_bale",
+   "group": "farming",
+   "height": 3,
+   "prompt": "a stack of tied straw sheaves, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/scarecrow",
+   "group": "farming",
+   "height": 6,
+   "prompt": "a rustic scarecrow with straw hat, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/fruit_tree_blossom",
+   "group": "orchard",
+   "height": 14,
+   "prompt": "an apple tree in spring blossom, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/fruit_tree_ripe",
+   "group": "orchard",
+   "height": 14,
+   "prompt": "an apple tree heavy with red apples, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/orchard_ladder",
+   "group": "orchard",
+   "height": 9,
+   "prompt": "a tall wooden orchard ladder, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/fruit_basket",
+   "group": "orchard",
+   "height": 1.2,
+   "prompt": "a wicker basket full of apples, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/grape_trellis",
+   "group": "orchard",
+   "height": 6,
+   "prompt": "a wooden grape vine trellis with purple grapes, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/wine_press",
+   "group": "orchard",
+   "height": 5,
+   "prompt": "a wooden screw wine press, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/wooden_fence",
+   "group": "ranch",
+   "height": 3.5,
+   "prompt": "a section of rustic split-rail wooden fence, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/feed_trough",
+   "group": "ranch",
+   "height": 1.5,
+   "prompt": "a wooden animal feed trough with hay, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/hay_stack",
+   "group": "ranch",
+   "height": 6,
+   "prompt": "a large round haystack, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/wool_pile",
+   "group": "ranch",
+   "height": 1.2,
+   "prompt": "a pile of freshly sheared sheep wool, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/milk_pail",
+   "group": "ranch",
+   "height": 1.2,
+   "prompt": "a wooden milk pail with a milking stool, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  },
+  {
+   "key": "Life/chicken_coop",
+   "group": "ranch",
+   "height": 4,
+   "prompt": "a small wooden chicken coop with nesting box, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+  }
+ ]
+}

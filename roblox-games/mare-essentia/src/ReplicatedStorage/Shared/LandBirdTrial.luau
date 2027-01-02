@@ -24,7 +24,7 @@ table.freeze(glide)
 local gull: Profile = table.freeze({
 	cardId = "zoo_gull", siteId = "auto_zoology_hamburg_low", assetKey = "Animals/discovery_seagull",
 	sourceSha256 = "ece6abb2400c6267115fe0bb168b086491e2ce4ab25751e9759d957b3c70c4d5",
-	registeredId = 126347802825959, flight = glide,
+	registeredId = 118471108200598, flight = glide,
 })
 -- The approved source proof on main does not yet claim native hunting use. Never
 -- infer approval from a matching catalogue name (including other birds or an ambient mesh).

@@ -43,6 +43,10 @@ F.Actions = table.freeze({ FarmPermitStart = true, FarmStartBatch = true, FarmTe
 
 local MAX = 10000000
 local thresholds = table.freeze({ 0, 4, 10, 20, 35 })
+-- Only plots whose story consumes this durable receipt opt in.
+local function recordsFirstHarvest(spec)
+	return spec.orchard == true or spec.id == "charleston_rice"
+end
 local phases = table.freeze({ assigned = true, growing = true, tended = true, in_escrow = true, licensed = true })
 local function whole(n, lo, hi)
 	return type(n) == "number" and n >= lo and n <= hi and n == math.floor(n)
@@ -105,8 +109,8 @@ function F.restore(raw, ports, programs)
 		if count > capacity(raw.xp) or count > 5 then return nil end
 		local firstHarvest = row.firstHarvest
 		if firstHarvest ~= nil then
-			if not spec.orchard or type(firstHarvest) ~= "table" or firstHarvest.quantity ~= spec.count
-				or not whole(firstHarvest.day, row.opened + spec.growDays, MAX)
+			if not recordsFirstHarvest(spec) or type(firstHarvest) ~= "table" or firstHarvest.quantity ~= spec.count
+				or not whole(firstHarvest.day, row.opened + (spec.growDays or 2), MAX)
 				or not whole(firstHarvest.revision, 1, raw.revision) then return nil end
 			firstHarvest = { day = firstHarvest.day, quantity = spec.count, revision = firstHarvest.revision }
 		end
@@ -162,9 +166,9 @@ function F.writeDecision(previous, proposed, marker, ports, programs)
 			local work = lastPlot and lastPlot.batch
 			local before = previous.cargo and (previous.cargo[spec.product] or 0)
 			local after = proposed.cargo and proposed.cargo[spec.product]
-			if not spec.orchard or marker.action ~= "FarmHarvest" or marker.siteId ~= id or sample.revision ~= marker.revision
-				or sample.day ~= proposed.day or not work or not work.tended
-				or sample.day < math.max(work.start + spec.growDays, work.tended + spec.afterCareDays)
+			if not recordsFirstHarvest(spec) or marker.action ~= "FarmHarvest" or marker.siteId ~= id or sample.revision ~= marker.revision
+				or sample.day ~= proposed.day or row.batch ~= nil or not work or not work.tended
+				or sample.day < math.max(work.start + (spec.growDays or 2), work.tended + (spec.afterCareDays or 1))
 				or type(before) ~= "number" or after ~= before + sample.quantity then return "stale" end
 		end
 	end
@@ -372,6 +376,27 @@ function F.bind(D, S)
 		local avail = capacity(ledger.xp)
 		local day = state.day
 		local gatherDay = readyDay(work, spec)
+		local farmWork
+		if spec and work then
+			local careDay = work.start + (spec.minCareDays or 1)
+			local targetDay = if work.tended then gatherDay else careDay
+			if targetDay then
+				local daysLeft = math.max(0, targetDay - day)
+				local blocked
+				if daysLeft == 0 then
+					if not work.tended and state.ship.supplies < 1 then blocked = "supplies"
+					elseif work.tended and not supervised and not validCargoSpace(state, spec.count) then blocked = "cargo" end
+				end
+				local missingCargo
+				if blocked == "cargo" then
+					local free = math.max(0, S.State.cargoCapacity(state) - S.State.cargoUsed(state))
+					missingCargo = math.max(0, spec.count - free)
+				end
+				farmWork = { phase = if work.tended then "ripening" else "care",
+					targetDay = targetDay, daysLeft = daysLeft, blocked = blocked, missingCargo = missingCargo,
+					cargoSpaceNeeded = spec.count, supervised = supervised }
+			end
+		end
 		local count = countOf(ledger)
 		local research, researchWhy, route
 		if spec then research, researchWhy, route = researchStatus(state, spec) end
@@ -386,7 +411,9 @@ function F.bind(D, S)
 			phase = if p then p.phase else "available",
 			quest = if p then { id = "q_farm_first_lease", title = "첫 농장의 운영 장부",
 				siteId = p.siteId, portId = plotById(p.siteId, portData, programs).port, siteName = plotById(p.siteId, portData, programs).name, phase = p.phase } else nil,
-			owned = row ~= nil, readyDay = gatherDay, starts = work and work.start, orchard = spec and spec.orchard == true,
+			owned = row ~= nil, readyDay = gatherDay, starts = work and work.start, orchard = spec and spec.orchard == true, orchardWork = if spec and spec.orchard then farmWork else nil, farmWork = farmWork,
+			firstHarvest = if spec and spec.id == "charleston_rice" and row and row.firstHarvest
+				then { day = row.firstHarvest.day, quantity = row.firstHarvest.quantity } else nil,
 			canPermit = ready and p == nil,
 			canOpen = ready and p ~= nil and p.phase == "licensed" and not row and count < avail,
 			canPlant = ready and (seed == nil or seed >= 1) and ((supervised and p.phase == "assigned") or (row ~= nil and row.batch == nil)),
@@ -539,7 +566,7 @@ function F.bind(D, S)
 				local before = draft.cargo[spec.product] or 0
 				draft.cargo[spec.product] = before + spec.count
 				draft.basis[spec.product] = (before * (draft.basis[spec.product] or 0) + (work.seedCost or 0)) / draft.cargo[spec.product]
-				if spec.orchard and not row.firstHarvest then
+				if recordsFirstHarvest(spec) and not row.firstHarvest then
 					row.firstHarvest = { day = day, quantity = spec.count, revision = marker.revision }
 				end
 				row.batch = nil

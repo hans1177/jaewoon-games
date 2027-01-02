@@ -1,0 +1,56 @@
+{
+  "schema": "sea-ledger-beast-reference-intake-v1",
+  "platform": "godot",
+  "species": "chameleon",
+  "canonical_knowledge_card": "zoo_chameleon",
+  "animal_family": "reptile",
+  "reference": "chameleon_reference.png",
+  "reference_sha256": "3034422bb6f04aadb245753d1f54934e4e5ec44aa6f7ecd1c23a5bc98c6511f3",
+  "reference_git_blob": "807653d0defc39b161e62eb117298b2b99c5864b",
+  "bytes": 2107844,
+  "image": {
+    "format": "PNG",
+    "width": 1774,
+    "height": 887,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen; independently generated original; no legacy Roblox or knowledge-card artwork",
+    "taxon": "Common-chameleon-type adult, representative",
+    "existing_game_species": "canonical Zoology card zoo_chameleon; no hunting placement asserted",
+    "canonical_knowledge_card": "zoo_chameleon",
+    "anatomy_text_references": []
+  },
+  "layout": {
+    "kind": "quadruped_side_front_dorsal",
+    "status": "VISUAL_INSPECTION_ONLY_PARSER_NOT_EXECUTED",
+    "coordinates": "source-native bbox xyxy right/bottom exclusive; not measured",
+    "foreground_method": "not executed; reusable terrestrial maker parser required",
+    "panels": [
+      {
+        "view": "side",
+        "region": "upper left"
+      },
+      {
+        "view": "front",
+        "region": "upper right"
+      },
+      {
+        "view": "dorsal",
+        "region": "bottom"
+      }
+    ],
+    "limit": "Casque profile is representative, toe group details and opposite bundle orientation require independent verification; view scales differ."
+  },
+  "visual_observation": "Green-brown granular scales, turret eyes, tall casque, lateral compressed torso and long straight tail with gripping foot groups.",
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}

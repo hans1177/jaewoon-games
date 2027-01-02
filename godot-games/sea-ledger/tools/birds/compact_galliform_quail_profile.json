@@ -1,0 +1,170 @@
+{
+  "schema": "sea-ledger-compact-galliform-profile-v1",
+  "runtime_species": "quail",
+  "display_label": "자고새",
+  "source_subject": "creative_partridge_for_game_label",
+  "source_sha256": "1b53e51767673f1b525c26f6a3d2f7f7c28fc330ab65779a4993290433baac37",
+  "source_git_blob": "d7e1dde201c048fd281bf1f91d51e59044b40192",
+  "source_receipt_git_blob": "1f202f20b04550841a8960ef1eaf54be7ecd1534",
+  "component_bounds": [
+    [
+      44,
+      95,
+      819,
+      910
+    ],
+    [
+      1039,
+      33,
+      1275,
+      501
+    ],
+    [
+      832,
+      530,
+      1501,
+      993
+    ]
+  ],
+  "authoring_height_m": 0.36,
+  "side_origin_x": 410,
+  "front_center_x": 1157,
+  "side_core_bottom_y": 715,
+  "side_pelvis": [
+    415,
+    580
+  ],
+  "side_chest": [
+    243,
+    400
+  ],
+  "side_neck": [
+    210,
+    265
+  ],
+  "side_head": [
+    164,
+    154
+  ],
+  "side_beak_base": [
+    100,
+    178
+  ],
+  "side_beak_tip": [
+    44,
+    203
+  ],
+  "beak_radius_px": 12,
+  "side_tail_base": [
+    666,
+    632
+  ],
+  "side_tail_tip": [
+    818,
+    799
+  ],
+  "side_leg": [
+    [
+      424,
+      665
+    ],
+    [
+      390,
+      704
+    ],
+    [
+      438,
+      751
+    ],
+    [
+      409,
+      849
+    ]
+  ],
+  "side_forward_toe": [
+    295,
+    881
+  ],
+  "side_rear_toe": [
+    455,
+    866
+  ],
+  "front_foot_centers": {
+    "L": 1198,
+    "R": 1118
+  },
+  "front_toe_span_px": 46,
+  "leg_radii_px": [
+    18,
+    12,
+    8,
+    8
+  ],
+  "side_wing_root": [
+    340,
+    340
+  ],
+  "front_wing_root_lateral_px": 100,
+  "dorsal_wings": {
+    "L": {
+      "anchor": [
+        1216,
+        647
+      ],
+      "box": [
+        1216,
+        614,
+        1500,
+        820
+      ],
+      "center": [
+        1368,
+        711
+      ]
+    },
+    "R": {
+      "anchor": [
+        1108,
+        647
+      ],
+      "box": [
+        832,
+        614,
+        1108,
+        820
+      ],
+      "center": [
+        968,
+        711
+      ]
+    }
+  },
+  "dorsal_tail": {
+    "anchor": [
+      1164,
+      839
+    ],
+    "box": [
+      1105,
+      839,
+      1220,
+      992
+    ],
+    "center": [
+      1163,
+      910
+    ]
+  },
+  "landmark_note": "Manually witnessed exact source pixel landmarks. Concealed hip/knee/hock and thickness inferred; no anatomical scan or exact scientific species claim. Separate original Coturnix interpretation excluded from this profile. Hidden knee inferred forward under feathers; visible hock/shin begins near x438,y751. Initial near-straight skeletal profile could not support gait; corrected inferred hidden location, then bounded reachable gait selection.",
+  "visual_approval": false,
+  "production_activation": false,
+  "side_wing_tip": [
+    690,
+    615
+  ],
+  "side_beak_cut_y": [
+    140,
+    210
+  ],
+  "tail_thickness_m": 0.008
+}

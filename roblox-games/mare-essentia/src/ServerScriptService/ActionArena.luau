@@ -159,4 +159,100 @@ function Arena.applyMove(player, enemies, moveId, mult, mv, now)
 	return hits
 end
 
+-- Staging only: not an ActionArena.start route, spawn authority or a hunt
+-- outcome. Retain the exact imported meshes, bones, textures and attachments.
+local STOCKHOLM_ACTOR = table.freeze({group = "Animals", name = "am_moose", id = 119371467872322,
+	sourceSha256 = "5e52a85831bf081f669adcf3d4e988dc10934dd1193b64c6f0a6c77bea639104"})
+local STOCKHOLM_TERRAIN = table.freeze({group = "Terrain", name = "field_stockholm_woods", id = 94035123259140})
+local stockholmStaged = {}
+
+local function stockholmSource(spec, ids)
+	local key = spec.group .. "/" .. spec.name
+	local library = ReplicatedStorage:FindFirstChild("MareAssets")
+	local group = library and library:FindFirstChild(spec.group)
+	local model = group and group:FindFirstChild(spec.name)
+	if ids[key] ~= spec.id or not model or not model:IsA("Model") or not model.Archivable
+		or model:GetAttribute("MareStockholmHuntAssetKey") ~= key
+		or model:GetAttribute("MareStockholmHuntAssetId") ~= spec.id then return nil end
+	local mesh
+	for _, part in model:GetDescendants() do
+		if part:IsA("LuaSourceContainer") or part:IsA("RemoteEvent") or part:IsA("UnreliableRemoteEvent")
+			or part:IsA("RemoteFunction") or part:IsA("BindableEvent") or part:IsA("BindableFunction")
+			or part:IsA("ProximityPrompt") or part:IsA("ClickDetector") then return nil end
+		if part:IsA("MeshPart") and part.MeshId ~= "" and part.Archivable then mesh = true end
+	end
+	if not mesh then return nil end
+	local _, size = model:GetBoundingBox()
+	return if size.X > 0 and size.Y > 0 and size.Z > 0
+		and size.X < math.huge and size.Y < math.huge and size.Z < math.huge then model else nil
+end
+
+-- A server-native scene owner may prepare one real asset pair per exact
+-- player and encounter. This never parents to Workspace, moves a player,
+-- declares a private encounter started, detects a hit or issues a reward.
+function Arena.stageStockholmHunt(owner, encounterId)
+	if typeof(owner) ~= "Instance" or not owner:IsA("Player") or owner.Parent ~= Players
+		or type(encounterId) ~= "string" or #encounterId ~= 36
+		or not encounterId:match("^%x%x%x%x%x%x%x%x%-%x%x%x%x%-%x%x%x%x%-%x%x%x%x%-%x%x%x%x%x%x%x%x%x%x%x%x$") then return nil end
+	local existing = stockholmStaged[owner]
+	if existing then
+		return if existing.encounterId == encounterId and existing.staged and existing.staged.isCurrent()
+			then existing.staged else nil
+	end
+	local lease = {encounterId = encounterId}
+	stockholmStaged[owner] = lease
+	local folder, leaving
+	local function close()
+		if stockholmStaged[owner] ~= lease then return true end
+		if leaving then leaving:Disconnect(); leaving = nil end
+		if folder then folder:Destroy(); folder = nil end
+		stockholmStaged[owner] = nil
+		return true
+	end
+	leaving = Players.PlayerRemoving:Connect(function(player)
+		if player == owner then close() end
+	end)
+	local ok, prepared = pcall(function()
+		local ids = require(Shared.AssetIds)
+		local receipt = require(Shared.AnimalRegisteredProof)["Animals/am_moose"]
+		if not receipt or receipt.assetId ~= STOCKHOLM_ACTOR.id or receipt.usePermissionGranted ~= true
+			or receipt.sourceSha256 ~= STOCKHOLM_ACTOR.sourceSha256 then return nil end
+		local animal = stockholmSource(STOCKHOLM_ACTOR, ids)
+		local terrain = stockholmSource(STOCKHOLM_TERRAIN, ids)
+		if not animal or not terrain or stockholmStaged[owner] ~= lease or owner.Parent ~= Players then return nil end
+		local storage = game:GetService("ServerStorage")
+		local name = "MareStockholmHuntStaging_" .. encounterId
+		if storage:FindFirstChild(name) then return nil end
+		folder = Instance.new("Folder")
+		folder.Name = name
+		folder:SetAttribute("MareStockholmHuntStagingOnly", true)
+		folder:SetAttribute("EncounterId", encounterId)
+		folder:SetAttribute("OwnerUserId", owner.UserId)
+		local moose = animal:Clone()
+		moose.Parent = folder
+		local woods = terrain:Clone()
+		woods.Parent = folder
+		folder.Parent = storage
+		-- The scene may clone these source models. Moving them out of the
+		-- lease or losing their staging identity invalidates the proof input.
+		local function isCurrent()
+			return stockholmStaged[owner] == lease and owner.Parent == Players
+				and folder ~= nil and folder.Parent == storage
+				and folder:GetAttribute("MareStockholmHuntStagingOnly") == true
+				and folder:GetAttribute("EncounterId") == encounterId
+				and folder:GetAttribute("OwnerUserId") == owner.UserId
+				and moose.Parent == folder and woods.Parent == folder
+				and moose:GetAttribute("MareStockholmHuntAssetKey") == "Animals/am_moose"
+				and moose:GetAttribute("MareStockholmHuntAssetId") == STOCKHOLM_ACTOR.id
+				and woods:GetAttribute("MareStockholmHuntAssetKey") == "Terrain/field_stockholm_woods"
+				and woods:GetAttribute("MareStockholmHuntAssetId") == STOCKHOLM_TERRAIN.id
+		end
+		return table.freeze({folder = folder, moose = moose, terrain = woods, clear = close, isCurrent = isCurrent})
+	end)
+	if not ok or not prepared then close(); return nil end
+	lease.staged = prepared
+	task.delay(180, close)
+	return prepared
+end
+
 return Arena

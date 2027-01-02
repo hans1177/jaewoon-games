@@ -398,9 +398,23 @@ local function applyRefitAppearance(model: any, shipId: string, cannonId: string
 	return changed
 end
 
+-- [강화 외형 ★1~★5] 2026-12-22 오너 "5등급 구현 외형 구분". 새 저장·가격·능력치 없이 이미 산 대포·보강으로 정한다.
+-- 대포 순서(0~4) + 보강 단계(0~3)의 합: 0 → ★1, 1~2 → ★2, 3~4 → ★3, 5~6 → ★4, 7(증기포+철판) → ★5.
+local cannonRank: { [string]: number } = { basic = 0, culverin = 1, demi = 2, carronade = 3, steam_gun = 4 }
+local RefitStarNames = { "기본형", "개량형", "전열형", "정예형", "기함형" }
+local function refitStars(cannonId: string?, plating: number?): number
+	local score = (cannonRank[cannonId or "basic"] or 0) + math.clamp(math.floor(tonumber(plating) or 0), 0, 3)
+	return if score >= 7 then 5 elseif score >= 5 then 4 elseif score >= 3 then 3 elseif score >= 1 then 2 else 1
+end
+
 -- [돛 문장] 서버와 편집기가 공유하는 고정 목록. 외부 이미지 ID·임의 문자열은 저장하지 않는다.
-local SailPatterns = { anchor = "닻", compass = "나침반", sun = "태양", moon = "초승달", star = "별", cross = "십자", diamond = "마름모", chevron = "갈매기 문장", stripe = "사선 띠" }
-local SailPatternOrder = { "anchor", "compass", "sun", "moon", "star", "cross", "diamond", "chevron", "stripe" }
+local SailPatterns = { anchor = "닻", compass = "나침반", sun = "태양", moon = "초승달", star = "별", cross = "십자", diamond = "마름모", chevron = "갈매기 문장", stripe = "사선 띠",
+	trident = "삼지창", crown = "왕관", ring = "고리", bezant = "금화", compass_rose = "나침도" }
+local SailPatternOrder = { "anchor", "compass", "sun", "moon", "star", "cross", "diamond", "chevron", "stripe", "trident", "crown", "ring", "bezant", "compass_rose" }
+-- [돛 바탕 분할] 2026-12-22 오너 "돛 문양 너무 허접": 실제 문장학의 바탕 분할(두 색)을 더한다.
+local SailDivisions = { none = "분할 없음", pale = "세로 2분할", fess = "가로 2분할", quarterly = "4분할", bend = "사선 띠",
+	chief = "윗단", bordure = "테두리", stripes = "가로 줄 3", saltire = "X 십자", cross = "십자 바탕" }
+local SailDivisionOrder = { "none", "pale", "fess", "quarterly", "bend", "chief", "bordure", "stripes", "saltire", "cross" }
 -- 기존 모델의 재질별 돛 메시 이름만 허용. 합쳐진 개별 돛의 편집 권한은 아님.
 local SailTargetOrder = {"all","sail","sail2","sailbright","ivory","cream","white","mint","turquoise"}
 local SailTargetNames = {all="전체 돛",sail="기본 천",sail2="보조 천",sailbright="밝은 천",ivory="상아색 천",cream="미색 천",white="흰 천",mint="민트 천",turquoise="청록 천"}
@@ -430,6 +444,11 @@ local function sanitizeSailDesign(raw: any): any
 	end
 	if count ~= n then return nil end
 	local out: any = {base = raw.base, layers = {}}
+	if raw.division ~= nil and raw.division ~= "none" then
+		if type(raw.division) ~= "string" or not (SailDivisions :: any)[raw.division] or type(raw.divColor) ~= "string"
+			or not (SailColors :: any)[raw.divColor] or raw.divColor == "original" then return nil end
+		out.division, out.divColor = raw.division, raw.divColor
+	end
 	for i = 1, n do
 		local layer = raw.layers[i]
 		if type(layer) ~= "table" or type(layer.pattern) ~= "string" or not (SailPatterns :: any)[layer.pattern]
@@ -446,12 +465,31 @@ end
 local function sailDesignKey(raw: any): string
 	local design = sanitizeSailDesign(raw)
 	if not design then return "original" end
-	local keys = {design.base}
+	local keys = {design.base .. (if design.division then "/" .. design.division .. ":" .. design.divColor else "")}
 	for _, l in design.layers do
 		table.insert(keys, table.concat({l.pattern,l.color,tostring(l.x),tostring(l.y),tostring(l.size),tostring(l.rotation)}, ":") .. (if l.target then ":" .. l.target else ""))
 	end
 	return table.concat(keys, "|")
 end
+
+-- [돛 문장 추천] 한 번에 고르는 완성 디자인. 편집기에서 이어서 고칠 수 있다.
+local SailPresets = {
+	{ id = "templar", name = "기사단", design = { base = "white", division = "cross", divColor = "red", layers = {} } },
+	{ id = "company", name = "동인도 상회", design = { base = "white", division = "stripes", divColor = "red",
+		layers = { { pattern = "anchor", color = "navy", x = 50, y = 50, size = 30, rotation = 0 } } } },
+	{ id = "royal", name = "왕실 함대", design = { base = "navy", division = "bordure", divColor = "gold",
+		layers = { { pattern = "crown", color = "gold", x = 50, y = 38, size = 30, rotation = 0 }, { pattern = "sun", color = "gold", x = 50, y = 64, size = 25, rotation = 0 } } } },
+	{ id = "corsair", name = "사략선", design = { base = "black", division = "saltire", divColor = "white",
+		layers = { { pattern = "star", color = "red", x = 50, y = 50, size = 40, rotation = 0 } } } },
+	{ id = "navigator", name = "항해자", design = { base = "cream", division = "chief", divColor = "navy",
+		layers = { { pattern = "compass_rose", color = "navy", x = 50, y = 58, size = 40, rotation = 0 } } } },
+	{ id = "merchant", name = "대상인", design = { base = "red", division = "quarterly", divColor = "gold",
+		layers = { { pattern = "bezant", color = "gold", x = 50, y = 50, size = 35, rotation = 0 } } } },
+	{ id = "moonlit", name = "달빛 항로", design = { base = "navy", division = "fess", divColor = "teal",
+		layers = { { pattern = "moon", color = "white", x = 45, y = 40, size = 35, rotation = 0 }, { pattern = "star", color = "white", x = 66, y = 34, size = 20, rotation = 0 } } } },
+	{ id = "sea_lord", name = "바다의 주인", design = { base = "teal", division = "bend", divColor = "white",
+		layers = { { pattern = "trident", color = "gold", x = 50, y = 50, size = 45, rotation = 0 } } } },
+}
 
 -- 조선소에 진열되는 순서
 local Order = {
@@ -510,9 +548,11 @@ return {
 	Plating = Plating,
 	refit = refit,
 	refitModelName = refitModelName,
+	refitStars = refitStars, RefitStarNames = RefitStarNames,
 	silhouetteModelName = silhouetteModelName,
 	applyRefitAppearance = applyRefitAppearance,
 	SailPatterns = SailPatterns, SailPatternOrder = SailPatternOrder, SailTargetOrder = SailTargetOrder, SailTargetNames = SailTargetNames, SailColors = SailColors, SailColorOrder = SailColorOrder, SailColorNames = SailColorNames, SailShips = SailShips,
+	SailDivisions = SailDivisions, SailDivisionOrder = SailDivisionOrder, SailPresets = SailPresets,
 	sanitizeSailDesign = sanitizeSailDesign, sailDesignKey = sailDesignKey,
 	saleBlock = saleBlock,
 	RegionNames = RegionNames,

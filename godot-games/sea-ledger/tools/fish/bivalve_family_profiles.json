@@ -1,0 +1,135 @@
+{
+  "pearl_oyster": {
+    "key": "zoo_pearl_oyster",
+    "sha": "a191b7c99df2da7ae86ebdac8d7f2abbca43c1f021b8ffbe5fded85127d47798",
+    "size": [
+      1254,
+      1254
+    ],
+    "length_m": 0.18,
+    "closed_box": [
+      280,
+      0,
+      960,
+      540
+    ],
+    "closed_hinge_edge": "top",
+    "edge_box": [
+      250,
+      540,
+      1000,
+      680
+    ],
+    "edge_axis": "transverse",
+    "edge_seam": 72,
+    "minimum_panel_extents": [
+      500,
+      580,
+      690
+    ],
+    "nacre_box": [
+      904,
+      865,
+      1004,
+      1010
+    ],
+    "mantle_box": [
+      650,
+      826,
+      890,
+      1118
+    ],
+    "mantle_polygon": [
+      [
+        658,
+        858
+      ],
+      [
+        705,
+        832
+      ],
+      [
+        746,
+        839
+      ],
+      [
+        779,
+        857
+      ],
+      [
+        790,
+        890
+      ],
+      [
+        810,
+        904
+      ],
+      [
+        838,
+        935
+      ],
+      [
+        855,
+        973
+      ],
+      [
+        873,
+        1015
+      ],
+      [
+        878,
+        1052
+      ],
+      [
+        853,
+        1079
+      ],
+      [
+        816,
+        1098
+      ],
+      [
+        775,
+        1105
+      ],
+      [
+        733,
+        1098
+      ],
+      [
+        693,
+        1079
+      ],
+      [
+        665,
+        1045
+      ],
+      [
+        656,
+        1010
+      ]
+    ],
+    "hinge_box": [
+      604,
+      754,
+      665,
+      823
+    ],
+    "geometry_scope": "Observed closed-shell outline/transverse edge; open right-valve partial tissue color and outline; hidden reconstruction is inferred. Source remains HOLD.",
+    "native_profile": {
+      "family": "bivalve",
+      "source_blob": "2e940ef56b08d064e3ae50b35ee8a1c57bd19ea7",
+      "receipt_blob": "736d898714e9c0a23dce5215edeb55772b1afe89",
+      "source_review": "HOLD_LAYOUT_ANATOMY_PENDING; no visual approval",
+      "generator": "bivalve_family_generator.py",
+      "probe": "bivalve_motion_probe.gd",
+      "schema": "sea-ledger-bivalve-candidate-v2",
+      "joints": 3,
+      "clips": 5,
+      "budget": {
+        "pc": 35000,
+        "mobile": 12000
+      }
+    }
+  }
+}

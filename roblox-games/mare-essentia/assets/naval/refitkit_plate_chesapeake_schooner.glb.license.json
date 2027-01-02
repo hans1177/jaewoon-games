@@ -1,0 +1,36 @@
+{
+  "source": "vibe-ship-kit-generator",
+  "author": "Mare Essentia project original (vibe ship refit kit)",
+  "ownerDirective": "2026-12-21-vibe-ship-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": true,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Naval/refitkit_plate_chesapeake_schooner",
+  "bytes": 25580,
+  "triangles": 950,
+  "sourceSha256": "aca65487168f9669eaa359dae42aa2cbdc5f1e132724d469a6bbe90fe4adcbea",
+  "sha256": "aca65487168f9669eaa359dae42aa2cbdc5f1e132724d469a6bbe90fe4adcbea",
+  "sourceGitBlobSha1": "1940246b4c5b545ef4dbfa4c4618be013eca981e",
+  "sourceScript": "tools/vibe_ship_refit_kit.py",
+  "params": {
+    "kind": "plate",
+    "ship": "chesapeake_schooner",
+    "parent": "roblox-games/mare-essentia/assets/naval/chesapeake_schooner-v5.glb",
+    "parentSha256": "85038905ec043d98b054c47223cc4eb0d4bd785f174fe49475063ce72e3713d1"
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 950,
+    "bytes": 25580
+  },
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/chesapeake_schooner-v5.glb",
+      "sha256": "85038905ec043d98b054c47223cc4eb0d4bd785f174fe49475063ce72e3713d1",
+      "license": "PROJECT_ORIGINAL_ART"
+    }
+  ]
+}

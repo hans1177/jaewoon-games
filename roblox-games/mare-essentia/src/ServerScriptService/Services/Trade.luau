@@ -110,6 +110,10 @@ return function(D: any, S: any)
 	-- The town's real NPC shelf is distinct from a player's lawful goods and own stall.
 	-- Keep lockOf stock-independent for other callers, especially player listing and sale.
 	local function buyLockOf(state, portId, goodId, stock)
+		local captureGood = D.Ports.Goods[goodId]
+		if captureGood and captureGood.captureOnly then
+			return { tier = "capture_only", tierName = "어획", text = "직접 포획한 어획물만 판매할 수 있어요." }
+		end
 		local lock = lockOf(state, portId, goodId)
 		if lock and lock.tier == "source" then return lock end
 		local good = D.Ports.Goods[goodId]
@@ -218,7 +222,7 @@ return function(D: any, S: any)
 		end
 		if game == "capture" then
 			local pool = {}
-			for id in D.Ports.Goods do if id ~= goodId then table.insert(pool, id) end end
+			for id, good in D.Ports.Goods do if id ~= goodId and not good.captureOnly then table.insert(pool, id) end end
 			table.sort(pool)
 			local items = {}
 			for i = 1, T.CAPTURE_ROUNDS do
@@ -518,11 +522,11 @@ return function(D: any, S: any)
 		S.State.removeCargo(state, goodId, amount)
 		ctx.market:set(state.portId, goodId, mult)
 		local cases, accepted
-		if lim then cases, accepted = S.Econ.give(state, state.portId, goodId, amount) end
+		if lim and not D.Ports.Goods[goodId].captureOnly then cases, accepted = S.Econ.give(state, state.portId, goodId, amount) end
 
 		local msgs = { string.format("%s %d개 판매 (+%d)%s", D.Ports.Goods[goodId].name, amount, revenue, if tariff > 0 then string.format(" · 관세 -%d", tariff) else "") }
-		table.insert(msgs, if type(accepted) == "number" and accepted > 0
-			then string.format("도시 시장 입고 +%d", accepted) else "도시 시장 입고 없음")
+		table.insert(msgs, if D.Ports.Goods[goodId].captureOnly then "직접 포획 어획물 판매 · 시장 재판매 재고 없음"
+			elseif type(accepted) == "number" and accepted > 0 then string.format("도시 시장 입고 +%d", accepted) else "도시 시장 입고 없음")
 		for _, headline in ipairs(cases or {}) do table.insert(msgs, "도시 소식 · " .. headline) end
 		if fun then
 			for _, line in fun.lines do table.insert(msgs, line) end
@@ -549,6 +553,9 @@ return function(D: any, S: any)
 		recordPortTrade(state, amount)
 		noteBook(state, ctx, goodId)
 		if profit > 0 then
+			-- [빚 30일 튜토리얼] 첫 이익 기록
+			local dr = type(state.stats) == "table" and state.stats.drama
+			if type(dr) == "table" and not dr.firstProfit then dr.firstProfit = profit end
 			S.State.gainXp(state, "trade", math.floor(profit / 8) + 1, msgs)
 			S.Perk.gainSpec(state, "trade", math.floor(profit / 10) + 1, msgs)
 		end
@@ -582,6 +589,7 @@ return function(D: any, S: any)
 		if type(goodId) ~= "string" or not D.Ports.Goods[goodId] or not amount then
 			return false, "잘못된 요청"
 		end
+		if D.Ports.Goods[goodId].captureOnly then return false, "포획 어획물은 정식 판매만 가능해요." end
 		if (state.cargo[goodId] or 0) < amount then
 			return false, "가진 수량이 부족해요"
 		end

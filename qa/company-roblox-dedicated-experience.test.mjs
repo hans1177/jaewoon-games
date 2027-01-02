@@ -506,7 +506,9 @@ test('Mare Essentia 1980 publish and asset workflows use only the dedicated depl
     const workflow=fs.readFileSync(file,'utf8');
     assert.ok(workflow.includes('ROBLOX_OPEN_CLOUD_API_KEY: '+keyName),file);
     assert.ok(!workflow.includes('secrets.ROBLOX_OPEN_CLOUD_API_KEY'),file);
-    assert.ok(workflow.includes("ROBLOX_CREATOR_USER_ID: '11664914771'"),file);
+    // 계정 이전(2026-12-22): 고정 번호 대신 비밀값 또는 API 키 주인(업로드 도구가 키 주인을 먼저 확인)
+    assert.ok(workflow.includes("ROBLOX_CREATOR_USER_ID: ${{ secrets.ROBLOX_CREATOR_USER_ID || '' }}"),file);
+    assert.ok(!workflow.includes("11664914771"),file);
   }
   const publish=fs.readFileSync(files[0],'utf8');
   assert.ok(publish.includes('MARE_1980_DEPLOY_API_KEY_MISSING'));
@@ -514,8 +516,8 @@ test('Mare Essentia 1980 publish and asset workflows use only the dedicated depl
   assert.doesNotMatch(publish,/ROBLOX_ROBLOSECURITY:|ROBLOX_SECURITY_COOKIE:/);
   const registry=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/experience-target.json','utf8'));
   assert.equal(registry.gameId,'mare-essentia');
-  assert.equal(registry.universeId,'10775310508');
-  assert.equal(registry.placeId,'73607605986189');
+  assert.equal(registry.universeId,'10792746752');
+  assert.equal(registry.placeId,'81948189282449');
 });
 
 // [1980 전용 체험] 신규 경험 재사용에서 gameId가 다른 Place로 넘어가지 않도록 기존 인계를 검증한다.
@@ -531,7 +533,7 @@ test('1980 new experience publisher checks exact existing owner game target',()=
   const forest=JSON.parse(fs.readFileSync('roblox-games/fantasy-survival/experience-target.json','utf8'));
   const mare=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/experience-target.json','utf8'));
   assert.deepEqual([forest.gameId,forest.universeId,forest.placeId],['fantasy-survival','10775310122','70742682772890']);
-  assert.deepEqual([mare.gameId,mare.universeId,mare.placeId],['mare-essentia','10775310508','73607605986189']);
+  assert.deepEqual([mare.gameId,mare.universeId,mare.placeId],['mare-essentia','10792746752','81948189282449']);
 });
 
 
@@ -557,7 +559,7 @@ test('Mare publisher rejects stale GUI Decal and ungranted registry assets befor
     fs.mkdirSync(path.join(root,'src/ReplicatedStorage/Shared'),{recursive:true});
     const assets=Object.fromEntries(Array.from({length:65},(_,i)=>['Goods/test_'+i,{assetId:String(i+1),assetType:'Image',usePermissionGranted:true}]));
     const ids=Object.entries(assets).map(([key,row])=>'["'+key+'"] = '+row.assetId).join('\n');
-    const write=(rows,active=ids,universeId='10775310508')=>{
+    const write=(rows,active=ids,universeId='10792746752')=>{
       fs.writeFileSync(path.join(root,'assets-registered.json'),JSON.stringify({universeId,assets:rows}));
       fs.writeFileSync(path.join(root,'src/ReplicatedStorage/Shared/AssetIds.luau'),active);
     };
@@ -2244,7 +2246,7 @@ test('Mare resident gender garment variants require registered loaded models and
 });
 
 // [주민 정면] 얼굴 표면은 머리의 원본 데칼 면을 따라야 한다. 몸통 축으로 반대쪽에 덧그리지 않는다.
-test('Mare R15 faces use their native head front and stationary villagers greet nearby players',()=>{
+test('Mare R15 faces use their native head front and villagers do not greet players indiscriminately',()=>{
   const pose=fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau','utf8');
   const port=fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau','utf8');
   assert.match(pose,/for _, child in head:GetChildren\(\) do\s*if child:IsA\("Decal"\) and child.Face == Enum.NormalId.Front then/);
@@ -2259,9 +2261,10 @@ test('Mare R15 faces use their native head front and stationary villagers greet 
   assert.match(face,/decal\.Texture = "rbxasset:\/\/textures\/face\.png"[\s\S]*?head:SetAttribute\("NpcFaceMode", "classic_decal"\)/);
   assert.match(port,/local guestRoot = character and character:FindFirstChild\("HumanoidRootPart"\)/);
   assert.match(port,/elseif guestRoot then guestRoot\.Position elseif cam then cam\.CFrame\.Position else nil/);
-  assert.match(port,/local nearGuest = flat\.Magnitude > 1 and flat\.Magnitude < 26/);
-  assert.match(port,/local canFaceGuest = w\.kind == "talk" or w\.kind == "stall" or w\.kind == "look" or w\.kind == nil/);
-  assert.match(port,/if nearGuest and canFaceGuest and \(not partner or flat\.Magnitude < 12\) then/);
+  // [2026-12-23 오너] 주민은 플레이어에게 무작정 인사하지 않는다: 좌판 상인만 10 이내에서 가끔, 나머지는 6 이내에서 잠깐 시선만.
+  assert.match(port,/if w\.kind == "stall" and dist > 1 and dist < 10 and not partner then/);
+  assert.match(port,/elseif dist > 1 and dist < 6 and \(w\.kind == "talk" or w\.kind == "look" or w\.kind == nil\)/);
+  assert.doesNotMatch(port,/elseif nearGuest and \(now \+ w\.phase \* 1\.7\) % 13 < 2\.6 then/);
   assert.match(port,/target, direction = 1, flat/);
   assert.match(port,/w\.model:PivotTo\(CFrame\.new\(pos \+ Vector3\.new\(0, bob, 0\)\) \* CFrame\.Angles\(0, yaw, 0\) \* rot\)/);
 });
@@ -3405,7 +3408,7 @@ test('Mare licensed galleon is registered for its universe and is not assigned t
   const port=fs.readFileSync(root+'/src/ReplicatedStorage/Shared/PortScene.luau','utf8');
   const battle=fs.readFileSync(root+'/src/ReplicatedStorage/Shared/NavalBattle.luau','utf8');
   const yard=fs.readFileSync(root+'/src/StarterPlayer/Game.client.luau','utf8');
-  assert.equal(registry.universeId,'10775310508');
+  assert.equal(registry.universeId,'10792746752');
   assert.equal(row?.assetType,'Model');
   assert.equal(row?.usePermissionGranted,true);
   assert.equal(row?.license,'CC-BY-4.0');

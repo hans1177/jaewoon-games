@@ -1,0 +1,135 @@
+{
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "Jaewoon Games / ChatGPT original modeling",
+  "source": "owner-directed-original-production",
+  "ownerDirective": "2026-12-14",
+  "projectOriginal": true,
+  "derived": false,
+  "externalInputs": [],
+  "archiveApproved": true,
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true,
+  "targetAssetKey": "Animals/zoo_squid_giant",
+  "date": "2026-12-18",
+  "tool": "Blender 4.3-compatible Python modeling, hand-authored loft topology, original procedural PBR textures; Blender glTF exporter",
+  "scientificIdentity": "Architeuthis dux (giant squid)",
+  "referenceOnly": [
+    "https://ocean.si.edu/ocean-life/invertebrates/giant-squid",
+    "https://ocean.si.edu/ocean-life/invertebrates/giant-squid-anatomy"
+  ],
+  "sourceSha256": "966b93b987055f0298310ae441cd04f53748965793d5855e8491bf9b471ccad0",
+  "sourceGitBlobSha1": "419240ecdf66654160b2bac31c5207736f976acf",
+  "sha256": "966b93b987055f0298310ae441cd04f53748965793d5855e8491bf9b471ccad0",
+  "bytes": 3305468,
+  "triangles": 2756,
+  "jointCount": 38,
+  "weightedVertices": 1711,
+  "animationCount": 5,
+  "animations": [
+    {
+      "name": "Hover",
+      "durationSeconds": 2.3667,
+      "channels": 114
+    },
+    {
+      "name": "JetSwim",
+      "durationSeconds": 1.1,
+      "channels": 114
+    },
+    {
+      "name": "ArmCurl",
+      "durationSeconds": 2.2333,
+      "channels": 114
+    },
+    {
+      "name": "TentacleReach",
+      "durationSeconds": 2.0333,
+      "channels": 114
+    },
+    {
+      "name": "Turn",
+      "durationSeconds": 2.7,
+      "channels": 114
+    }
+  ],
+  "embeddedPbrMaps": [
+    {
+      "name": "appendages_normal",
+      "size": [
+        1024,
+        1024
+      ],
+      "sha256": "1127af9d5dcf5d781e0ab660ff305aa247fb3b4cd8fed7c0a324ba733dc94c27"
+    },
+    {
+      "name": "appendages_color",
+      "size": [
+        1024,
+        1024
+      ],
+      "sha256": "be6174887d93e378fc499195acb1c16e126e9859ae2ac6090f1ffd08958b3310"
+    },
+    {
+      "name": "mantle_roughness",
+      "size": [
+        1024,
+        1024
+      ],
+      "sha256": "62e999e94fd9d626cdd49db946e7451e7d89d2f1a40e7bfca8ca7c5fc17a56b9"
+    },
+    {
+      "name": "mantle_normal",
+      "size": [
+        1024,
+        1024
+      ],
+      "sha256": "6e769f6731aecd345f8f7f6a07b4eaeba620bdcba5e21f0a1510c8ae1574f850"
+    },
+    {
+      "name": "mantle_color",
+      "size": [
+        1024,
+        1024
+      ],
+      "sha256": "eda1789343845118dbc95008b6f71b54f88609de781c748599a58bde11567fa6"
+    }
+  ],
+  "visualReview": "Blender original still preview inspected: tapering red-brown mantle, attached small rear fins, paired large eyes, eight short arms and two long terminal club feeding tentacles with distinct sucker textures, virtual deform rig. Roblox native import, motion and in-game placement not reviewed.",
+  "visualQualityApproved": true,
+  "nativeRuntimeVerified": false,
+  "registrationApproved": true,
+  "registrationStatus": "APPROVED_SOURCE_VISUAL_FIT",
+  "intakeMode": "OWNER_AUTHORIZED_PUBLIC_REVIEW",
+  "note": "Original source intake only; no registration approval or asset ID claimed.",
+  "armCount": 8,
+  "feedingTentacleCount": 2,
+  "exportRootScale": 1.6,
+  "priorIntakeMode": "PRIVATE_ARCHIVE_ONLY",
+  "publicReviewOwnerDirective": "2026-12-20",
+  "reviewedSha256": "966b93b987055f0298310ae441cd04f53748965793d5855e8491bf9b471ccad0",
+  "historicalFitVerified": true,
+  "sourceVisualContentReview": {
+    "reviewScope": "SOURCE_REGISTRATION_ONLY",
+    "method": "VIBE_AGENT_VISUAL_REVIEW",
+    "reviewer": "vibe",
+    "provider": "local:qwen3-vl:2b-instruct",
+    "targetAssetKey": "Animals/zoo_squid_giant",
+    "sourceSha256": "966b93b987055f0298310ae441cd04f53748965793d5855e8491bf9b471ccad0",
+    "sourceProofSha256": "245828affed9964f9fb88ac24f89b357a068f3c4d9d6feb4924da50ae22a311a",
+    "sourceRevision": "4bc6247206efecc7179dd155280bee998b073c23",
+    "subjectMatch": true,
+    "contentSafe": true,
+    "silhouetteClear": true,
+    "visualQuality": true,
+    "historicalFit": true,
+    "uncertain": false,
+    "frameSha256": [
+      "d609e4a2d5f148af169575f5c603c33d9ea6365bf6d3fbabecb4d3d54ba1f1a8",
+      "fa8ea9a1910524e41ac5cd7c21a93d85ba72a7ca106f40cf2da0bc6234e9cb9d",
+      "d5aac440922780de2409d4d8714c8f1a9302141c7904572daacb1a53d936b4aa"
+    ],
+    "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+    "registrationApproved": true,
+    "nativeRuntimeVerified": false
+  }
+}

@@ -1,0 +1,148 @@
+{
+  "schema": 1,
+  "asset_id": "bones",
+  "source": {
+    "path": "godot-games/three-act-war/art/characters/bones.png",
+    "git_blob": "e8a4186e60679aa345d52f0bcb34b31f04e7cd8e",
+    "sha256": "4c239446c0ac78c0559ec06b209ec760ad6cea5746263ec3b04e7ce3acdcd4fd",
+    "size_px": [
+      1536,
+      1024
+    ],
+    "pixel_source_frame": "front x=(302+317X), side x=(780-317Y), rear x=(1232-317X), row=(817-317Z); use source concept correspondence, no perspective equivalence claim."
+  },
+  "state": "SOURCE_SUPPLEMENT_NEEDED_REVIEW_ONLY",
+  "original_observed_regions": [
+    {
+      "id": "front_face",
+      "box": [
+        249,
+        81,
+        357,
+        191
+      ],
+      "visible": "brow, cheek, orbit, nasal opening, upper and lower tooth crowns, broad chin"
+    },
+    {
+      "id": "side_face",
+      "box": [
+        797,
+        82,
+        868,
+        195
+      ],
+      "visible": "profile, orbit, nose, mouth, chin; helmet occludes back"
+    },
+    {
+      "id": "front_left_screen_hand",
+      "box": [
+        47,
+        462,
+        137,
+        579
+      ],
+      "visible": "curled thumb/fingers and cuff boundary"
+    },
+    {
+      "id": "front_right_screen_hand",
+      "box": [
+        475,
+        462,
+        557,
+        579
+      ],
+      "visible": "curled thumb/fingers and cuff boundary"
+    },
+    {
+      "id": "side_hand",
+      "box": [
+        731,
+        471,
+        817,
+        580
+      ],
+      "visible": "four phalange columns in profile; some joints occluded"
+    },
+    {
+      "id": "rear_left_screen_hand",
+      "box": [
+        981,
+        463,
+        1062,
+        579
+      ],
+      "visible": "hand silhouette, thumb/finger separations"
+    },
+    {
+      "id": "rear_right_screen_hand",
+      "box": [
+        1401,
+        462,
+        1488,
+        580
+      ],
+      "visible": "hand silhouette, finger joints and cuff"
+    }
+  ],
+  "source_supplement_requested": {
+    "asset_family": "same original undead skeleton, no new designs",
+    "sheets": [
+      {
+        "id": "face",
+        "views": [
+          "front orthographic",
+          "same-scale true side",
+          "rear or underside where visible geometry clarifies jaw and cranial seat"
+        ],
+        "features": [
+          "angular recessed cyan orbits",
+          "broad rounded ochre cheekbones",
+          "large block-like separately readable teeth upper/lower",
+          "triangular nasal opening",
+          "broad tapered jaw",
+          "no floating eye shapes"
+        ],
+        "desired_visible_px_per_region": 512
+      },
+      {
+        "id": "hand",
+        "views": [
+          "both hands as distinct originals, palmar and dorsal and side",
+          "wrist/cuff separation",
+          "same relaxed grip as source, separate sword grip pose only as supplement"
+        ],
+        "features": [
+          "five digits each, visible distinct phalanges",
+          "rounded epiphyseal joint geometry",
+          "physically coherent metacarpals and thumb articulation",
+          "no triangular spikes, fused fingers or invented extra digits"
+        ],
+        "desired_visible_px_per_region": 512
+      }
+    ],
+    "background": "plain neutral with separated views and generous margins; no labels over geometry",
+    "color": "match parent concept; source-supported clean ochre hues rather than projected adjacent armor/background",
+    "rights": "record exact immutable source digest, origin receipt and source relationship; never infer hidden shape or source identity from filename",
+    "scope": "planning guidance, not acceptance thresholds or new mandatory checks"
+  },
+  "material_notes": {
+    "measured_parent_face_region_px": [
+      108,
+      110
+    ],
+    "measured_parent_front_hand_region_px": [
+      90,
+      117
+    ],
+    "no_fake_upsampling": true,
+    "base_color_from_source_supported_samples": true,
+    "normal_roughness_metalness": "authored estimates only when not measured"
+  },
+  "integration_constraints": [
+    "review only",
+    "retain exact original body mesh, V2 helmet, 19 joints and five animation channel arrays; no registration",
+    "no other game/proprietary model",
+    "fit against original CC0 anatomical source and parent image",
+    "no generated input yet; no production claim"
+  ]
+}

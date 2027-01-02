@@ -77,6 +77,22 @@ jobs:
           game="${GAME_IN:-mare-essentia}"
           if [ "$game" != mare-essentia ]; then exit 0; fi
           if gh api "repos/$GITHUB_REPOSITORY/contents/qa-log/STOP" >/dev/null 2>&1; then echo "STOP file found"; exit 0; fi
+          # [대기열 막힘 해소] 대기가 하나라도 남으면 아래에서 새 검사를 넣지 않으므로, 하루 넘게 실행기를 못 받은
+          # 촬영 대기는 취소하고 같은 제목의 대기는 가장 최근 1개만 남긴다. 실행 중인 작업은 건드리지 않는다.
+          cutoff=$(date -u -d '24 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+          stale=$(for state in queued pending requested waiting; do
+            gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/devloop-studio.yml/runs?status=$state&per_page=100" --jq '.workflow_runs[]' || true
+          done | jq -s -r --arg cutoff "$cutoff" 'unique_by(.id) as $w |
+            (($w | map(select(.created_at < $cutoff))) + ($w | group_by(.display_title) | map(sort_by(.created_at) | .[:-1]) | add // [])) |
+            unique_by(.id) | .[].id')
+          for stale_id in $stale; do
+            if gh api -X POST "repos/$GITHUB_REPOSITORY/actions/runs/$stale_id/cancel" >/dev/null 2>&1; then
+              echo "STUDIO_STALE_CANCELLED=$stale_id"
+            else
+              echo "STUDIO_STALE_CANCEL_FAILED=$stale_id"
+            fi
+          done
+          if [ -n "$stale" ]; then sleep 5; fi
           # [대기열 전체 조회] 완료 이력 100개 뒤에 숨은 대기 작업도 상태별 페이지로 확인한다.
           active_runs=$(for state in queued pending requested waiting in_progress; do
             gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/devloop-studio.yml/runs?status=$state&per_page=100" --jq '.workflow_runs[]' || exit 1
@@ -347,6 +363,15 @@ jobs:
                     candidate=MOTION ;;
                   roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau|roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-field.json)
                     candidate=FIELD ;;
+                  # [춤·감정표현] 2026-12-22: 춤 코드가 바뀌면 실제로 춤추는지(관절 움직임 측정) 5종을 찍는다.
+                  roblox-games/mare-essentia/src/StarterPlayer/DanceEmote.client.luau|roblox-games/mare-essentia/src/ReplicatedStorage/Shared/DanceMoves.luau|roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-dance.json)
+                    candidate=DANCE ;;
+                  # [바이브 동물 클립] 항구 동물 재생 코드·데이터는 항구 실화면 검사로 확인한다.
+                  roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips.luau|roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClipData.luau)
+                    candidate=HOUSES ;;
+                  # [주인공 외형] 주인공 옷·피부·장착 코드만 바뀌면 일본 02번 주인공 정면·근접·후면을 찍는다.
+                  roblox-games/mare-essentia/src/ReplicatedStorage/Shared/MareWardrobe.luau|roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Captain*.luau|roblox-games/mare-essentia/src/StarterPlayer/Captain*.client.luau|roblox-games/mare-essentia/src/StarterGui/Captain*.client.luau|roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-look.json)
+                    candidate=CAPTAIN ;;
                   *) candidate=FULL ;;
                 esac
                 if [ "$candidate" = FULL ] || { [ -n "$scope" ] && [ "$scope" != "$candidate" ]; }; then
@@ -364,8 +389,10 @@ jobs:
               PEOPLE) script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-villagers.json ;;
               SHIPS) script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ships.json ;;
               MENUS) script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-menus.json ;;
+              DANCE) script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-dance.json ;;
               MOTION) script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-motionlab.json ;;
               FIELD) script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-field.json ;;
+              CAPTAIN) script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-look.json ;;
               *) scope=FULL ;;
             esac
             # [동일 장면 재검증] 기존 자동 수정본 병합에 한해 촬영 근거와 현행 스크립트 해시를 확인한다.

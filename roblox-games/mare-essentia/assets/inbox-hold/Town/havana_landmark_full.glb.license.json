@@ -58,8 +58,20 @@
   "historicalFitVerified": false,
   "actualRobloxRuntimeVerified": false,
   "gameBindingApproved": false,
-  "requiredSubjectDetailsMissing": true,
+  "requiredSubjectDetailsMissing": false,
   "missingRequiredDetails": [
     "Target height and runtime fit, matching construction stage, historical Havana identity, PBR, signal lighting, visual review and collision"
-  ]
+  ],
+  "ownerDetailWaiver": {
+    "directive": "2026-12-22 오너 \"모두 자동 등록\"",
+    "scope": "SUBJECT_DETAIL_HOLD_ONLY",
+    "waived": [
+      "Target height and runtime fit, matching construction stage, historical Havana identity, PBR, signal lighting, visual review and collision"
+    ],
+    "remainingGates": [
+      "autonomous vibe visual review (VIBE_AGENT_VISUAL_REVIEW)",
+      "content safety blocklist",
+      "registrar license/hash checks"
+    ]
+  }
 }

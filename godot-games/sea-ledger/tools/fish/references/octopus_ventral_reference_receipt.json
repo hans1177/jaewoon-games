@@ -1,0 +1,55 @@
+{
+  "schema": "sea-ledger-original-source-art-v1",
+  "target_asset_key": "zoo_octopus",
+  "species_label": "문어",
+  "platform": "godot",
+  "source_origin": "generated_original",
+  "source_kind": "supplemental_ventral_reference",
+  "authoring": "Built-in OpenAI ImageGen (ChatGPT), owner-directed targeted reference correction conditioned on exact project original; exact provider observed, model/version/seed not asserted.",
+  "source_sha256": "994636dffba5d2bbf851e68d028edffc6313b8c0542c3158ad91fc7c4bfab69c",
+  "source_git_blob": "cd640ed68bd64b5c315446609bd389066a1ccf2e",
+  "source_bytes": 1882849,
+  "width": 1254,
+  "height": 1254,
+  "mode": "RGB",
+  "library_file_id": "libfile_fe3a8bd5aca88191a36c10300303e746",
+  "conditioned_on": {
+    "source_commit": "aa5cde06c1d982d608a3bc7e8d41b1b5608c54e8",
+    "source_path": "godot-games/sea-ledger/tools/fish/references/octopus_reference.png",
+    "source_git_blob": "862f08c29335ff3b7d2a6c2fe27813182324babe",
+    "source_sha256": "c50664ad4cfcfc7f1d0e5cc78a451cc976caa2d5aa35877923455a6a81d387a7",
+    "source_receipt_path": "godot-games/sea-ledger/tools/fish/references/octopus_reference_receipt.json",
+    "source_receipt_git_blob": "10b332c2d3caeee71dfac6ce8d405fbd5070935d"
+  },
+  "layout": "single underside ventral; central beak visible; mantle behind center",
+  "observed_correction": {
+    "view": "single underside ventral; central beak visible; mantle behind center",
+    "observed_count": {
+      "left_arms": 4,
+      "right_arms": 4,
+      "total_arms": 8
+    },
+    "manual_review": "8 separately visible continuous arm tips, no ninth arm, visible paired suckers; preserves original dorsal/side views. Mantle shape, precise anatomy and view registration remain unverified."
+  },
+  "foreground_measurement": {
+    "method": "RGB max channel difference >25 from median 32×32 top-left backdrop",
+    "bbox": [
+      40,
+      111,
+      1212,
+      1096
+    ],
+    "margins_px_ltrb": [
+      40,
+      111,
+      41,
+      157
+    ]
+  },
+  "project_original": true,
+  "source_semantics_verified": false,
+  "visual_approval": false,
+  "production_activation": false,
+  "source_review": "HOLD_CORRECTED_SOURCE_INDEPENDENT_VALIDATION_PENDING",
+  "notes": "Supplemental creative reference only. Exact original sheet and its receipt remain unchanged. No native model, rig, render or gameplay proof."
+}

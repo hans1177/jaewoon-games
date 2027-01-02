@@ -1,0 +1,68 @@
+{
+  "schema": "sea-ledger-bird-reference-intake-v1",
+  "platform": "godot",
+  "species": "puffin",
+  "reference": "puffin_reference.png",
+  "reference_sha256": "0fda12e8587a32ce29fed6b4de4ff9f1138dad021ad0c748d8874d059f3aac73",
+  "reference_git_blob": "0188da587a6185c29da83f31ffd0f4b4005c7348",
+  "bytes": 1645376,
+  "image": {
+    "format": "PNG",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen; independently generated original, no legacy Roblox or knowledge-card source; model/version/seed not asserted",
+    "taxon": "Fratercula arctica breeding adult (Atlantic representative)",
+    "existing_game_species": "zoo_puffin, 퍼핀; canonical Zoology knowledge node and card verified at ece740a2cf855dab84930f434382ca4f25bc58fa",
+    "anatomy_text_references": []
+  },
+  "layout": {
+    "kind": "avian_side_front_dorsal",
+    "status": "SPECIALIZED_AVIAN_SOURCE_LAYOUT_HOLD",
+    "coordinates": "Approximate manually observed panel extents xyxy right/bottom exclusive; not exact measured masks",
+    "foreground_method": "Visual review only; no segmentation acceptance or pixel count asserted.",
+    "panels": [
+      {
+        "view": "side",
+        "bbox": [
+          75,
+          95,
+          880,
+          881
+        ]
+      },
+      {
+        "view": "front",
+        "bbox": [
+          1080,
+          20,
+          1328,
+          456
+        ]
+      },
+      {
+        "view": "dorsal",
+        "bbox": [
+          1065,
+          470,
+          1348,
+          1004
+        ]
+      }
+    ],
+    "limit": "Dorsal shows folded wings; expanded flight wing geometry not observed and must be separately resolved."
+  },
+  "visual_observation": "Black-white plumage, distinctive colorful deep beak, orange webbed feet, compact folded dark wings and dorsal feather structure.",
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}

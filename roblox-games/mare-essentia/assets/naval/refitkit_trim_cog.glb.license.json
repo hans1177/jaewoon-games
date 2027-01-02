@@ -1,0 +1,37 @@
+{
+  "source": "vibe-ship-kit-generator",
+  "author": "Mare Essentia project original (vibe ship refit kit)",
+  "ownerDirective": "2026-12-21-vibe-ship-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": true,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Naval/refitkit_trim_cog",
+  "bytes": 80160,
+  "triangles": 2256,
+  "sourceSha256": "925c7de8c8530b8f90806b3ec2f2cc69380709c2a86e20d204fb634f89da946a",
+  "sha256": "925c7de8c8530b8f90806b3ec2f2cc69380709c2a86e20d204fb634f89da946a",
+  "sourceGitBlobSha1": "b74eda87d190fda507e6c3f5956de4ec5986b61c",
+  "sourceScript": "tools/vibe_ship_refit_kit.py",
+  "params": {
+    "kind": "plate",
+    "ship": "cog",
+    "parent": "roblox-games/mare-essentia/assets/naval/cog-v5.glb",
+    "parentSha256": "c4dbed5bbeeb8612431e77dec9c063bf03fc7c1c609936cedc021c3d7e02a03e",
+    "band": "trim"
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 2256,
+    "bytes": 80160
+  },
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/cog-v5.glb",
+      "sha256": "c4dbed5bbeeb8612431e77dec9c063bf03fc7c1c609936cedc021c3d7e02a03e",
+      "license": "PROJECT_ORIGINAL_ART"
+    }
+  ]
+}

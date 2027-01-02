@@ -1,0 +1,47 @@
+{
+  "schema": "sea-ledger-knowledge-background-replacement-v1",
+  "card_id": "am_jaguar",
+  "field": "Zoology",
+  "canonical_name": "재규어",
+  "expected_previous_git_blob": "595c70e036ac66fca3052b56ed6cdc2b25f71089",
+  "expected_previous_commit": "e0f415c7d7b5a3e40bafaf21b026224e1c277f06",
+  "previous_path": "godot-games/sea-ledger/assets/cards/am_jaguar.webp",
+  "replacement_reason": "VISUALLY_CONFIRMED_BACKGROUNDLESS_CUTOUT",
+  "previous_observation": "Existing jaguar in isolated vegetation/log cutout, transparent around subject, no forest habitat.",
+  "source": {
+    "origin": "built_in_imagegen_generated_original",
+    "authenticated_provider_receipt": false,
+    "authenticated_model_version": null,
+    "archive_commit": "98b595a7ec1f8750ba2e66dafa318311211817c8",
+    "archive_path": "godot-games/sea-ledger/tools/cardart/source_archive/am_jaguar_background_original.png",
+    "sha256": "f560f7fcc35a3dc34d2f91ae92464bbb3d48aa1e19f995d61dca9c79b890df8d",
+    "git_blob": "8b04f7473db5de0d256f1da3355d0eae78b5aea3",
+    "bytes": 3387139,
+    "size": [
+      1049,
+      1499
+    ],
+    "mode": "RGB",
+    "format": "PNG",
+    "visual_observation": "Recognizable stocky adult jaguar with tawny coat, large centrally spotted black rosettes, sturdy paws and full tail, standing on mossy fallen roots at a full-bleed tropical South American riparian forest. Creative historical natural-history illustration, not a literal historical sighting, technical 3D source or Roblox asset."
+  },
+  "derived": {
+    "path": "godot-games/sea-ledger/assets/cards/am_jaguar.webp",
+    "sha256": "b216e3187f59ba1ae309d96f533f90cd1784b94d9987662b6be1d0bfe547c49c",
+    "git_blob": "7cfdb90364ba781f4617fb6c8290edac0c891d73",
+    "bytes": 91282,
+    "size": [
+      358,
+      512
+    ],
+    "mode": "RGB",
+    "format": "WEBP",
+    "transform": "Pillow ImageOps.fit LANCZOS center, WebP quality90 method6",
+    "decode_verified": true,
+    "opaque": true
+  },
+  "three_d_source_changed": false,
+  "production_activation_verified": false,
+  "device_visual_verified": false,
+  "automatic_claim_changed": false
+}

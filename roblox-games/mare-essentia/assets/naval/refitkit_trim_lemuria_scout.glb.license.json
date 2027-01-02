@@ -1,0 +1,37 @@
+{
+  "source": "vibe-ship-kit-generator",
+  "author": "Mare Essentia project original (vibe ship refit kit)",
+  "ownerDirective": "2026-12-21-vibe-ship-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": true,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Naval/refitkit_trim_lemuria_scout",
+  "bytes": 2108,
+  "triangles": 33,
+  "sourceSha256": "866a09a213c384a9361c312b89a7bc0817d795f023ff5c1f03bc00832b90bbcb",
+  "sha256": "866a09a213c384a9361c312b89a7bc0817d795f023ff5c1f03bc00832b90bbcb",
+  "sourceGitBlobSha1": "3504fe5ecb78dcd948fa594e9be0144d424f9230",
+  "sourceScript": "tools/vibe_ship_refit_kit.py",
+  "params": {
+    "kind": "plate",
+    "ship": "lemuria_scout",
+    "parent": "roblox-games/mare-essentia/assets/naval/lemuria_scout-v5.glb",
+    "parentSha256": "60e3c13c35a9d7ac31a43ba80e731e1035e3d1ac466fa6e04b5e3dcd7e25d276",
+    "band": "trim"
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 33,
+    "bytes": 2108
+  },
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/lemuria_scout-v5.glb",
+      "sha256": "60e3c13c35a9d7ac31a43ba80e731e1035e3d1ac466fa6e04b5e3dcd7e25d276",
+      "license": "PROJECT_ORIGINAL_ART"
+    }
+  ]
+}

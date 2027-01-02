@@ -42,8 +42,8 @@ return function(D, S)
 	local function current(state)
 		local record = records[state]
 		if not record or state.voyageEvent ~= record.event or state.voyageRoute ~= record.route
-			or record.event.school ~= nil or state._voyageSchool
-			or state.campaignId ~= record.campaignId or state.portId ~= record.to then return nil end
+			or record.event.school ~= nil or state._voyageSchool or record.event.rareObservation or record.event.nativeSeaLegend
+			or state.war or state.voyageChoice or state.campaignId ~= record.campaignId or state.portId ~= record.to then return nil end
 		return record
 	end
 
@@ -120,6 +120,9 @@ return function(D, S)
 		records[state] = {
 			event = event, route = route, to = to, campaignId = state.campaignId, target = target, birdTarget = bird,
 			host = host, offerUntil = now + OFFER_SECONDS,
+			-- Real Sailing provider derives this from its private server track GUID.
+			-- The separately injected host seed remains for existing isolated service fixtures.
+			simSeed = if finite(encounter.seed) and encounter.seed >= 0 and encounter.seed <= 2147483647 and encounter.seed % 1 == 0 then encounter.seed else nil,
 		}
 	end
 
@@ -183,7 +186,7 @@ return function(D, S)
 		local canOfferBird = bird and host.modelReady(bird.key, bird.assetId) == true
 			and host.canShoot(state, bird.cardId) == true
 		if not canOfferBird then record.birdTarget = nil end
-		local sim = rules.new(record.target.role, host.seed(), record.target.legendary, if canOfferBird then "shot" else "off")
+		local sim = rules.new(record.target.role, if record.simSeed ~= nil then record.simSeed else host.seed(), record.target.legendary, if canOfferBird then "shot" else "off")
 		if not sim then return false, "포획 세션을 시작하지 못했어요." end
 		record.state, record.nonce = sim, nonce
 		record.nextAt = now + rules.TickSeconds

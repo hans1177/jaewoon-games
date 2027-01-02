@@ -1,0 +1,217 @@
+{
+"Cannons": [
+{
+"id": "basic",
+"mult": 0,
+"name": "철제 6파운드포",
+"price": 0,
+"summary": "기본 대포",
+"weight": 0
+},
+{
+"id": "culverin",
+"mult": 0.08,
+"name": "장거리 컬버린",
+"price": 1200,
+"summary": "멀리 나가는 긴 포신",
+"weight": 0.02
+},
+{
+"id": "demi",
+"mult": 0.18,
+"name": "데미 캐논",
+"price": 3500,
+"summary": "무겁고 강한 중포",
+"weight": 0.05
+},
+{
+"id": "carronade",
+"mult": 0.3,
+"name": "카로네이드",
+"price": 6000,
+"storyReq": "smith_1",
+"summary": "짧고 굵은 근거리 대포 (스톡홀름 주조공의 비법)",
+"weight": 0.07
+},
+{
+"id": "steam_gun",
+"mult": 0.5,
+"name": "증기 압축포",
+"price": 12000,
+"summary": "증기압으로 쏘는 신형 대포",
+"techReq": "steam_cannon",
+"weight": 0.1
+}
+],
+"DefaultLoadout": [
+"broadside",
+"grapeshot",
+"cutlass_flurry",
+"pistol_volley"
+],
+"Plating": [
+{
+"hull": 0.08,
+"name": "목재 보강",
+"price": 800,
+"speed": 0,
+"weight": 0.01
+},
+{
+"hull": 0.16,
+"name": "구리 피복",
+"price": 2500,
+"speed": 0.03,
+"weight": 0.02
+},
+{
+"hull": 0.3,
+"name": "철판 장갑",
+"price": 7000,
+"speed": -0.04,
+"techReq": "steam_boiler",
+"weight": 0.06
+}
+],
+"Skills": {
+"bribe_gunners": {
+"cooldown": 7,
+"name": "뇌물 공작",
+"phase": "boarding",
+"steamOnly": false
+},
+"broadside": {
+"cooldown": 2,
+"name": "일제 사격",
+"phase": "ranged",
+"steamOnly": false
+},
+"buttress": {
+"cooldown": 5,
+"name": "버팀목 보강",
+"phase": "any",
+"steamOnly": false
+},
+"chain_shot": {
+"cooldown": 3,
+"name": "사슬탄",
+"phase": "ranged",
+"steamOnly": false
+},
+"chart_course": {
+"cooldown": 4,
+"name": "해도 항로 차단",
+"phase": "ranged",
+"steamOnly": false
+},
+"chrono_fix": {
+"cooldown": 4,
+"name": "정밀 항로 차단",
+"phase": "ranged",
+"steamOnly": false
+},
+"cutlass_flurry": {
+"cooldown": 2,
+"name": "베기 연타",
+"phase": "boarding",
+"steamOnly": false
+},
+"grapeshot": {
+"cooldown": 3,
+"name": "산탄",
+"phase": "ranged",
+"steamOnly": false
+},
+"gravity_calc": {
+"cooldown": 4,
+"name": "만유인력 계산",
+"phase": "ranged",
+"steamOnly": false
+},
+"herbal_remedy": {
+"cooldown": 3,
+"name": "약초 치료",
+"phase": "boarding",
+"steamOnly": false
+},
+"lightning_rod": {
+"cooldown": 5,
+"name": "피뢰침 신호",
+"phase": "ranged",
+"steamOnly": false
+},
+"pistol_volley": {
+"cooldown": 2,
+"name": "총병 연사",
+"phase": "boarding",
+"steamOnly": false
+},
+"predator_decoy": {
+"cooldown": 4,
+"name": "맹수 울음",
+"phase": "ranged",
+"steamOnly": false
+},
+"pressure_valve": {
+"cooldown": 5,
+"name": "압력 밸브 방출",
+"phase": "ranged",
+"steamOnly": false
+},
+"rally": {
+"cooldown": 3,
+"name": "사기 고양",
+"phase": "boarding",
+"steamOnly": false
+},
+"ram": {
+"cooldown": 5,
+"name": "충각 돌진",
+"phase": "ranged",
+"steamOnly": false
+},
+"relic_ward": {
+"cooldown": 5,
+"name": "유물의 가호",
+"phase": "any",
+"steamOnly": false
+},
+"repair": {
+"cooldown": 4,
+"name": "응급 수리",
+"phase": "any",
+"steamOnly": false
+},
+"star_fix": {
+"cooldown": 4,
+"name": "별자리 조준",
+"phase": "ranged",
+"steamOnly": false
+},
+"steam_burst": {
+"cooldown": 4,
+"name": "증기 분사",
+"phase": "ranged",
+"steamOnly": true
+},
+"steam_hook": {
+"cooldown": 6,
+"name": "증기 갈고리",
+"phase": "boarding",
+"steamOnly": false
+},
+"surgeon": {
+"cooldown": 3,
+"name": "군의관 치료",
+"phase": "boarding",
+"steamOnly": false
+},
+"telescope_range": {
+"cooldown": 4,
+"name": "망원경 관측",
+"phase": "ranged",
+"steamOnly": false
+}
+},
+"slotsLv1": 3
+}

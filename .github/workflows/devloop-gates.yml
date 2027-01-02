@@ -31,8 +31,8 @@ on:
         description: '기존 주민 복구 후보 및 사진 증빙 생성 (등록·승인 아님)'
         required: false
         type: choice
-        options: [off, hair, outfit, all]
-        default: off
+        options: ['off', hair, outfit, all]
+        default: 'off'
       refit_review_run:
         description: '기존 성공 제작 실행 번호 (선박 사진 증빙 재생성, 등록 아님)'
         required: false
@@ -451,7 +451,7 @@ jobs:
       # 기존 제작기로 재생성한 주민 헤어·의상 검수 후보만 보관한다. 등록/승인 아님.
       - name: Build resident material repair candidates
         id: resident_material
-        if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.resident_repair != 'off')
+        if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && contains(fromJSON('["hair","outfit","all"]'), inputs.resident_repair))
         env:
           RESIDENT_REPAIR: ${{ inputs.resident_repair }}
         shell: bash

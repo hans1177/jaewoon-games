@@ -1,0 +1,38 @@
+{
+  "schema": "sea-ledger-card-background-replacement-v1",
+  "card_id": "zoo_tern",
+  "reason": "owner requested habitat/background on knowledge cards; exact prior cutout identified for background replacement",
+  "prior_git_blob": "c514a686395979fd0a45e8620d97b87807a87251",
+  "prior_commit": "9dd47d180ec64817d5f7533f33176bd3cd5c7bf2",
+  "source": {
+    "kind": "built-in ImageGen original",
+    "provider_authenticated": false,
+    "owner_signed": false,
+    "independent_rights_verification": false,
+    "archive_commit": "cfc64a2b1b45302f20e8d353959e64173906dd3f",
+    "archive_path": "godot-games/sea-ledger/tools/cardart/references/zoo_tern_background_reference.png",
+    "git_blob": "459bd3c45ba5f8b81130543041254594fca69946",
+    "sha256": "5496855fb20375db1fbd6f76452b2d42f301d616976b6642bd821a6495f617c2",
+    "bytes": 2661268,
+    "dimensions": [
+      1049,
+      1499
+    ],
+    "mode": "RGB"
+  },
+  "derivative": {
+    "path": "godot-games/sea-ledger/assets/cards/zoo_tern.webp",
+    "git_blob": "51abb2577da18604add2cadf035d42f76a0f39a6",
+    "sha256": "2f531c93233dd11b2456823158780a7741150cdc5c270c7c7f013093a8b761fa",
+    "bytes": 45814,
+    "dimensions": [
+      358,
+      512
+    ],
+    "mode": "RGB",
+    "conversion": "Pillow ImageOps.fit Lanczos, WEBP quality88 method6"
+  },
+  "visual_review": "Full-bleed naturalistic coastal estuary and dune habitat, clearly readable whole white black-capped tern with complete pointed wings, forked tail and pointed orange-red bill; no text/border/transparent background. Artistic habitat illustration, not a photographed or verified scientific specimen.",
+  "three_d_asset_unchanged": true,
+  "production_scope": "2D card art only; separate tern 3D multi-view source and its existing HOLD unchanged"
+}

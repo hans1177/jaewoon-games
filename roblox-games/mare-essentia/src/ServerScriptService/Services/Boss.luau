@@ -232,6 +232,12 @@ return function(D, S)
 		if reason then
 			return false, reason
 		end
+		local nativeLegend = atSea and boss.id == "umibozu"
+		if nativeLegend then
+			if type(ctx.umibozuModelReady) ~= "function" then return false, "실물 전설 원본이 아직 준비되지 않았어요" end
+			local ok, ready = pcall(ctx.umibozuModelReady)
+			if not ok or ready ~= true then return false, "실물 전설 원본이 아직 준비되지 않았어요" end
+		end
 		if atSea then
 			state.seaBoss = nil
 		end
@@ -269,7 +275,7 @@ return function(D, S)
 			duty = me.duty,
 			sim = sim,
 		}
-		state.lastBattle = { log = result.log, winner = result.winner, reason = result.reason, enemy = boss.name, bossId = boss.id, canFlee = false, pending = true, sim = { me = sim.me, foe = sim.foe } }
+		state.lastBattle = { log = result.log, winner = result.winner, reason = result.reason, enemy = boss.name, bossId = boss.id, canFlee = false, pending = true, sim = { me = sim.me, foe = sim.foe }, nativeSeaLegend = if nativeLegend then "umibozu" else nil }
 		return true, table.concat(msgs, "\n")
 	end
 

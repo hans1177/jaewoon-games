@@ -1,0 +1,54 @@
+{
+  "schema": "sea-ledger-original-source-art-v1",
+  "platform": "godot",
+  "target_asset_key": "dog",
+  "species": "dog",
+  "source_origin": "generated_original",
+  "project_original": true,
+  "source_kind": "supplemental_front_dorsal_reference",
+  "source_path": "tools/beasts/references/dog_front_dorsal_reference.png",
+  "source_sha256": "19081dee6cce01cdb92af409b3bb8eb00bbbbbb70dba7818b6e75abe820adbee",
+  "source_git_blob": "109e55fe23df868e51d27aecfec3197f1ee33a50",
+  "source_bytes": 1070025,
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "source_review": "HOLD_SOURCE_NATIVE_VALIDATION_PENDING",
+  "source_semantics_verified": false,
+  "production_activation": false,
+  "visual_approval": false,
+  "geometry_produced": false,
+  "existing_runtime_slot": "assets/beasts/dog.glb",
+  "runtime_glb_present": true,
+  "existing_raw_preserved": true,
+  "notes": "Exact prior brown mixed-type side reference retained; generated front and top show white sternum stripe, white feet, natural smooth chest/shoulders. Dorsal tail extended; pose and markings are creative correspondences, not calibrated measurements or proof of prior chest geometry repair. No breed or coat slot changes.",
+  "measured_foreground": {
+    "method": "median RGB 4px border; max channel delta >35; binary close 3; connected components >1% canvas; x1,y1,x2,y2,px; approximate color silhouette not geometry proof",
+    "boxes": [
+      [
+        300,
+        75,
+        572,
+        868,
+        140532
+      ],
+      [
+        996,
+        32,
+        1213,
+        981,
+        116509
+      ]
+    ]
+  },
+  "conditioned_on": {
+    "path": "tools/beasts/ref/dog.png",
+    "git_blob": "01f48bf51842e707110bf890267d18194f91d37d",
+    "sha256": "6559e151802b3c3a6c7242114c4d69057930f2b005be97064830e5db7a627079",
+    "bytes": 1416377,
+    "dimensions": [
+      2000,
+      2000
+    ]
+  }
+}

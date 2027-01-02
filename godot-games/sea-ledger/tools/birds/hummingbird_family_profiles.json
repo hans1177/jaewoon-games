@@ -1,0 +1,267 @@
+{
+  "schema": "sea-ledger-hummingbird-family-profile-v1",
+  "profiles": {
+    "hummingbird": {
+      "runtime_species": "hummingbird",
+      "label": "벌새",
+      "card": "am_hummingbird",
+      "source_sha256": "252b695ac97f45f9095e77ff6bc88ad70f7aafd6bbd692f8f7d58e1aaf753385",
+      "source_git_blob": "4a4ae8cb7ad503bf54ae5e0a3fa23db111b1f9c9",
+      "receipt_git_blob": "22adaa0d5c38eab0590153458e2bab526d605796",
+      "threshold": 12,
+      "image_size": [
+        1536,
+        1024
+      ],
+      "component_bounds": [
+        [
+          22,
+          182,
+          795,
+          696
+        ],
+        [
+          1072,
+          24,
+          1272,
+          420
+        ],
+        [
+          818,
+          456,
+          1522,
+          976
+        ]
+      ],
+      "authoring_height_m": 0.07,
+      "side_origin_x": 400,
+      "front_center_x": 1172,
+      "side_core_bottom_y": 631,
+      "side_pelvis": [
+        538,
+        554
+      ],
+      "side_chest": [
+        409,
+        429
+      ],
+      "side_neck": [
+        398,
+        345
+      ],
+      "side_head": [
+        338,
+        242
+      ],
+      "side_beak_base": [
+        250,
+        244
+      ],
+      "side_beak_tip": [
+        24,
+        242
+      ],
+      "side_tail_base": [
+        610,
+        607
+      ],
+      "side_tail_tip": [
+        790,
+        657
+      ],
+      "side_wing_root": [
+        444,
+        397
+      ],
+      "side_wing_tip": [
+        738,
+        672
+      ],
+      "side_leg": [
+        [
+          438,
+          591
+        ],
+        [
+          434,
+          629
+        ],
+        [
+          418,
+          653
+        ],
+        [
+          403,
+          670
+        ]
+      ],
+      "front_foot_centers": {
+        "L": 1219,
+        "R": 1125
+      },
+      "front_toe_span_px": 48,
+      "side_forward_toe": [
+        346,
+        682
+      ],
+      "side_rear_toe": [
+        537,
+        689
+      ],
+      "leg_radii_px": [
+        10,
+        8,
+        7,
+        5
+      ],
+      "beak_curve": [
+        [
+          252,
+          245,
+          12
+        ],
+        [
+          198,
+          240,
+          8
+        ],
+        [
+          119,
+          238,
+          7
+        ],
+        [
+          52,
+          240,
+          4
+        ],
+        [
+          23,
+          242,
+          1.5
+        ]
+      ],
+      "digit_radius_px": 4,
+      "claw_curve_px": 7,
+      "side_beak_cut_y": [
+        215,
+        267
+      ],
+      "tail_thickness_m": 0.003,
+      "front_wing_root_lateral_px": 70,
+      "dorsal_wings": {
+        "L": {
+          "anchor": [
+            1211,
+            685
+          ],
+          "box": [
+            1205,
+            662,
+            1522,
+            776
+          ],
+          "center": [
+            1372,
+            715
+          ]
+        },
+        "R": {
+          "anchor": [
+            1137,
+            685
+          ],
+          "box": [
+            818,
+            663,
+            1140,
+            779
+          ],
+          "center": [
+            966,
+            715
+          ]
+        }
+      },
+      "dorsal_tail": {
+        "anchor": [
+          1170,
+          840
+        ],
+        "box": [
+          1117,
+          839,
+          1229,
+          976
+        ],
+        "center": [
+          1174,
+          915
+        ]
+      },
+      "visual_approval": false,
+      "production_activation": false,
+      "side_leg_by_side": {
+        "L": [
+          [
+            526,
+            594
+          ],
+          [
+            510,
+            627
+          ],
+          [
+            501,
+            655
+          ],
+          [
+            492,
+            681
+          ]
+        ],
+        "R": [
+          [
+            451,
+            594
+          ],
+          [
+            439,
+            626
+          ],
+          [
+            421,
+            651
+          ],
+          [
+            404,
+            670
+          ]
+        ]
+      },
+      "side_toe_by_side": {
+        "L": {
+          "forward": [
+            428,
+            687
+          ],
+          "rear": [
+            540,
+            689
+          ]
+        },
+        "R": {
+          "forward": [
+            346,
+            682
+          ],
+          "rear": [
+            449,
+            683
+          ]
+        }
+      },
+      "folded_scale_policy": "uniform_source_mask_reversible"
+    }
+  }
+}

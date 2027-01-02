@@ -1,0 +1,36 @@
+{
+  "source": "vibe-ship-kit-generator",
+  "author": "Mare Essentia project original (vibe ship refit kit)",
+  "ownerDirective": "2026-12-21-vibe-ship-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": true,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Naval/refitkit_plate_zaruk",
+  "bytes": 21352,
+  "triangles": 826,
+  "sourceSha256": "a0ea3574de65c6c6b8679c5bb9b2bce1e9caadfa2d02f5d1ed10fc302e9baca9",
+  "sha256": "a0ea3574de65c6c6b8679c5bb9b2bce1e9caadfa2d02f5d1ed10fc302e9baca9",
+  "sourceGitBlobSha1": "c5693da308480b0707a1615a46abbefb12e3330b",
+  "sourceScript": "tools/vibe_ship_refit_kit.py",
+  "params": {
+    "kind": "plate",
+    "ship": "zaruk",
+    "parent": "roblox-games/mare-essentia/assets/naval/zaruk-v5.glb",
+    "parentSha256": "92098d47f81ae85b4f4f947a5f7126caf3fc4f9b0892985400725e935dbe9af7"
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 826,
+    "bytes": 21352
+  },
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/zaruk-v5.glb",
+      "sha256": "92098d47f81ae85b4f4f947a5f7126caf3fc4f9b0892985400725e935dbe9af7",
+      "license": "PROJECT_ORIGINAL_ART"
+    }
+  ]
+}

@@ -45,12 +45,16 @@ function Facade.plan(tab, width, depth, floors, style)
 	if not role then return nil end
 	local family = archFamily(style)
 	local w, d = math.clamp(width * role[2], 11, 34), math.clamp(depth * role[3], 9, 23)
-	local h = math.clamp((6.2 + 2.38 * (floors - 1)) * role[4], 5, 13.5)
+	-- Village layout spec: person ~5.5 studs, visible doorway 7–8 studs.
+	-- Maintain the exact lot width/depth; leave sufficient masonry for lintel/keystone.
+	local h = math.clamp((6.2 + 2.38 * (floors - 1)) * role[4], 8.8, 13.5)
+	local doorH = math.clamp(h * (if role[1] == "exchange" then 0.66 else 0.56), 7, 8)
+	doorH = math.min(doorH, h - 0.9)
 	local gap = math.clamp(w * role[7] * 0.43, 2.65, 7.8)
 	local eave = if family == "eaved" then 2.0 elseif family == "raised" then 1.50 else 0.92
 	local roof = role[5]
 	local pitch = math.clamp(style.roofPitch or 0.75, 0.35, 1.30)
-	return { role = role[1], width = w, depth = d, height = h, entry = gap, family = family,
+	return { role = role[1], width = w, depth = d, height = h, entry = gap, entryHeight = doorH, family = family,
 		roof = roof, windows = role[6], eave = eave, rise = math.clamp(d * pitch * 0.30, 1.3, 5.8),
 		lift = if family == "raised" then 2.15 else 0 }
 end
@@ -134,7 +138,7 @@ function Facade.build(context)
 	end
 	block("FacilityRearWall", 0, lift + wall / 2, -d / 2 + 0.20, w - 0.44, wall, 0.40, t, stone, true)
 	local face, half = d / 2 - 0.22, w / 2 - 0.22
-	local doorH = math.min(4.45, h * (if p.role == "exchange" then 0.66 else 0.56))
+	local doorH = p.entryHeight
 	local doorX = if p.role == "inn" then -w * 0.115 else 0
 	local doorHalf = p.entry / 2
 	local windows = {}
@@ -152,7 +156,10 @@ function Facade.build(context)
 		windows = { { -w * 0.34, h * 0.40, w * 0.17, math.min(2.9, h * 0.42) },
 			{ w * 0.34, h * 0.40, w * 0.17, math.min(2.9, h * 0.42) } }
 	elseif p.windows == "narrow" then
-		windows = { { 0, math.max(doorH + 0.38, h * 0.57), w * 0.20, math.min(1.86, h * 0.24) } }
+		-- The study's central transom must stay beneath the same floor/roof, above the taller entrance trim.
+		local sill = math.max(doorH + 0.50, h * 0.57)
+		local openingHeight = math.min(1.86, h * 0.24, h - sill - 0.30)
+		if openingHeight >= 0.45 then windows = { { 0, sill, w * 0.20, openingHeight } } end
 	else
 		for _, x in { -0.36, -0.21, 0.21, 0.36 } do
 			table.insert(windows, { x * w, h * 0.40, w * 0.082, math.min(2.58, h * 0.39) })
@@ -293,6 +300,7 @@ function Facade.build(context)
 	root:SetAttribute("FacilityFacadeRoof", p.family .. ":" .. p.roof)
 	root:SetAttribute("FacilityFacadeWindows", p.windows)
 	root:SetAttribute("FacilityFacadeEntrances", 1)
+	root:SetAttribute("FacilityFacadeEntryHeight", doorH)
 	return slab, root, doorX, d * 0.5
 end
 

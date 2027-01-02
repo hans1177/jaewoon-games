@@ -1370,15 +1370,34 @@ def hair_asset():
     verts=[]; faces=[]; face_uv=[]
     # Each closed swept lock has an independent root-to-tip UV strip. No alpha cards.
     def sweep(points,widths,depths,sides=6):
-        base=len(verts); count=len(points)
+        base=len(verts); count=len(points); previous_normal=None
         for j,p in enumerate(points):
-            tangent=(points[min(j+1,count-1)]-points[max(0,j-1)]).normalized()
+            direction=points[min(j+1,count-1)]-points[max(0,j-1)]
+            if direction.length<1e-8 and j>0:
+                direction=p-points[j-1]
+            if direction.length<1e-8 and j+1<count:
+                direction=points[j+1]-p
+            if direction.length<1e-8:
+                raise RuntimeError('HAIR_LOCK_DEGENERATE_PATH')
+            tangent=direction.normalized()
             axis=Vector((p.x/(rx*rx),p.y/(ry*ry),p.z/(rz*rz)))
             normal=axis-tangent*axis.dot(tangent)
+            # 머리 표면의 바깥 방향을 유지하되 끝단의 접선이 뒤집혀도
+            # 인접 단면의 방향을 연속적으로 운반해 모발 메시가 꼬이지 않게 한다.
+            transported=None if previous_normal is None else previous_normal-tangent*previous_normal.dot(tangent)
             if normal.length<1e-8:
-                axis=Vector((1,0,0)) if abs(tangent.x)<.9 else Vector((0,1,0))
-                normal=axis-tangent*axis.dot(tangent)
+                if transported is not None and transported.length>=1e-8:
+                    normal=transported
+                else:
+                    axis=Vector((1,0,0)) if abs(tangent.x)<.9 else Vector((0,1,0))
+                    normal=axis-tangent*axis.dot(tangent)
             normal.normalize()
+            if transported is not None and transported.length>=1e-8:
+                transported.normalize()
+                if normal.dot(transported)<0:
+                    normal=-normal
+                normal=(normal*.55+transported*.45).normalized()
+            previous_normal=normal.copy()
             lateral=tangent.cross(normal).normalized()
             for k in range(sides):
                 a=2*math.pi*k/sides
@@ -1409,19 +1428,28 @@ def hair_asset():
                 t=j/10
                 angle=phi+(.18 if style=='SHORT' else .12)*math.sin(math.pi*t)
                 if style=='WAVY': angle+=.13*math.sin(t*math.pi*3+i*.39)*t
-                limit=edge(phi); theta=.10+(limit-.10)*min(1,t*1.35)
-                drop=max(0,t*1.35-1)/.35
+                limit=edge(phi)
+                back=(1-math.cos(phi))/2
+                hanging=back if style in ('LONG','WAVY') else 0.
+                # 짧은 머리와 앞머리는 끝까지 두피를 따라 진행한다.
+                # 긴 뒷머리만 두피를 벗어나며 부드럽게 아래로 이어진다.
+                scalp_end=1.-.26*hanging
+                progress=min(1.,t/scalp_end)
+                theta=.10+(limit-.10)*progress
+                drop=max(0.,(t-scalp_end)/(1.-scalp_end)) if scalp_end<1. else 0.
+                drop=drop*drop*(3.-2.*drop)
                 lift=scale*(.035+.10*math.sin(math.pi*t))
                 p=scalp(theta,angle,lift)
-                # Only side/back locks extend down; keep the face clear.
                 if style in ('LONG','WAVY'):
-                    back=(1-math.cos(phi))/2
-                    p.z-=rz*.80*length*drop*back
-                    p.y+=ry*.15*drop*back
+                    p.z-=rz*.80*length*drop*hanging
+                    p.y+=ry*.15*drop*hanging
                 else:
                     p+=p.normalized()*(scale*.045*length*math.sin(math.pi*t))
                 points.append(p)
-                w=max(.004,math.sin(theta))*math.pi*min(rx,ry)/count
+                # 타원형 두상의 실제 옆 방향 호 길이로 각 다발 너비를 계산.
+                # 최소 반경 하나로 계산하면 넓거나 긴 두상에서 두피가 비친다.
+                arc_radius=math.hypot((rx+lift)*math.cos(angle),(ry+lift)*math.sin(angle))
+                w=max(.004,math.sin(theta))*math.pi*arc_radius/count
                 widths.append(w*(1.55 if j<9 else 1.55*(1-.42*(j-8))))
                 depths.append(scale*(.055+.035*math.sin(math.pi*t))*(1-.72*t))
             sweep(points,widths,depths)
@@ -1490,6 +1518,7 @@ def hair_asset():
     ASSET_OBJECTS.append(obj)
     MODULE_PROVENANCE={'kind':'hair','source':OPEN_SOURCE_MODULES['hair'],
         'method':'MEASURED_INPUT_SCALP_JAW_SWEPT_LOCKS_UV_COLOR',
+        'lockFrame':'CONTINUOUS_SURFACE_TRANSPORT','scalpSpacing':'ELLIPTIC_LOCAL_ARC',
         'generatedGeometry':True,'hairSpec':spec,'textureSize':size,
         'attachmentIntent':obj['vibeHairAttachmentIntent'],
         'officialHeadFitVerified':False,'runtimeVerified':False}

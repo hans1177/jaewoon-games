@@ -63,14 +63,15 @@ return function(D, S)
 	-- [돛 문장] 서버 소유의 기함/선단에만 적용. 능력치·경제·등록 ID는 변경하지 않는다.
 	function handlers.SetSailDesign(state, p)
 		if not currentPort(state).shipyard then return false, "조선소가 있는 항구에서만 편집할 수 있어요" end
-		if type(p) ~= "table" or p.shipId ~= state.ship.id or not D.Ships.SailShips[state.ship.id] then return false, "문양을 적용할 수 없는 선박이에요" end
+		if type(p) ~= "table" or p.shipId ~= state.ship.id or not D.Ships.Ships[state.ship.id] then return false, "문양을 적용할 수 없는 선박이에요" end
 		if p.all ~= nil and type(p.all) ~= "boolean" then return false, "잘못된 요청" end
 		local design = D.Ships.sanitizeSailDesign(p.design)
 		if not design then return false, "문양 설정이 잘못되었어요" end
 		state.ship.sailDesign = design
 		if p.all == true then
 			for _, f in state.fleet do
-				if D.Ships.SailShips[f.id] then f.sailDesign = D.Ships.sanitizeSailDesign(design) end
+				-- 돛대 깃발은 36척 모두에 보인다(돛 면 투영은 평면 돛 19척만).
+				f.sailDesign = D.Ships.sanitizeSailDesign(design)
 			end
 		end
 		return true, if p.all == true then "돛 문장을 기함과 적용 가능한 선단에 저장했어요" else "기함의 돛 문장을 저장했어요"
@@ -400,7 +401,7 @@ return function(D, S)
 	end
 
 	-- 입항할 때 자동으로 채운다 (켜 둔 항목만, 코인이 되는 만큼)
-	local function autoTopUp(state, msgs)
+	local function autoTopUp(state, msgs, keepForRecall)
 		if state.auto.crew then
 			local def = S.State.shipDef(state)
 			local n = math.min(def.crew - state.ship.crew, math.floor(state.coins / cost(state, HIRE_COST)))
@@ -411,7 +412,10 @@ return function(D, S)
 			end
 		end
 		if state.auto.supplies then
-			local n = math.min(S.State.maxSupplies() - state.ship.supplies, math.floor(state.coins / cost(state, SUPPLY_COST)))
+			local room = math.max(0, S.State.maxSupplies() - state.ship.supplies)
+			local reserved = math.min(room, keepForRecall or 0)
+			local n = math.min(room - reserved, math.floor(state.coins / cost(state, SUPPLY_COST)))
+			if reserved > 0 then table.insert(msgs, string.format("[자동] 직접 그물 회수용 보급 공간 %d칸을 남겼어요", reserved)) end
 			if n > 0 then
 				state.coins -= n * cost(state, SUPPLY_COST)
 				state.ship.supplies += n

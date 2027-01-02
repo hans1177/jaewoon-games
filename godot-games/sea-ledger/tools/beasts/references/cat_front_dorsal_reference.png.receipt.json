@@ -1,0 +1,54 @@
+{
+  "schema": "sea-ledger-original-source-art-v1",
+  "platform": "godot",
+  "target_asset_key": "cat",
+  "species": "cat",
+  "source_origin": "generated_original",
+  "project_original": true,
+  "source_kind": "supplemental_front_dorsal_reference",
+  "source_path": "tools/beasts/references/cat_front_dorsal_reference.png",
+  "source_sha256": "acb030936eaa7983c3ada7ecaf6c7d75f427da7dc064d9f6367fcfd38c42ab20",
+  "source_git_blob": "94b41472133fefcda9bf97a950984f973dcb9809",
+  "source_bytes": 1161238,
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "source_review": "HOLD_SOURCE_NATIVE_VALIDATION_PENDING",
+  "source_semantics_verified": false,
+  "production_activation": false,
+  "visual_approval": false,
+  "geometry_produced": false,
+  "existing_runtime_slot": "assets/beasts/cat.glb",
+  "runtime_glb_present": true,
+  "existing_raw_preserved": true,
+  "notes": "Exact prior tabby side reference retained. New front and dorsal preserve brown-gray stripes; existing tail raised/curved but dorsal tail extended, so pose correspondence is approximate. No new breed or coat slot.",
+  "measured_foreground": {
+    "method": "median RGB 4px border; max channel delta >35; binary close 3; connected components >1% canvas; x1,y1,x2,y2,px; approximate color silhouette not geometry proof",
+    "boxes": [
+      [
+        324,
+        40,
+        560,
+        924,
+        142424
+      ],
+      [
+        1011,
+        53,
+        1205,
+        982,
+        114698
+      ]
+    ]
+  },
+  "conditioned_on": {
+    "path": "tools/beasts/ref/cat.png",
+    "git_blob": "98eb36564728c6a0a21dfa3bca8da3e75c61b567",
+    "sha256": "113771cd8b9b8f7c817d8dffb05a97d67f63de761bc45917c4eba84a285f8152",
+    "bytes": 1020158,
+    "dimensions": [
+      2000,
+      2000
+    ]
+  }
+}

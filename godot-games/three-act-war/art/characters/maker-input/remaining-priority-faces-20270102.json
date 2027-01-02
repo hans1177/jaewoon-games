@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "status": "SOURCE_ONLY_REVIEW",
+  "provider": "ChatGPT built-in image generation",
+  "authenticated_model_receipt": false,
+  "notes": "Standard bearer, adult female archer, adult female priest: distinct head references, front/right side/rear. Hair/beard edges and neck continuity to be validated in actual GLB. No game activation or card art replacement.",
+  "images": [
+    {
+      "file": "standard_face.png",
+      "sha256": "1ce19c589c968bda31ded712e2f8b414675d046119b27825ad0755d1083ec1db",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "git_blob": "ef8ef6a65c9c6b201901dfa28c6ff30e984c0613"
+    },
+    {
+      "file": "archer_face.png",
+      "sha256": "613db08bd024cb89f531c788ac2513b5aea302ae5b409696fa44c2ad5c1d9737",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "git_blob": "78d56e01639888f28b100ab6bd39331e3d056ed1"
+    },
+    {
+      "file": "priest_face.png",
+      "sha256": "f622252f007c4942a21e91983e8c6e0c5b7a9dbbe1f1ca7e4a0eb255ff9e72f2",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "git_blob": "c02cdfa6611d0ec42cc093cb0be89ccc99cce72f"
+    }
+  ]
+}

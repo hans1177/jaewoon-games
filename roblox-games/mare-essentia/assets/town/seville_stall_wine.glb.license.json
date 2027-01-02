@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/seville_stall_wine",
+  "bytes": 144908,
+  "triangles": 691,
+  "sourceSha256": "5c3cc7ef74d6e153213a830c8d93899e516c00959e43f66e1f48e559c86aabc8",
+  "sha256": "5c3cc7ef74d6e153213a830c8d93899e516c00959e43f66e1f48e559c86aabc8",
+  "sourceGitBlobSha1": "4664e44b80d9bf57939085664abf612cf74d1aaf",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "3befff09cb65f0bee566a29346be134d8be8c6f1",
+  "workflowRun": "local",
+  "params": {
+    "port": "seville",
+    "style": "iberia",
+    "good": "wine"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 691,
+    "bytes": 144908
+  }
+}

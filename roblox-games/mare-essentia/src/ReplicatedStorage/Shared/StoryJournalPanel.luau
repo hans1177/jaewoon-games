@@ -4,6 +4,24 @@ local Index=require(script.Parent.StoryJournalIndex)
 local StoryNarrative=require(script.Parent.QuestNarrative)
 local IronEpisode=require(script.Parent.StockholmIronEpisode)
 local P={}
+local CHAPTER_PRIORITY={active=1,available=2,done=3,clue=4}
+
+-- Branch alternatives share a single numbered chip. A locked sibling must
+-- never stand in for the selected or currently playable branch.
+local function chapterRepresentatives(row,chosen)
+	local byChapter={}
+	local function priority(n)
+		if n.status=="clue" then return CHAPTER_PRIORITY.clue end
+		if n.id==chosen.id then return -2 end
+		if n.id==row.next.id then return -1 end
+		return CHAPTER_PRIORITY[n.status] or CHAPTER_PRIORITY.clue
+	end
+	for _, n in row.nodes do
+		local previous=byChapter[n.index]
+		if not previous or priority(n)<priority(previous) then byChapter[n.index]=n end
+	end
+	return byChapter
+end
 function P.using(rt)
 	local Instance,Color3,Enum,UDim,UDim2,Vector2,task=rt.Instance,rt.Color3,rt.Enum,rt.UDim,rt.UDim2,rt.Vector2,rt.task
 	local NAVY=Color3.fromRGB(40,29,21)
@@ -23,10 +41,12 @@ function P.using(rt)
 	local STATUS_LABEL={active="진행 중",available="새로 열림",clue="단서",done="완료",locked="잠김"}
 	local STATUS_COLOR={active=Color3.fromRGB(53,83,65),available=Color3.fromRGB(103,74,40),
 		clue=Color3.fromRGB(80,63,61),done=Color3.fromRGB(55,69,60),locked=Color3.fromRGB(53,59,55)}
-	local CATEGORY_LABEL={main="본편",companion="동료",research="연구",battle="독립",explore="독립",history="독립",legend="독립"}
+	local CATEGORY_LABEL={main="본편",companion="동료",research="연구",battle="독립",explore="독립",history="역사",legend="세계 전설",
+		origin="출신 이야기",sea="바다 전설·해적",monster="괴물 이야기",discovery="발견·보물",career="직업 과업",home="내 집",patron="후원",life="생활 순환"}
 	local MUTED=Color3.fromRGB(114,139,133)
 	local STATUS={{false,"모든 상태"},{"active","진행 중"},{"available","새로 열림"},{"clue","단서"},{"done","완료"}}
-	local GROUPS={{false,"모든 분야"},{"main","본편"},{"companion","동료"},{"research","연구"},{"history","역사"},{"legend","전설"}}
+	local GROUPS={{false,"모든 분야"},{"main","본편"},{"origin","출신 이야기"},{"legend","세계 전설"},{"sea","바다 전설·해적"},{"monster","괴물 이야기"},
+		{"discovery","발견·보물"},{"career","직업 과업"},{"home","내 집"},{"patron","후원"},{"life","생활 순환"},{"history","역사"},{"companion","동료"},{"research","연구"},{"independent","독립 사건"}}
 	local AREAS={{false,"모든 대륙"},{"europe","유럽"},{"east_asia","동아시아"},{"new_world","신대륙"},{"middle_east","중동"},
 		{"southeast_asia","남·동남아"},{"africa","아프리카"},{"pacific","오세아니아"},{"shared","공통 해역"}}
 	local function block(parent,name,position,size,color)
@@ -123,7 +143,7 @@ function P.using(rt)
 		end
 		local mounted=block(root,"StoryJournalExistingPane",UDim2.new(),UDim2.fromScale(1,1),NAVY)
 		mounted.ClipsDescendants=true
-		local redraw,wasWide,wasFilterMode
+		local redraw,wasWide,wasFilterMode,wasCompactSummary
 		local shownList,shownDetail
 		local function update(change,transition)
 			if not mounted.Parent then return end
@@ -168,7 +188,9 @@ function P.using(rt)
 		local function layoutMode(w,h)
 			local wide=w>=480 and w>h
 			local railWidth=if wide then w*LEFT else w
-			return wide,if railWidth>=700 then 4 elseif railWidth>=430 then 3 elseif railWidth>=300 then 2 else 1
+			-- The short landscape journal needs room for the story list/details, not stacked status chrome.
+			return wide,if railWidth>=700 then 4 elseif railWidth>=430 then 3 elseif railWidth>=300 then 2 else 1,
+				wide and w>=640 and h<=420
 		end
 		local short={
 			region={southeast_asia="남동남아",pacific="대양주",shared="공통"},
@@ -385,7 +407,7 @@ function P.using(rt)
 		redraw=function(transition)
 			local w=mounted.AbsoluteSize.X
 			if not mounted.Parent or w<=0 or mounted.AbsoluteSize.Y<=0 then return end
-			wasWide,wasFilterMode=layoutMode(w,mounted.AbsoluteSize.Y)
+			wasWide,wasFilterMode,wasCompactSummary=layoutMode(w,mounted.AbsoluteSize.Y)
 			local entering=not state.journalPresented
 			state.journalPresented=true
 			local function scrollByName(name)
@@ -442,11 +464,223 @@ function P.using(rt)
 			shownList=recorded
 			restore(drawControls(wasFilterMode,wasWide),oldFilters)
 			local tall=not wasWide
+			local firstCatch=view.quests and view.quests.firstBasicFisherySupplies
+			local receiptHeight=0
+			if type(firstCatch)=="number" and firstCatch>=1 and firstCatch<=25 and firstCatch%1==0 then
+				receiptHeight=24
+				txt(mounted,"FirstBasicFisheryReceipt","첫 조업 기록 · 보급품 +"..tostring(firstCatch),14,false,PALE,
+					UDim2.fromOffset(9,51),UDim2.new(1,-18,0,22))
+			end
+			-- [지금 이야기 / I3] 실제 서버 view의 기록만 표시한다. 보상·저장·진행 조건에는 관여하지 않는다.
+			local dr=if type(view.drama)=="table" then view.drama else nil
+			local questView=if type(view.quests)=="table" then view.quests else {}
+			local function rowsOf(key)
+				return if type(questView[key])=="table" then questView[key] else {}
+			end
+			local function whole(value)
+				if type(value)=="number" and value==value and value~=math.huge
+					and value~=-math.huge and value>=0 and value%1==0 then return value end
+				return nil
+			end
+			local nationId=dr and dr.nationId
+			-- 구 저장에 drama가 없더라도 서버가 보낸 정확한 국가 이름만 ID로 매핑한다.
+			local nations=ctx.Ports and ctx.Ports.Nations
+			if type(nationId)~="string" and type(nations)=="table" and type(view.player)=="table"
+				and type(view.player.nation)=="string" then
+				local matched,count=nil,0
+				for id,nation in nations do
+					if type(id)=="string" and type(nation)=="table" and nation.name==view.player.nation then
+						matched,count=id,count+1
+					end
+				end
+				if count==1 then nationId=matched end
+			end
+			if type(nationId)~="string" or type(nations)~="table" or not nations[nationId] then nationId=nil end
+
+			local stageOrder={{"trade","교역"},{"battle","전투"},{"gather","채집"},{"make","요리·제작"}}
+			local stageById={}
+			local wantedStage={trade=true,battle=true,gather=true,make=true}
+			if dr and type(dr.stages)=="table" then
+				for _,st in dr.stages do
+					if type(st)=="table" and wantedStage[st.id] and type(st.done)=="boolean" then
+						stageById[st.id]=st
+					end
+				end
+			end
+			local stageDone,stageKnown=0,0
+			local nextStageName=nil
+			for _,pair in stageOrder do
+				local st=stageById[pair[1]]
+				if st then
+					stageKnown+=1
+					if st.done then stageDone+=1
+					elseif not nextStageName then nextStageName=if type(st.text)=="string" then st.text else pair[2] end
+				end
+			end
+			local chapters={}
+			local chapterDone=0
+			if nationId then
+				local prefix="pr_"..nationId.."_"
+				local function rememberChapter(record,status)
+					if type(record)~="table" or type(record.id)~="string" then return end
+					if string.sub(record.id,1,#prefix)~=prefix then return end
+					local suffix=string.sub(record.id,#prefix+1)
+					if not string.match(suffix,"^[1-4]$") then return end
+					local number=tonumber(suffix)
+					if not chapters[number] then chapters[number]={status=status,name=record.name} end
+				end
+				-- 완료 > 진행 > 열림. 배열 순서 대신 정확한 나라·장 번호로 정렬한다.
+				for _,q in rowsOf("done") do rememberChapter(q,"done") end
+				for _,q in rowsOf("active") do rememberChapter(q,"active") end
+				for _,q in rowsOf("available") do rememberChapter(q,"available") end
+				-- 최종 완료 flag 역시 서버가 정확한 nation의 4장 완료 여부로 제공한다.
+				if type(view.cardAcquisition)=="table" and view.cardAcquisition.prologue==true then
+					chapters[4]={status="done",name=chapters[4] and chapters[4].name}
+				end
+			end
+			local currentChapter,currentChapterRecord
+			for chapter=1,4 do
+				local record=chapters[chapter]
+				if record and record.status=="done" then chapterDone+=1
+				elseif record and record.status=="active" and not currentChapter then
+					currentChapter,currentChapterRecord=chapter,record
+				end
+			end
+			if not currentChapter then
+				for chapter=1,4 do
+					local record=chapters[chapter]
+					if record and record.status=="available" then
+						currentChapter,currentChapterRecord=chapter,record
+						break
+					end
+				end
+			end
+			local chapterSummary
+			if chapterDone==4 then chapterSummary="나라 서막 4/4 완료 기록"
+			elseif currentChapter then
+				local verb=if currentChapterRecord.status=="active" then "진행 중" else "열림"
+				chapterSummary=string.format("서막 %d/4장 %s · 완료 기록 %d/4",currentChapter,verb,chapterDone)
+			elseif chapters[4] and chapters[4].status=="done" then
+				chapterSummary="서막 마지막 장 완료 확인 · 확인된 장 "..tostring(chapterDone).."/4"
+			elseif dr and dr.paid==false and type(dr.daysLeft)=="number" and dr.daysLeft>=0 then
+				chapterSummary="서막 아직 잠김 · 빚 정리 필요"
+			elseif nationId and type(questView.done)=="table" then
+				chapterSummary="서막 현재 장 미확인 · 완료 기록 "..tostring(chapterDone).."/4"
+			else chapterSummary="서막 진행 기록 미확인" end
+
+			local line1,line2
+			if dr and dr.paid==false then
+				local dette=whole(dr.debt)
+				local deadline=if dr.failed==true then "기한 경과 · 집 압류 기록"
+					elseif type(dr.daysLeft)=="number" and dr.daysLeft==dr.daysLeft
+						and dr.daysLeft~=math.huge and dr.daysLeft~=-math.huge then
+						(if dr.daysLeft<0 then "기한 경과" else "남은 날 "..tostring(dr.daysLeft).."일")
+					else "기한 미확인"
+				line1="지금 이야기 · 빚 "..(if dette~=nil then "금화 "..tostring(dette) else "미확인").." · "..deadline
+				if dr.failed==true then line2=chapterSummary
+				elseif stageKnown==4 and stageDone==4 then line2="네 단계 조건 달성 · 처음 떠난 항구에서 빚 갚기"
+				elseif nextStageName then line2="다음 할 일: "..nextStageName
+				else line2="빚 튜토리얼 단계 기록 미확인" end
+			elseif dr and dr.paid==true then
+				line1="지금 이야기 · 빚 갚음"..(if dr.failed==true then " · 기한 경과 기록" else "")
+					..(if whole(dr.clues)~=nil then " · 붉은 닻 단서 "..tostring(dr.clues).."개" else "")
+				line2=if currentChapterRecord and type(currentChapterRecord.name)=="string"
+					then "서막 "..tostring(currentChapter).."장: "..currentChapterRecord.name else chapterSummary
+			else
+				line1="지금 이야기 · 빚 기록 미확인"
+				line2=chapterSummary
+			end
+			-- Compact landscape: current objective and status record share one responsive summary row.
+			-- Both remain visible and all text/state is the existing authoritative content.
+			local summaryY=51+receiptHeight
+			local summaryHeight=if wasCompactSummary then 74 else 44
+			local nowWidth=math.floor((w-18)*0.48)
+			local card=block(mounted,"StoryNowCard",UDim2.fromOffset(6,summaryY),
+				if wasCompactSummary then UDim2.fromOffset(nowWidth,summaryHeight) else UDim2.new(1,-12,0,44),Color3.fromRGB(70,34,26))
+			border(card,GOLD)
+			for _,x in {txt(card,"StoryNowLine1",line1,14,true,GOLD,UDim2.fromOffset(10,3),UDim2.new(1,-20,0,if wasCompactSummary then 34 else 20)),
+				txt(card,"StoryNowLine2",line2,13,false,INK,UDim2.fromOffset(10,if wasCompactSummary then 37 else 22),UDim2.new(1,-20,0,if wasCompactSummary then 34 else 19))} do
+				x.TextWrapped,x.TextTruncate=wasCompactSummary,Enum.TextTruncate.AtEnd
+			end
+			if not wasCompactSummary then receiptHeight+=48 end
+
+			-- 실제 생활 퀘스트의 완료 건수/단일 진행량만 표시. 서로 다른 목표의 진행량은 합산하지 않는다.
+			local byId=ctx.Quests and ctx.Quests.ById
+			local function actualLifeQuest(kind)
+				local completed=0
+				local seen={}
+				for _,q in rowsOf("done") do
+					local meta=type(q)=="table" and type(q.id)=="string" and byId and byId[q.id]
+					if meta and meta.kind==kind and not seen[q.id] then
+						seen[q.id]=true;completed+=1
+					end
+				end
+				local current
+				for _,q in rowsOf("active") do
+					if type(q)=="table" and q.kind==kind and type(q.id)=="string"
+						and not seen[q.id] and whole(q.progress)~=nil and whole(q.amount)~=nil and q.amount>0 then
+						if not current or q.id<current.id then current=q end
+					end
+				end
+				if current then return tostring(math.min(current.progress,current.amount)).."/"..tostring(current.amount) end
+				if completed>0 then return "완료 "..tostring(completed).."건" end
+				return nil
+			end
+			local fishText=actualLifeQuest("catch")
+			if not fishText and whole(firstCatch) and firstCatch>=1 and firstCatch<=25 then
+				fishText="첫 조업 기록"
+			end
+			local huntText=actualLifeQuest("hunt")
+			local outing=view.landHuntActive
+			if not huntText and type(outing)=="table" then
+				if outing.status=="settlement_pending" then huntText="정산 대기"
+				elseif outing.status=="active" then huntText="활동 진행 중" end
+			end
+			local cookText=actualLifeQuest("cook")
+			local kitchen=view.tavernKitchen
+			if not cookText and type(kitchen)=="table" then
+				local xp=whole(kitchen.xp)
+				if kitchen.phase=="guest_serve" then cookText="제공 대기"
+				elseif kitchen.phase=="regional_done" or kitchen.phase=="permit_claim"
+					or kitchen.phase=="open" or kitchen.phase=="running" then cookText="제공 기록"
+				elseif xp and xp>0 then cookText="경험 "..tostring(xp)
+				elseif kitchen.phase=="recipe" then cookText="조리법 단계"
+				elseif kitchen.phase=="guest_cook" then cookText="요리 준비" end
+			end
+			-- 3줄, 58px 증가. 모든 상태는 서버가 제공한 근거 또는 미확인.
+			-- 익숙한 좁은 화면에서도 전체 가로폭을 사용하고 새 버튼・탭・원격 호출 없음.
+			local progressX=if wasCompactSummary then nowWidth+12 else 6
+			local progress=block(mounted,"StoryNowProgress",UDim2.fromOffset(progressX,51+receiptHeight),
+				if wasCompactSummary then UDim2.new(1,-progressX-6,0,summaryHeight) else UDim2.new(1,-12,0,54),PANEL)
+			border(progress,BRASS)
+			local function progressText(name,copy,color,pos,size)
+				local t=txt(progress,name,copy,12,false,color,pos,size)
+				t.TextWrapped,t.TextTruncate=false,Enum.TextTruncate.AtEnd
+				t.TextXAlignment=Enum.TextXAlignment.Center
+				return t
+			end
+			for i,pair in stageOrder do
+				local st=stageById[pair[1]]
+				local status=if not st then "미확인" elseif st.done then "완료" else "미달"
+				local progressWidth=if wasCompactSummary then w-progressX-6 else w
+				local label=if pair[1]=="make" and progressWidth<410 then "제작" else pair[2]
+				progressText("DebtStage_"..pair[1],label.." "..status,if st and st.done then GOLD else INK,
+					UDim2.new((i-1)/4,4,0,if wasCompactSummary then 5 else 1),UDim2.new(1/4,-8,0,if wasCompactSummary then 20 else 16))
+			end
+			local chapterLine=progressText("CurrentPrologueProgress",chapterSummary,PALE,
+				UDim2.fromOffset(8,if wasCompactSummary then 27 else 18),UDim2.new(1,-16,0,if wasCompactSummary then 20 else 17))
+			chapterLine.TextXAlignment=Enum.TextXAlignment.Left
+			local lifeRows={{"catch","조업",fishText},{"hunt","사냥",huntText},{"cook","요리",cookText}}
+			for i,pair in lifeRows do
+				progressText("LifeRecord_"..pair[1],pair[2].." "..(pair[3] or "미확인"),if pair[3] then INK else PALE,
+					UDim2.new((i-1)/3,4,0,if wasCompactSummary then 50 else 36),UDim2.new(1/3,-8,0,if wasCompactSummary then 20 else 16))
+			end
+			receiptHeight+=if wasCompactSummary then summaryHeight+4 else 58
 
 			if not row then
 				shownDetail=nil
 				local empty=txt(mounted,"EmptyActualStories","현재 조건에 맞는 이야기 기록이 없어요.",18,false,PALE,
-					UDim2.fromOffset(13,58),UDim2.new(if tall then 1 else LEFT,-26,0,48))
+					UDim2.fromOffset(13,58+receiptHeight),UDim2.new(if tall then 1 else LEFT,-26,0,48))
 				if entering then slide(empty,4,.16)
 				elseif transition=="filter" and listChanged then playMotion(empty,.15,{TextTransparency=.33},{TextTransparency=0}) end
 				return
@@ -459,8 +693,10 @@ function P.using(rt)
 			shownDetail=detailKey
 			local animateDetail=detailChanged and (transition=="detail" or transition=="filter")
 			local selectedVisible=chosen.status~="clue"
-			local contents=block(mounted,"StoryJournalWidePanels",UDim2.fromOffset(0,53),UDim2.new(1,0,1,-54),NAVY)
-			local shelfHeight=math.clamp(math.floor((mounted.AbsoluteSize.Y-54)*.35),100,188)
+			local contents=block(mounted,"StoryJournalWidePanels",UDim2.fromOffset(0,53+receiptHeight),UDim2.new(1,0,1,-54-receiptHeight),NAVY)
+			local roomHeight=math.max(0,mounted.AbsoluteSize.Y-54-receiptHeight)
+			local shelfHeight=math.clamp(math.floor(roomHeight*.35),100,188)
+			if tall then shelfHeight=math.min(shelfHeight,math.max(34,roomHeight-68)) end
 			if entering then slide(contents,6,.18) end
 			local function area(name,pos,size,order)
 				local f=block(contents,name,pos,size,PANEL);f.LayoutOrder=order;border(f);return f
@@ -480,7 +716,7 @@ function P.using(rt)
 							local canvasHeight=math.max(0,#rows*68-6)
 							-- Fixed 62px rows + 6px gaps: seed the actual canvas before the deferred scroll.
 							sc.CanvasSize=UDim2.fromOffset(0,canvasHeight)
-							local windowHeight=if tall then shelfHeight-34 else math.max(0,mounted.AbsoluteSize.Y-89)
+							local windowHeight=if tall then shelfHeight-34 else math.max(0,mounted.AbsoluteSize.Y-89-receiptHeight)
 							listPosition=Vector2.new(0,math.clamp((i-1)*68,0,math.max(0,canvasHeight-windowHeight)))
 							break
 						end
@@ -488,7 +724,7 @@ function P.using(rt)
 				end
 				-- Bounded to the visible list around the retained scroll, not every recorded story.
 				local firstRow=math.floor((listPosition and listPosition.Y or 0)/68)+1
-				local visibleRows=math.ceil((if tall then shelfHeight-34 else math.max(0,mounted.AbsoluteSize.Y-100))/68)+1
+				local visibleRows=math.ceil((if tall then shelfHeight-34 else math.max(0,mounted.AbsoluteSize.Y-100-receiptHeight))/68)+1
 				local endRow=math.min(#rows,math.max(1,firstRow)+visibleRows-1)
 				if firstRow>endRow then firstRow=math.max(1,endRow-visibleRows+1) end
 				for i, item in rows do
@@ -599,15 +835,14 @@ function P.using(rt)
 			end
 			local track=list(sc,"StoryProgressChapters",UDim2.new(),UDim2.new(1,-7,0,46),"x")
 			idx+=1;track.LayoutOrder=idx
-			local used={}
-			for _, n in row.nodes do
-				if not used[n.index] then
-					used[n.index]=true
-					local label=tostring(n.index).."장 · "..(if n.status=="clue" then "잠김" else (STATUS_LABEL[n.status] or "기록"))
-					local chapter=btn(track,"StoryChapterProgress_"..n.index,label,UDim2.new(),UDim2.fromOffset(92,44),n.id==chosen.id,function() pick(n,host.key,row.key) end)
-					chapter.Active=n.status~="clue"
-					chapter.LayoutOrder=n.index
-				end
+			local chapters=chapterRepresentatives(row,chosen)
+			for index=1,row.total do
+				local n=chapters[index]
+				if not n then continue end
+				local label=tostring(index).."장 · "..(if n.status=="clue" then "잠김" else (STATUS_LABEL[n.status] or "기록"))
+				local chapter=btn(track,"StoryChapterProgress_"..index,label,UDim2.new(),UDim2.fromOffset(92,44),n.id==chosen.id,function() pick(n,host.key,row.key) end)
+				chapter.Active=n.status~="clue"
+				chapter.LayoutOrder=index
 			end
 			do
 				rightButton("ShowStoryReadOnlyMap","현장 지도 보기",function()
@@ -747,7 +982,15 @@ function P.using(rt)
 				rightButton("OpenRouenOrchardDestination",chosen.journalButton,function()
 					ctx.onRouenOrchard(chosen.id,chosen.journalDestination)
 				end)
-			elseif selectedVisible and openExisting and row.openKind~="localActivity" and row.openKind~="localQuest" and row.openKind~="rouenOrchard" and row.openKind~="portobeloSilver" and row.openKind~="portugalFishery" and row.openKind~="tavernRecipe" and row.openKind~="stockholmIron" and row.openKind~="prologueQuest" then
+			elseif selectedVisible and row.openKind=="firstWorkshop" and chosen==row.next and chosen.journalDestination and ctx.onFirstWorkshop then
+				rightButton("OpenFirstWorkshopDestination",chosen.journalButton,function()
+					ctx.onFirstWorkshop(chosen.id,chosen.journalDestination)
+				end)
+			elseif selectedVisible and row.openKind=="charlestonRice" and chosen==row.next and chosen.journalDestination and ctx.onCharlestonRice then
+				rightButton("OpenCharlestonRiceDestination",chosen.journalButton,function()
+					ctx.onCharlestonRice(chosen.id,chosen.journalDestination)
+				end)
+			elseif selectedVisible and openExisting and row.openKind~="charlestonRice" and row.openKind~="firstWorkshop" and row.openKind~="localActivity" and row.openKind~="localQuest" and row.openKind~="rouenOrchard" and row.openKind~="portobeloSilver" and row.openKind~="portugalFishery" and row.openKind~="tavernRecipe" and row.openKind~="stockholmIron" and row.openKind~="prologueQuest" then
 				rightButton("ReadExactExistingStoryPath","이야기 경로 보기",function() openExisting(row,chosen) end)
 			end
 			if row.openKind=="portugalFishery" then
@@ -831,8 +1074,8 @@ function P.using(rt)
 			queued=true
 			task.defer(function()
 				queued=false
-				local wide,mode=layoutMode(mounted.AbsoluteSize.X,mounted.AbsoluteSize.Y)
-				if mounted.Parent and (wide~=wasWide or mode~=wasFilterMode) then redraw() end
+				local wide,mode,compactSummary=layoutMode(mounted.AbsoluteSize.X,mounted.AbsoluteSize.Y)
+				if mounted.Parent and (wide~=wasWide or mode~=wasFilterMode or compactSummary~=wasCompactSummary) then redraw() end
 			end)
 		end
 		mounted:GetPropertyChangedSignal("AbsoluteSize"):Connect(queueLayout)

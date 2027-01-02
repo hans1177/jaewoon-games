@@ -1,0 +1,237 @@
+# One-time manual diagnostic of the existing Sea Ledger automatic source route.
+# No push/schedule trigger, game build/publisher, or additional provider.
+name: Sea Ledger Vibe Turkey Source Canary
+run-name: Sea Ledger Vibe turkey source canary · ${{ github.sha }}
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_turkey:
+        description: '기존 무료 자동 제작기로 누락 칠면조 원화 1건만 검증·리깅 HOLD 입고 (게임 미적용)'
+        type: boolean
+        required: true
+        default: false
+permissions:
+  contents: write
+# Exactly the existing 15-minute Sea Ledger Build AUTO group; no overlap or
+# cancellation of a currently running scheduled producer.
+concurrency:
+  group: sea-ledger-build-bake-schedule-main
+  cancel-in-progress: false
+jobs:
+  turkey_source_canary:
+    if: ${{ inputs.confirm_turkey && github.ref == 'refs/heads/main' && github.event.repository.default_branch == 'main' && github.event.repository.private == false }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 160
+    env:
+      PROJ: godot-games/sea-ledger
+      ART_CFG: creature_art.json
+      VIBE_AUTO: '1'
+      VIBE_AUTO_CANARY: turkey
+      VIBE_IMMEDIATE_HANDOFF: '1'
+      CHAR_SHARD: '0'
+      CHAR_SHARDS: '1'
+      SDCPP_COMMIT: 0a45f1ec4c4dde81ac8fe1b231bed42756498649
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+          sparse-checkout: |
+            godot-games/sea-ledger/tools
+            godot-games/sea-ledger/data/life.json
+            godot-games/sea-ledger/assets/beasts/beasts.json
+          sparse-checkout-cone-mode: false
+      - name: Check exact missing turkey before loading models
+        id: inventory
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/main
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          echo "VIBE_JOB_STARTED_UNIX=$(date +%s)" >> "$GITHUB_ENV"
+          mkdir -p concepts
+          : > concepts/ready.txt
+          : > concepts/hold.txt
+          python3 "$PROJ/tools/art_release_store.py" inventory --repo "$GITHUB_REPOSITORY" > concepts/release-assets.jsonl
+          : > concepts/tag
+          if [ -s concepts/release-assets.jsonl ]; then echo inventory > concepts/tag; fi
+          if [ -s concepts/tag ]; then
+            turkey_state=$(python3 "$PROJ/tools/turkey_intake.py" ready --assets concepts/release-assets.jsonl --reserve-retry) || turkey_state=HOLD
+            case "$turkey_state" in
+              READY) echo cr_an_turkey >> concepts/ready.txt ;;
+              NONE) ;;
+              *) echo cr_an_turkey >> concepts/hold.txt ;;
+            esac
+            # Run numbers are workflow-local. Never overwrite or regenerate
+            # on a preexisting partial same-name release from any prior run.
+            prefix="r${GITHUB_RUN_NUMBER}a${GITHUB_RUN_ATTEMPT}_cr_an_turkey"
+            if jq -s -e --arg p "$prefix" 'any(.[]; .name == ($p+".png") or .name == ($p+"_receipt.json") or .name == ($p+"_rig.json"))' concepts/release-assets.jsonl >/dev/null; then
+              echo cr_an_turkey >> concepts/hold.txt
+              echo 'Existing immutable candidate name: no overwrite or repeat' >> "$GITHUB_STEP_SUMMARY"
+            fi
+          fi
+          python3 "$PROJ/tools/char_design.py" "$PROJ/tools/$ART_CFG" unused unused concepts --plan
+          echo "CANARY_TURKEY_READY=$(cat concepts/ready.txt) HOLD=$(cat concepts/hold.txt)" >> "$GITHUB_STEP_SUMMARY"
+      - name: Restore portable image executable only
+        if: steps.inventory.outputs.pending != 'false'
+        id: image_binary_cache
+        continue-on-error: true
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/sdcpp/bin
+          key: chardesign-sdcpp-bin-${{ runner.os }}-${{ runner.arch }}-ubuntu24-${{ env.SDCPP_COMMIT }}-avx2-fma-f16c-v1
+      - name: Restore previous exact full cache for binary migration only
+        if: steps.inventory.outputs.pending != 'false' && steps.image_binary_cache.outputs.cache-hit != 'true'
+        id: image_legacy_cache
+        continue-on-error: true
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/sdcpp
+          key: chardesign-zimage-q3-qwen3-4b-sdcpp-${{ env.SDCPP_COMMIT }}-v2-portable
+      - name: Build or verify existing portable stable-diffusion.cpp executable
+        if: steps.inventory.outputs.pending != 'false'
+        id: image_bin_ready
+        env:
+          BINARY_CACHE_HIT: ${{ steps.image_binary_cache.outputs.cache-hit }}
+          LEGACY_CACHE_HIT: ${{ steps.image_legacy_cache.outputs.cache-hit }}
+        run: |
+          set -euo pipefail
+          D=~/sdcpp; mkdir -p "$D"; cd "$D"
+          identity="$SDCPP_COMMIT|ubuntu24-x86_64|Release|SD_BUILD_SHARED_LIBS=OFF|GGML_NATIVE=OFF|GGML_AVX2=ON|GGML_FMA=ON|GGML_F16C=ON"
+          # Pinned CLI --help exits before model initialization. Test the actual
+          # restored executable and loader on this runner, without inference.
+          compatible_bin() {
+            [ -f bin/portable ] && [ ! -L bin/portable ] && [ -s bin/sd-cli ] && [ -x bin/sd-cli ] && [ ! -L bin/sd-cli ] || return 1
+            [ "$(uname -m)" = x86_64 ] || return 1
+            local flags flag
+            flags=$(grep -m1 '^flags[[:space:]]*:' /proc/cpuinfo) || return 1
+            for flag in avx2 fma f16c; do grep -qw "$flag" <<< "$flags" || return 1; done
+            file -b bin/sd-cli | grep -Eq 'ELF 64-bit.*x86-64' || return 1
+            timeout 20 bin/sd-cli --help > "$D/bin-help.txt" 2>&1 || return 1
+            grep -Fq 'Usage:' "$D/bin-help.txt" || return 1
+            for flag in --diffusion-model --llm --vae --steps --cfg-scale; do grep -Fq -- "$flag" "$D/bin-help.txt" || return 1; done
+          }
+          exact_bin_record() {
+            [ -f bin/portable.identity ] && [ ! -L bin/portable.identity ] && [ -f bin/sd-cli.sha256 ] && [ ! -L bin/sd-cli.sha256 ] || return 1
+            [ "$(cat bin/portable.identity)" = "$identity" ] || return 1
+            local expected
+            expected=$(cat bin/sd-cli.sha256)
+            [[ "$expected" =~ ^[0-9a-f]{64}$ ]] || return 1
+            [ "$expected" = "$(sha256sum bin/sd-cli | cut -d' ' -f1)" ] || return 1
+            compatible_bin
+          }
+          write_bin_record() {
+            printf '%s\n' "$identity" > bin/portable.identity
+            sha256sum bin/sd-cli | cut -d' ' -f1 > bin/sd-cli.sha256
+          }
+          bin_started=$(date +%s); rebuilt=no; cache_source=cold
+          if [ "$BINARY_CACHE_HIT" = true ] && exact_bin_record; then
+            cache_source=binary
+          elif [ "$LEGACY_CACHE_HIT" = true ] && { exact_bin_record || { [ ! -e bin/portable.identity ] && [ ! -e bin/sd-cli.sha256 ] && compatible_bin; }; }; then
+            # The exact legacy portable cache came from the existing pinned
+            # AVX2 build. Migrate just its executable after the local probe.
+            cache_source=exact_legacy
+            write_bin_record
+          else
+            if [ "$BINARY_CACHE_HIT" = true ] || [ "$LEGACY_CACHE_HIT" = true ]; then
+              echo 'VIBE_IMAGE_BIN_CACHE_INVALID: safe existing cold build fallback'
+            fi
+            rebuilt=yes
+            rm -rf bin src
+            git clone -q --recurse-submodules --shallow-submodules https://github.com/leejet/stable-diffusion.cpp src
+            git -C src checkout -q "$SDCPP_COMMIT" && git -C src submodule update -q --init --recursive
+            cmake -S src -B build -DCMAKE_BUILD_TYPE=Release -DSD_BUILD_SHARED_LIBS=OFF -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON > /dev/null
+            cmake --build build -j"$(nproc)" --config Release > build.log 2>&1 || { tail -30 build.log; exit 1; }
+            mkdir -p bin; cp build/bin/sd-cli bin/ 2>/dev/null || cp build/bin/sd bin/sd-cli
+            touch bin/portable
+            rm -rf src build
+            compatible_bin || { echo 'Portable executable incompatible on this runner'; exit 1; }
+            write_bin_record
+          fi
+          bytes=$(du -sb bin | cut -f1); save=false
+          # No weights or unexpected directory contents are ever included.
+          if [ "$bytes" -le 134217728 ] && [ "$(find bin -mindepth 1 -maxdepth 1 | wc -l)" -eq 4 ] &&
+             [ "$(find bin -mindepth 1 -maxdepth 1 -type f | wc -l)" -eq 4 ]; then
+            save=true
+          fi
+          echo "VIBE_IMAGE_BIN rebuilt=$rebuilt cache_source=$cache_source elapsed_sec=$(($(date +%s)-bin_started)) bytes=$bytes cache_eligible=$save sha256=$(cat bin/sd-cli.sha256)"
+          echo "save=$save" >> "$GITHUB_OUTPUT"
+      - name: Save only validated small portable executable
+        if: steps.inventory.outputs.pending != 'false' && steps.image_binary_cache.outputs.cache-hit != 'true' && steps.image_bin_ready.outputs.save == 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: ~/sdcpp/bin
+          key: chardesign-sdcpp-bin-${{ runner.os }}-${{ runner.arch }}-ubuntu24-${{ env.SDCPP_COMMIT }}-avx2-fma-f16c-v1
+      - name: Fetch existing free model weights (not cached again)
+        if: steps.inventory.outputs.pending != 'false'
+        env:
+          LEGACY_CACHE_HIT: ${{ steps.image_legacy_cache.outputs.cache-hit }}
+        run: |
+          set -euo pipefail
+          D=~/sdcpp; cd "$D"
+          weights_started=$(date +%s); fetched=0
+          M=$(python3 -c "import json;d=json.load(open('$GITHUB_WORKSPACE/$PROJ/tools/char_design.json'))['model'];print(d['diffusion'],d['llm'],d['vae'])")
+          set -- $M
+          # A failed/partial legacy restore cannot be treated as a valid
+          # model file. Fresh downloads keep the exact current URLs/bytes path.
+          fetch_weight() {
+            if [ "$LEGACY_CACHE_HIT" = true ] && [ -s "$1" ]; then return 0; fi
+            curl -fsSL --retry 3 -o "$1.part" "$2"
+            [ -s "$1.part" ]; mv "$1.part" "$1"
+            fetched=$((fetched+1))
+          }
+          fetch_weight dit.gguf "$1"
+          fetch_weight llm.gguf "$2"
+          fetch_weight vae.safetensors "$3"
+          echo "VIBE_IMAGE_WEIGHTS fetched=$fetched elapsed_sec=$(($(date +%s)-weights_started))"
+          sha256sum dit.gguf llm.gguf vae.safetensors | tee hashes.txt
+      - name: Fetch existing exposure checker
+        if: steps.inventory.outputs.pending == 'true'
+        run: bash "$PROJ/tools/char_vision_setup.sh"
+      - name: Generate and immediately hand off one canonical turkey
+        if: steps.inventory.outputs.pending == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          env -u GH_TOKEN -u GITHUB_TOKEN pip install -q --break-system-packages Pillow==11.0.0 numpy==2.1.3
+          CHAR_BUDGET_SEC=2700 python3 "$PROJ/tools/char_design.py" "$PROJ/tools/$ART_CFG" ~/sdcpp/bin/sd-cli ~/sdcpp concepts | env -u GH_TOKEN -u GITHUB_TOKEN tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Report exact canary outcome (source-bound rig HOLD only)
+        if: always() && !cancelled()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ "${{ steps.inventory.outputs.pending }}" = false ]; then
+            echo 'CANARY_SKIPPED: no eligible missing turkey; existing source/slot/HOLD retained.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          completed="$RUNNER_TEMP/char-completed-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          receipt="$completed/cr_an_turkey_handoff.json"
+          completion="$completed/cr_an_turkey.json"
+          if [ ! -s "$receipt" ] || [ ! -s "$completion" ]; then
+            echo 'CANARY_HOLD: no exact completed source/handoff receipt; no production claim.' >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          if ! jq -e --arg digest "$(sha256sum "$completion" | cut -d' ' -f1)" '.schema == "sea-ledger-char-handoff-v1" and .subject == "cr_an_turkey" and .status == "TURKEY_RIG_HOLD_PUBLISHED" and .completion_sha256 == $digest and .production_activation == false and .visual_approval == false' "$receipt" >/dev/null; then
+            echo 'CANARY_HOLD: source generation, strict review or rig stage did not produce the exact immutable trio.' >> "$GITHUB_STEP_SUMMARY"
+            jq -c '{subject,status,reason}' "$receipt" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          source_sha=$(jq -er '.source_sha256 | select(test("^[0-9a-f]{64}$"))' "$receipt")
+          rig_sha=$(jq -er '.rig_sha256 | select(test("^[0-9a-f]{64}$"))' "$receipt")
+          stage_sha=$(jq -er '.stage_receipt_sha256 | select(test("^[0-9a-f]{64}$"))' "$receipt")
+          if ! jq -e --arg s "$source_sha" --arg run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" '.schema == "sea-ledger-char-subject-completion-v1" and .subject == "cr_an_turkey" and .run_id == $run and .run_attempt == $attempt and .source_sha256 == $s and .production_activation == false' "$completion" >/dev/null; then
+            echo 'CANARY_HOLD: current completion identity mismatch.' >> "$GITHUB_STEP_SUMMARY"; exit 1
+          fi
+          prefix="r${GITHUB_RUN_NUMBER}a${GITHUB_RUN_ATTEMPT}_cr_an_turkey"
+          python3 "$PROJ/tools/art_release_store.py" inventory --repo "$GITHUB_REPOSITORY" > concepts/canary-release.jsonl
+          jq -c --arg p "$prefix" 'select(.name == ($p+".png") or .name == ($p+"_receipt.json") or .name == ($p+"_rig.json"))' concepts/canary-release.jsonl > concepts/canary-exact-trio.jsonl
+          if ! jq -s -e --arg p "$prefix" --arg s "sha256:$source_sha" --arg r "sha256:$rig_sha" --arg c "sha256:$stage_sha" 'length == 3 and any(.[]; .name == ($p+".png") and .digest == $s) and any(.[]; .name == ($p+"_rig.json") and .digest == $r) and any(.[]; .name == ($p+"_receipt.json") and .digest == $c)' concepts/canary-exact-trio.jsonl >/dev/null ||
+             [ "$(python3 "$PROJ/tools/turkey_intake.py" ready --assets concepts/canary-exact-trio.jsonl)" != READY ]; then
+            echo 'CANARY_HOLD: exact current run source/receipt/rig release SHA mismatch.' >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo 'CANARY_SOURCE_BOUND_RIG_HOLD: exact current run original, receipt and rig confirmed; no GLB or game activation.' >> "$GITHUB_STEP_SUMMARY"

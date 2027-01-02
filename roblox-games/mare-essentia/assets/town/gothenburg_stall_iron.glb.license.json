@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/gothenburg_stall_iron",
+  "bytes": 136748,
+  "triangles": 395,
+  "sourceSha256": "50e75e30cc8f364c988f2e3f75bc8d77677ffa5a47b1d57011720918911a8dc9",
+  "sha256": "50e75e30cc8f364c988f2e3f75bc8d77677ffa5a47b1d57011720918911a8dc9",
+  "sourceGitBlobSha1": "b60fa26cdfc912f078c59898e63952c628641ddf",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "3befff09cb65f0bee566a29346be134d8be8c6f1",
+  "workflowRun": "local",
+  "params": {
+    "port": "gothenburg",
+    "style": "north",
+    "good": "iron"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 395,
+    "bytes": 136748
+  }
+}

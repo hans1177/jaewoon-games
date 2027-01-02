@@ -1,0 +1,26 @@
+{
+  "tamper-review.json": {
+    "exit": 2,
+    "result": {
+      "status": "REJECT_MISSING_OR_MISMATCHED_EVIDENCE",
+      "reason": "receipt missing/mismatch: native",
+      "visual_approval": false
+    }
+  },
+  "missing-review.json": {
+    "exit": 2,
+    "result": {
+      "status": "REJECT_MISSING_OR_MISMATCHED_EVIDENCE",
+      "reason": "receipt missing/mismatch: assembly",
+      "visual_approval": false
+    }
+  },
+  "wrong-model-review.json": {
+    "exit": 2,
+    "result": {
+      "status": "REJECT_MISSING_OR_MISMATCHED_EVIDENCE",
+      "reason": "candidate SHA mismatch",
+      "visual_approval": false
+    }
+  }
+}

@@ -1,0 +1,172 @@
+{
+  "schema": "sea-ledger-feather-source-local-observation-v1",
+  "profile": "exact_crossed_feather_vane_source_v1",
+  "runtime_sha256": "9ba4331185a36ce92d7e20e53ecd394038d357db9f555d5d814101cd9699fc2e",
+  "source_sha256": "eceb19ad686bf3ecda6a37927a5af180dcc0594a3999b881cbcff01c4ed87a6a",
+  "source_receipt_sha256": "b9874156326ebff37535c82a74dd185f399b0a5995424423a79c0fd502ee4d0d",
+  "manifest_sha256": "9598e96dcfda519457d27841f2073beedde25bd3d65ac6c32283bbe5a86bae45",
+  "legacy_broad_iou": 0.6038843950446118,
+  "legacy_topology": {
+    "triangles": 9999,
+    "welded_boundary_edges": 19,
+    "welded_nonmanifold_edges": 19,
+    "degenerate_faces": 0,
+    "invalid_or_missing_normals": 5004
+  },
+  "initial_depth_overlap_samples": {
+    "pc": 205,
+    "mobile": 187
+  },
+  "correction": "Bounded <=23mm hidden source crossing-depth offset in cream feather only, preserving normalized broad silhouette and source texture; non-overlap sampled, not continuous collision.",
+  "canonical_limit": "Existing Godot trade id feathers, Korean label 타조 깃털, source original conditioned on exact existing icon and thumbnail. Not measured species feather anatomy.",
+  "rows": [
+    {
+      "lod": "pc",
+      "candidate": "pc/pc.glb",
+      "sha256": "114c844785fc64fe893e42e1dcc85b82aab675ef4ff9c27ad23e9c0cd9904d31",
+      "bytes": 1110244,
+      "triangles": 7520,
+      "fit_iou": 0.9026597039963202,
+      "vane_measurements": [
+        {
+          "name": "charcoal",
+          "valid_measured_rows": 70,
+          "rows": 70,
+          "vane_source_width_max_px": 230.22850972673723,
+          "source_shape": "broad reverse, edge view depth",
+          "local_hidden_crossing_offset_mm": 0
+        },
+        {
+          "name": "cream",
+          "valid_measured_rows": 70,
+          "rows": 70,
+          "vane_source_width_max_px": 206.43494420033792,
+          "source_shape": "broad reverse, edge view depth",
+          "local_hidden_crossing_offset_mm": 23
+        }
+      ],
+      "actual_bounds": [
+        [
+          0.23865608870983124,
+          -0.4370439946651459,
+          -0.286564439535141
+        ],
+        [
+          0.31816765666007996,
+          0.4937025308609009,
+          0.2842051684856415
+        ]
+      ],
+      "topology": {
+        "welded_boundary_edges": 0,
+        "welded_nonmanifold_edges": 0,
+        "degenerate_faces": 0,
+        "invalid_or_missing_normals": 0
+      },
+      "sampled_depth_proof": {
+        "sample_grid": 420,
+        "broad_overlap_samples": 4264,
+        "sampled_interval_overlap_count": 0,
+        "minimum_sampled_separation_m": 0.002900243990935303,
+        "note": "Conservative sampled depth intervals include own shaft/vane union. No continuous collision/print proof."
+      },
+      "local_48_static_import": {
+        "albedo_surfaces": 2,
+        "engine": "4.8-stable (official)",
+        "materials": 4,
+        "mesh_instances": 4,
+        "normal_surfaces": 4,
+        "pass": true,
+        "texture_sizes": [
+          [
+            768,
+            1024
+          ],
+          [
+            768,
+            1024
+          ]
+        ],
+        "triangles": 7520,
+        "uv_surfaces": 2
+      },
+      "repeat_byte_identical": true
+    },
+    {
+      "lod": "mobile",
+      "candidate": "mobile/mobile.glb",
+      "sha256": "c975623686aabfbababf80486ecc5c2e6553e3b5405e1a456f092b7ba3114e6d",
+      "bytes": 363680,
+      "triangles": 2528,
+      "fit_iou": 0.9015744606819763,
+      "vane_measurements": [
+        {
+          "name": "charcoal",
+          "valid_measured_rows": 36,
+          "rows": 36,
+          "vane_source_width_max_px": 209.35017147485723,
+          "source_shape": "broad reverse, edge view depth",
+          "local_hidden_crossing_offset_mm": 0
+        },
+        {
+          "name": "cream",
+          "valid_measured_rows": 36,
+          "rows": 36,
+          "vane_source_width_max_px": 197.98069059312104,
+          "source_shape": "broad reverse, edge view depth",
+          "local_hidden_crossing_offset_mm": 23
+        }
+      ],
+      "actual_bounds": [
+        [
+          0.23865212500095367,
+          -0.4370439946651459,
+          -0.2832351326942444
+        ],
+        [
+          0.31816765666007996,
+          0.4943409860134125,
+          0.2833327353000641
+        ]
+      ],
+      "topology": {
+        "welded_boundary_edges": 0,
+        "welded_nonmanifold_edges": 0,
+        "degenerate_faces": 0,
+        "invalid_or_missing_normals": 0
+      },
+      "sampled_depth_proof": {
+        "sample_grid": 420,
+        "broad_overlap_samples": 3582,
+        "sampled_interval_overlap_count": 0,
+        "minimum_sampled_separation_m": 0.003074871372884813,
+        "note": "Conservative sampled depth intervals include own shaft/vane union. No continuous collision/print proof."
+      },
+      "local_48_static_import": {
+        "albedo_surfaces": 2,
+        "engine": "4.8-stable (official)",
+        "materials": 4,
+        "mesh_instances": 4,
+        "normal_surfaces": 4,
+        "pass": true,
+        "texture_sizes": [
+          [
+            384,
+            512
+          ],
+          [
+            384,
+            512
+          ]
+        ],
+        "triangles": 2528,
+        "uv_surfaces": 2
+      },
+      "repeat_byte_identical": true
+    }
+  ],
+  "target43": "HOLD_TARGET43_UNAVAILABLE",
+  "visual_approval": false,
+  "native_render_verified": false,
+  "production_activation": false
+}

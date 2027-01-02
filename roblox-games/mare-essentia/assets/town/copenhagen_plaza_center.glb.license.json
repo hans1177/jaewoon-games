@@ -1,0 +1,30 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/copenhagen_plaza_center",
+  "bytes": 171312,
+  "triangles": 610,
+  "sourceSha256": "6e3a2d6539b8a9d01095762abc65643a22b23ae481a40a2cb11a8160b8af3f01",
+  "sha256": "6e3a2d6539b8a9d01095762abc65643a22b23ae481a40a2cb11a8160b8af3f01",
+  "sourceGitBlobSha1": "1630d73ac7da7b4743e20a143980f75178eb814f",
+  "sourceScript": "tools/vibe_town_plaza.py",
+  "generatorCommit": "c9040ac9ed2a72c0d26ea492ab719845725f06c3",
+  "workflowRun": "local",
+  "params": {
+    "port": "copenhagen",
+    "style": "plaza"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=plaza)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 610,
+    "bytes": 171312
+  }
+}

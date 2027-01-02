@@ -1,0 +1,136 @@
+{
+  "targetAssetKey": "Animals/zoo_manatee",
+  "taxon": "Trichechus manatus (West Indian manatee)",
+  "license": "PROJECT_ORIGINAL_ART",
+  "source": "zoo_manatee.glb",
+  "author": "Mare Essentia project — original model authored by the OpenAI assistant",
+  "date": "2026-12-22",
+  "tool": "Blender 5.3; original modeled spline stations, original shader-generated packed textures, weight-painted analytic rig and original keyframed actions",
+  "projectOriginal": true,
+  "derived": true,
+  "externalInputs": [],
+  "referenceOnly": [
+    "https://www.fws.gov/species/manatee-trichechus-manatus",
+    "https://www.fws.gov/sites/default/files/documents/news-attached-files/2007-Manatee-5-Year-Review-Final-color-signed.pdf"
+  ],
+  "originalFiles": [],
+  "replacesOnlyIfApproved": {
+    "path": "Animals/zoo_manatee.glb",
+    "sha256": "acb7c65760d137d4445f9e11d27ce7bcb075b2f920c72bc51fd0d6b9843f8cce"
+  },
+  "bytes": 2951528,
+  "sourceSha256": "16d3e598451c4ef602d7b60101ed6f89a2fc2aee41730abbaf945e9204ce7c39",
+  "sha256": "2c046a0b4f9aefcf944267d12901f3cc474e2108e22165ea182fd7dbc107cd12",
+  "sourceGitBlobSha1": "83c1acec22adaea37f2fdf7721680926a406bbca",
+  "jointCount": 12,
+  "animationCount": 9,
+  "animations": [
+    "Idle",
+    "Swim_Slow",
+    "Swim_Fast",
+    "Swim_Glide",
+    "Surface",
+    "Dive",
+    "Turn_L",
+    "Turn_R",
+    "Graze"
+  ],
+  "animationAudit": {
+    "Idle": {
+      "seconds": 4.033,
+      "movingJoints": 10
+    },
+    "Swim_Slow": {
+      "seconds": 2.633,
+      "movingJoints": 10
+    },
+    "Swim_Fast": {
+      "seconds": 1.333,
+      "movingJoints": 10
+    },
+    "Swim_Glide": {
+      "seconds": 3.233,
+      "movingJoints": 10
+    },
+    "Surface": {
+      "seconds": 3.233,
+      "movingJoints": 11
+    },
+    "Dive": {
+      "seconds": 3.433,
+      "movingJoints": 11
+    },
+    "Turn_L": {
+      "seconds": 2.933,
+      "movingJoints": 11
+    },
+    "Turn_R": {
+      "seconds": 2.933,
+      "movingJoints": 11
+    },
+    "Graze": {
+      "seconds": 4.133,
+      "movingJoints": 11
+    }
+  },
+  "triangles": 2816,
+  "exportVertices": 1453,
+  "degenerateIndexedTriangles": 0,
+  "weightErrors": 0,
+  "textureDimensions": [
+    1024,
+    1024
+  ],
+  "registrationStatus": "APPROVED_SOURCE_VISUAL_FIT",
+  "registrationApproved": true,
+  "archiveApproved": false,
+  "visualQualityApproved": true,
+  "nativeRuntimeVerified": false,
+  "intakeMode": "OWNER_AUTHORIZED_PUBLIC_REVIEW",
+  "notes": "Body surface sampled at 32 by 32 to satisfy the existing triangle limit. Preserves the round continuous paddle tail, rounded muzzle, pectoral fins, two original embedded 1024 textures byte-for-byte, and v2 joint transforms, inverse bind matrices, animation timestamps and key values byte-for-byte. Blender local visual audit only; no Roblox permissions or registration. The same skin primitive has three embedded 1024 maps: color, normal and new physically non-metallic metallic/roughness. Original BIN prefix and all earlier textures, geometry, joint and motion bytes are unchanged. The exact checked-in project-original GLB geometry rule passes; intake and Roblox import were not executed.",
+  "gltfBounds": [
+    [
+      -0.81496,
+      -0.426492,
+      -1.52
+    ],
+    [
+      0.81496,
+      0.358984,
+      1.867
+    ]
+  ],
+  "previousCandidateSha256": "323c3bd448f8c8abbfd0432288405fd3a7d7368b3aa2afe8cfab2a8956454d1f",
+  "ownerDirective": "2026-12-14",
+  "priorIntakeMode": "PRIVATE_ARCHIVE_ONLY",
+  "publicReviewOwnerDirective": "2026-12-20",
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true,
+  "reviewedSha256": "16d3e598451c4ef602d7b60101ed6f89a2fc2aee41730abbaf945e9204ce7c39",
+  "historicalFitVerified": true,
+  "sourceVisualContentReview": {
+    "reviewScope": "SOURCE_REGISTRATION_ONLY",
+    "method": "VIBE_AGENT_VISUAL_REVIEW",
+    "reviewer": "vibe",
+    "provider": "local:qwen3-vl:2b-instruct",
+    "targetAssetKey": "Animals/zoo_manatee",
+    "sourceSha256": "16d3e598451c4ef602d7b60101ed6f89a2fc2aee41730abbaf945e9204ce7c39",
+    "sourceProofSha256": "3288a22df51b1eb8ce556990e1f3838de5d41d48950ccf7b6014f0238f3ccf2b",
+    "sourceRevision": "36482ca46ca01c09782ca31f0cff2e08e62288e9",
+    "subjectMatch": true,
+    "contentSafe": true,
+    "silhouetteClear": true,
+    "visualQuality": true,
+    "historicalFit": true,
+    "uncertain": false,
+    "frameSha256": [
+      "754dabafa602f72e734021681879cf2f6eab0eddfcf77a0e6950887a46082dcf",
+      "06cc7dcf407efa1cfe1397a134518292a5d14695b5a84944220f60aa2b0a2bea",
+      "8568388596ba0268ead9d1ce95a685284e4c995a6203e2a10fa328a672915e11"
+    ],
+    "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+    "registrationApproved": true,
+    "nativeRuntimeVerified": false
+  },
+  "modification": "tools/animals/bake_vertex_colors.py: baked baseColorTexture/material color into COLOR_0 (Roblox import dropped textures → white/gray). Bones, skin, animations, UVs unchanged."
+}

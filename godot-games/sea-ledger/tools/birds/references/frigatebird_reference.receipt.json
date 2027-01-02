@@ -1,0 +1,75 @@
+{
+  "schema": "sea-ledger-bird-reference-intake-v1",
+  "platform": "godot",
+  "species": "frigatebird",
+  "reference": "frigatebird_reference.png",
+  "reference_sha256": "08192fe0e3fbdc586d87e1ccc3be41b581c57aa97a5d6e5b96256f70e7a0a974",
+  "reference_git_blob": "40bd222c748b5276af896002c5e3f5f91f7daec0",
+  "bytes": 1151760,
+  "image": {
+    "format": "PNG",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "built-in OpenAI ImageGen",
+    "evidence": "Actual owner-requested missing knowledge bird reference, exact raw PNG retained; no model/version/seed asserted."
+  },
+  "layout": {
+    "kind": "avian_side_front_dorsal",
+    "status": "SOURCE_NATIVE_LAYOUT_MEASURED_NOT_ACCEPTED_BY_BAKER",
+    "coordinates": "Native source pixels xyxy right/bottom exclusive; diagnostic foreground components, not approved crop windows.",
+    "foreground_method": "Median opaque four-pixel border RGB [201,201,200]; border max delta 6; max channel difference >35; binary closing3; components >1.5% source pixels. Lower threshold 12 for white plumage, no false border component.",
+    "panels": [
+      {
+        "view": "side_left_facing",
+        "bbox": [
+          23,
+          125,
+          1005,
+          612
+        ],
+        "foreground_pixels": 129928
+      },
+      {
+        "view": "front",
+        "bbox": [
+          1119,
+          56,
+          1342,
+          489
+        ],
+        "foreground_pixels": 58852
+      },
+      {
+        "view": "dorsal_overhead_spread",
+        "bbox": [
+          654,
+          598,
+          1520,
+          968
+        ],
+        "foreground_pixels": 81246
+      }
+    ],
+    "limit": "Three separated measured components; bounding rectangles can overlap without actual masks overlapping. No fixed crop, view-scale alignment, hidden anatomy, actual rigging or visual proof."
+  },
+  "canonical_mapping": {
+    "canonical_card_key": "zoo_frigatebird",
+    "label_ko": "군함조",
+    "creative_reference": "Representative adult male frigatebird (Fregata-like); creative common-name reference, no exact taxonomic or historic distribution certification.",
+    "scope": "Existing zoology knowledge subject only; no hunting species, live runtime placement or new game content."
+  },
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "visual_observation": "Glossy dark plumage, relaxed red throat, long hooked bill, deeply forked tail and complete spread wings. Right dorsal wingtip margin only 16 px; exact wing geometry and front/back anatomy not approved.",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}

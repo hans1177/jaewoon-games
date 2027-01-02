@@ -8,6 +8,8 @@ local WorkshopOperator = require(script.Parent.WorkshopOperator)
 local WorkshopResearchProof = require(script.Parent.WorkshopResearchProof)
 local FarmOperations = require(script.Parent.FarmOperations)
 local TavernKitchen = require(script.Parent.TavernKitchen)
+local LandHuntMaterials = require(script.Parent.LandHuntMaterials)
+local SeaLifeCaptureReceipts = require(script.Parent.SeaLifeCaptureReceipts)
 
 return function(D)
 	local State = {}
@@ -44,6 +46,9 @@ return function(D)
 			fleet = {},
 			rep = {},
 			gear = { owned = {}, equipped = {} },
+			animals = { list = {}, seq = 0 }, -- [동물 동료] 기르는 동물(종·이름·능력치·세대)·탐험 동행
+			recipes = { book = {}, fails = 0 }, -- [요리 개발] 내가 개발한 레시피(재료·조리법·별)
+			homes = {}, -- [집 L-HOME] 항구 id → { type, facilities = { [시설]=단계 }, decor = { 진열품 id } }
 			weaponPractice = {}, -- [무기 숙련] 기존 저장소에 무기 ID별 누적 경험치만 기록
 			storySeen = {},
 			talked = {},
@@ -237,6 +242,8 @@ return function(D)
 		for _, qty in state.cargo do
 			total += qty
 		end
+		-- Any legacy draft-only raw stock stays reserved until a real commodity route exists.
+		for _, qty in state._landHuntDeferredCargo or {} do total += qty end
 		return total
 	end
 
@@ -330,7 +337,7 @@ return function(D)
 				supplies = math.floor(num(saved.ship.supplies, 0, 0, MAX_SUPPLIES)),
 				cannon = cannon,
 				plating = plating,
-				sailDesign = if D.Ships.SailShips[def.id] then D.Ships.sanitizeSailDesign(saved.ship.sailDesign) else nil,
+				sailDesign = D.Ships.sanitizeSailDesign(saved.ship.sailDesign),
 			}
 		end
 
@@ -348,6 +355,13 @@ return function(D)
 					s.basis[goodId] = num(type(saved.basis) == "table" and saved.basis[goodId], 0, 0, 1e6)
 				end
 			end
+		end
+
+		-- Preserve earlier draft-only raw names in the original cargo/basis save fields,
+		-- but do not expose unknown goods or turn them into unrelated rewards.
+		do
+			local cargo, basis = LandHuntMaterials.deferredCargo(D, saved)
+			if next(cargo) then s._landHuntDeferredCargo, s._landHuntDeferredBasis = cargo, basis end
 		end
 
 		if type(saved.discovered) == "table" then
@@ -627,7 +641,7 @@ return function(D)
 			for _, f in saved.fleet do
 				if type(f) == "table" and type(f.id) == "string" and D.Ships.Ships[f.id] and #s.fleet < 3 then
 					local fd = D.Ships.Ships[f.id]
-					table.insert(s.fleet, { id = f.id, hull = math.floor(num(f.hull, fd.hull, 1, fd.hull)), sailDesign = if D.Ships.SailShips[f.id] then D.Ships.sanitizeSailDesign(f.sailDesign) else nil })
+					table.insert(s.fleet, { id = f.id, hull = math.floor(num(f.hull, fd.hull, 1, fd.hull)), sailDesign = if D.Ships.Ships[f.id] then D.Ships.sanitizeSailDesign(f.sailDesign) else nil })
 				end
 			end
 		end
@@ -834,6 +848,19 @@ return function(D)
 			q.grandSeen = if type(t.grandSeen) == "string" and #t.grandSeen < 80 then t.grandSeen else nil
 		end
 		if type(saved.stats) == "table" then
+			if saved.stats.landHuntReceipts ~= nil then
+				local receipts = LandHuntMaterials.restore(D, saved.stats.landHuntReceipts, s.campaignId)
+				if receipts then s.stats.landHuntReceipts = receipts else s._landHuntReceiptsInvalid = true end
+			end
+			if saved.stats.seaLifeCaptureReceipts ~= nil then
+				local receipts = SeaLifeCaptureReceipts.restore(D, saved.stats.seaLifeCaptureReceipts, s.campaignId)
+				if receipts then s.stats.seaLifeCaptureReceipts = receipts else s._seaLifeCaptureReceiptsInvalid = true end
+			end
+			local firstBasicFisherySupplies = saved.stats.firstBasicFisherySupplies
+			if type(firstBasicFisherySupplies) == "number" and firstBasicFisherySupplies >= 1
+				and firstBasicFisherySupplies <= 25 and firstBasicFisherySupplies % 1 == 0 then
+				s.stats.firstBasicFisherySupplies = firstBasicFisherySupplies
+			end
 			s.stats.battlesWon = math.floor(num(saved.stats.battlesWon, 0, 0, 1e9))
 			s.stats.battlesLost = math.floor(num(saved.stats.battlesLost, 0, 0, 1e9))
 			s.stats.explored = math.floor(num(saved.stats.explored, 0, 0, 1e9))
@@ -906,6 +933,48 @@ return function(D)
 			end
 			-- [연타 기록 마이그레이션] 이전 저장은 0으로 복원하고, 개인 최고 기록은 보상과 독립해 보관한다.
 			s.stats.fieldStreakBest = math.floor(num(saved.stats.fieldStreakBest, 0, 0, 500))
+			-- [생활 기록 복원] 직접 활동 누적(life)과 직접 잡은 종(hunted). 저장 후에도 생활 퀘스트 진행이 이어진다.
+			if type(saved.stats.life) == "table" then
+				local life = {}
+				for kind, row in saved.stats.life do
+					if D.LifeLog and D.LifeLog.KINDS[kind] and type(row) == "table" then
+						local out, n = {}, 0
+						for gid, v in row do
+							if type(gid) == "string" and #gid <= 40 and n < 400 then out[gid] = math.floor(num(v, 0, 0, 1e9)); n += 1 end
+						end
+						life[kind] = out
+					end
+				end
+				(s.stats :: any).life = life
+			end
+			-- [생활 디테일 복원] 첫 기록 일지·이웃 단골 관계·오늘 건넨 주문
+			if type(saved.stats.lifeFirsts) == "table" then
+				local firsts, n = {}, 0
+				for key, rec in saved.stats.lifeFirsts do
+					if type(key) == "string" and #key <= 60 and type(rec) == "table" and n < 300 then firsts[key] = { d = math.floor(num(rec.d, 0, 0, 1e7)) }; n += 1 end
+				end
+				(s.stats :: any).lifeFirsts = firsts
+			end
+			if type(saved.stats.neighbors) == "table" then
+				local nb, n = {}, 0
+				for key, v in saved.stats.neighbors do
+					if type(key) == "string" and #key <= 40 and n < 400 then nb[key] = math.floor(num(v, 0, 0, 1e6)); n += 1 end
+				end
+				(s.stats :: any).neighbors = nb
+			end
+			local nd = saved.stats.neighborDone
+			if type(nd) == "table" and type(nd.port) == "string" and type(nd.ids) == "table" then
+				local ids = {}
+				for k, v in nd.ids do if (k == "1" or k == "2") and v == true then ids[k] = true end end
+				(s.stats :: any).neighborDone = { day = math.floor(num(nd.day, 0, 0, 1e7)), port = string.sub(nd.port, 1, 40), ids = ids }
+			end
+			if type(saved.stats.hunted) == "table" and D.LifeHunt then
+				local hunted = {}
+				for sp, v in saved.stats.hunted do
+					if type(sp) == "string" and D.LifeHunt.Species[sp] then hunted[sp] = math.floor(num(v, 0, 0, 1e6)) end
+				end
+				(s.stats :: any).hunted = hunted
+			end
 			-- [기존 저장 호환] 구역 진행 기록이 없는 옛 세이브는 그대로 읽는다.
 			-- 완료 구역과 단서만 복원한다. 보스 중간 체력·기술 단계 등 전투 임시 상태는 읽지 않는다.
 			local cp = saved.stats.fieldCheckpoint
@@ -1098,6 +1167,59 @@ return function(D)
 						end
 						table.insert(s.history.fx, { goods = goods, regions = regions, mult = math.clamp(f.mult, 0.3, 3), untilDay = f.untilDay, title = if type(f.title) == "string" then string.sub(f.title, 1, 60) else nil, wid = if type(f.wid) == "number" then f.wid else nil })
 					end
+				end
+			end
+		end
+		if type(saved.animals) == "table" and D.AnimalCompanions then
+			local AC = D.AnimalCompanions
+			local list, ids = {}, {}
+			for _, a in (if type(saved.animals.list) == "table" then saved.animals.list else {}) do
+				if #list >= AC.MAX then break end
+				if type(a) == "table" and type(a.id) == "string" and #a.id <= 12 and not ids[a.id] and type(a.kind) == "string" and AC.ById[a.kind] and type(a.stats) == "table" then
+					local st = {}
+					for _, k in AC.STATS do st[k] = math.clamp(math.floor(num(a.stats[k], 5, 1, 10)), 1, 10) end
+					ids[a.id] = true
+					table.insert(list, { id = a.id, kind = a.kind, name = if type(a.name) == "string" and #a.name <= 30 then a.name else AC.ById[a.kind].name,
+						stats = st, gen = math.floor(num(a.gen, 1, 1, 99)), bond = math.floor(num(a.bond, 0, 0, 100)), bredDay = math.floor(num(a.bredDay, -1, -1, 1e9)),
+						mix = if type(a.mix) == "table" and type(a.mix[1]) == "string" and AC.ById[a.mix[1]] and type(a.mix[2]) == "string" and AC.ById[a.mix[2]] then { a.mix[1], a.mix[2] } else nil,
+						parents = if type(a.parents) == "table" and type(a.parents[1]) == "string" and #a.parents[1] <= 40 and type(a.parents[2]) == "string" and #a.parents[2] <= 40 then { a.parents[1], a.parents[2] } else nil })
+				end
+			end
+			s.animals = { list = list, seq = math.floor(num(saved.animals.seq, 0, 0, 1e6)),
+				active = if type(saved.animals.active) == "string" and ids[saved.animals.active] then saved.animals.active else nil }
+		end
+		if type(saved.recipes) == "table" and D.RecipeLab then
+			local RL = D.RecipeLab
+			local book, seen = {}, {}
+			for _, r in (if type(saved.recipes.book) == "table" then saved.recipes.book else {}) do
+				if #book >= RL.MAX_BOOK then break end
+				if type(r) == "table" and type(r.key) == "string" and not seen[r.key] and type(r.ings) == "table" and type(r.method) == "string" and RL.MethodById[r.method] then
+					local ings, okI = {}, #r.ings >= 1 and #r.ings <= 5
+					for _, id in r.ings do if type(id) == "string" and RL.tagsOf(id) then table.insert(ings, id) else okI = false end end
+					if okI and RL.keyOf(ings, r.method) == r.key then
+						seen[r.key] = true
+						table.insert(book, { key = r.key, name = if type(r.name) == "string" and #r.name <= 60 then r.name else r.key,
+							parent = if type(r.parent) == "string" and #r.parent <= 200 then r.parent else nil, ings = ings, method = r.method,
+							stars = math.clamp(math.floor(num(r.stars, 1, 1, 3)), 1, 3), rare = if type(r.rare) == "string" then r.rare else nil,
+							port = if type(r.port) == "string" and D.Ports.Ports[r.port] then r.port else nil, day = math.floor(num(r.day, 0, 0, 1e9)) })
+					end
+				end
+			end
+			s.recipes = { book = book, fails = math.floor(num(saved.recipes.fails, 0, 0, 1e6)),
+				lastFail = if type(saved.recipes.lastFail) == "string" and #saved.recipes.lastFail <= 120 then saved.recipes.lastFail else nil }
+		end
+		if type(saved.homes) == "table" and D.Gear and D.Gear.Homes then
+			local H = D.Gear.Homes
+			for portId, h in saved.homes do
+				if type(portId) == "string" and D.Ports.Ports[portId] and type(h) == "table" and type(h.type) == "string" and H.ById[h.type] then
+					local home = { type = h.type, facilities = {}, decor = {} }
+					for fid, lv in (if type(h.facilities) == "table" then h.facilities else {}) do
+						if type(fid) == "string" and H.FacilityById[fid] and type(lv) == "number" then home.facilities[fid] = math.clamp(math.floor(lv), 1, 3) end
+					end
+					for _, did in (if type(h.decor) == "table" then h.decor else {}) do
+						if type(did) == "string" and H.DecorById[did] and not table.find(home.decor, did) and #home.decor < (H.DecorSlots[h.type] or 6) then table.insert(home.decor, did) end
+					end
+					s.homes[portId] = home
 				end
 			end
 		end
@@ -1310,6 +1432,8 @@ return function(D)
 		-- The existing DataStore call can yield before writing. Keep the
 		-- captured coin balance, charged receipt, choices, order and ownership together.
 		local stats = table.clone(state.stats)
+		if stats.landHuntReceipts then stats.landHuntReceipts = LandHuntMaterials.restore(D, stats.landHuntReceipts, state.campaignId) end
+		if stats.seaLifeCaptureReceipts ~= nil then stats.seaLifeCaptureReceipts = SeaLifeCaptureReceipts.restore(D, stats.seaLifeCaptureReceipts, state.campaignId) end
 		stats.workshopResearchReceipts = WorkshopResearchProof.restore(state, stats.workshopResearchReceipts)
 		if stats.buildProjects then stats.buildProjects = D.PortBuildings.Projects.sanitize(stats.buildProjects) end
 		local portStages = {}
@@ -1323,11 +1447,18 @@ return function(D)
 		-- A disconnect before opting in settles only the legacy normal crew catch
 		-- in the snapshot, not the new manual-only livelihood offer. Active nets
 		-- are never saved; already recalled units are already ordinary ship supplies.
-		local ship = state.ship
+		-- Keep the actual grant and its journal record in the same captured snapshot.
+		local ship = table.clone(state.ship)
 		local school = state._voyageSchool
 		if school and not school.manualOnly and school.stage == "offer" and school.destination == state.portId then
-			ship = table.clone(ship)
 			ship.supplies = math.min(MAX_SUPPLIES, ship.supplies + school.amount)
+		end
+		local cargo, basis = state.cargo, state.basis
+		if state._landHuntDeferredCargo then
+			cargo, basis = table.clone(cargo), table.clone(basis)
+			for goodId, qty in state._landHuntDeferredCargo do
+				cargo[goodId], basis[goodId] = qty, state._landHuntDeferredBasis[goodId]
+			end
 		end
 		local cardbook = state.cardbook and table.clone(state.cardbook)
 		if cardbook then
@@ -1349,8 +1480,8 @@ return function(D)
 			startYear = state.startYear,
 			portId = state.portId,
 			ship = ship,
-			cargo = state.cargo,
-			basis = state.basis,
+			cargo = cargo,
+			basis = basis,
 			discovered = state.discovered,
 			farmOperator = FarmOperations.restore(state.farmOperator, D.Ports, D.FarmCultivationPrograms),
 			potatoStudies = if D.PotatoCultivation then D.PotatoCultivation.restore(D, state.potatoStudies, state.discovered, state.day) else nil,
@@ -1372,6 +1503,9 @@ return function(D)
 			academy = state.academy,
 			portTech = state.portTech,
 			landmarks = state.landmarks,
+			homes = state.homes,
+			recipes = state.recipes,
+			animals = state.animals,
 			chron = state.chron,
 			history = state.history,
 			stocks = state.stocks,

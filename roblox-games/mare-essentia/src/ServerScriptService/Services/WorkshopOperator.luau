@@ -6,6 +6,7 @@ local Catalog = require(script.Parent.WorkshopCatalog)
 local ResearchProof = require(script.Parent.WorkshopResearchProof)
 local FIRST, BUYER, QUEST = "london", "amsterdam", "workshop_first_cloth_delivery"
 local MAX_SEQ, MAX_XP = 1000000, 10000
+local MAX_BATCH = 5
 local XP_FOR_SLOT = table.freeze({ 0, 3, 7, 12, 20 })
 local ACTIONS = table.freeze({ WorkshopPermitStart = true, WorkshopProcess = true, WorkshopDeliver = true, WorkshopOpen = true,
 	WorkshopResearchStart = true, WorkshopResearchReport = true })
@@ -177,7 +178,7 @@ local function verifiedResearch(D, state, portId, recipe, ctx)
 end
 
 function M.bind(D, S)
-	local W = { handlers = {} }
+	local W = { handlers = {}, maxBatch = MAX_BATCH }
 	local recipeIds = Catalog.recipeIds(D)
 	W.stamp = function(snapshot) return M.stamp(type(snapshot) == "table" and snapshot.workshopOperator or nil, D) end
 	W.writeDecision = function(previous, expected, data, operation)
@@ -326,6 +327,11 @@ function M.bind(D, S)
 		end
 
 		local isTrial = current.stage == "order" and portId == FIRST
+		local askedBatch = if type(selection) == "table" then selection.batch else nil
+		local batch = if askedBatch == nil then 1 else askedBatch
+		if not int(batch, 1, MAX_BATCH) or (askedBatch ~= nil and (isTrial or legacyWool)) then
+			return false, "정식 공방에서 가공 수량 1~5개를 선택해 주세요."
+		end
 		local input, output, extra, quantity, units, fee
 		if isTrial then
 			if not trial or not destinationOpen(state, BUYER) or verifiedResearch(D, state, FIRST, trial, ctx) ~= current.firstResearchReceipt then
@@ -342,11 +348,12 @@ function M.bind(D, S)
 			local chosen = if legacyWool then Catalog.defaultSelection(state, recipe)
 				else Catalog.inputSelection(state, recipe, selection.inputId, selection.extraId)
 			if not chosen then return false, "선택한 실제 원료를 화물에 충분히 실어 주세요." end
-			input, output, extra, quantity, units, fee = chosen.input, recipe.output, chosen.extra, chosen.amount, 1, recipe.fee
+			input, output, extra, quantity, units, fee = chosen.input, recipe.output, chosen.extra, chosen.amount * batch, batch, recipe.fee * batch
+			if extra and not int(state.cargo[extra] or 0, batch, 1000000) then return false, "선택한 보조 재료가 부족해요." end
 		end
 		if not int(state.cargo[input] or 0, quantity, 1000000) then return false, "실제 화물 원료가 부족해요." end
 		if not int(state.coins, fee, 1000000000000) then return false, "가공비가 부족해요." end
-		if S.State.cargoUsed(state) - quantity - (if extra then 1 else 0) + units > S.State.cargoCapacity(state) then
+		if S.State.cargoUsed(state) - quantity - (if extra then batch else 0) + units > S.State.cargoCapacity(state) then
 			return false, "화물칸이 부족해요."
 		end
 		local nextRow = commit(state, current, if isTrial then { stage = "packed", lot = units }
@@ -357,8 +364,8 @@ function M.bind(D, S)
 		local owned = state.cargo[output] or 0
 		local oldBasis = (state.basis[output] or 0) * owned
 		if extra then
-			subtotal += state.basis[extra] or goods[extra].basePrice
-			S.State.removeCargo(state, extra, 1)
+			subtotal += (state.basis[extra] or goods[extra].basePrice) * batch
+			S.State.removeCargo(state, extra, batch)
 		end
 		S.State.removeCargo(state, input, quantity)
 		state.coins -= fee
@@ -368,7 +375,7 @@ function M.bind(D, S)
 		end
 		state.workshopOperator = nextRow
 		return true, if isTrial then "직물 두 상자를 봉인했어요. 암스테르담 교역소의 주문처에 직접 납품하세요."
-			else goods[output].name .. " 1개를 화물에 실었어요."
+			else string.format("%s %d개를 가공해 화물에 실었어요.", goods[output].name, units)
 	end
 
 	for action in pairs(ACTIONS) do
@@ -427,7 +434,10 @@ function M.bind(D, S)
 					if amount >= item.units then
 						for _, extraId in item.extra or { false } do
 							if not extraId or (state.cargo[extraId] or 0) >= 1 then
-								table.insert(variants, { inputId = inputId, extraId = extraId or nil,
+								local maxBatch = math.min(MAX_BATCH, math.floor(amount / item.units),
+									if extraId then (state.cargo[extraId] or 0) else MAX_BATCH,
+									if item.fee > 0 then math.floor(state.coins / item.fee) else MAX_BATCH)
+								table.insert(variants, { inputId = inputId, extraId = extraId or nil, maxBatch = maxBatch,
 									label = D.Ports.Goods[inputId].name .. " " .. item.units .. "개"
 										.. (if extraId then " + " .. D.Ports.Goods[extraId].name .. " 1개" else "") })
 							end

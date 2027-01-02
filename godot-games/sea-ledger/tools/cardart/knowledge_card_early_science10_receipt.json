@@ -1,0 +1,242 @@
+{
+  "schema": "sea-ledger-knowledge-card-originals-v1",
+  "platform": "godot",
+  "canonical_route": "scripts/explore.gd::art (assets/cards/<id>.webp)",
+  "canonical_catalog": "data/explore.json",
+  "source_origin": "generated_original",
+  "generator": "Built-in OpenAI ImageGen; original naturalistic game illustration, no external image or Roblox source.",
+  "source_archive_commit": "152b2ca5bfadbfeeb7e42f92043ffd18e1f76b93",
+  "source_archive_runtime_import": false,
+  "source_format": "PNG RGB exact original; dimensions per record",
+  "runtime_format": "358x512 RGB opaque WebP, center crop without aspect distortion, quality 85",
+  "runtime_placements_unchanged": true,
+  "card_data_unchanged": true,
+  "quest_conditions_unchanged": true,
+  "chronology_availability_changed": false,
+  "geometry_produced": false,
+  "native_render_verified": false,
+  "production_activation": false,
+  "visual_approval": false,
+  "records": [
+    {
+      "id": "relic_aeolipile",
+      "source_git_blob": "49a80849bdd7b856c4a28c68f513aaa52013dff7",
+      "source_path": "tools/cardart/references/relic_aeolipile_reference.png",
+      "source_sha256": "4d01cb043da93f4e2f49f729465334e5b4ce782a9f02b8ef0c68eeb2bdeff624",
+      "source_bytes": 2615689,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "c8d178a2bfb5522f43cc8ae6c62f5cdeedfba0c3d09764bf61897f7f41937516",
+      "output_bytes": 35338,
+      "output_path": "assets/cards/relic_aeolipile.webp",
+      "output_git_blob": "874e2dc98397287b0b7a61c6f6b40baf70b50eaf",
+      "field": "Relic",
+      "canonical_sites": [
+        "antwerp_cabinet"
+      ],
+      "subject": "Decorative creative historical artifact; inactive, nontechnical visual only.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "phy_lever",
+      "source_git_blob": "e245df8a157240a6c9e29a0ab86579e4c6eccf0f",
+      "source_path": "tools/cardart/references/phy_lever_reference.png",
+      "source_sha256": "0463a559cae75a9c8b7ad5ba28e248804876c8b469c06b2df697756b301c650a",
+      "source_bytes": 3069366,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "ac3b459b7f2dcb68e31e02ecc56a58fb5eb39d5ecdd98452c75d0ea64db73d4c",
+      "output_bytes": 47212,
+      "output_path": "assets/cards/phy_lever.webp",
+      "output_git_blob": "4d536e3d0c42de49ace8f2ec494963eaaeb3f1a4",
+      "field": "Physics",
+      "canonical_sites": [
+        "auto_physics_genoa_low"
+      ],
+      "subject": "Simple educational historical lever illustration, not measured technical plan.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "site_roman_baths",
+      "source_git_blob": "209eae2ce5215b64b264ba2782c50b601d19bcdf",
+      "source_path": "tools/cardart/references/site_roman_baths_reference.png",
+      "source_sha256": "224612f5b98ab7f3886cad22564b272729705fb5c112076fa6163e29f67e079b",
+      "source_bytes": 3170279,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "65a20284e2c17d93d3b2613fe0c4ab6ac07acce207475d951351942ad3a8ac11",
+      "output_bytes": 54000,
+      "output_path": "assets/cards/site_roman_baths.webp",
+      "output_git_blob": "d7e5b78c3eab742c9f8a13cd5ee61f8faad06210",
+      "field": "Site",
+      "canonical_sites": [
+        "auto_site_london_low"
+      ],
+      "subject": "Creative Roman bath ruins; not precise historical reconstruction.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "geo_baltic_ice",
+      "source_git_blob": "df60d7fc01fa940e0092ba433709c672b80d274d",
+      "source_path": "tools/cardart/references/geo_baltic_ice_reference.png",
+      "source_sha256": "a1a19640a9cddddd567730bf4d99540570c43436056294ecd67d16e5c06c9955",
+      "source_bytes": 3114609,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "76e63f1e5f45e2e5e122afbb90be8b138b9ed1747b406213bc882ffe15eba744",
+      "output_bytes": 49996,
+      "output_path": "assets/cards/geo_baltic_ice.webp",
+      "output_git_blob": "ceb0454a52f60f9da64fafd3d0dc94609e7af331",
+      "field": "Geography",
+      "canonical_sites": [
+        "auto_geography_stockholm_low"
+      ],
+      "subject": "Representative natural subject, no exact site reconstruction asserted.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "geo_med_currents",
+      "source_git_blob": "0eac2446ea31551a273a5e8b06612c4e22bed82b",
+      "source_path": "tools/cardart/references/geo_med_currents_reference.png",
+      "source_sha256": "805e9908ff8a5799ba871e71f90ae49f62854567bf4d1b8c905648f1650fc10c",
+      "source_bytes": 3419111,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "db0f4b4e090a564a7247963dae95c60e88dc505528780c01c80e05b22d756c72",
+      "output_bytes": 68008,
+      "output_path": "assets/cards/geo_med_currents.webp",
+      "output_git_blob": "6fba909324bc6d969fcaba221c732f1a4e8ccdaf",
+      "field": "Geography",
+      "canonical_sites": [
+        "auto_geography_genoa_low"
+      ],
+      "subject": "Representative natural subject, no exact site reconstruction asserted.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "ast_polaris",
+      "source_git_blob": "511f92b9148e86bd430f38d2d18fe354b1872a21",
+      "source_path": "tools/cardart/references/ast_polaris_reference.png",
+      "source_sha256": "f2760e929284d1706caea90c921b625184e0f67c0080193a4178f5ee1c65dcc4",
+      "source_bytes": 2522829,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "492e826f6813fc2fe751e7bccd45cba99fd8c259ba0dc04ea6cd89fe8c6b5904",
+      "output_bytes": 22970,
+      "output_path": "assets/cards/ast_polaris.webp",
+      "output_git_blob": "9e2f2559871487693fff630fd7f43cefdf667fd7",
+      "field": "Astronomy",
+      "canonical_sites": [
+        "auto_astronomy_gothenburg_low"
+      ],
+      "subject": "Representative astronomical night sky, not measured or navigational star chart.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "ast_moon_phases",
+      "source_git_blob": "8df2d22eca53afe29b8a5b90d97c891d78ad7267",
+      "source_path": "tools/cardart/references/ast_moon_phases_reference.png",
+      "source_sha256": "9502bf05bb7925b238a4466933093859347c5b7414596dbaf8c83c1ed602d6db",
+      "source_bytes": 2660079,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "76b5dcc8008fbe865207479b18a31c651a87164d966218f01dc29f63df740fcd",
+      "output_bytes": 23156,
+      "output_path": "assets/cards/ast_moon_phases.webp",
+      "output_git_blob": "007132aad7964c36f6e3fe56a76253a207bf3810",
+      "field": "Astronomy",
+      "canonical_sites": [
+        "auto_astronomy_edinburgh_low"
+      ],
+      "subject": "Illustrative multi-phase sky montage, not simultaneous lunar observations.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "ast_milky_way",
+      "source_git_blob": "de1c8dd73cb45f5ec189cfa2ad642fe9ac0f3730",
+      "source_path": "tools/cardart/references/ast_milky_way_reference.png",
+      "source_sha256": "0e2cc8729cd3361497fbdc0262f00b05a2b058c032054508eb0cf2812e71d6e8",
+      "source_bytes": 3126058,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "ccc55156be279591f23e5aaabbc3fa3d1dd81d16d874af912dfb84c5f45a82b3",
+      "output_bytes": 49068,
+      "output_path": "assets/cards/ast_milky_way.webp",
+      "output_git_blob": "9444d8b2e1f0b76c6d34a50defc037f9c02d2d9d",
+      "field": "Astronomy",
+      "canonical_sites": [
+        "auto_astronomy_bergen_low"
+      ],
+      "subject": "Representative astronomical night sky, not measured or navigational star chart.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "min_jet",
+      "source_git_blob": "0c08a22d4d90273d9f8b2294b8c31c37d1a53bd4",
+      "source_path": "tools/cardart/references/min_jet_reference.png",
+      "source_sha256": "88171b7654c0b61b3d358323d365a3a7a435abe689eab8d1ad9d24d61046ce05",
+      "source_bytes": 2975772,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "d946bcd2f849bb04c50a15cde4e46caf90743945e815341707a7768859bae073",
+      "output_bytes": 44946,
+      "output_path": "assets/cards/min_jet.webp",
+      "output_git_blob": "4bc0578c41f2d49d13332f13f876d59dcabf7d83",
+      "field": "Mineral",
+      "canonical_sites": [
+        "auto_mineral_edinburgh_low"
+      ],
+      "subject": "Representative natural subject, no exact site reconstruction asserted.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "mys_stone_circle",
+      "source_git_blob": "1762c1c0ebdb98b455d6515a16f8213c85a70db9",
+      "source_path": "tools/cardart/references/mys_stone_circle_reference.png",
+      "source_sha256": "da11ef85703b97b26820f7ad13a1ccda85509f98bbc63c8be92428b1441b8597",
+      "source_bytes": 3028826,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "6b3ea9beeb5852e40eba03d03ff771670a217e2d3598268f0b00ac7528f31f74",
+      "output_bytes": 45932,
+      "output_path": "assets/cards/mys_stone_circle.webp",
+      "output_git_blob": "ef6c6de06853a6aba519876bb637843e45b536e3",
+      "field": "Mystery",
+      "canonical_sites": [
+        "auto_mystery_mys_stone_circle"
+      ],
+      "subject": "Creative prehistoric standing stone ring; no specific site or ritual usage claim.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    }
+  ]
+}

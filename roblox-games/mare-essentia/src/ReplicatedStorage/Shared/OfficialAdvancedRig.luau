@@ -240,19 +240,41 @@ local function importedWrapAccessory(part, category, bodyPart, attachName, point
 end
 
 Official.woodlandTop = "official_nature_archer_naturearchergirl_shirt_97e5c748"
+
+-- Like the official paired boots, an existing Accessory is not proof of a mounted garment.
+-- Keep the source mesh/cage/texture untouched; only accept a visible native wrap and live same-torso weld.
+local function woodlandIsMounted(acc, model, torso)
+	if not (acc and acc:IsA("Accessory") and acc.Parent == model and torso and torso:IsA("BasePart")) then return false end
+	local handle = acc:FindFirstChild("Handle")
+	if not wrappedMesh(handle) or handle.LocalTransparencyModifier >= 0.95 then return false end
+	local weld = handle:FindFirstChild("AccessoryWeld")
+	if not (weld and weld:IsA("Weld") and weld.Enabled
+		and ((weld.Part0 == handle and weld.Part1 == torso) or (weld.Part0 == torso and weld.Part1 == handle))) then return false end
+	for _, point in handle:GetChildren() do
+		if point:IsA("Attachment") and not point:IsA("Bone") then
+			local match = torso:FindFirstChild(point.Name)
+			if match and match:IsA("Attachment") and not match:IsA("Bone") then return true end
+		end
+	end
+	return false
+end
+
 function Official.tryWoodlandTop(model, people, createInstance, shirtCategory)
 	if not people or model:GetAttribute("MareOfficialRigJoints") ~= 52 then return false end
+	local torso = model:FindFirstChild("UpperTorso")
+	if not torso or not torso:IsA("BasePart") then return false end
+	for _, partName in { "UpperTorso", "LowerTorso", "LeftUpperArm", "LeftLowerArm", "RightUpperArm", "RightLowerArm" } do
+		local part = model:FindFirstChild(partName)
+		if not part or not part:IsA("BasePart") or not part:FindFirstChildOfClass("WrapTarget") then return false end
+	end
 	local existing = model:FindFirstChild("MareOfficialWoodlandTop")
-	if existing then return existing:IsA("Accessory") end
+	if woodlandIsMounted(existing, model, torso) then return true end
+	if existing and not existing:IsA("Accessory") then return false end
+	-- A broken prior accessory does not count as coverage. Stage a replacement before retiring it.
 	local garment = people:FindFirstChild(Official.woodlandTop)
 	local humanoid = model:FindFirstChildOfClass("Humanoid")
 	local source = garment and (if garment:IsA("Accessory") then garment else garment:FindFirstChildWhichIsA("Accessory", true))
 	if not (humanoid and garment) then return false end
-	for _, partName in { "UpperTorso", "LowerTorso", "LeftUpperArm", "LeftLowerArm", "RightUpperArm", "RightLowerArm" } do
-		local part = model:FindFirstChild(partName)
-		if not part or not part:FindFirstChildOfClass("WrapTarget") then return false end
-	end
-	local torso = model:FindFirstChild("UpperTorso")
 	-- Official advanced R15 places this endpoint under Spine/Chest, not directly on the MeshPart.
 	-- Resolve only its authored rest transform; never use animated Bone.Transform or invent a cage.
 	local derived
@@ -297,20 +319,22 @@ function Official.tryWoodlandTop(model, people, createInstance, shirtCategory)
 	end
 	if not clone then return discard() end
 	local newHandle = clone:FindFirstChild("Handle")
+	if not wrappedMesh(newHandle) then clone:Destroy(); return discard() end
 	local attach, matching
 	for _, point in newHandle:GetChildren() do
-		if point:IsA("Attachment") then
+		if point:IsA("Attachment") and not point:IsA("Bone") then
 			local match = torso:FindFirstChild(point.Name)
-			if match and match:IsA("Attachment") then attach, matching = point, match; break end
+			if match and match:IsA("Attachment") and not match:IsA("Bone") then attach, matching = point, match; break end
 		end
 	end
 	if not attach then clone:Destroy(); return discard() end
 	for _, item in clone:GetDescendants() do
 		if item:IsA("LuaSourceContainer") or item:IsA("JointInstance") or item:IsA("WeldConstraint") then item:Destroy() end
 	end
-	clone.Name = "MareOfficialWoodlandTop"
+	clone.Name = "MareOfficialWoodlandTopCandidate"
 	newHandle.Anchored, newHandle.CanCollide, newHandle.CanTouch, newHandle.CanQuery = false, false, false, false
 	newHandle.Massless = true
+	newHandle.LocalTransparencyModifier = 0
 	local ok = pcall(humanoid.AddAccessory, humanoid, clone)
 	if not ok or clone.Parent ~= model then clone:Destroy(); return discard() end
 	local weld = newHandle:FindFirstChild("AccessoryWeld")
@@ -325,6 +349,10 @@ function Official.tryWoodlandTop(model, people, createInstance, shirtCategory)
 		weld.Part0, weld.Part1, weld.C0, weld.C1 = newHandle, torso, attach.CFrame, matching.CFrame
 		weld.Parent = newHandle
 	end
+	if not woodlandIsMounted(clone, model, torso) then clone:Destroy(); return discard() end
+	-- Only now retire the stale previous clone; an unsuccessfully fitted candidate is never counted.
+	if existing then existing:Destroy() end
+	clone.Name = "MareOfficialWoodlandTop"
 	return true
 end
 -- Construct only from the official model's real authored parts. Never synthesize cages.

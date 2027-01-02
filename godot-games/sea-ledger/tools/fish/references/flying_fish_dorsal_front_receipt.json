@@ -1,0 +1,37 @@
+{
+  "schema": "sea-ledger-original-source-art-v1",
+  "target_asset_key": "zoo_flying_fish",
+  "species_label": "날치",
+  "platform": "godot",
+  "source_origin": "generated_original",
+  "source_kind": "supplemental_dorsal_front_only",
+  "authoring": "Built-in OpenAI ImageGen (ChatGPT), owner-directed missing-view supplement conditioned on exact existing side profile; exact tool/provider observed, model/version/seed unavailable and not asserted.",
+  "source_sha256": "a477d63f52151998f768adaf1cd824ee0e767489ef052a81e4f8286f1a695ef7",
+  "source_git_blob": "b74e364f6678c6bb085428d51d117edfcf213853",
+  "source_bytes": 1811953,
+  "width": 1254,
+  "height": 1254,
+  "mode": "RGB",
+  "layout": {
+    "dorsal": "supplemental dorsal/top",
+    "front": "supplemental front",
+    "side": "not in this PNG; exact existing side reference linked below"
+  },
+  "conditioned_on": {
+    "source_pr": 22355,
+    "source_commit": "fb92978d2ff72852c049cfabdb93f48445f03dea",
+    "source_path": "godot-games/sea-ledger/tools/fish/ref/flying_fish.png",
+    "source_git_blob": "38ced50682a31e452765d55d6ca43e5bd3e4d75d",
+    "source_sha256": "6603135a6059787002cfed4788d6c32cccc70da0f084545e0b7f3e9081e7d24c",
+    "source_bytes": 788581,
+    "width": 2000,
+    "height": 1000,
+    "mode": "RGB",
+    "status": "existing source-only draft, not copied or replaced"
+  },
+  "notes": "Dorsal tail appears horizontally forked; anatomical cross-view registration against exact side parent is unverified. Creative reference anatomy for canonical Korean common name; neither scientific exact species nor orthographic/hidden-surface evidence asserted. Raw PNG unchanged. Supplemental reference only, not complete canonical reference, not knowledge-card art, not standalone model or live approval.",
+  "project_original": true,
+  "visual_approval": false,
+  "production_activation": false,
+  "source_review": "HOLD_LAYOUT_ANATOMY_PENDING; no visual approval"
+}

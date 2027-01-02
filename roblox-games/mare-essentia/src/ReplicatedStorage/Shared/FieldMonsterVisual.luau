@@ -4,6 +4,7 @@
 local RS = game:GetService("ReplicatedStorage")
 local AssetIds = require(script.Parent:WaitForChild("AssetIds"))
 local CM = require(script.Parent:WaitForChild("CommonMotion"))
+local Bestiary = require(script.Parent:WaitForChild("RegionalBestiary"))
 local V = {}
 
 local profiles = {
@@ -14,6 +15,27 @@ local profiles = {
 	boss_g27 = { label = "서리 늑대", form = "QUADRUPED", height = 4.9 },
 	boss_g32 = { label = "설원 곰", form = "QUADRUPED", height = 5.5 },
 	jungle_beast = { label = "정글 짐승 왕", form = "QUADRUPED", height = 5.3 },
+	-- [빈 자산 연결 2026-12-22] 등록돼 있지만 어디에도 안 쓰이던 원본(docs/assets/unused_assets.md).
+	boss_g47 = { label = "구미호의 달그림자", form = "QUADRUPED", height = 3.6, bones = "fox" },
+	["skeleton-warrior"] = { label = "해골 전사", form = "GIANT", height = 3.3, bones = "kit" },
+	["skeleton-mage"] = { label = "해골 마법사", form = "GIANT", height = 3.3, bones = "kit" },
+}
+-- 원본마다 다른 뼈 이름을 같은 동작 채널로(BOSS_BRIEF G47 여우형, 키트형 인간 골격).
+local boneSets = {
+	fox = {
+		Spine = "Spine", Head = "Head", Tail = "Tail01_0",
+		FLHip = "LFrontUpper", FLKnee = "LFrontLower", FLAnkle = "LFrontPaw",
+		FRHip = "RFrontUpper", FRKnee = "RFrontLower", FRAnkle = "RFrontPaw",
+		BLHip = "LRearUpper", BLKnee = "LRearLower", BLAnkle = "LRearPaw",
+		BRHip = "RRearUpper", BRKnee = "RRearLower", BRAnkle = "RRearPaw",
+	},
+	kit = {
+		Spine = "spine", Chest = "chest", Head = "head",
+		UpperArmL = "upperarm.l", UpperArmR = "upperarm.r", ForearmL = "lowerarm.l", ForearmR = "lowerarm.r",
+		HandL = "hand.l", HandR = "hand.r",
+		ThighL = "upperleg.l", ThighR = "upperleg.r", ShinL = "lowerleg.l", ShinR = "lowerleg.r",
+		FootL = "foot.l", FootR = "foot.r",
+	},
 }
 local giant = {
 	Spine = "LowerTorso", Chest = "UpperTorso", Head = "Head",
@@ -30,8 +52,30 @@ local four = {
 	BRHip = "BackLeg_R_Upper", BRKnee = "BackLeg_R_Lower", BRAnkle = "BackLeg_R_Foot",
 }
 
-function V.pick(role, terrain, port, card, danger, wildlife, siteId)
+function V.pick(role, terrain, port, card, danger, wildlife, siteId, region, isNight)
 	if wildlife then return nil end
+	local picked = V.pickFixed(role, terrain, port, card, danger, siteId)
+	if picked then return picked end
+	-- [지역 맹수·신화 2026-12-23] 고정 전승 의뢰가 아니면 문화권 도감에서 등록 원본이 있는 두목을 고른다.
+	-- 위험 3 이상 의뢰에서만. 뼈대 검증(V.mount)에 실패하면 기존 R15 두목 그대로.
+	if region and (danger or 0) >= 3 then
+		local seed = 0
+		for i = 1, #(port or "") do seed = (seed * 31 + string.byte(port, i)) % 2147483647 end
+		local e = Bestiary.pick(region, terrain, danger, isNight, AssetIds, seed + (danger or 0), card)
+		if e then
+			local key = string.match(Bestiary.assetOf(e), "^Monsters/(.+)$")
+			if key then
+				if not profiles[key] then profiles[key] = { label = e.name, form = e.form, height = e.height } end
+				V.lastBestiary = e
+				return key
+			end
+		end
+	end
+	if role == "giant" then return "giant_chief" end
+	return nil
+end
+
+function V.pickFixed(role, terrain, port, card, danger, siteId)
 	if port == "naples" and card and card.id == "site_pompeii" then return "boss_g16" end
 	if siteId == "zanzibar_mangrove" and port == "zanzibar" and terrain == "swamp" and danger >= 4 then
 		return "boss_g42"
@@ -41,11 +85,19 @@ function V.pick(role, terrain, port, card, danger, wildlife, siteId)
 	-- 북방 유적 의뢰는 해당 전승의 원본만 도입하고 다른 의뢰 담당자를 바꾸지 않는다.
 	if cold and port == "oslo" and (optional or (card and card.id == "relic_thor_hammer")) then return "boss_g27" end
 	if cold and port == "quebec" and optional then return "boss_g32" end
+	-- 구미호(G47): 한국 항구 달밤 전승 조사, 위험 4 이상 선택 의뢰.
+	if optional and danger >= 4 and (port == "incheon" or port == "busan" or port == "hanyang") and terrain ~= "glacier" then
+		return "boss_g47"
+	end
 	if optional and danger >= 4 then
 		if terrain == "jungle" then return "jungle_beast" end
 		if terrain == "ruins" then return "ruin_guardian" end
 	end
-	if role == "giant" then return "giant_chief" end
+	-- 유적의 중간 위험 의뢰: 해골 전사(2)·해골 마법사(3).
+	if optional and terrain == "ruins" then
+		if danger == 3 then return "skeleton-mage" end
+		if danger == 2 then return "skeleton-warrior" end
+	end
 	return nil
 end
 
@@ -56,7 +108,7 @@ function V.mount(proxy, root, name, groundOffset)
 	local source = group and group:FindFirstChild(name)
 	if not profile or not AssetIds["Monsters/" .. name] or not source or not source:IsA("Model") then return nil end
 	local shell = source:Clone()
-	local names = if profile.form == "QUADRUPED" then four else giant
+	local names = if profile.bones then boneSets[profile.bones] elseif profile.form == "QUADRUPED" then four else giant
 	local boneMap, available = {}, {}
 	for channel, boneName in names do
 		local bone = shell:FindFirstChild(boneName, true)

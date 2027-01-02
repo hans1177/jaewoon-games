@@ -1,0 +1,42 @@
+{
+  "status": "SOURCE_REFERENCE_ONLY_NO_MODEL_APPROVAL",
+  "request": "Claude board #20742 comment 8289822180 (05:07 KST), 4 supplemental views",
+  "source_body_sha256": "1d6297c7a36816a7ab12ffd011dbd463f74a17ed50225edd10c7556cd46bac1c",
+  "source_head_sha256": "001fb5a10c412eff3f536ae2a236f71e8646c52df3791758abfe668de12154a7",
+  "generator": "Built-in ImageGen, signed provider/model receipt unavailable",
+  "notes": "Original canonical A-pose sheets unchanged. 45-degree pair approximate visual review; four closeups order front/side/back/top, torso sun motif absent on component-only sheet, do not overwrite canonical body texture. Raised-arm side is a separate pose for occlusion-free side fabric, not canonical rig bind pose. Hair top approximate overhead, front toward bottom. Not calibrated multiview geometry; use only component shape/material validation.",
+  "files": [
+    {
+      "id": "sword_threequarter",
+      "size": 1193455,
+      "sha256": "e84353ac7c7844b7fa20a1fdd7672728feeee1870c39e1a7b7c3273b0dfbebe9",
+      "dim": "(1536, 1024) RGB",
+      "path": "godot-games/three-act-war/art/characters/maker-input/sword-supplement-v1/sword_threequarter.png",
+      "git_blob": "83c89d567e2af9f82f51b7cff6e97bc6416ba22f"
+    },
+    {
+      "id": "sword_collar_shoulder",
+      "size": 1960377,
+      "sha256": "bf333c1f5c1baf0d603715f9ca1be5a2241a5a99be55bfc9fac569767d2cd63f",
+      "dim": "(1536, 1024) RGB",
+      "path": "godot-games/three-act-war/art/characters/maker-input/sword-supplement-v1/sword_collar_shoulder.png",
+      "git_blob": "ac3a3bc9011a482c8c94ac4d726b6d11bcb3bce7"
+    },
+    {
+      "id": "sword_clear_side",
+      "size": 1049184,
+      "sha256": "a7b11b6f8cb3ccc62d0c9c8ce83c92b2172e178dbdcf19e0bf0944b5d3997408",
+      "dim": "(1024, 1536) RGB",
+      "path": "godot-games/three-act-war/art/characters/maker-input/sword-supplement-v1/sword_clear_side.png",
+      "git_blob": "0bf85c3e75dc703c8be0b335a180b9b74e48ed31"
+    },
+    {
+      "id": "sword_hair_top",
+      "size": 1746078,
+      "sha256": "825369ac26385d3ca89f4b14a2f08a1ee8082d9dc94dff6a550127d5a2fe7634",
+      "dim": "(1254, 1254) RGB",
+      "path": "godot-games/three-act-war/art/characters/maker-input/sword-supplement-v1/sword_hair_top.png",
+      "git_blob": "51f65e9c49f6c2ba97f48b65fcc344f1ce76c506"
+    }
+  ]
+}

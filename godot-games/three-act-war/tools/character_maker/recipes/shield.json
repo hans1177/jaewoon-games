@@ -1,0 +1,73 @@
+{
+ "id": "shield",
+ "name": "방패병",
+ "art": {
+  "body": "shield.png",
+  "face": "shield_face_neutral_reference.png",
+  "front_box": [
+   110,
+   10,
+   560,
+   640
+  ]
+ },
+ "frame": 1.12,
+ "landmarks": "hand",
+ "parts": {
+  "tabard_front": {},
+  "emblem": {},
+  "collar": {},
+  "tabard": {},
+  "pauldron": {
+   "size": 1.0
+  },
+  "vambrace": {},
+  "greave": {},
+  "tasset": {},
+  "hair": {
+   "locks": true
+  },
+  "shield": {
+   "front": [
+    208,
+    442,
+    645,
+    990
+   ],
+   "back_x": 614
+  },
+  "sword": {}
+ },
+ "arms": "mace",
+ "motion": {
+  "family": "shield",
+  "strength": 1.0
+ },
+ "score": {
+  "윤곽_전": [
+   0.719,
+   0.766
+  ],
+  "윤곽_후": [
+   0.832,
+   0.772
+  ]
+ },
+ "fit": {
+  "legs": 0.9,
+  "torso": 0.99,
+  "head": 1.14,
+  "calf": 1.043,
+  "thigh": 1.041,
+  "fore": 0.99,
+  "upper": 0.964,
+  "waist": 0.933,
+  "width": 0.983,
+  "foot": 1.016,
+  "arml": 1.101,
+  "scale": 1.037
+ },
+ "cast": {
+  "on": false
+ }
+}

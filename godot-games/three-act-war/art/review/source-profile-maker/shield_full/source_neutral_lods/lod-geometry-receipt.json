@@ -1,0 +1,152 @@
+{
+  "status": "HOLD_TECHNICAL_LODS_ONLY",
+  "near_source_xyz_exact": true,
+  "near_source_triangles_exact": true,
+  "near_vertices": 4562,
+  "near_triangles": 9056,
+  "far_vertices": 3613,
+  "far_triangles": 7158,
+  "far_locked_vertices_exact": 3069,
+  "far_fully_locked_triangles_exact": 5730,
+  "nonfeature_retention": 0.3643670462156731,
+  "far_source_position_attribute_lineage_residual_m": 2.3689216155676484e-07,
+  "max_lineage_sum_error": 7.451308192685246e-08,
+  "projection_bound": {
+    "min_iou": 0.985,
+    "max_boundary_drift_source_px": 1.5,
+    "pass": true
+  },
+  "source_projected_silhouette_scores": {
+    "old_v10": {
+      "min_iou": 0.996408382522877,
+      "max_boundary_drift_source_px": 0.7453559924999299
+    },
+    "rejected_feature_only": {
+      "min_iou": 0.5140933950357593,
+      "max_boundary_drift_source_px": 39.95135931493584
+    },
+    "far": {
+      "min_iou": 1.0,
+      "max_boundary_drift_source_px": 0.0
+    }
+  },
+  "views": {
+    "0": {
+      "old_v10": {
+        "iou": 0.996408382522877,
+        "max_boundary_drift_source_px": 0.7453559924999299
+      },
+      "rejected_feature_only": {
+        "iou": 0.6703211467609373,
+        "max_boundary_drift_source_px": 30.921046410351494
+      },
+      "far": {
+        "iou": 1.0,
+        "max_boundary_drift_source_px": 0.0
+      }
+    },
+    "45": {
+      "old_v10": {
+        "iou": 0.9966417848414822,
+        "max_boundary_drift_source_px": 0.3333333333333333
+      },
+      "rejected_feature_only": {
+        "iou": 0.6149425287356322,
+        "max_boundary_drift_source_px": 32.33848756169308
+      },
+      "far": {
+        "iou": 1.0,
+        "max_boundary_drift_source_px": 0.0
+      }
+    },
+    "90": {
+      "old_v10": {
+        "iou": 0.9968240606106987,
+        "max_boundary_drift_source_px": 0.47140452079103173
+      },
+      "rejected_feature_only": {
+        "iou": 0.5140933950357593,
+        "max_boundary_drift_source_px": 39.95135931493584
+      },
+      "far": {
+        "iou": 1.0,
+        "max_boundary_drift_source_px": 0.0
+      }
+    },
+    "135": {
+      "old_v10": {
+        "iou": 0.9969398616285258,
+        "max_boundary_drift_source_px": 0.47140452079103173
+      },
+      "rejected_feature_only": {
+        "iou": 0.6592621460119512,
+        "max_boundary_drift_source_px": 35.493348359626175
+      },
+      "far": {
+        "iou": 1.0,
+        "max_boundary_drift_source_px": 0.0
+      }
+    },
+    "180": {
+      "old_v10": {
+        "iou": 0.9964239982510384,
+        "max_boundary_drift_source_px": 0.7453559924999299
+      },
+      "rejected_feature_only": {
+        "iou": 0.6703111482354345,
+        "max_boundary_drift_source_px": 30.921046410351494
+      },
+      "far": {
+        "iou": 1.0,
+        "max_boundary_drift_source_px": 0.0
+      }
+    },
+    "225": {
+      "old_v10": {
+        "iou": 0.9966252722224993,
+        "max_boundary_drift_source_px": 0.3333333333333333
+      },
+      "rejected_feature_only": {
+        "iou": 0.6149163108592951,
+        "max_boundary_drift_source_px": 32.33848756169308
+      },
+      "far": {
+        "iou": 1.0,
+        "max_boundary_drift_source_px": 0.0
+      }
+    },
+    "270": {
+      "old_v10": {
+        "iou": 0.9968240606106987,
+        "max_boundary_drift_source_px": 0.47140452079103173
+      },
+      "rejected_feature_only": {
+        "iou": 0.5140933950357593,
+        "max_boundary_drift_source_px": 39.95135931493584
+      },
+      "far": {
+        "iou": 1.0,
+        "max_boundary_drift_source_px": 0.0
+      }
+    },
+    "315": {
+      "old_v10": {
+        "iou": 0.9969897551889303,
+        "max_boundary_drift_source_px": 0.47140452079103173
+      },
+      "rejected_feature_only": {
+        "iou": 0.6592352033774458,
+        "max_boundary_drift_source_px": 35.493348359626175
+      },
+      "far": {
+        "iou": 1.0,
+        "max_boundary_drift_source_px": 0.0
+      }
+    }
+  },
+  "source_head_sha256": "e2f83dcf0760890842497789271068cee59c4206f826560dcac747f0535a67fc",
+  "lock_sha256": "da2b6d38c4ac5f975ea36f60065a92fc38e0254e2858657a35d6be55160ffcdf",
+  "lineage_sha256": "d039ed8763f7faedf8f05ca1121b2d700019a0843d76e887412b6688953255a2",
+  "visual_approval": false,
+  "game_registration": false
+}

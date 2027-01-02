@@ -1,0 +1,85 @@
+{
+  "status": "HOLD_CONTINUOUS_VIRTUAL_MOTION_REVIEW",
+  "base_sha256": "8de05a784482e9431363fe371324c727fc1a079d8686d6584855504e3827cef2",
+  "output_sha256": "bbcbb69b4969ffc99c6b91efbc95ce6e554df4cbba3863af50760ebec7c1b476",
+  "source_clips": [
+    "mare_walk_shield_both_grip_left_grounded_review",
+    "mare_run_shield_both_grip_left_grounded_review",
+    "mare_shield_2_both_grip_grounded_review"
+  ],
+  "output_clip": "mare_walk_run_shield2_continuous_review",
+  "source146_animations_exact": true,
+  "original_bin_prefix_exact": true,
+  "geometry_skin_nodes_exact": true,
+  "channels": 49,
+  "keys": 362,
+  "duration_seconds": 4.466662295659382,
+  "timeline": {
+    "walk_run_start": 1.1166622956593832,
+    "walk_run_blend": 0.25,
+    "run_action_start": 2.666662295659382,
+    "run_action_blend": 0.3,
+    "action_exact_start": 2.9666622956593818,
+    "end": 4.466662295659382,
+    "walk_phase_at_switch": 0.03333333333333333,
+    "run_phase_at_switch": 0.6833333333333333,
+    "run_phase_at_action_transition": 0.73333929379781
+  },
+  "phase_matching": {
+    "canonical": {
+      "foot_joint_rms_m": 0.1414881793826729,
+      "foot_velocity_rms_mps": 0.8213875441827808,
+      "contact_role_mismatch": 0,
+      "body_mean_rotation_jump_deg": 20.01559818872216,
+      "plate_rotation_jump_deg": 36.14919573156932
+    },
+    "chosen": {
+      "foot_joint_rms_m": 0.04573389279423222,
+      "foot_velocity_rms_mps": 0.6097383119889573,
+      "contact_role_mismatch": 0,
+      "body_mean_rotation_jump_deg": 18.37474594113096,
+      "plate_rotation_jump_deg": 10.754907917680523
+    }
+  },
+  "transitions": [
+    {
+      "transition": "walk_run",
+      "hard_cut_pose_jump": {
+        "foot_joint_max_delta_m": 0.2356132112862603,
+        "body_joint_rot_max_deg": 52.025725373603215,
+        "plate_rot_deg": 34.02927166100706
+      },
+      "continuous_max_adjacent_key_jump": {
+        "foot_joint_max_delta_m": 0.05376009137399638,
+        "body_joint_rot_max_deg": 15.89972067936724,
+        "plate_rot_deg": 5.3431930203513645
+      },
+      "duration_s": 0.25,
+      "actual_min_boot_y": 8.992107526353821e-05,
+      "actual_max_boot_y": 0.04599682884504053
+    },
+    {
+      "transition": "run_action",
+      "hard_cut_pose_jump": {
+        "foot_joint_max_delta_m": 0.23445542239409872,
+        "body_joint_rot_max_deg": 172.96828285313876,
+        "plate_rot_deg": 27.484053149378845
+      },
+      "continuous_max_adjacent_key_jump": {
+        "foot_joint_max_delta_m": 0.061737753946664635,
+        "body_joint_rot_max_deg": 17.9601107637349,
+        "plate_rot_deg": 6.6820079647276405
+      },
+      "duration_s": 0.2999999999999998,
+      "actual_min_boot_y": -0.004000000000000056,
+      "actual_max_boot_y": 0.01751206728641802
+    }
+  ],
+  "actual_boot_floor_before_min": -0.01728016474863909,
+  "actual_boot_floor_after_min": -0.004000000000000056,
+  "max_new_floor_correction_m": 0.013280164748639089,
+  "exact_source_action_key_value_error_max": 3.332484987961237e-08,
+  "shield2_previous_grip_hold_preserved": true,
+  "visual_approval": false,
+  "game_registration": false
+}

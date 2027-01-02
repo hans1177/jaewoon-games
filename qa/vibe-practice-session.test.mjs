@@ -212,7 +212,7 @@ test('클라우드 연습은 cron 에만 기대지 않고 회차가 끝날 때 �
   assert.ok(y.includes('{id, status, event, created_at, updated_at,'));
   assert.ok(y.includes('then "ACTIVE" else "RECENT_PERIODIC" end'));
   assert.ok(y.includes('MARE_PERIODIC_RECOVERY_SKIP=BUSY_OR_RECENT'));
-  assert.match(y,/cron: '\*\/5 \* \* \* \*'/);                    // 안전망
+  assert.match(y,/cron: '17 \* \* \* \*'/);                    // 안전망
   // [메인 큐 보존] PR 읽기 전용 검사는 별도 큐를 쓰더라도 main 연습 동시 실행 방지는 유지한다.
   const group=(y.match(/^  group: ([^\n]+)$/m)||[])[1]||'';
   const mainQueuePreserved=group==='vibe-variation-practice'||

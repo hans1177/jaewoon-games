@@ -1,0 +1,310 @@
+{
+  "source_sha256": "072e0568d275b5a418134dad2644c7778e2803e86d2daa590b1bc1f1e6f33661",
+  "reference_sha256": "c04a7476c781c1ed770a23cf41950e9d767f85d37aa154d0ed0a0be23a8c20db",
+  "candidate_sha256": "392e06494867eb8e478217f1aaae585fd77c61fb2d6396fe81126260f0238685",
+  "joints": 69,
+  "pieces": [
+    {
+      "piece": "dockhand_shirt",
+      "vertices": 2386,
+      "triangles": 4164,
+      "original_y_range": [
+        0.932182252407074,
+        1.514401912689209
+      ],
+      "new_y_range": [
+        0.932182252407074,
+        1.514401912689209
+      ],
+      "morphs": 9,
+      "max_delta": 0.014353432081619787,
+      "weights_unchanged": true,
+      "occupied": 155977,
+      "patch_pixels": 0,
+      "stitch_pixels": 0,
+      "cuff_detail_pixels": 6415
+    },
+    {
+      "piece": "dockhand_vest",
+      "vertices": 1051,
+      "triangles": 1636,
+      "original_y_range": [
+        0.9840041399002075,
+        1.4884699583053589
+      ],
+      "new_y_range": [
+        0.981680154800415,
+        1.4884699583053589
+      ],
+      "morphs": 9,
+      "max_delta": 0.0029851794242858887,
+      "weights_unchanged": true,
+      "occupied": 91209,
+      "patch_pixels": 0,
+      "stitch_pixels": 4747,
+      "cuff_detail_pixels": 0
+    },
+    {
+      "piece": "dockhand_hem_skirt",
+      "vertices": 1296,
+      "triangles": 2354,
+      "original_y_range": [
+        0.7071027159690857,
+        1.0608203411102295
+      ],
+      "new_y_range": [
+        0.7537078857421875,
+        1.0608203411102295
+      ],
+      "morphs": 6,
+      "max_delta": 0.06323329359292984,
+      "weights_unchanged": true,
+      "occupied": 234830,
+      "patch_pixels": 0,
+      "stitch_pixels": 3287,
+      "cuff_detail_pixels": 0
+    },
+    {
+      "piece": "dockhand_trousers",
+      "vertices": 5574,
+      "triangles": 8606,
+      "original_y_range": [
+        0.10499610751867294,
+        0.9963244199752808
+      ],
+      "new_y_range": [
+        0.14299610257148743,
+        0.9963244199752808
+      ],
+      "morphs": 6,
+      "max_delta": 0.05910962447524071,
+      "weights_unchanged": true,
+      "fit": {
+        "reference": "exact thigh knee ankle rig axes and authored hose coverage",
+        "vertices": 4336,
+        "mean_radial_reduction_mm": 1.0937019994191783,
+        "max_radial_reduction_mm": 24.000003652495966,
+        "hip_ankle_preserved": true
+      },
+      "occupied": 142413,
+      "patch_pixels": 3979,
+      "stitch_pixels": 590,
+      "cuff_detail_pixels": 3704
+    },
+    {
+      "piece": "dockhand_sash",
+      "vertices": 2521,
+      "triangles": 4332,
+      "original_y_range": [
+        0.7288203239440918,
+        1.1158193349838257
+      ],
+      "new_y_range": [
+        0.7288203239440918,
+        1.0750712156295776
+      ],
+      "morphs": 6,
+      "max_delta": 0.044310200959444046,
+      "weights_unchanged": true
+    },
+    {
+      "piece": "dockhand_toggles",
+      "vertices": 528,
+      "triangles": 800,
+      "original_y_range": [
+        1.0863202810287476,
+        1.4461051225662231
+      ],
+      "new_y_range": [
+        1.0863202810287476,
+        1.4461051225662231
+      ],
+      "morphs": 6,
+      "max_delta": 0.012784603051841259,
+      "weights_unchanged": true
+    },
+    {
+      "piece": "dockhand_pouch",
+      "vertices": 497,
+      "triangles": 840,
+      "original_y_range": [
+        0.9478203058242798,
+        1.0418202877044678
+      ],
+      "new_y_range": [
+        0.9478203058242798,
+        1.0418202877044678
+      ],
+      "morphs": 6,
+      "max_delta": 0.015759943053126335,
+      "weights_unchanged": true
+    }
+  ],
+  "diffuse_source_sha256": {
+    "jerkin_m": "eb41931ca34219bb6780d72fd31904b03088fc6810d76b382b8ea9a56eac8ceb",
+    "jerkin_skirt_m": "3f7bbb362f137ddd4aa6224758dd6cc10e85bb94228a3bce4e888fe5b901a3dc",
+    "shirt_m_linen": "5574fa99d9e2775754df7ef369d71f49b0faa379765037f384696d8928109a4a",
+    "wide_m_linen": "339ab261a5cdcf5c94300f60caa22e5a11cdb0b68eadfeb0244e13b2f0bfebf6"
+  },
+  "diffuse_output_sha256": {
+    "bake_dockhand_hem_skirt_m_dif.jpg": "47d1ca91b3625956dee3aa352917f08dc1f0b5026854918b6b3bf351c5d7e0bd",
+    "bake_dockhand_shirt_m_dif.jpg": "1ffbea2fe1c6ff635bd666e893292fe551080e84495267fc8f5afacda529a321",
+    "bake_dockhand_trousers_m_dif.jpg": "ef4e3e0add04c86a822a8792395533f44d85abf9074c43ebd6fef72ab51ee8d6",
+    "bake_dockhand_vest_m_dif.jpg": "bb7567dfea70485c397b7c4e857650a7a1d2799e4be6bf866ac867ca448af54a"
+  },
+  "notes": "approved rightmost front observed; original rig, UVs and all old outfits preserved; short folded cuff preserves original wrist skin coverage; neutral rear; existing neckline preserved after visual review to avoid overlap hole; review only",
+  "fit_reference": {
+    "arm_centerline_m": [
+      [
+        0.188175,
+        1.39981,
+        0.0214175
+      ],
+      [
+        0.35528625,
+        1.20819875,
+        0.01922625
+      ],
+      [
+        0.4882475,
+        1.08174875,
+        0.20683
+      ]
+    ],
+    "inner_doublet_radial_p90_m": [
+      0.089,
+      0.0847,
+      0.0747,
+      0.0648,
+      0.0576,
+      0.0497,
+      0.042,
+      0.0369
+    ],
+    "sash_old_waist_extents_m": [
+      -0.198,
+      0.198,
+      -0.133,
+      0.203
+    ],
+    "underlying_vest_hem_waist_extents_m": [
+      -0.172,
+      0.172,
+      -0.112,
+      0.167
+    ],
+    "lower_leg_reference": "original hose vs wide around actual hip/knee/ankle rest centers; calf-only taper, no global sizing",
+    "inner_torso_reference": "original sleeveless jerkin and source shirt; tuck only covered torso below original exposed skin y=1.44, leave outer vest chest/shoulders intact"
+  },
+  "normal_output_sha256": {
+    "bake_dockhand_hem_skirt_m_nor.jpg": "ecc2e482f608341b5b6637c9d2b76897ebe1765a2951b0b174a68fffb79741b4",
+    "bake_dockhand_shirt_m_nor.jpg": "2f5bb034246be3ff44fda795f628364e2c4c949336454d378bec0ca6e82f3470",
+    "bake_dockhand_trousers_m_nor.jpg": "ba71e7541f70b9253977f33dcf3c2924abbf064cda364c56886ff752f824253e",
+    "bake_dockhand_vest_m_nor.jpg": "7e7a251ee616794b25bdf1cbb21aab3bcfa393058d733b04686e9077b58de100"
+  },
+  "reference_raw_reverified": false,
+  "derived_palette_receipt_sha256": "921d7a8b3f585d589c64bed3afce3b367780494cdc1bb910352cd9c9043cccce",
+  "source_palette": {
+    "vest": [
+      [
+        1312,
+        185,
+        1342,
+        218
+      ],
+      [
+        168,
+        101,
+        46
+      ]
+    ],
+    "vest_lower": [
+      [
+        1350,
+        351,
+        1370,
+        377
+      ],
+      [
+        166,
+        96,
+        40
+      ]
+    ],
+    "linen_shadow": [
+      [
+        1163,
+        218,
+        1193,
+        263
+      ],
+      [
+        152,
+        127,
+        114
+      ]
+    ],
+    "linen_lit": [
+      [
+        1390,
+        260,
+        1407,
+        287
+      ],
+      [
+        208,
+        163,
+        123
+      ]
+    ],
+    "trousers": [
+      [
+        1166,
+        635,
+        1200,
+        671
+      ],
+      [
+        73,
+        56,
+        48
+      ]
+    ],
+    "patch": [
+      [
+        1192,
+        538,
+        1221,
+        572
+      ],
+      [
+        127,
+        89,
+        65
+      ]
+    ],
+    "cord": [
+      [
+        1327,
+        391,
+        1342,
+        431
+      ],
+      [
+        112,
+        79,
+        51
+      ]
+    ]
+  },
+  "normal_rough_source_sha256": {
+    "jerkin_m_nor.jpg": "49a62dfab0c0038dfd3ff5aebfed117e06c2c675a2440556aff954f1adbe10c8",
+    "jerkin_m_rou.jpg": "42dff90798a230bf2a8d13d0662d7cc386171c58f26fec6e37309a16efa501d1",
+    "jerkin_skirt_m_nor.jpg": "5892d2ae783c9c38892dc27900bac92df10605a78b2b898f038a42c2ddf46c43",
+    "jerkin_skirt_m_rou.jpg": "387361781377e25fef3d5014a67a41d1119fc3017bb58e47fc41ed300fdab951",
+    "shirt_m_linen_nor.jpg": "3b67769258038dd4aaf5237e26d039a9a519d5ea87bc8a9cf96832497b1c643c",
+    "shirt_m_linen_rou.jpg": "d81246d8063baf7efa80814995000945b77f2bb4048039cf038af00819ae34f5",
+    "wide_m_linen_nor.jpg": "a340e96dd8833d0754a78d1626982a1a3e117d170fe7e0819fa5b4a74b18d60e",
+    "wide_m_linen_rou.jpg": "088365407621a4513e1135c3b48cec201c436e3d91b6f6172ba6ee578a71ca0e"
+  }
+}

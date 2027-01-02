@@ -1,0 +1,149 @@
+{
+  "schema": 1,
+  "status": "OWNER_APPROVED_CONCEPT_DIRECTION_STATIC_REVIEW_HOLD",
+  "source_sha256": "92b1b9d8d768269bf1f5ca1abe4abd64afcc21c41dfdff54ed468737e22eb4cd",
+  "head_sha256": "55d1e522a69a2adf04252229f6a285c61c15b38ab323f764f3675fea3c430231",
+  "hair_sha256": "a31340dc686be5988e221029ce70ac069086a3e2fd9d653e09e1158a9b3ed6b1",
+  "head_source_git_blob": "833278b78b88e1098fe25c3a38bafb528b45478a",
+  "hair_source_git_blob": "f85523fb69ac811a28458197e9d2daaf3672ed22",
+  "owner_intake_commit": "1642375c57603e63254d4e822a4570287bd2ffdd",
+  "cc0_source": "Quaternius Universal Base Characters CC0-1.0",
+  "owner_approved_provisional_baseline_sha256": "3a3f314ff521d5a4f9086a27e2218f090298f838c36a17f9e5c57663d7c772cd",
+  "optional_material_sha256": "f1317933e5a284c09cea5be403844c4d4e201a0e69855c83e3e4e54ec057156b",
+  "blender_version": "4.3.2",
+  "stages": [
+    {
+      "id": "source_head_decode",
+      "executor": "blender",
+      "script": "inspect_cc0.py",
+      "script_sha256": "816477a28c4335b50b481b4f1d38d4ea0facc67377aabec1b4dc7236c872d9e3",
+      "outputs": {
+        "mesh_source.json": "70305edeae31a2773e7853cc3b5c37f7c5883aac53f28bce25502f406fc06da2"
+      }
+    },
+    {
+      "id": "source_uv_decode",
+      "executor": "blender",
+      "script": "inspect_uv.py",
+      "script_sha256": "fc7cd2e1009cf9418592169c29f15ca7355a7ad98337cf6402b6990da1e0fb90",
+      "outputs": {
+        "source_uv.json": "3e8f7137be3bd61073bd1a3325aeb91f33778e3f4edff0c9886baa05135082f7"
+      }
+    },
+    {
+      "id": "local_jaw",
+      "executor": "python",
+      "script": "fit_jaw_only.py",
+      "script_sha256": "8d6b4f9c03b58523bb1537c21ec9d0ba0f7ff94aaea46397dad3ef81cc48a24d",
+      "outputs": {
+        "fitted_jaw_only.json": "fd9b69ae008839d9be447a1fbf7873cc8b9db0185680950fcc277436ff11ddd8"
+      }
+    },
+    {
+      "id": "source_palette",
+      "executor": "python",
+      "script": "palette-proof/author_palette.py",
+      "script_sha256": "e096cffa5c647eef6146e387827182372ae17114fcf6ce03bbcaf736ee9f0ae1",
+      "outputs": {
+        "palette-proof/analytic_iris_uv.png": "025590c482cf16eff00622bd606ee9965d337f69eb8a511123d9e84474300516"
+      }
+    },
+    {
+      "id": "palette_static",
+      "executor": "blender",
+      "script": "palette-proof/render_palette.py",
+      "script_sha256": "0c04da67638daa075b1b2514a0c16f9491e529ecaf9ac61fa2d86d9b31a6d906",
+      "outputs": {
+        "palette-proof/authored_palette_review.glb": "ba397012024e18e9422af23844b7cd66f91361ff8b60c0c3d48c92ca1ae014ac"
+      }
+    },
+    {
+      "id": "palette_roundtrip",
+      "executor": "blender",
+      "script": "palette-proof/validate_static_export.py",
+      "script_sha256": "e856eb4b65da1db1966621d8fc59dea2de7ac2ea53344808195af01ac52e3fb1",
+      "outputs": {
+        "palette-proof/static_export_receipt.json": "1833abcf6102c08a944a38fe81dbd2ebde30fc04d11baf7fbe4165054c58bcb6"
+      }
+    },
+    {
+      "id": "hair_decode",
+      "executor": "blender",
+      "script": "style-variation/inspect_hair.py",
+      "script_sha256": "7cc3e9c65f1bc8577611c0ccd1a6e7051992670d7d9757e1d332e8b24434a383",
+      "outputs": {
+        "style-variation/hair_geometry.json": "bfd8f556f993bf50f715d3502e8df3c1d38ac16190244b2b01761cd9b5c1b194"
+      }
+    },
+    {
+      "id": "hair_seat",
+      "executor": "blender",
+      "script": "style-variation/hair_fit_check.py",
+      "script_sha256": "8b5f7fd0d6338bab495744448c0a7ff8c22a678af9e63bea3c7cc224142fc60c",
+      "outputs": {
+        "style-variation/hair_fit_receipt.json": "33785146519a29f7ee3d0e044e680640d5e062beffb5211b5c3fb045df0cf113"
+      }
+    },
+    {
+      "id": "variant_static",
+      "executor": "blender",
+      "script": "style-variation/morph_variant.py",
+      "script_sha256": "b92896cf2e4bfb348d4c62afd38e8c84705bf5b192b8192554d697706a507401",
+      "outputs": {
+        "style-variation/stylized_variant_review.glb": "e446a9907ecf106251ebd8fb46513cdcd889dbb3c65393ba81a192aa53f34631"
+      }
+    },
+    {
+      "id": "hair_subdivision",
+      "executor": "blender",
+      "script": "style-variation/hair-refinement/subdivide_protected_hair_final.py",
+      "script_sha256": "93cd79e239afe47577325e3dee24e9ca3cb08f12ee04d521494f5b90ca455505",
+      "outputs": {
+        "style-variation/hair-refinement/hair_refined_review.glb": "6c0cd62ed4e3b1b5a79553a61f0c9f991019f1a1e0d3d82d8d3d482df342ed8f"
+      }
+    },
+    {
+      "id": "restore_face_payloads",
+      "executor": "python",
+      "script": "style-variation/hair-refinement/restore_exact_face_normals.py",
+      "script_sha256": "09a4cb6b57496ef2a8208ad959989eb2c1248fb77d95f754a0a61bd82e6fdf66",
+      "outputs": {
+        "style-variation/hair-refinement/hair_refined_exact_face_review.glb": "e16182efcd4540bea994887e4ba42b8b0a9605d827802c801f44075f7391928c"
+      }
+    },
+    {
+      "id": "identity_cues",
+      "executor": "python",
+      "script": "style-variation/hair-refinement/identity-cues/fit_identity_cues.py",
+      "script_sha256": "6fea666d1829055a11b101816fca6721f27598707af9853997dad88359546272",
+      "outputs": {
+        "style-variation/hair-refinement/identity-cues/identity_cues_review.glb": "3a3f314ff521d5a4f9086a27e2218f090298f838c36a17f9e5c57663d7c772cd"
+      }
+    },
+    {
+      "id": "identity_geometry_proof",
+      "executor": "blender",
+      "script": "style-variation/hair-refinement/identity-cues/validate_identity.py",
+      "script_sha256": "34b5ed91fc47b11c95d6bdd1d62c1c183311f6844c4c54f713f07b3e83b593a7",
+      "outputs": {
+        "style-variation/hair-refinement/identity-cues/identity_geometry_proof.json": "71df6e4c0262c15be51cf2d670be52db5c49abbffb7d34870730d1bfbb790882"
+      }
+    },
+    {
+      "id": "optional_material_comparison",
+      "executor": "python",
+      "script": "style-variation/hair-refinement/identity-cues/style-material/author_polished_palette.py",
+      "script_sha256": "ad3b304ed3214e5d9d35b256595a98b863ac87708a379356a07d734989486e9b",
+      "outputs": {
+        "style-variation/hair-refinement/identity-cues/style-material/polished_palette_review.glb": "f1317933e5a284c09cea5be403844c4d4e201a0e69855c83e3e4e54ec057156b"
+      }
+    }
+  ],
+  "extra_render_scripts": {
+    "style-variation/render_variant.py": "d51df1b376e6ba2166b004e126628b7f4cdf77e50629296d7733be0099b2ed4d",
+    "style-variation/hair-refinement/render_refined_exact.py": "00f191afb52396c2330789aa1d883a38a26f59c3234a62226e83daa4dba41e38",
+    "style-variation/hair-refinement/identity-cues/render_identity.py": "167d25a4651e523b89f29b290e17f1b6c865fb26c0812c442b25810442a6d53c",
+    "style-variation/hair-refinement/identity-cues/style-material/render_polished.py": "346a2d43d006893521e4f24f10b593f7b6abaf7ddd959f94903743f90352d780"
+  },
+  "limits": "Known exact source family only. No new general generator, no identity, rig, animation or game activation. Owner approved clean character concept direction only; optional material explicitly separate."
+}

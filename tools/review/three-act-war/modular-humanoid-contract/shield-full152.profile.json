@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "scope": "SHIELD_152_STANCE_REVISION_WITH_PREVIOUS151_AUTO_CONTROLLER_EVIDENCE_ONLY",
+  "base_profile_sha256": "377594d52c708879a3d2897694eeb321c7fb5bc3a2c66e7e44fc97f74b5c4791",
+  "previous_sha256": "049c1e4d30e6ea9ef4be036bef72196e21b3411fc1bf76c2b39769ee78991127",
+  "previous_library": "libfile_979e126e9de08191bec6dae008bdad75",
+  "candidate_sha256": "657e81af4393d6bf12c8e8d72bced89e119794cb1ce99d0cbbb757e014186c48",
+  "candidate_library": "libfile_3711ef1f241881918b7968a1ec254441",
+  "previous_clip": "mare_walk_run_shield2_phase_guard_thumb_boot_grounded_review",
+  "candidate_clip": "mare_walk_run_shield2_phase_guard_thumb_boot_grounded_stance_review",
+  "updated_tracks": [
+    [
+      "thigh.L",
+      "rotation"
+    ],
+    [
+      "shin.L",
+      "rotation"
+    ],
+    [
+      "foot.L",
+      "rotation"
+    ],
+    [
+      "thigh.R",
+      "rotation"
+    ],
+    [
+      "shin.R",
+      "rotation"
+    ],
+    [
+      "foot.R",
+      "rotation"
+    ]
+  ],
+  "retained_files": {
+    "auto_archive": {
+      "filename": "auto-combat-review-evidence.zip",
+      "sha256": "0894c882495da47b7577231686f2f49c09325ddb3d4f4eeebc10d29823a12ced",
+      "library_file_id": "libfile_a3cf071e35188191aa35ecdf8050f94b"
+    },
+    "auto_summary": {
+      "filename": "auto-cycle-summary.json",
+      "sha256": "3dbde2eb066653a6029f095056365d32afa4d44b9bc513bd795b9930e074f90a",
+      "library_file_id": "libfile_218e1c787df481919dd29c95e9f85c8a"
+    },
+    "stance_archive": {
+      "filename": "lateral_stance_recovered_receipt.zip",
+      "sha256": "8de2f0bd6c260eca35a32f622a208c8ecba9f4eb57c7fd86b93db76144d8dd97",
+      "library_file_id": "libfile_c7d470b0e4508191ab8810c974b195eb"
+    },
+    "previous151_video": {
+      "filename": "방패병_자동전투_준비공격회복_실제런타임포즈.mp4",
+      "sha256": "451dff87a8ce1784adc8c0bb07485912e627c4fb0a9d77df4241761acc8f2615",
+      "library_file_id": "libfile_ac33653a3c948191a200754e068704f2"
+    },
+    "stance152_image": {
+      "filename": "보행_좌우간격_실제전후.png",
+      "sha256": "2fc25a900201cf16c60be76fc85916c8096af0fbd7048288b3afa4b38557f655",
+      "library_file_id": "libfile_ce480ddf16bc8191a9148f32a8fd6540"
+    }
+  },
+  "stance_receipt_sha256": "40f673df4533d55b6d8128467b923efa95542e9298c2850c3e42c070fad93584",
+  "auto_archive_members": {
+    "native-auto-cycle-final151.json": "e8999645771830e434101c83eb1630e7eac11ce9906c11507b315f81a48759c0",
+    "native-final151-exact-mesh-proof.json": "5becbab89f1690216dbea8dda824149b3e19127dabfd3d5f38c0271f2516da99",
+    "native-auto-cycle-final151.log": "f65a3a4944eb379e99dce431fad393b657ce90e363c62f470d8ff8d133e05b5b",
+    "verify-export-native.log": "523b84541d49e4c01f5db2b4a49626a36d983a8cab1d485b82c0690f512fc98a",
+    "native-final151-poses.json": "a909e02e691a11854b5f85751e19cc714e753c202269ed9be02ec6707f4dd433",
+    "auto-cycle-summary.json": "3dbde2eb066653a6029f095056365d32afa4d44b9bc513bd795b9930e074f90a"
+  },
+  "runtime_state_sequence": [
+    [
+      "ready",
+      31
+    ],
+    [
+      "prepare",
+      21
+    ],
+    [
+      "approach",
+      177
+    ],
+    [
+      "attack",
+      90
+    ],
+    [
+      "recover",
+      24
+    ],
+    [
+      "ready_return",
+      31
+    ]
+  ],
+  "owner_direction": "Do not move to next character until shield soldier is sufficiently natural; exact final face/neck/hands/boots, grip/clearance, floor contact, automatic transitions and visual review required.",
+  "unresolved": [
+    "Latest 152 stance retained receipt reconstructed from prior observed proof after scratch reset; current validator verifies actual model binary lineage and receipt only, not a fresh native/import/raster run.",
+    "151 controller/video/actual runtime samples are not exact new152 stance controller evidence. Re-run actual ready/prepare/approach/attack/recover/return using new stance clip later.",
+    "151 actual attack speed residual (maximum plate adjacent step 0.162884m), native dummy-render shutdown error separate from failures=0.",
+    "152 stance visual comparison image hash verified; not owner/commercial approval. Right grip overlap pairs127 at selected 60Hz samples is not independently approved contact/clearance. Need visual grip, arm/shield clearance, floor and smooth automatic action.",
+    "Exact final model face/neck/wrist/boot seams and material proportions, all action families and device/raster still HOLD.",
+    "No universal maker or other character readiness claim."
+  ]
+}

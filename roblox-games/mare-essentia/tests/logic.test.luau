@@ -1130,7 +1130,13 @@ local function extraTests()
 			if not groups[good.resourceKind] or not D.Cards.ById[good.knowledgeId] then
 				brokenGood = id
 			end
-			if string.sub(id, 1, 2) == "p_" then processedCount += 1
+			-- Capture-only goods are not ordinary market raw materials, recipes or brands.
+			-- The existing ordinary count and card/category checks remain exact.
+			if good.captureOnly then
+				local card = D.Cards.ById[good.knowledgeId]
+				if good.captureOnly ~= true or string.sub(id, 1, 8) ~= "capture_" or good.resourceKind ~= "marine"
+					or not card or card.field ~= "Zoology" or good.basePrice <= 0 then brokenGood = id end
+			elseif string.sub(id, 1, 2) == "p_" then processedCount += 1
 			elseif string.sub(id, 1, 2) == "b_" then brandCount += 1
 			else rawCount += 1 end
 		end
@@ -1359,7 +1365,21 @@ local function extraTests()
 		check("도감: 세 획득 방식과 누락·중복 없는 전체 활성 학문이 화면 데이터에 담김",
 			v.codex.disciplineCount == #tree.Disciplines and #v.knowledge.disciplines == #tree.Disciplines and missingViewDisc == nil
 			and v.codex.methods.discover > 0 and v.codex.methods.research > 0 and v.codex.methods.explore > 0, missingViewDisc)
-		check("도감: 원료·가공품·지역 브랜드가 실제 상품 데이터에서 자동 표시", #v.codex.resources == rawCount + processedCount + brandCount and #v.codex.worldGroups == 7)
+		do -- keep these temporary counters out of the large core test register frame
+			local captureCount, displayedCapture, captureDisplayValid = 0, 0, true
+			for _, good in D.Ports.Goods do if good.captureOnly then captureCount += 1 end end
+			for _, resource in v.codex.resources do
+				local good = D.Ports.Goods[resource.id]
+				if good and good.captureOnly then
+					displayedCapture += 1
+					captureDisplayValid = captureDisplayValid and resource.captureOnly == true and resource.cardId == good.knowledgeId
+						and resource.origin == nil and resource.chain == nil and string.find(resource.categoryName, "성체 포획 전용", 1, true) ~= nil
+				end
+			end
+			check("도감: 원료·가공품·지역 브랜드와 포획 전용이 실제 상품 데이터에서 자동 표시",
+				#v.codex.resources == rawCount + processedCount + brandCount + captureCount and #v.codex.worldGroups == 7
+				and displayedCapture == captureCount and captureDisplayValid)
+		end
 		local brandedResource = nil
 		for _, resource in ipairs(v.codex.resources) do
 			if resource.id == D.ProductionChains.Brands[1].id then brandedResource = resource break end
@@ -1724,9 +1744,10 @@ do
 			check("no good both produced and demanded at " .. portId .. "/" .. g, not table.find(port.produces, g))
 		end
 	end
-	for goodId in D.Ports.Goods do
-		check("good produced somewhere " .. goodId, produced[goodId] == true)
-		check("good demanded somewhere " .. goodId, demanded[goodId] == true)
+	for goodId, good in D.Ports.Goods do
+		-- Each existing check still covers every good; the new class must have no ordinary port supply/demand.
+		check("good produced somewhere " .. goodId, if good.captureOnly then produced[goodId] ~= true else produced[goodId] == true)
+		check("good demanded somewhere " .. goodId, if good.captureOnly then demanded[goodId] ~= true else demanded[goodId] == true)
 	end
 	for id, n in D.Ports.Nations do
 		check("nation start port exists " .. id, D.Ports.Ports[n.startPort] ~= nil)
@@ -6447,7 +6468,7 @@ do
 	for _ = 1,6 do table.insert(invalid.layers, design.layers[1]) end
 	check("돛: 여섯 겹 거부", act(st,"SetSailDesign",{shipId="caravel",design=invalid}) == false)
 	check("돛: NaN 거부", D.Ships.sanitizeSailDesign({base="cream",layers={{pattern="anchor",color="navy",x=0/0,y=50,size=35,rotation=0}}}) == nil)
-	check("돛: 선단 복사", act(st,"SetSailDesign",{shipId="caravel",design=design,all=true}) == true and st.fleet[1].sailDesign ~= st.ship.sailDesign and st.fleet[2].sailDesign == nil)
+	check("돛: 선단 복사", act(st,"SetSailDesign",{shipId="caravel",design=design,all=true}) == true and st.fleet[1].sailDesign ~= st.ship.sailDesign and st.fleet[2].sailDesign ~= nil)
 	local loaded = S.State.sanitize(S.State.serialize(st))
 	check("돛: 재접속 기함·선단 복원", loaded.ship.sailDesign.layers[1].pattern == "anchor" and loaded.fleet[1].sailDesign.layers[1].rotation == 15)
 	check("돛: 서버 화면 동기화", S.View.build(loaded,ctx).ship.sailDesign.layers[1].color == "navy")
@@ -6456,6 +6477,15 @@ do
 	local allDesign = D.Ships.sanitizeSailDesign(design)
 	allDesign.layers[1].target = "all"
 	check("돛: 이전 전체 문양 키 보존", D.Ships.sailDesignKey(allDesign) == oldKey)
+	-- [돛 문장 v2] 바탕 분할·추천 문장
+	local divided = D.Ships.sanitizeSailDesign({base="navy",division="bordure",divColor="gold",layers={{pattern="crown",color="gold",x=50,y=40,size=30,rotation=0}}})
+	check("돛: 바탕 분할 보존", divided ~= nil and divided.division == "bordure" and divided.divColor == "gold")
+	check("돛: 분할 원래 색 거부", D.Ships.sanitizeSailDesign({base="navy",division="pale",divColor="original",layers={}}) == nil)
+	check("돛: 모르는 분할 거부", D.Ships.sanitizeSailDesign({base="navy",division="lion",divColor="gold",layers={}}) == nil)
+	check("돛: 분할 키 구분", D.Ships.sailDesignKey(divided) ~= D.Ships.sailDesignKey({base="navy",layers={{pattern="crown",color="gold",x=50,y=40,size=30,rotation=0}}}))
+	for _, preset in D.Ships.SailPresets do
+		check("돛: 추천 문장 유효 " .. preset.id, D.Ships.sanitizeSailDesign(preset.design) ~= nil)
+	end
 	local grouped = {base="cream",layers={{pattern="cross",color="navy",x=50,y=50,size=35,rotation=0,target="sail2"},{pattern="diamond",color="gold",x=50,y=50,size=25,rotation=0}}}
 	check("돛: 재질 대상 문장 저장", act(st,"SetSailDesign",{shipId="caravel",design=grouped,all=true}) == true)
 	local groupLoaded = S.State.sanitize(S.State.serialize(st))

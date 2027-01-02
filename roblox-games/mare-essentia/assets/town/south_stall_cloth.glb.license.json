@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/south_stall_cloth",
+  "bytes": 134916,
+  "triangles": 337,
+  "sourceSha256": "eb9aa52c19163209024d1e872c182a5bb9b4ab8928b10dc1dfe9a1ebeaa46af9",
+  "sha256": "eb9aa52c19163209024d1e872c182a5bb9b4ab8928b10dc1dfe9a1ebeaa46af9",
+  "sourceGitBlobSha1": "5354679bd53a64db249f14cda1b3bc1ad1cf7c45",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "dbeb12f137c8865bf92af42be89989f428b7d757",
+  "workflowRun": "local",
+  "params": {
+    "port": "south",
+    "style": "iberia",
+    "good": "cloth"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 337,
+    "bytes": 134916
+  }
+}

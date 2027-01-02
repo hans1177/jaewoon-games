@@ -51,17 +51,17 @@ do
 		"SlateTile_Node.001",
 	} do
 		local p = part(name, color(163,162,165))
-		assert(finish.apply(model, p, "Town", "london_palace", wall, roof, "north", nil, 92453315683909))
+		assert(finish.apply(model, p, "Town", "london_palace", wall, roof, "north", nil, 135954128448514))
 		assert(slate(p) and p.Material == material.RoofShingles, "왕궁 지붕 원본색 누락: " .. name)
 	end
 	local wrong = part("SteepSlateGable_Node.001", color(163,162,165))
 	finish.apply(model, wrong, "Town", "london_palace", wall, roof, "north", nil, 1)
 	assert(not slate(wrong), "다른 등록 원본에 왕궁 원본색 적용 금지")
 	local mapped = part("SteepSlateGable_Node.001", color(163,162,165), "rbxassetid://1")
-	assert(not finish.apply(model, mapped, "Town", "london_palace", wall, roof, "north", nil, 92453315683909))
+	assert(not finish.apply(model, mapped, "Town", "london_palace", wall, roof, "north", nil, 135954128448514))
 	assert(mapped.TextureID == "rbxassetid://1" and not slate(mapped), "원본 텍스처 보호")
 	local painted = part("SteepSlateGable_Node.001", color(90,60,40))
-	assert(not finish.apply(model, painted, "Town", "london_palace", wall, roof, "north", nil, 92453315683909))
+	assert(not finish.apply(model, painted, "Town", "london_palace", wall, roof, "north", nil, 135954128448514))
 	assert(not slate(painted), "기존 유색 지붕 보호")
 end
 -- 실제 Pose의 품질 단계와 렌더 표본을 검증한다. 기존 항구 전수 검사 전 기본 품질로 복귀한다.

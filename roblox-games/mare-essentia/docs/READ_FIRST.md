@@ -21,7 +21,7 @@
 ## 2. 작업 종류별 필독
 | 작업 | 반드시 읽을 것 |
 |---|---|
-| 마을·건물·항구 배치, 건축 시뮬, 구획, 주민 동선, 날씨 | **`docs/VILLAGE_LAYOUT_SPEC.md`(숫자 규격·구도·간격, 우선)** + `docs/PORT_VILLAGE_PROMPTS.md` + `docs/ports/README.md` + `docs/ports/<항구>.md` |
+| 마을·건물·항구 배치, 건축 시뮬, 구획, 주민 동선, 날씨 | **`docs/VILLAGE_LAYOUT_SPEC.md`(숫자 규격·구도·간격, 우선)** + **`docs/PORT_BLUEPRINT_RULES.md`(설계도 7층·예약 격자·필지 틀·실내·생활 슬롯·자동 검사)** + `docs/PORT_VILLAGE_PROMPTS.md` + `docs/ports/README.md` + `docs/ports/<항구>.md` |
 | 해전·지상전·퀘스트 배경 | `docs/battle_backdrops/README.md` + 해당 파일 (`naval/`, `field/`, `quests.md`) |
 | 배 디자인·질감·등급 기능 | `docs/ships/README.md` + `docs/ships/grades.md` + `docs/ships/<배>.md` |
 | 주민(NPC) 헤어·복장·악세·재질·모션 | **`docs/residents/OUTFIT_SPEC.md`(만들 파일 이름·부위·색·프롬프트, 자동 적용)** + `docs/residents/README.md` + `docs/residents/jobs.md` + `docs/residents/<문화권>.md` |
@@ -37,7 +37,11 @@
 | 카드·지식카드·지도자 원화 | `docs/CARD_ART_PROMPTS.md` + `docs/CARD_BATTLE_HANDOFF.md` + `docs/ASSET_MANAGEMENT.md` |
 | 원화·UI·아이콘 자산 제작·등록·교체 | `docs/ASSET_MANAGEMENT.md` + `docs/assets/legacy_256color.txt`(교체 대상) |
 | 스토리·연계 퀘스트 | `docs/STORY_QUEST_SYSTEM.md` |
+| 로블록스 AI(메시·모델 생성, 아바타 자동 설정, 질감·재질 생성, 게임 내 대사) 활용 | `docs/ROBLOX_AI_USAGE.md` |
+| 생활 미니게임(조업·사냥·채집·농사·공방·요리·포경·몬스터) 연출·손맛·중독성 기준 | `docs/LIFE_MINIGAME_JUICE.md` |
+| 오너 지시 체크리스트(복장·생활 1순위, 상태표) | `docs/OWNER_CHECKLIST_LIFE_WARDROBE.md` |
 | 지상 탐험 발견물(식물·동물·광물·유물·유적) 외형·모델 | `docs/discoveries/README.md` + `docs/discoveries/MISSING.md` |
+| **바이브 자체 제작기(원화 제외 3D: 원경·동물·가로등·가판대·광장) 사용·추가·고도화 계획** | **`docs/VIBE_GENERATORS.md`** |
 | 동물 뼈대·애니메이션·리액션, 동물→몬스터 변형 | `docs/discoveries/ANIMAL_RIG_MOTION.md` + `docs/discoveries/README.md` |
 | HUD·아이콘·버튼 효과 | 아래 3절 |
 | **보스(지상 두목·해상 신화 괴물) 단계·스킬·모션·체력** | `docs/BOSS_BRIEF.md` |

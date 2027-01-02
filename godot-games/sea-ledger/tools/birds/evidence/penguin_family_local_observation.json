@@ -1,0 +1,291 @@
+{
+  "schema": "sea-ledger-penguin-local-observation-v1",
+  "source_sha256": "be3624ca9d13d11d92c4dea7be2d5f3c9de5ee15f83ba33971cea564e78c5bda",
+  "profile_sha256": "d4c1caf0a8b068bc51567b1bdabdd2052388f124b7483361d89fe37485554cfc",
+  "source_note": "Exact generated existing original, neutral gray three views. No additional source art. Standing fit correction uses observed lateral/frontal cross-sections; dorsal spread differs rest. Hidden body/limb/underside, scale and swim choreography inferred. No biological scan, continuous collision or full visual approval.",
+  "first_iteration": {
+    "PC_full_source_IoU": [
+      0.8830846832864487,
+      0.8047828279190377
+    ],
+    "mobile_full_source_IoU": [
+      0.8682291020711894,
+      0.7960982930031889
+    ],
+    "correction": "Use observed standing paddle cross-sections instead of remapped dorsal spread plate; short stiff tail closed section loft; preserve existing rig/math/material generator."
+  },
+  "actual_rows": [
+    {
+      "lod": "pc",
+      "sha256": "fd48236890307fcfa18a49e90f0224ab73f18da0beb97715a17feaca97d58c72",
+      "bytes": 1470876,
+      "triangles": 9296,
+      "joints": 31,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Preen",
+        "Alert",
+        "Swim_Stroke",
+        "Swim_Glide",
+        "Dive",
+        "Surface"
+      ],
+      "fit": {
+        "body_source_IoU_side_front": [
+          0.9832648907947814,
+          0.9770941510727932
+        ],
+        "full_source_IoU_side_front": [
+          0.898737712676406,
+          0.906842744117346
+        ],
+        "rest_attachment": {
+          "flipper_L": {
+            "vertices_inside_body": 45,
+            "total_vertices": 394
+          },
+          "flipper_R": {
+            "vertices_inside_body": 45,
+            "total_vertices": 394
+          },
+          "tail": {
+            "vertices_inside_body": 18,
+            "total_vertices": 74
+          }
+        },
+        "note": "Actual closed body-only silhouette relative to conservative source body clips and exact rest flipper/tail intersection; concealed flipper underside inferred, not continuous collision or visual approval."
+      },
+      "native_local48": {
+        "bones": 31,
+        "engine": "4.8-stable (official)",
+        "failures": 0,
+        "rows": [
+          {
+            "clip": "Idle",
+            "driven_bones": 1,
+            "max_step_m": 0.0,
+            "minimum_motion": 0.000523592047393322,
+            "pass": true,
+            "seam_m": 0.0
+          },
+          {
+            "clip": "Walk",
+            "driven_bones": 2,
+            "max_step_m": 0.000550182885490358,
+            "minimum_motion": 0.0168162528425455,
+            "pass": true,
+            "seam_m": 0.0
+          },
+          {
+            "clip": "Preen",
+            "driven_bones": 1,
+            "max_step_m": 0.000251286430284381,
+            "minimum_motion": 0.0211450736969709,
+            "pass": true,
+            "seam_m": 0.0
+          },
+          {
+            "clip": "Alert",
+            "driven_bones": 1,
+            "max_step_m": 0.0,
+            "minimum_motion": 0.00169631272554398,
+            "pass": true,
+            "seam_m": 0.0
+          },
+          {
+            "clip": "Swim_Stroke",
+            "driven_bones": 2,
+            "max_step_m": 0.006742924451828,
+            "minimum_motion": 0.146414905786514,
+            "pass": true,
+            "seam_m": 0.0
+          },
+          {
+            "clip": "Swim_Glide",
+            "driven_bones": 3,
+            "max_step_m": 0.000386341474950314,
+            "minimum_motion": 0.00034899365156889,
+            "pass": true,
+            "seam_m": 0.0
+          },
+          {
+            "clip": "Dive",
+            "driven_bones": 3,
+            "max_step_m": 0.0050956062041223,
+            "minimum_motion": 0.299637228250504,
+            "pass": true,
+            "seam_m": 0.689287781715393
+          },
+          {
+            "clip": "Surface",
+            "driven_bones": 3,
+            "max_step_m": 0.00509563507512212,
+            "minimum_motion": 0.299637228250504,
+            "pass": true,
+            "seam_m": 0.689287781715393
+          }
+        ],
+        "terminal_root_tilt_degrees": {
+          "Alert": 0.0,
+          "Dive": 70.0000065013869,
+          "Idle": 0.0,
+          "Preen": 0.0,
+          "Surface": 0.0,
+          "Swim_Glide": 70.0000065013869,
+          "Swim_Stroke": 70.0000065013869,
+          "Walk": 0.0
+        }
+      },
+      "stage_repeat_byte_identical": true
+    },
+    {
+      "lod": "mobile",
+      "sha256": "5465c5aaa97234c6a797723e0849815d7c35c300cbc603cacd7e0f11f4857d46",
+      "bytes": 664628,
+      "triangles": 3408,
+      "joints": 31,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Preen",
+        "Alert",
+        "Swim_Stroke",
+        "Swim_Glide",
+        "Dive",
+        "Surface"
+      ],
+      "fit": {
+        "body_source_IoU_side_front": [
+          0.9624667189789133,
+          0.956230214129815
+        ],
+        "full_source_IoU_side_front": [
+          0.8875680032238565,
+          0.8977194498557263
+        ],
+        "rest_attachment": {
+          "flipper_L": {
+            "vertices_inside_body": 17,
+            "total_vertices": 142
+          },
+          "flipper_R": {
+            "vertices_inside_body": 17,
+            "total_vertices": 142
+          },
+          "tail": {
+            "vertices_inside_body": 9,
+            "total_vertices": 50
+          }
+        },
+        "note": "Actual closed body-only silhouette relative to conservative source body clips and exact rest flipper/tail intersection; concealed flipper underside inferred, not continuous collision or visual approval."
+      },
+      "native_local48": {
+        "bones": 31,
+        "engine": "4.8-stable (official)",
+        "failures": 0,
+        "rows": [
+          {
+            "clip": "Idle",
+            "driven_bones": 1,
+            "max_step_m": 0.0,
+            "minimum_motion": 0.000523592047393322,
+            "pass": true,
+            "seam_m": 0.0
+          },
+          {
+            "clip": "Walk",
+            "driven_bones": 2,
+            "max_step_m": 0.000550182885490358,
+            "minimum_motion": 0.0168162528425455,
+            "pass": true,
+            "seam_m": 0.0
+          },
+          {
+            "clip": "Preen",
+            "driven_bones": 1,
+            "max_step_m": 0.000251286430284381,
+            "minimum_motion": 0.0211450736969709,
+            "pass": true,
+            "seam_m": 0.0
+          },
+          {
+            "clip": "Alert",
+            "driven_bones": 1,
+            "max_step_m": 0.0,
+            "minimum_motion": 0.00169631272554398,
+            "pass": true,
+            "seam_m": 0.0
+          },
+          {
+            "clip": "Swim_Stroke",
+            "driven_bones": 2,
+            "max_step_m": 0.0067446674220264,
+            "minimum_motion": 0.146447688341141,
+            "pass": true,
+            "seam_m": 0.0
+          },
+          {
+            "clip": "Swim_Glide",
+            "driven_bones": 3,
+            "max_step_m": 0.000386440515285358,
+            "minimum_motion": 0.00034899365156889,
+            "pass": true,
+            "seam_m": 0.0
+          },
+          {
+            "clip": "Dive",
+            "driven_bones": 3,
+            "max_step_m": 0.0050956062041223,
+            "minimum_motion": 0.299718469381332,
+            "pass": true,
+            "seam_m": 0.689287781715393
+          },
+          {
+            "clip": "Surface",
+            "driven_bones": 3,
+            "max_step_m": 0.00509563507512212,
+            "minimum_motion": 0.299718469381332,
+            "pass": true,
+            "seam_m": 0.689287781715393
+          }
+        ],
+        "terminal_root_tilt_degrees": {
+          "Alert": 0.0,
+          "Dive": 70.0000065013869,
+          "Idle": 0.0,
+          "Preen": 0.0,
+          "Surface": 0.0,
+          "Swim_Glide": 70.0000065013869,
+          "Swim_Stroke": 70.0000065013869,
+          "Walk": 0.0
+        }
+      },
+      "stage_repeat_byte_identical": true
+    }
+  ],
+  "rest_topology_fault_counts": {
+    "pc": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "mobile": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "measurements": [
+      "welded boundary",
+      "welded nonmanifold",
+      "degenerate",
+      "invalid normals"
+    ]
+  },
+  "target43": "HOLD_TARGET43_UNAVAILABLE",
+  "visual_approval": false,
+  "native_render_verified": false,
+  "production_activation": false
+}

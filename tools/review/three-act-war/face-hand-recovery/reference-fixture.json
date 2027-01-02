@@ -1,0 +1,48 @@
+{
+  "state": "PROFILE_REFERENCE_FIXTURE_ONLY",
+  "source_sha256": "4c239446c0ac78c0559ec06b209ec760ad6cea5746263ec3b04e7ce3acdcd4fd",
+  "original_image_size": [
+    1536,
+    1024
+  ],
+  "region_dimensions": [
+    {
+      "id": "front_face",
+      "width": 108,
+      "height": 110
+    },
+    {
+      "id": "side_face",
+      "width": 71,
+      "height": 113
+    },
+    {
+      "id": "front_left_screen_hand",
+      "width": 90,
+      "height": 117
+    },
+    {
+      "id": "front_right_screen_hand",
+      "width": 82,
+      "height": 117
+    },
+    {
+      "id": "side_hand",
+      "width": 86,
+      "height": 109
+    },
+    {
+      "id": "rear_left_screen_hand",
+      "width": 81,
+      "height": 116
+    },
+    {
+      "id": "rear_right_screen_hand",
+      "width": 87,
+      "height": 118
+    }
+  ],
+  "source_px_below_desired_face_hand_supplement": true,
+  "tested": "bounds and dimensions only from previously visually inspected exact parent source; no new source, no image processing or geometry verification; cloud scratch lost",
+  "registered": false
+}

@@ -172,6 +172,22 @@ return function(D, S)
 		for _ = 1, state.escorts do
 			table.insert(list, { cannonMult = 0.08, speedMult = -0.03 })
 		end
+		-- [집 시설 효과] 시설 단계 합(시설별 최대 6단계까지만 셈) × 단계당 효과
+		local Hm = D.Gear and D.Gear.Homes
+		if Hm and Hm.FacilityPerk and state.homes then
+			local levels = {}
+			for _, home in state.homes do
+				for fid, lv in home.facilities or {} do levels[fid] = math.min(6, (levels[fid] or 0) + lv) end
+			end
+			for fid, lv in levels do
+				local base = Hm.FacilityPerk[fid]
+				if base and lv > 0 then
+					local perk = {}
+					for k, val in base do perk[k] = if type(val) == "number" then val * lv else val end
+					table.insert(list, perk)
+				end
+			end
+		end
 		for _, id in state.gear.equipped do
 			local g = D.Gear.ById[id]
 			if g then
@@ -728,6 +744,260 @@ return function(D, S)
 		return true, string.format("%s: \"%s\"", c.name, o.reply)
 	end
 
+	-- ── [집 L-HOME 2026-12-24] 구매·시설 설치/성장·진열. 성장과 진열은 직접 얻은 카드·격파 기록·이야기 유물로만 열린다.
+	local function homesData() return D.Gear and D.Gear.Homes end
+	local function fieldCount(state, field)
+		local n = 0
+		for id in state.discovered or {} do
+			local c = D.Cards.ById[id]
+			if c and c.field == field then n += 1 end
+		end
+		return n
+	end
+	local function decorUnlocked(state, d)
+		local need = d.need or {}
+		if need.field then return fieldCount(state, need.field) >= (need.count or 1) end
+		if need.card then return state.discovered[need.card] == true end
+		if need.boss then local r = state.bosses and state.bosses[need.boss]; return r ~= nil and (r.defeated or 0) >= 1 end
+		if need.quest then return state.quests.done[need.quest] == true end
+		if need.gearAny then
+			for _, id in state.gear.owned do local g = D.Gear.ById[id]; if g and g.rewardOnly then return true end end
+			return false
+		end
+		return false
+	end
+	function handlers.BuyHome(state, p)
+		local H = homesData()
+		local t = H and type(p) == "table" and type(p.typeId) == "string" and H.ById[p.typeId]
+		if not t then return false, "알 수 없는 집이에요" end
+		local here = state.portId
+		state.homes = state.homes or {}
+		local cur = state.homes[here]
+		if cur and H.ById[cur.type] and H.ById[cur.type].price >= t.price then return false, "이 항구에 이미 같은 급 이상의 집이 있어요" end
+		if state.fame < t.minFame then return false, string.format("명성 %d 이상이 필요해요", t.minFame) end
+		local cost = t.price - (if cur and H.ById[cur.type] then math.floor(H.ById[cur.type].price * 0.5) else 0)
+		if state.coins < cost then return false, string.format("%d코인이 필요해요", cost) end
+		state.coins -= cost
+		state.homes[here] = { type = t.id, facilities = (cur and cur.facilities) or {}, decor = (cur and cur.decor) or {} }
+		return true, string.format("%s을(를) 마련했다 (-%d코인)", t.name, cost)
+	end
+	function handlers.InstallHomeFacility(state, p)
+		local H = homesData()
+		local home = state.homes and state.homes[state.portId]
+		local f = H and type(p) == "table" and type(p.facilityId) == "string" and H.FacilityById[p.facilityId]
+		if not home then return false, "이 항구에 집이 없어요" end
+		if not f then return false, "알 수 없는 시설이에요" end
+		local t = H.ById[home.type]
+		local lv = home.facilities[f.id] or 0
+		if lv >= 3 then return false, "이미 최고 단계예요" end
+		if lv == 0 then
+			local used = 0
+			for _ in home.facilities do used += 1 end
+			if used >= t.slots then return false, string.format("시설 칸이 가득 찼어요(%d칸)", t.slots) end
+		end
+		local needCount = f.need[lv + 1] or 0
+		if f.field and needCount > 0 and fieldCount(state, f.field) < needCount then
+			return false, string.format("%s 단계는 해당 분야 카드 %d장을 직접 발견해야 열려요", f.tiers[lv + 1], needCount)
+		end
+		local cost = f.price * (lv + 1)
+		if state.coins < cost then return false, string.format("%d코인이 필요해요", cost) end
+		state.coins -= cost
+		home.facilities[f.id] = lv + 1
+		return true, string.format("%s → %s (-%d코인)", f.name, f.tiers[lv + 1], cost)
+	end
+	function handlers.ToggleHomeDecor(state, p)
+		local H = homesData()
+		local home = state.homes and state.homes[state.portId]
+		local d = H and type(p) == "table" and type(p.decorId) == "string" and H.DecorById[p.decorId]
+		if not home then return false, "이 항구에 집이 없어요" end
+		if not d then return false, "알 수 없는 진열품이에요" end
+		local at = table.find(home.decor, d.id)
+		if at then table.remove(home.decor, at); return true, d.name .. " 치움" end
+		if not decorUnlocked(state, d) then return false, "직접 얻은 기록이 있어야 진열할 수 있어요" end
+		if #home.decor >= (H.DecorSlots[home.type] or 6) then return false, "진열 칸이 가득 찼어요" end
+		table.insert(home.decor, d.id)
+		return true, d.name .. " 진열"
+	end
+
+
+	-- [요리 개발 2026-12-24] 뼈대 레시피 + 변형 하나(바꾸기·더하기·조리법) → 새 레시피. 재료는 소모하지 않는다(보유·직접 생산 재료만).
+	local function recipeKitchen(state)
+		local home = state.homes and state.homes[state.portId]
+		return if home and home.facilities then (home.facilities.kitchen or 0) else 0
+	end
+	local function recipeHasIng(state, id)
+		local RL = D.RecipeLab
+		if not RL.tagsOf(id) then return false end
+		local sp = string.match(id, "^game:(.+)$")
+		if sp then local h = (state.stats :: any).hunted; return h ~= nil and (h[sp] or 0) > 0 end
+		if (state.cargo[id] or 0) >= 1 then return true end
+		local life = (state.stats :: any).life
+		if type(life) == "table" then
+			for _, row in life do if type(row) == "table" and (row[id] or 0) > 0 then return true end end
+		end
+		return false
+	end
+	-- [이웃 주문서 2026-12-25] 오늘 이 항구 이웃이 부탁한 물건을 건넨다. 돈은 받지 않고 단골 관계만 쌓인다.
+	function handlers.DeliverNeighborOrder(state, p)
+		local LD = D.LifeDetail
+		if not LD or type(p) ~= "table" then return false, "주문서를 열 수 없어요" end
+		local day = state.day or 0
+		local order
+		for _, o in LD.ordersFor(state.stats, state.portId, day, D.Ports.Goods) do
+			if tostring(o.id) == tostring(p.id) then order = o end
+		end
+		if not order then return false, "오늘 그런 주문은 없어요" end
+		local st = state.stats :: any
+		local rec = st.neighborDone
+		if type(rec) ~= "table" or rec.day ~= day or rec.port ~= state.portId then rec = { day = day, port = state.portId, ids = {} }; st.neighborDone = rec end
+		if rec.ids[tostring(order.id)] then return false, "이미 건넨 주문이에요" end
+		if (state.cargo[order.good] or 0) < order.qty then return false, string.format("%s %d개가 필요해요", order.goodName, order.qty) end
+		state.cargo[order.good] -= order.qty
+		if state.cargo[order.good] <= 0 then state.cargo[order.good] = nil end
+		rec.ids[tostring(order.id)] = true
+		st.neighbors = st.neighbors or {}
+		local before = st.neighbors[order.npcKey] or 0
+		st.neighbors[order.npcKey] = before + 1
+		local nowName, oldName = LD.bondName(before + 1), LD.bondName(before)
+		return true, string.format("%s에게 %s %d개를 건넸다. \"고마워요, 꼭 필요했어요!\" · 납품 %d회%s", order.npc, order.goodName, order.qty, before + 1,
+			if nowName ~= oldName then " · 이제 '" .. nowName .. "' 사이" else "")
+	end
+	function handlers.RecipeDevelop(state, p)
+		local RL = D.RecipeLab
+		if not RL or type(p) ~= "table" then return false, "요리 개발을 열 수 없어요" end
+		state.recipes = state.recipes or { book = {}, fails = 0 }
+		local book = state.recipes.book
+		local baseIngs, baseMethod
+		local b = type(p.baseKey) == "string" and RL.BaseByKey[p.baseKey]
+		if b then
+			if not (b.starter or state.discovered["recipe_tavern_" .. b.port]) then return false, "이 기본 레시피는 그 항구 주점에서 먼저 배워야 해요" end
+			baseIngs, baseMethod = b.ings, b.method
+		else
+			for _, r in book do if r.key == p.baseKey then baseIngs, baseMethod = r.ings, r.method break end end
+		end
+		if not baseIngs then return false, "뼈대 레시피를 고르세요" end
+		local ings, method, accent = RL.apply(baseIngs, baseMethod, p.op, tonumber(p.slot), p.ing, p.method)
+		if not ings then return false, "바꿀 재료나 조리법을 고르세요" end
+		local kitchen = recipeKitchen(state)
+		if #ings > RL.maxIngs(kitchen) then return false, string.format("재료는 %d개까지예요(집 부엌을 키우면 늘어나요)", RL.maxIngs(kitchen)) end
+		local m = RL.MethodById[method]
+		if kitchen < m.kitchen then return false, string.format("%s은(는) 이 항구 집 부엌 %d단계부터 할 수 있어요", m.name, m.kitchen) end
+		if accent and not recipeHasIng(state, accent) then return false, "가진 재료(화물·직접 얻은 것)만 쓸 수 있어요" end
+		local key = RL.keyOf(ings, method)
+		for _, r in book do if r.key == key then return false, "이미 요리책에 있는 레시피예요: " .. r.name end end
+		local ok, starsOrKind, line = RL.evaluate(ings, method)
+		if not ok then
+			state.recipes.fails = (state.recipes.fails or 0) + 1
+			state.recipes.lastFail = line
+			local salvage = D.LifeDetail and D.LifeDetail.salvage(starsOrKind)
+			return false, "실패! " .. line .. (if salvage then "\n♻ " .. salvage else "")
+		end
+		if #book >= RL.MAX_BOOK then return false, "요리책이 가득 찼어요" end
+		local legend = RL.legendFor(key)
+		local name = if legend then legend.name else RL.nameFor(ings, method, accent, D.Ports.Goods)
+		local rare = RL.isRareGame(ings)
+		local culture = D.CultureRegions and D.CultureRegions.ofPort(D.Ports.Ports, state.portId)
+		local local_ = RL.palateHit(ings, culture)
+		local stars = math.min(3, starsOrKind + (if local_ then 1 else 0) + (if legend then 1 else 0))
+		table.insert(book, { key = key, name = name, parent = p.baseKey, ings = ings, method = method, stars = stars, rare = rare, port = state.portId, day = state.day })
+		-- 새 레시피 개발 = 직접 요리 1회(생활 퀘스트 진행). 이미 있는 조합·실패는 세지 않는다.
+		if D.LifeLog then D.LifeLog.record(state.stats, "cook", "dish", 1) end
+		return true, string.format("%s %s %s — %s%s", if legend then "전설의 레시피 발견!" else "새 레시피!", name, string.rep("★", stars), line, if local_ then " 현지인이 반했다!" else "")
+	end
+
+	-- [동물 동료 2026-12-24] 사육장 단계 + 직접 사냥 기록으로 들이고, 같은 종 둘로 새끼(능력치 개량)를 얻는다. 코인 소모 없음.
+	local function kennelLevel(state)
+		local best = 0
+		for _, h in state.homes or {} do best = math.max(best, (h.facilities and h.facilities.kennel) or 0) end
+		return best
+	end
+	local function animalsOf(state)
+		state.animals = state.animals or { list = {}, seq = 0 }
+		return state.animals
+	end
+	function handlers.AdoptAnimal(state, p)
+		local AC = D.AnimalCompanions
+		local k = AC and type(p) == "table" and type(p.kind) == "string" and AC.ById[p.kind]
+		if not k then return false, "알 수 없는 동물이에요" end
+		local an = animalsOf(state)
+		if #an.list >= AC.MAX then return false, string.format("사육장이 가득 찼어요(%d마리)", AC.MAX) end
+		for _, a in an.list do if a.kind == k.id and a.gen == 1 then return false, "이 종의 첫 동물은 이미 들였어요. 새끼를 얻어 늘려 보세요" end end
+		local culture = D.CultureRegions and D.CultureRegions.ofPort(D.Ports.Ports, state.portId)
+		local ok, why = AC.canAdopt(k, kennelLevel(state), (state.stats :: any).hunted, culture)
+		if not ok then return false, why end
+		an.seq += 1
+		local id = "a" .. an.seq
+		table.insert(an.list, { id = id, kind = k.id, name = k.names[1 + (an.seq - 1) % #k.names], stats = table.clone(k.base), gen = 1, bond = 0, bredDay = -1 })
+		if not an.active then an.active = id end
+		return true, string.format("%s %s을(를) 들였다", k.name, k.names[1 + (an.seq - 1) % #k.names])
+	end
+	function handlers.BreedAnimal(state, p)
+		local AC = D.AnimalCompanions
+		local an = animalsOf(state)
+		local a
+		for _, x in an.list do if type(p) == "table" and x.id == p.id then a = x end end
+		if not a then return false, "동물을 고르세요" end
+		if #an.list >= AC.MAX then return false, string.format("사육장이 가득 찼어요(%d마리)", AC.MAX) end
+		if a.bredDay == state.day then return false, "오늘은 이미 짝을 지었어요. 다음 날 다시" end
+		-- 짝: 고른 개체(같은 무리면 다른 품종도 가능 → 믹스), 안 고르면 같은 품종 중 능력치 합이 가장 높은 개체
+		local b
+		local ka = AC.ById[a.kind]
+		if type(p.partnerId) == "string" then
+			for _, x in an.list do if x ~= a and x.id == p.partnerId then b = x end end
+			if not b then return false, "짝을 찾을 수 없어요" end
+			local kb = AC.ById[b.kind]
+			if not (kb and ka and kb.group == ka.group) then return false, "같은 무리(개·맹금류·맹수)끼리만 짝을 지을 수 있어요" end
+			if b.bredDay == state.day then return false, "짝도 오늘은 쉬어야 해요" end
+		else
+			local bs = -1
+			for _, x in an.list do if x ~= a and x.kind == a.kind and AC.score(x.stats) > bs then b, bs = x, AC.score(x.stats) end end
+		end
+		if not b then
+			-- 짝이 없으면 같은 품종 기본 혈통의 짝을 사육장에서 들인다(첫 개체만 직접 들인다)
+			b = { stats = ka.base, gen = 1 }
+		end
+		local stats, gen = AC.breed(a, b, state.day * 131 + an.seq * 17 + #an.list)
+		an.seq += 1
+		-- 품종: 능력치 합이 높은 부모 쪽 품종을 잇고, 다른 품종이면 믹스 표시(부모 품종 둘)
+		local kind = if b.kind and AC.score(b.stats) > AC.score(a.stats) then b.kind else a.kind
+		local mix = nil
+		if b.kind and b.kind ~= a.kind then
+			mix = { a.kind, b.kind }
+		elseif type(a.mix) == "table" then
+			mix = a.mix
+		elseif type(b.mix) == "table" then
+			mix = b.mix
+		end
+		local k = AC.ById[kind]
+		local name = k.names[1 + (an.seq - 1) % #k.names] .. " " .. gen .. "세"
+		table.insert(an.list, { id = "a" .. an.seq, kind = kind, name = name, stats = stats, gen = gen, bond = 0, bredDay = state.day, mix = mix,
+			parents = { a.name, b.name or "사육장 기본 혈통" } })
+		a.bredDay = state.day
+		if b.id then b.bredDay = state.day end
+		local parts = {}
+		for _, s in AC.STATS do table.insert(parts, AC.STAT_NAMES[s] .. " " .. stats[s]) end
+		return true, string.format("새끼 %s(%s) 탄생! %s", name, AC.breedName({ kind = kind, mix = mix, gen = gen }), table.concat(parts, " · "))
+	end
+	function handlers.SetActiveAnimal(state, p)
+		local an = animalsOf(state)
+		if type(p) == "table" and p.id == false then an.active = nil; return true, "동물 동료를 사육장에서 쉬게 했다" end
+		for _, x in an.list do
+			if type(p) == "table" and x.id == p.id then an.active = x.id; return true, x.name .. "을(를) 탐험에 데려간다" end
+		end
+		return false, "동물을 고르세요"
+	end
+	function handlers.ReleaseAnimal(state, p)
+		local an = animalsOf(state)
+		for i, x in an.list do
+			if type(p) == "table" and x.id == p.id then
+				table.remove(an.list, i)
+				if an.active == x.id then an.active = nil end
+				return true, x.name .. "을(를) 좋은 주인에게 보냈다"
+			end
+		end
+		return false, "동물을 고르세요"
+	end
+
 	function handlers.BuyGear(state, p)
 		local g = type(p.gearId) == "string" and D.Gear.ById[p.gearId]
 		if not g then
@@ -735,6 +1005,9 @@ return function(D, S)
 		end
 		if table.find(state.gear.owned, g.id) then
 			return false, "이미 가지고 있어요"
+		end
+		if g.rewardOnly then
+			return false, "이야기 보상으로만 얻는 유물이에요"
 		end
 		if state.fame < g.minFame then
 			return false, string.format("명성 %d 이상이 필요해요", g.minFame)
@@ -765,7 +1038,7 @@ return function(D, S)
 		end
 		local pool = {}
 		for _, item in D.Gear.Items do
-			if not table.find(gear.owned, item.id) then table.insert(pool, item) end
+			if not item.rewardOnly and not table.find(gear.owned, item.id) then table.insert(pool, item) end
 		end
 		if #pool == 0 then return false, "구매할 새 개인물품이 없어요" end
 		table.sort(pool, function(a, b)
@@ -839,6 +1112,8 @@ return function(D, S)
 	end
 
 	return {
+		homeDecorUnlocked = decorUnlocked,
+		homeFieldCount = fieldCount,
 		handlers = handlers,
 		companionLines = companionLines,
 		companionPerk = companionPerk,
