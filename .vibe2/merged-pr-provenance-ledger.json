@@ -21,123 +21,6 @@
   "traces": [
     {
       "version": 2,
-      "traceId": "prtrace_2a41acd99a058b9c356458b8",
-      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
-      "source": "MERGED_PULL_REQUEST_PROVENANCE",
-      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
-      "task": {
-        "taskId": "merged-pr-10397",
-        "workKey": null,
-        "gameId": null,
-        "target": null,
-        "roadmapVersion": null,
-        "baseMainSha": "23e79a9514163a1612c6766eaa241fe4f8ccbe8f",
-        "variant": "merged-pr",
-        "goal": null
-      },
-      "provenance": {
-        "pullRequestNumber": 10397,
-        "baseBranch": "main",
-        "headBranch": "owner/broadcast-asset-ban-to-design-build-agents-20261026",
-        "baseSha": "23e79a9514163a1612c6766eaa241fe4f8ccbe8f",
-        "headSha": "072d932365ea67344baca9aef1136bd38afb3ea0",
-        "mergeCommitSha": "f893bf7a18ca07fdba6682ceaf6e2310daa8d122",
-        "mergedAt": "2026-10-26T14:12:34Z",
-        "authorLogin": "hans1177",
-        "titleHash": "61cf0c2c3a315119844c1fd5d04965ec72e501ebd6cac3e78cfcea0ae2a15bf0",
-        "titleHashAlgorithm": "sha256",
-        "titleStored": false,
-        "prBodyStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawPatchStored": false,
-        "rawSourceStored": false,
-        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
-      },
-      "decision": {
-        "strategy": null,
-        "responsibilityConfidence": null,
-        "primaryTargets": [],
-        "primarySystems": [],
-        "dependentSystems": [],
-        "contextMode": null,
-        "contextBytes": 0,
-        "failureFingerprint": null,
-        "patchRecipeMode": null,
-        "architectureDriftStatus": null,
-        "architectureDriftRisk": null
-      },
-      "execution": {
-        "generationAttempts": 0,
-        "generationAttemptBudget": 0,
-        "recoveryUsed": false,
-        "candidateBranch": "owner/broadcast-asset-ban-to-design-build-agents-20261026",
-        "candidateSha": "072d932365ea67344baca9aef1136bd38afb3ea0"
-      },
-      "changeStats": {
-        "changedFileCount": 2,
-        "codingRelevantFileCount": 1,
-        "addedLineCount": 15,
-        "deletedLineCount": 0,
-        "changedFiles": [
-          ".github/copilot-instructions.md",
-          "tools/company-roblox-production-plan.mjs"
-        ],
-        "codingRelevantFiles": [
-          "tools/company-roblox-production-plan.mjs"
-        ],
-        "rawPatchStored": false,
-        "rawCodeStored": false
-      },
-      "verification": {
-        "workerOutcome": "MERGED_PROVENANCE_ONLY",
-        "blocker": null,
-        "candidateFailureClass": null,
-        "roleResults": {
-          "exploration": "UNKNOWN",
-          "implementation": "UNKNOWN",
-          "test": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "regression": "UNKNOWN",
-          "review": "UNKNOWN"
-        },
-        "incrementalQaPass": false,
-        "performancePass": false,
-        "fullRegressionPass": false,
-        "reviewPass": false,
-        "causalReplayStatus": "NOT_APPLICABLE",
-        "causalReplayExecuted": false,
-        "causalReplayPrepatchReproduced": false,
-        "mergeIsNotCapabilityVerification": true,
-        "freshTaskQaRequiredBeforeReusablePromotion": true
-      },
-      "metrics": {
-        "workerTotalMs": 0,
-        "candidateMs": 0,
-        "qaMs": 0
-      },
-      "evidenceRefs": [
-        "pull-request:10397",
-        "merge-commit:f893bf7a18ca07fdba6682ceaf6e2310daa8d122",
-        "base-main:23e79a9514163a1612c6766eaa241fe4f8ccbe8f"
-      ],
-      "capabilityDomains": [],
-      "safety": {
-        "hiddenChainOfThoughtStored": false,
-        "rawModelOutputStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawCodeStored": false,
-        "rawTitleStored": false,
-        "prBodyStored": false,
-        "secretsOrCredentialsStored": false,
-        "reusableBeforeVerification": false,
-        "directProductionAuthority": false,
-        "directMainWriteAuthority": false,
-        "automaticPromotionAuthority": false,
-        "authorityExpanded": false
-      }
-    },
-    {
-      "version": 2,
       "traceId": "prtrace_dda05749151bcc31950d1777",
       "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
       "source": "MERGED_PULL_REQUEST_PROVENANCE",
@@ -710726,6 +710609,124 @@
         "pull-request:23627",
         "merge-commit:963436f6e80917319e5e946d8853b87343d38ca0",
         "base-main:0a538c4821d2ce20784f55c56a168d2a670b00da"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_db274798195ca274a196ee08",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-23629",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "963436f6e80917319e5e946d8853b87343d38ca0",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 23629,
+        "baseBranch": "main",
+        "headBranch": "dot/triwar-visual-deck-choice-20270102",
+        "baseSha": "963436f6e80917319e5e946d8853b87343d38ca0",
+        "headSha": "a0e0715cb1af1461a579f0c5be054b24bba26315",
+        "mergeCommitSha": "1e9a7bd2a2a59f5f6ae5fbfafdf98ef4a12cb5d7",
+        "mergedAt": "2027-01-02T03:40:48Z",
+        "authorLogin": "hans1177",
+        "titleHash": "3e9a654ca3cd4ab929b2a99eba9077ed394f5f8e0f8d6e0038bfeaac85678236",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "dot/triwar-visual-deck-choice-20270102",
+        "candidateSha": "a0e0715cb1af1461a579f0c5be054b24bba26315"
+      },
+      "changeStats": {
+        "changedFileCount": 3,
+        "codingRelevantFileCount": 1,
+        "addedLineCount": 73,
+        "deletedLineCount": 40,
+        "changedFiles": [
+          ".github/workflows/three-act-war-build.yml",
+          "godot-games/three-act-war/scripts/main.gd",
+          "godot-games/three-act-war/tests/deck_ui_restart_test.gd"
+        ],
+        "codingRelevantFiles": [
+          ".github/workflows/three-act-war-build.yml"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:23629",
+        "merge-commit:1e9a7bd2a2a59f5f6ae5fbfafdf98ef4a12cb5d7",
+        "base-main:963436f6e80917319e5e946d8853b87343d38ca0"
       ],
       "capabilityDomains": [],
       "safety": {
