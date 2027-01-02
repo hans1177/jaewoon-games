@@ -24,7 +24,7 @@
   ],
   "variants": {
     "cavalry": {
-      "triangles": 11994,
+      "triangles": 11978,
       "joint_count": 39,
       "original_animation_channels": 780,
       "extra_saddle_channels": 40,
@@ -33,40 +33,40 @@
       "mesh_rows": [
         {
           "name": "body",
-          "triangles": 9000,
+          "triangles": 8792,
           "area_zero_under_1e_9": 0,
           "weight_sum_max_error": 1.1920928955078125e-07,
           "max_joint_index": 37
         },
         {
           "name": "ears",
-          "triangles": 960,
+          "triangles": 638,
           "area_zero_under_1e_9": 0,
           "weight_sum_max_error": 0.0,
           "max_joint_index": 27
         },
         {
           "name": "mouth",
-          "triangles": 252,
-          "area_zero_under_1e_9": 28,
+          "triangles": 224,
+          "area_zero_under_1e_9": 0,
           "weight_sum_max_error": 0.0,
           "max_joint_index": 7
         },
         {
           "name": "source_tack",
-          "triangles": 1782,
+          "triangles": 2324,
           "area_zero_under_1e_9": 0,
           "weight_sum_max_error": 0.0,
-          "max_joint_index": 14
+          "max_joint_index": 11
         }
       ],
       "images": 1,
       "materials": 1,
-      "sha256": "aed146c23eb660b714aaa6cf85266c985bac39e728ff4efc304269b8b038b858",
-      "git_blob": "808079fc6cd6d1f173e4e044b4ce04448364a37e"
+      "sha256": "8f15a93b86703d5de93b94c3789dac0dde5de11927e12b34b72d9c859412e3af",
+      "git_blob": "b01334a049eb64d24b618d7d1ebcf66f2a6fda84"
     },
     "knight": {
-      "triangles": 9777,
+      "triangles": 10695,
       "joint_count": 39,
       "original_animation_channels": 780,
       "extra_saddle_channels": 40,
@@ -75,44 +75,44 @@
       "mesh_rows": [
         {
           "name": "body",
-          "triangles": 1303,
+          "triangles": 417,
           "area_zero_under_1e_9": 0,
           "weight_sum_max_error": 1.1920928955078125e-07,
           "max_joint_index": 37
         },
         {
           "name": "ears",
-          "triangles": 960,
+          "triangles": 638,
           "area_zero_under_1e_9": 0,
           "weight_sum_max_error": 0.0,
           "max_joint_index": 27
         },
         {
           "name": "mouth",
-          "triangles": 252,
-          "area_zero_under_1e_9": 28,
+          "triangles": 12,
+          "area_zero_under_1e_9": 0,
           "weight_sum_max_error": 0.0,
           "max_joint_index": 7
         },
         {
           "name": "open_ribs_and_bone_limbs",
-          "triangles": 5480,
+          "triangles": 7304,
           "area_zero_under_1e_9": 0,
           "weight_sum_max_error": 0.0,
           "max_joint_index": 37
         },
         {
           "name": "source_tack",
-          "triangles": 1782,
+          "triangles": 2324,
           "area_zero_under_1e_9": 0,
           "weight_sum_max_error": 0.0,
-          "max_joint_index": 14
+          "max_joint_index": 11
         }
       ],
       "images": 1,
       "materials": 1,
-      "sha256": "364550c477e9303e8de247f0db2392a45bd67cc34e6d871a4e286961686be677",
-      "git_blob": "d17d2ea52d74b567ffb67f9ce8deb4af190722a3"
+      "sha256": "7addb62b5715d452b131da979f7e9e4fd323d4fee40e077c48c0d72d3c47c67c",
+      "git_blob": "b9c1c145ef96093f7e15bbb75b5a8b39b707274c"
     }
   }
 }

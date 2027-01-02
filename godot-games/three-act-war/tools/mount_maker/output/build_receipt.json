@@ -8,14 +8,99 @@
   },
   "variants": {
     "cavalry": {
-      "triangles": 11994,
-      "original_triangles": 10212,
-      "tack_triangles": 1782,
+      "triangles": 11978,
+      "original_triangles": 9654,
+      "tack_triangles": 2324,
       "skeleton_body_triangles": 0,
       "atlas_size": [
         2048,
         2048
       ],
+      "material_source_palette": {
+        "bone": [
+          186,
+          177,
+          173
+        ],
+        "hair": [
+          182,
+          169,
+          163
+        ],
+        "hoof": [
+          102,
+          93,
+          88
+        ],
+        "leather": [
+          72,
+          59,
+          54
+        ],
+        "gold": [
+          203,
+          160,
+          105
+        ],
+        "cloth": [
+          35,
+          40,
+          49
+        ],
+        "eye": [
+          59,
+          52,
+          48
+        ],
+        "dark": [
+          40,
+          32,
+          29
+        ],
+        "hair_shadow": [
+          152,
+          148,
+          144
+        ],
+        "hair_high": [
+          204,
+          194,
+          194
+        ],
+        "bone_light": [
+          200,
+          191,
+          190
+        ],
+        "bone_shadow": [
+          140,
+          128,
+          118
+        ],
+        "joint": [
+          125,
+          115,
+          111
+        ],
+        "leather_high": [
+          104,
+          87,
+          86
+        ],
+        "hoof_dark": [
+          73,
+          63,
+          56
+        ],
+        "leather_dark": [
+          46,
+          34,
+          29
+        ]
+      },
+      "source_ear_max_cluster_deviation_m": 0.007918175044588919,
+      "saddle_bottom_gap_m": 0.014000000000000012,
+      "hair_tail_weight_strategy": "tail root + pelvis weighted distal locks; source tail animation channels unchanged",
       "embedded_images": 1,
       "materials": 1,
       "joints": 39,
@@ -54,19 +139,104 @@
         0.40793999999999997,
         -0.15580000000000002
       ],
-      "git_blob": "808079fc6cd6d1f173e4e044b4ce04448364a37e",
-      "sha256": "aed146c23eb660b714aaa6cf85266c985bac39e728ff4efc304269b8b038b858",
-      "bytes": 5192196
+      "git_blob": "b01334a049eb64d24b618d7d1ebcf66f2a6fda84",
+      "sha256": "8f15a93b86703d5de93b94c3789dac0dde5de11927e12b34b72d9c859412e3af",
+      "bytes": 5229268
     },
     "knight": {
-      "triangles": 9777,
-      "original_triangles": 2515,
-      "tack_triangles": 1782,
-      "skeleton_body_triangles": 5480,
+      "triangles": 10695,
+      "original_triangles": 1067,
+      "tack_triangles": 2324,
+      "skeleton_body_triangles": 7304,
       "atlas_size": [
         2048,
         2048
       ],
+      "material_source_palette": {
+        "bone": [
+          213,
+          198,
+          184
+        ],
+        "hair": [
+          206,
+          192,
+          182
+        ],
+        "hoof": [
+          99,
+          96,
+          96
+        ],
+        "leather": [
+          60,
+          54,
+          61
+        ],
+        "gold": [
+          181,
+          148,
+          118
+        ],
+        "cloth": [
+          39,
+          55,
+          62
+        ],
+        "eye": [
+          149,
+          236,
+          234
+        ],
+        "dark": [
+          35,
+          31,
+          31
+        ],
+        "hair_shadow": [
+          181,
+          162,
+          146
+        ],
+        "hair_high": [
+          229,
+          218,
+          211
+        ],
+        "bone_light": [
+          235,
+          227,
+          220
+        ],
+        "bone_shadow": [
+          174,
+          156,
+          137
+        ],
+        "joint": [
+          105,
+          101,
+          98
+        ],
+        "leather_high": [
+          86,
+          81,
+          87
+        ],
+        "hoof_dark": [
+          68,
+          63,
+          62
+        ],
+        "leather_dark": [
+          46,
+          41,
+          38
+        ]
+      },
+      "source_ear_max_cluster_deviation_m": 0.007918175044588919,
+      "saddle_bottom_gap_m": 0.014000000000000012,
+      "hair_tail_weight_strategy": "tail root + pelvis weighted distal locks; source tail animation channels unchanged",
       "embedded_images": 1,
       "materials": 1,
       "joints": 39,
@@ -105,9 +275,9 @@
         0.40793999999999997,
         -0.15580000000000002
       ],
-      "git_blob": "d17d2ea52d74b567ffb67f9ce8deb4af190722a3",
-      "sha256": "364550c477e9303e8de247f0db2392a45bd67cc34e6d871a4e286961686be677",
-      "bytes": 4997220
+      "git_blob": "b9c1c145ef96093f7e15bbb75b5a8b39b707274c",
+      "sha256": "7addb62b5715d452b131da979f7e9e4fd323d4fee40e077c48c0d72d3c47c67c",
+      "bytes": 5047140
     }
   }
 }
