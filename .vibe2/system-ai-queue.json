@@ -478012,6 +478012,44 @@
       "impactComponents": null,
       "createdAt": "2027-01-02T10:16:53.616Z",
       "updatedAt": "2027-01-02T10:16:53.616Z"
+    },
+    {
+      "id": "sys-qa-source-sync-e98b1ac003c83d889fa2d489",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "three-act-war",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/three-act-war/scripts/card_tile.gd",
+        "godot-games/three-act-war/scripts/main.gd"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:ebcaa595f018004d461a0fcda7504f81f909d16b",
+        "qa-auto-source-head:b761ac6dc021cedc9afcfe8fe5103ed5d9c84325",
+        "qa-auto-source-blob:c52df39a6d7aa46bf8725a5086b3aa819fbb47ea:godot-games/three-act-war/scripts/card_tile.gd",
+        "qa-auto-source-blob:7b7d696e27fe71bf73f4587deb15c1bf473a900e:godot-games/three-act-war/scripts/main.gd"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:three-act-war"
     }
   ],
   "qaAssignmentReceipts": [
@@ -480089,6 +480127,16 @@
       "runId": "53244320066",
       "head": "44285ac9c85da9c1884c0b7b200d5b2e5c96cd4b",
       "createdAt": "2027-01-02T03:49:50.000Z"
+    },
+    {
+      "runId": "53245767664",
+      "head": "ebcaa595f018004d461a0fcda7504f81f909d16b",
+      "createdAt": "2027-01-02T04:04:23.000Z"
+    },
+    {
+      "runId": "53246585040",
+      "head": "b761ac6dc021cedc9afcfe8fe5103ed5d9c84325",
+      "createdAt": "2027-01-02T04:12:20.000Z"
     },
     {
       "runId": "53265420773",
