@@ -81,7 +81,7 @@
   "motions": {
     "attack": {
       "duration": 0.977268815040588,
-      "max_joint_motion_m": 1.49824273586273,
+      "max_joint_motion_m": 1.49824261665344,
       "tracks": 39
     },
     "idle": {
@@ -91,19 +91,20 @@
     },
     "run": {
       "duration": 0.749997019767761,
-      "max_joint_motion_m": 0.511435925960541,
+      "max_joint_motion_m": 0.511387884616852,
       "tracks": 39
     },
     "walk": {
       "duration": 1.08332896232605,
-      "max_joint_motion_m": 0.731726408004761,
+      "max_joint_motion_m": 0.731725335121155,
       "tracks": 39
     }
   },
+  "native_mesh_serialized": true,
   "surfaces": 1,
   "texture": [
     2048,
     2048
   ],
-  "triangle_count": 12732
+  "triangle_count": 12896
 }

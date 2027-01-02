@@ -63,7 +63,12 @@ func run():
     var tex=material.albedo_texture
     if tex==null or tex.get_width()!=2048 or tex.get_height()!=2048:
         failures.append("texture size")
-    var evidence={"bone_count":skeleton.get_bone_count(),"bone_names":names,"triangle_count":tris,"surfaces":mesh.mesh.get_surface_count(),"texture":[tex.get_width(),tex.get_height()] if tex else [],"animation_names":ap.get_animation_list(),"motions":metrics,"failures":failures}
+    # Godot 4.3 does not expose _surface_get_lods through callable GDScript.
+    # Serialize the actual imported ArrayMesh; audit_native_lods.py validates its LOD index records.
+    var serialized=ResourceSaver.save(mesh.mesh,"res://output/bones_native_probe.tres")
+    if serialized!=OK:
+        failures.append("native mesh serialization")
+    var evidence={"native_mesh_serialized":serialized==OK,"bone_count":skeleton.get_bone_count(),"bone_names":names,"triangle_count":tris,"surfaces":mesh.mesh.get_surface_count(),"texture":[tex.get_width(),tex.get_height()] if tex else [],"animation_names":ap.get_animation_list(),"motions":metrics,"failures":failures}
     var f=FileAccess.open("res://output/bones_native_godot43.json",FileAccess.WRITE)
     f.store_string(JSON.stringify(evidence,"  "))
     f.close()

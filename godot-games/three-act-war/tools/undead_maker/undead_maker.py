@@ -8,6 +8,7 @@ import numpy as np
 from PIL import Image
 from scipy.ndimage import distance_transform_edt
 from scipy.spatial.transform import Rotation, Slerp
+from art_projection import VIEW_BOX, REGION_BOX, SurfaceProjector, remove_backdrop
 ROOT=Path(__file__).resolve().parent
 TAU=2*math.pi
 GIT={'skeleton_pirate.glb':'2837b320023fc9c7a2a93c872f311fd4d0f5e010','human_m.glb':'8c4c5315a13498b591b8ce2ca5f348bae2566304','bones.png':'e8a4186e60679aa345d52f0bcb34b31f04e7cd8e','bones_face.png':'d650ca76b72927e4ffcea22917fa50f3fd694bef','skeleton_pirate_skin.jpg':'1710c638eada4a2d00cbd5f2f13ac77ee8b0e99c'}
@@ -47,23 +48,22 @@ def global_pos(j):
 class Atlas:
  def __init__(self,art,face,pirate):
   self.art=np.array(art.convert('RGB'));self.face=np.array(face.convert('RGB'));self.pirate=pirate.convert('RGB');self.img=Image.new('RGB',(2048,2048),(88,80,72));self.patches={}
-  # Explicitly bounded project artwork panels; the original images remain unchanged.
+  # Preserve full exact three source views in a single atlas. Fill backdrop pixels from
+  # nearest source foreground only, to avoid gray bleed on imperfect silhouette registration.
+  self.projections={}
+  for view,rect in [('front',(8,8,568,824)),('side',(584,8,340,824)),('rear',(932,8,576,824))]:
+   crop=Image.fromarray(self.art[VIEW_BOX[view][1]:VIEW_BOX[view][3],VIEW_BOX[view][0]:VIEW_BOX[view][2]])
+   X,Y,W,H=rect;self.img.paste(remove_backdrop(crop).resize((W,H),Image.Resampling.LANCZOS),(X,Y));self.patches['source_'+view]=rect
   for name,src,box,rect in [
-   ('face_front',self.face,(104,195,433,659),(8,8,508,700)),('face_side',self.face,(534,195,967,665),(524,8,508,700)),('face_rear',self.face,(1101,195,1436,634),(1040,8,508,700)),
-   ('metal',self.art,(333,276,350,293),(8,720,252,252)),('metal2',self.art,(169,230,191,245),(270,720,252,252)),
-   ('trim',self.art,(195,243,213,252),(532,720,124,252)),('cloth',self.art,(294,482,315,538),(666,720,252,252)),
-   ('leather',self.art,(267,391,286,407),(928,720,252,252)),('bone',self.face,(245,220,295,271),(1190,720,252,252)),
-   ('joint',self.face,(259,674,286,703),(1452,720,252,252)),('dark',self.face,(275,468,285,483),(1720,720,124,124)),
-   ('eye',self.face,(184,401,214,435),(1854,720,186,186)),
-   ('sword',self.art,(121,850,650,1010),(8,988,1016,308)),('pirate',np.array(self.pirate),(0,0,1024,1024),(1032,988,1008,1008)),
-   ('teeth',self.face,(242,535,261,557),(1720,856,124,124)),
-   ('chest_art',self.art,(243,263,370,330),(1560,8,230,230)),
-   ('shoulder_art',self.art,(150,208,228,267),(1800,8,240,230)),
-   ('greave_art',self.art,(198,610,248,658),(1560,248,230,220)),
-   ('cloth_art',self.art,(288,458,345,657),(1800,248,240,220)),
-   ('boot_art',self.art,(165,760,239,809),(1560,478,230,230)),
-   ('tasset_art',self.art,(194,430,243,506),(1800,478,240,230))]:
+   ('face_front',self.face,(104,195,433,659),(1516,8,524,412)),('face_rear',self.face,(1101,195,1436,634),(1516,428,524,404)),
+   ('metal',self.art,(333,276,350,293),(8,844,148,148)),('metal2',self.art,(169,230,191,245),(164,844,148,148)),
+   ('trim',self.art,(195,243,213,252),(320,844,148,148)),('cloth',self.art,(294,482,315,538),(476,844,148,148)),
+   ('leather',self.art,(267,391,286,407),(632,844,148,148)),('bone',self.face,(245,220,295,271),(788,844,148,148)),
+   ('joint',self.face,(259,674,286,703),(944,844,148,148)),('dark',self.face,(275,468,285,483),(1100,844,148,148)),
+   ('eye',self.face,(184,401,214,435),(1256,844,148,148)),('teeth',self.face,(242,535,261,557),(1412,844,148,148)),
+   ('pirate',np.array(self.pirate),(0,0,1024,1024),(8,1004,1024,1024)),('sword',self.art,(121,850,650,1010),(1040,1004,1000,308))]:
    x0,y0,x1,y1=box;X,Y,W,H=rect;v=src[y0:y1,x0:x1];self.img.paste(Image.fromarray(v).resize((W,H),Image.Resampling.LANCZOS),(X,Y));self.patches[name]=rect
+  self.projector=SurfaceProjector(self)
  def uv(self,name,u=.5,v=.5):
   X,Y,W,H=self.patches[name];return ((X+np.clip(u,.01,.99)*W)/2048,(Y+np.clip(v,.01,.99)*H)/2048)
  def sample(self,name,p):
@@ -75,6 +75,7 @@ class Mesh:
  def __init__(self,a):
   self.a=a;self.p=[];self.n=[];self.uv=[];self.j=[];self.w=[];self.f=[];self.groups={};self.category='body'
  def mark(self,cat):self.category=cat
+ def proj(self,start,region):self.a.projector.apply(self,start,region)
  def vert(self,p,n,bone,mat='bone',uv=None):
   i=len(self.p);self.p.append(np.array(p));self.n.append(unit(n));self.uv.append(self.a.sample(mat,p) if uv is None else uv)
   if isinstance(bone,tuple):self.j.append(bone[0]);self.w.append(bone[1])
@@ -141,7 +142,7 @@ class Mesh:
   co=np.column_stack([(o-c)@u,(o-c)@v]);lo=co.min(0);hi=co.max(0)
   def uv(x):
    a=(np.array([(x-c)@u,(x-c)@v])-lo)/np.maximum(hi-lo,1e-5)
-   return self.a.uv(chart,.07+.86*a[0],.07+.86*(1-a[1])) if chart else None
+   return None
   rings=[]
   for scale,height,material in [(.59,crown*.80,mat),(1-bevel,crown*.27,mat),(1.,0,border),(1.,-thick,mat)]:
    ids=[]
@@ -161,7 +162,9 @@ class Mesh:
  def arrays(self):
   p=np.array(self.p,np.float32);n=np.array(self.n,np.float32);f=np.array(self.f,np.uint32)
   tri=p[f];gn=np.cross(tri[:,1]-tri[:,0],tri[:,2]-tri[:,0]);good=np.linalg.norm(gn,axis=1)>1e-10;wrong=(gn*n[f].mean(1)).sum(1)<0;f[wrong]=f[wrong][:,[0,2,1]]
-  return p,n,np.array(self.uv,np.float32),np.array(self.j,np.uint16),np.array(self.w,np.float32),f[good],int((~good).sum())
+  uv=np.array(self.uv,np.float32);J=np.array(self.j,np.uint16);W=np.array(self.w,np.float32);f=f[good]
+  used=np.unique(f.ravel());remap=np.zeros(len(p),np.uint32);remap[used]=np.arange(len(used),dtype=np.uint32)
+  return p[used],n[used],uv[used],J[used],W[used],remap[f],int((~good).sum())
 def skeleton_model(m,j,b,atlas):
  names={j['nodes'][i]['name']:k for k,i in enumerate(j['skins'][0]['joints'])};gp=global_pos(j);pos={j['nodes'][i]['name']:gp[i] for i in j['skins'][0]['joints']};B=names
  # Source left hand retains exact selected source geometry and weights. Skull is reconstructed below.
@@ -224,19 +227,39 @@ def skeleton_model(m,j,b,atlas):
   for q in range(R-1):m.quad(rear[k][q],rear[k][q+1],rear[k+1][q+1],rear[k+1][q])
  # cap tiny top and chin cross sections (helmet and jaw hide the seam).
  for k,v in ((0,1),(-1,-1)):
-  ring=front[k]+rear[k][1:-1];ct=m.vert(np.mean([m.p[i] for i in ring],axis=0),(0,v,0),B['head'],'bone')
+  ring=front[k]+rear[k][1:-1];ct=m.vert(np.mean([m.p[i] for i in ring],axis=0)+np.array([0,.004*v,0]),(0,v,0),B['head'],'bone')
   for q in range(len(ring)):m.tri(ct,ring[q],ring[(q+1)%len(ring)])
- # Helmet sits over the top of the source-shaped skull. Front opening follows the art brow.
- m.mark('armor')
- m.loft([(1.803,0,.047,.188,.178),(1.846,0,.047,.184,.166),(1.923,0,.047,.157,.137),(1.978,0,.047,.111,.099),(2.008,0,.047,.047,.046),(2.016,0,.047,.012,.015)],B['head'],'metal',24)
- m.panel([(-.174,1.843,.151),(-.105,1.875,.208),(0,1.837,.241),(.105,1.875,.208),(.174,1.843,.151),(.104,1.815,.211),(0,1.806,.239),(-.104,1.815,.211)],B['head'],'metal2','trim',.019,(0,0,1))
+ # Approved bone_head_lite's visual hull has duplicated eyes; retain original relief skull.
+ # The source armor cap silhouette is instead rebuilt with actual front/profile/rear projected art.
+ m.mark('armor');k=len(m.f)
+ m.loft([(1.806,0,.035,.190,.183),(1.858,0,.035,.181,.170),(1.918,0,.032,.152,.142),(1.970,0,.021,.105,.110),(2.005,0,.003,.049,.064),(2.034,0,-.008,.009,.017)],B['head'],'metal',24)
+ m.proj(k,'helmet')
+ # Helmet brow: distinct down-pointed centre, raised angular ridges and flared visible lip.
+ k=len(m.f)
+ m.sculpt_plate([(-.186,1.822,.159),(-.115,1.890,.196),(0,1.845,.239),(.115,1.890,.196),(.186,1.822,.159),(.101,1.829,.216),(0,1.798,.252),(-.101,1.829,.216)],B['head'],'metal2','trim',.018,(0,.18,1),.015,.12)
+ m.proj(k,'brim')
  for sign in (-1,1):
-  m.sculpt_plate([(sign*.173,1.842,.128),(sign*.189,1.813,.02),(sign*.186,1.761,-.059),(sign*.179,1.701,-.045),(sign*.151,1.697,.086),(sign*.148,1.738,.132)],B['head'],'metal2','trim',.018,(sign,0,.22),.010,.12)
- # Narrow raised crest follows actual dome radius rather than disappearing inside it.
- crest=[(1.825,.245,.014),(1.863,.228,.019),(1.925,.192,.022),(1.972,.147,.017),(2.012,.087,.009)]
- for k in range(len(crest)-1):
-  y,z,x=crest[k];Y,Z,X=crest[k+1];m.panel([(-x,y,z),(-X,Y,Z),(0,Y,Z+.016),(0,y,z+.018)],B['head'],'metal2','trim',.010,(0,0,1),.03)
-  m.panel([(0,y,z+.018),(0,Y,Z+.016),(X,Y,Z),(x,y,z)],B['head'],'metal2','trim',.010,(0,0,1),.03)
+  k=len(m.f)
+  # Extended cheek guards follow exact source narrow outward flare, not a rounded ball.
+  m.sculpt_plate([(sign*.174,1.837,.122),(sign*.188,1.805,.010),(sign*.183,1.742,-.071),(sign*.200,1.671,-.055),(sign*.143,1.666,.085),(sign*.135,1.736,.143)],B['head'],'metal2','trim',.016,(sign,.05,.18),.010,.10)
+  m.proj(k,'cheek')
+ # Separate rear flared nape lip surrounds skull base behind the jaw (doesn't block neck).
+ k=len(m.f)
+ m.sculpt_plate([(-.176,1.82,-.102),(-.159,1.752,-.139),(-.196,1.700,-.160),(0,1.690,-.178),(.196,1.700,-.160),(.159,1.752,-.139),(.176,1.82,-.102)],B['head'],'metal2','trim',.016,(0,.02,-1),.024,.11)
+ m.proj(k,'brim')
+ # Continuous connected crest, embedded into exact helmet loft radii. Each section has
+ # left/right feet inside the cap and raised ridgeline; no disconnected panel gaps.
+ k=len(m.f)
+ path=[(1.815,.216,.022,.018),(1.858,.205,.027,.024),(1.918,.174,.029,.026),(1.970,.131,.026,.026),(2.005,.067,.021,.023),(2.034,-.008,.017,.019),(2.005,-.061,.015,.020),(1.970,-.089,.013,.016),(1.918,-.110,.010,.012)]
+ rings=[]
+ for y,z,w,h in path:
+  crest_n=unit((0,max(0.,y-1.825),z-.035));P=np.array([0,y,z]);left=P+(-w,0,0)-crest_n*.011;right=P+(w,0,0)-crest_n*.011;ridge=P+crest_n*h;under=P-crest_n*.023
+  rings.append([m.vert(left,unit(crest_n+(-.7,0,0)),B['head'],'metal2'),m.vert(ridge,crest_n,B['head'],'trim'),m.vert(right,unit(crest_n+(.7,0,0)),B['head'],'metal2'),m.vert(under,-crest_n,B['head'],'metal2')])
+ for i in range(len(rings)-1):
+  for q in range(4):
+   v=(q+1)%4;m.quad(rings[i][q],rings[i][v],rings[i+1][v],rings[i+1][q])
+ m.quad(*rings[0]);m.quad(*rings[-1])
+ m.proj(k,'crest')
  # Bony neck vertebrae, thoracic rib cage and open waist.
  m.mark('body')
  for yy,rx in [(1.06,.043),(1.12,.047),(1.18,.047),(1.24,.052),(1.30,.055),(1.38,.057),(1.46,.055)]:
@@ -269,32 +292,40 @@ def skeleton_model(m,j,b,atlas):
   # clavicle, small paired forearm bones and joints.
   shoulder=pos['upperarm_'+side];m.tube([(s*.026,1.513,.034),(s*.105,1.515,.032),shoulder], [.028,.022,.028],B['spine_03'],'bone',8)
  # Main chest/neck armor: shaped with source pointed front and back, open lower sides.
- m.mark('armor')
+ m.mark('armor');chest_start=len(m.f)
  for s in (1,-1):
   z=.138 if s==1 else -.121
-  norm=(0,0,s);plate=[(-.216,1.499,z*.69),(-.132,1.516,z),(0,1.460,z*1.13),(.132,1.516,z),(.216,1.499,z*.69),(.183,1.351,z*.80),(0,1.267,z*1.15),(-.183,1.351,z*.80)]
+  norm=(0,0,s);plate=[(-.216,1.499,z*.69),(-.132,1.516,z),(0,1.460,z*1.13),(.132,1.516,z),(.216,1.499,z*.69),(.183,1.342,z*.80),(0,1.215,z*1.15),(-.183,1.342,z*.80)]
   m.sculpt_plate(plate,B['spine_03'],'metal','trim',.026,norm,.041,.09,'chest_art' if s==1 else None)
   # center ridge and rivets
   m.sculpt_plate([(-.012,1.46,z*1.42),(0,1.285,z*1.42),(.012,1.46,z*1.42),(0,1.49,z*1.42)],B['spine_03'],'metal2','trim',.008,norm,.008,.04)
   for x in (-.112,.112):m.ellipsoid((x,1.416,z*1.07),(.014,.014,.009),B['spine_03'],'trim',8,5)
  # separate lower breastplate accent leaves ribs & waist gaps.
  for s in (1,-1):
-  z=.096*s;m.panel([(-.075,1.303,z),(.075,1.303,z),(.045,1.208,z),(0,1.177,z),(-.045,1.208,z)],B['spine_03'],'metal2','trim',.014,(0,0,s))
+  z=.129*s;m.sculpt_plate([(-.092,1.282,z),(.092,1.282,z),(.061,1.179,z*1.03),(0,1.115,z*1.10),(-.061,1.179,z*1.03)],B['spine_03'],'metal2','trim',.021,(0,0,s),.017,.10)
+ m.proj(chest_start,'chest')
  # teal scarf from original characteristic; ring avoids covering entire neck.
+ scarf_start=len(m.f)
  m.loft([(1.475,0,.012,.157,.119),(1.508,0,.012,.149,.117),(1.548,0,.012,.102,.079),(1.565,0,.012,.078,.066)],B['spine_03'],'cloth',12,False)
  m.sculpt_plate([(-.144,1.537,.113),(0,1.495,.183),(.144,1.537,.113),(.063,1.455,.193),(0,1.415,.193),(-.047,1.464,.187)],B['spine_03'],'cloth','cloth',.009,(0,0,1),.019,.06,'cloth_art')
  m.panel([(-.114,1.535,-.099),(.114,1.535,-.099),(.10,1.467,-.111),(0,1.438,-.123),(-.078,1.48,-.111)],B['spine_03'],'cloth','cloth',.012,(0,0,-1))
+ m.proj(scarf_start,'scarf')
  # Belt, buckle and asymmetric layered tassets with open gap through pelvic bones.
- m.loft([(0.941,0,.006,.174,.113),(0.976,0,.006,.185,.125),(1.034,0,.006,.180,.124),(1.052,0,.006,.168,.107)],B['pelvis'],'leather',16,False)
- m.sculpt_plate([(-.068,1.004,.145),(0,1.069,.145),(.068,1.004,.145),(0,.934,.145)],B['pelvis'],'metal','trim',.025,(0,0,1),.018,.22)
+ belt_start=len(m.f)
+ m.loft([(0.932,0,.006,.168,.113),(0.976,0,.006,.186,.133),(1.063,0,.006,.181,.133),(1.094,0,.006,.170,.113)],B['pelvis'],'leather',18,False)
+ m.proj(belt_start,'belt');buckle_start=len(m.f)
+ m.sculpt_plate([(-.079,1.015,.158),(0,1.092,.158),(.079,1.015,.158),(0,.938,.158)],B['pelvis'],'metal','trim',.024,(0,0,1),.014,.25)
+ m.proj(buckle_start,'buckle')
  for s in (-1,1):
   side='l' if s==1 else 'r';thigh=B['thigh_'+side]
+  tasset_start=len(m.f)
   for k in range(3):
-   y=1.013-k*.108;xx=s*(.156+.012*k)
+   y=1.032-k*.103;xx=s*(.156+.012*k)
    for front in (1,-1):
-    z=front*(.115+k*.008);m.sculpt_plate([(xx-s*.064,y,z),(xx+s*.052,y+.024,z*.78),(xx+s*.102,y-.127,z*.85),(xx+s*.036,y-.167,z),(xx-s*.057,y-.141,z*1.07)],thigh,'metal2' if k else 'metal','trim',.022,(s*.45,0,front),.025,.11,'tasset_art' if front==1 else None)
+    z=front*(.115+k*.008);m.sculpt_plate([(xx-s*.064,y,z),(xx+s*.052,y+.024,z*.78),(xx+s*.102,y-.127,z*.85),(xx+s*.036,y-.167,z),(xx-s*.057,y-.141,z*1.07)],thigh,'metal2' if k else 'metal','trim',.022,(s*.45,0,front),.007,.08,'tasset_art' if front==1 else None)
    # outer lateral continuation hugs same thigh bone and gives side profile thickness.
-   m.sculpt_plate([(xx+s*.058,y+.018,-.088),(xx+s*.070,y+.025,.085),(xx+s*.104,y-.143,.097),(xx+s*.102,y-.151,-.086)],thigh,'metal2','trim',.018,(s,0,0),.018,.10)
+   m.sculpt_plate([(xx+s*.058,y+.018,-.088),(xx+s*.070,y+.025,.085),(xx+s*.104,y-.143,.097),(xx+s*.102,y-.151,-.086)],thigh,'metal2','trim',.018,(s,0,0),.006,.08)
+  m.proj(tasset_start,'tasset');shoulder_start=len(m.f)
   # Rounded proximal shell plus two individually flared articulated overlapping lamellae.
   A=pos['upperarm_'+side];E=pos['lowerarm_'+side];axis=unit(E-A);sidebone=B['upperarm_'+side]
   m.tube([A-axis*.028,A+axis*.005,A+axis*.060,A+axis*.111],[.074,.098,.105,.076],sidebone,'metal',12,1.04)
@@ -309,6 +340,7 @@ def skeleton_model(m,j,b,atlas):
   m.sculpt_plate([(x+s*.092,y+.083,z-.091),(x+s*.117,y+.082,z+.087),(x+s*.165,y-.075,z+.115),(x+s*.170,y-.104,z-.108)],sidebone,'metal2','trim',.020,(s,.1,0),.014,.12)
   for q in (.03,.118):
    c=A+axis*q;m.ellipsoid((c[0]+s*.073,c[1]+.013,c[2]+.105),(.013,.013,.009),sidebone,'trim',8,5)
+  m.proj(shoulder_start,'shoulder');bracer_start=len(m.f)
   # arm wraps around existing forearm direction. Dark bracer beneath angular raised plate.
   E=pos['lowerarm_'+side];H=pos['hand_'+side];q=H-E;lb=B['lowerarm_'+side]
   m.tube([E+q*.16,E+q*.25,E+q*.75,E+q*.84],[.060,.064,.048,.052],lb,'metal2',10,1.0)
@@ -316,26 +348,39 @@ def skeleton_model(m,j,b,atlas):
    c=E+q*t;axis=unit(q);m.tube([c-axis*.014,c+axis*.014],[.066 if t<.4 else .055]*2,lb,'trim',10)
   c=E+q*.49;x,y,z=c
   m.panel([(x-s*.055,y+.07,z+.060),(x+s*.047,y+.053,z+.057),(x+s*.060,y-.053,z+.060),(x-s*.025,y-.08,z+.072)],lb,'metal','trim',.020,(0,0,1))
+  m.proj(bracer_start,'bracer')
   # shin and boot armor, separate calf and foot rig regions.
-  K=pos['calf_'+side];F=pos['foot_'+side];C=F+(K-F)*.52;cb=B['calf_'+side];fb=B['foot_'+side]
-  m.tube([F+(K-F)*.12,F+(K-F)*.26,F+(K-F)*.81,F+(K-F)*.94],[.074,.090,.084,.098],cb,'metal2',16)
-  x,y,z=K
-  m.sculpt_plate([(x-.102,y+.027,z+.062),(x,y+.090,z+.079),(x+.102,y+.027,z+.062),(x+.071,y-.043,z+.093),(x,y-.094,z+.113),(x-.071,y-.043,z+.093)],cb,'metal','trim',.028,(0,0,1),.025,.11,'greave_art')
-  # Flared lower ankle cuff and convex shin face, ankle seam remains articulated.
-  D=K-F;A=F+D*.16
-  m.tube([A-D*.04,A,A+D*.08],[.082,.114,.079],cb,'metal2',14,1.1)
-  c=F+D*.51;x,y,z=c
-  m.sculpt_plate([(x-.073,y+.151,z+.053),(x+.073,y+.151,z+.053),(x+.086,y-.116,z+.068),(x,y-.147,z+.095),(x-.086,y-.116,z+.068)],cb,'metal2','trim',.016,(0,0,1),.024,.10)
-  x,y,z=F
-  # shoe foot has flatter sole, broader heel and pointed plate rather than a sphere.
-  m.loft([(.006,x,z+.083,.101,.142),(.018,x,z+.083,.114,.154),(.045,x,z+.083,.116,.153),(.073,x,z+.081,.112,.144),(.105,x,z+.050,.096,.121),(.145,x,z+.022,.082,.090),(.169,x,z+.015,.071,.064)],fb,'metal2',20)
-  m.loft([(.008,x,z+.083,.109,.149),(.027,x,z+.083,.118,.154)],fb,'metal2',20,False)
-  m.sculpt_plate([(x-.089,.060,z+.206),(x,.093,z+.241),(x+.089,.060,z+.206),(x+.077,.106,z+.116),(x,.153,z+.102),(x-.077,.106,z+.116)],fb,'metal2','trim',.015,(0,.4,1),.015,.13,'boot_art')
-  m.sculpt_plate([(x-.089,.093,z+.093),(x,.146,z+.131),(x+.089,.093,z+.093),(x+.077,.148,z+.052),(x,.179,z+.052),(x-.077,.148,z+.052)],fb,'metal','trim',.012,(0,.65,1),.016,.12)
+  K=pos['calf_'+side];F=pos['foot_'+side];D=K-F;cb=B['calf_'+side];fb=B['foot_'+side]
+  # 1 knee: full convex diamond plate in front, joint cuff in back; both anchored calf.
+  knee_start=len(m.f);x,y,z=K
+  m.sculpt_plate([(x-.107,y+.035,z+.060),(x,y+.103,z+.073),(x+.107,y+.035,z+.060),(x+.074,y-.048,z+.095),(x,y-.102,z+.115),(x-.074,y-.048,z+.095)],cb,'metal','trim',.023,(0,0,1),.021,.10)
+  m.sculpt_plate([(x-.093,y+.024,z-.056),(x+.093,y+.024,z-.056),(x+.073,y-.067,z-.071),(x-.073,y-.067,z-.071)],cb,'metal2','trim',.016,(0,0,-1),.012,.12)
+  m.proj(knee_start,'knee')
+  # 2 shin: tapered shaped steel greave with pronounced longitudinal ridges, not plain cylinder.
+  shin_start=len(m.f)
+  c=F+D*.49;x,y,z=c
+  m.tube([F+D*.17,F+D*.31,F+D*.64,F+D*.81],[.061,.077,.083,.074],cb,'metal2',12)
+  for fz in (-1,1):
+   m.sculpt_plate([(x-.073,y+.126,z+fz*.053),(x+.073,y+.126,z+fz*.053),(x+.065,y-.060,z+fz*.070),(x,y-.107,z+fz*.095),(x-.065,y-.060,z+fz*.070)],cb,'metal2','trim',.018,(0,0,fz),.019,.10)
+  m.proj(shin_start,'shin')
+  # 3 ankle: separate broad flare, upper overlap at shin; axis follows existing calf.
+  ankle_start=len(m.f);A=F+D*.18;u=A[0];v=A[1];w=A[2]
+  m.loft([(v-.053,u,w,.086,.090),(v-.032,u,w,.120,.115),(v+.017,u,w,.111,.103),(v+.061,u,w,.072,.076)],cb,'metal2',16)
+  m.sculpt_plate([(u-.101,v-.028,w+.074),(u,v+.029,w+.103),(u+.101,v-.028,w+.074),(u+.094,v-.063,w+.088),(u,v-.043,w+.117),(u-.094,v-.063,w+.088)],cb,'metal','trim',.014,(0,.2,1),.012,.09)
+  m.proj(ankle_start,'ankle')
+  # 4 instep: shoe shell, recognisable raised toe/instep plates and distinct low sole.
+  boot_start=len(m.f);x,y,z=F
+  m.loft([(.006,x,z+.083,.101,.144),(.022,x,z+.083,.114,.155),(.051,x,z+.085,.114,.154),(.078,x,z+.082,.110,.146),(.112,x,z+.050,.093,.120),(.158,x,z+.022,.081,.090)],fb,'metal2',20)
+  m.loft([(.008,x,z+.083,.110,.151),(.029,x,z+.083,.114,.155)],fb,'metal2',20,False)
+  m.sculpt_plate([(x-.089,.060,z+.196),(x,.094,z+.239),(x+.089,.060,z+.196),(x+.077,.112,z+.117),(x,.151,z+.105),(x-.077,.112,z+.117)],fb,'metal','trim',.014,(0,.5,1),.016,.10)
+  m.sculpt_plate([(x-.088,.096,z+.091),(x,.148,z+.135),(x+.088,.096,z+.091),(x+.077,.146,z+.054),(x,.174,z+.050),(x-.077,.146,z+.054)],fb,'metal2','trim',.012,(0,.65,1),.012,.10)
+  m.proj(boot_start,'boot')
  # Teal torn cloth panel: geometric outline copied concept drape (no blocking rib gap).
+ cloth_start=len(m.f)
  for s in (1,-1):
   z=s*.152
   m.sculpt_plate([(-.090,1.004,z),(.09,1.004,z),(.098,.835,z*1.08),(.085,.677,z*1.1),(.023,.706,z*1.12),(-.012,.514,z*1.12),(-.041,.684,z*1.12),(-.095,.733,z*1.06)],B['pelvis'],'cloth','cloth',.006,(0,0,s),.018,.03,'cloth_art')
+ m.proj(cloth_start,'cloth')
  # Left hand retains source geometry and skin weights, excluding clothing.
  m.mark('hands')
  hand_bones={B['hand_l']}|{i for nm,i in B.items() if nm.endswith('_l') and nm.split('_')[0] in ['index','middle','ring','pinky','thumb']}
@@ -444,6 +489,6 @@ def main():
  w.j['meshes']=[{'name':'bones_mesh','primitives':[{'attributes':attrs,'indices':w.arr(f.reshape(-1),'SCALAR',5125,34963),'material':0,'mode':4}]}]
  w.j['nodes'][70]['name']='bones_mesh';w.j['nodes'][70]['mesh']=0;w.j['nodes'][0]['children']=[1,70];w.j['nodes']=w.j['nodes'][:71]
  image=w.view(atlas.bytes());w.j['images']=[{'bufferView':image,'mimeType':'image/png','name':'bones_atlas_2048'}];w.j['samplers']=[{'magFilter':9729,'minFilter':9987,'wrapS':33071,'wrapT':33071}];w.j['textures']=[{'sampler':0,'source':0}];w.j['materials']=[{'name':'bones_single_atlas','pbrMetallicRoughness':{'baseColorTexture':{'index':0},'roughnessFactor':.74,'metallicFactor':.18}}]
- report=do_motion(w,src,sraw,base,pos,arrays);w.save(out/'bones.glb');d={'source_git':GIT,'source_joint_names':list(names),'joint_count':len(names),'triangle_count':len(f),'triangles_before_degenerate_drop':m.groups,'removed_degenerate':zero,'source_head_triangles_retained':headtri,'head_method':'exact bones_face artwork projected to recessed curved shell; source pirate hat/skull overlap removed; skeleton rest transforms retained','source_hand_triangles_retained':handtri,'texture_count':1,'texture_size':[2048,2048],'material_count':1,'weight_max_error':float(np.max(np.abs(W.sum(1)-1))),'motion':report,'sha256':hashlib.sha256((out/'bones.glb').read_bytes()).hexdigest(),'git_blob':sha_git((out/'bones.glb').read_bytes()),'review_status':'TECHNICAL_CANDIDATE_VISUAL_HOLD'}
+ report=do_motion(w,src,sraw,base,pos,arrays);w.save(out/'bones.glb');d={'source_git':GIT,'source_joint_names':list(names),'joint_count':len(names),'triangle_count':len(f),'triangles_before_degenerate_drop':m.groups,'removed_degenerate':zero,'source_head_triangles_retained':headtri,'head_method':'exact bones_face artwork projected to recessed curved shell; source pirate hat/skull overlap removed; skeleton rest transforms retained','source_hand_triangles_retained':handtri,'texture_count':1,'texture_size':[2048,2048],'material_count':1,'weight_max_error':float(np.max(np.abs(W.sum(1)-1))),'motion':report,'sha256':hashlib.sha256((out/'bones.glb').read_bytes()).hexdigest(),'git_blob':sha_git((out/'bones.glb').read_bytes()),'projection_faces':atlas.projector.counts,'projection_crop_stats':atlas.projector.crop_stats,'head_lite_evaluation':'exact Git34733201f25ffec970df262211544ddd104edc93 480f source hull inspected; duplicate eye textures and planar jaw rejected; helmet source silhouette rebuilt on retained sculpted skull','review_status':'TECHNICAL_CANDIDATE_VISUAL_HOLD'}
  (out/'bones_receipt.json').write_text(json.dumps(d,indent=2));print(json.dumps(d,indent=2))
 if __name__=='__main__':main()
