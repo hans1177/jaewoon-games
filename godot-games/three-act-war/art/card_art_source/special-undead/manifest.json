@@ -1,0 +1,275 @@
+{
+  "schema_version": 1,
+  "source_scope": "Three Act War undead special card illustration source, 13 new + 2 unchanged",
+  "official_design": {
+    "path": "godot-games/three-act-war/GAME_DESIGN.md",
+    "git_blob_sha": "5f1e3f5de5962b6683240f51d33f5746f1ed234e",
+    "base_commit": "a4082287d20d0ed18529135ddb2b653f2c738c67"
+  },
+  "source_generation": "13 individually generated original ChatGPT built-in ImageGen raster illustrations. No third-party art supplied, exact model/provider receipt unavailable; actual generated image payloads preserved unmodified. Existing revive/mist inspected for palette and style, not altered.",
+  "image_prompt_common": "Use case: stylized-concept. Asset type: original square ability card illustration for the fictional game Three Act War, undead faction. Match existing project undead direction: premium fantasy digital painting, semi-realistic cartoon action, crisp controlled painterly shapes, mobile 480px square composition, cold stormy charcoal blue-gray and muted desaturated teal, selective luminous cyan/turquoise or vivid green magic, worn bone/steel/stone, depth. Independent full bleed square with no card frame/title/text/letters/logo/watermark, no graphic gore, original non-franchise visual.",
+  "review": "All originals individually inspected visually; square dimensions read from PNG IHDR and content SHA256 calculated from decoded bytes. Unique content hashes. No native Godot import, 480×480 derivative, gameplay implementation, balancing, registration, or final art approval claimed.",
+  "source_ids": "Source file slugs, not registered card IDs. Keep official Korean card names. Default design only; no activation or numerical rules implied.",
+  "preserved_existing": {
+    "revive": {
+      "display_name_ko": "집단부활",
+      "design_effect_ko": "복수 부활",
+      "path": "../../../assets/card_art/revive.webp",
+      "size": [
+        480,
+        480
+      ],
+      "sha256": "e59d74ab927d455aa8b2dd0df550b5afea7bc140af29bf5768efe9d09d88ad02",
+      "git_blob_sha": "4828271f6af4ff985f5c7ed2f448dcd33cdf0a87",
+      "status": "PRESERVED_NO_CHANGES"
+    },
+    "mist": {
+      "display_name_ko": "부패의 안개",
+      "design_effect_ko": "지속 피해",
+      "path": "../../../assets/card_art/mist.webp",
+      "size": [
+        480,
+        480
+      ],
+      "sha256": "6a9ba8ba694bf539c1353488e2b387447b1ebcb1bb50aeec79ba507db4a87f99",
+      "git_blob_sha": "0a983851550822218ba347b71254f3c9ce81a040",
+      "status": "PRESERVED_NO_CHANGES"
+    }
+  },
+  "cards": {
+    "return_of_the_dead": {
+      "display_name_ko": "사자의 귀환",
+      "design_effect_ko": "부활",
+      "path": "return_of_the_dead.png",
+      "format": "PNG",
+      "size": [
+        1254,
+        1254
+      ],
+      "bit_depth": 8,
+      "color_type": 2,
+      "bytes": 2466253,
+      "sha256": "4d7d36963d2ace711407d310376f6b03271945be059836b903d0b80379ccf44e",
+      "git_blob_sha": "7917424357fae433eeb712af39e7b565f5305919",
+      "image_prompt_scene": "A single defeated armored skeletal warrior returning to life: one kneeling skeleton rises from a cracked stone grave, one powerful vertical teal spirit flame restoring its luminous eyes and ribcage; a broken sword and a solitary grave marker distinguish this single revival from an army. No other raised skeletons.",
+      "visual_review": "One skeletal warrior rising at a single grave with restored teal soul flame.",
+      "status": "SOURCE_ART_REVIEW_ONLY"
+    },
+    "skeleton_legion": {
+      "display_name_ko": "해골군단",
+      "design_effect_ko": "증원",
+      "path": "skeleton_legion.png",
+      "format": "PNG",
+      "size": [
+        1254,
+        1254
+      ],
+      "bit_depth": 8,
+      "color_type": 2,
+      "bytes": 2861330,
+      "sha256": "0d3a5fa1e01ad048ba83e54d184ec380301bc16916ce80a221f1c6aa9c0286f6",
+      "git_blob_sha": "bccdc38c74f8b9e830d0b94772e8d2504dba53d6",
+      "image_prompt_scene": "A broad, compact legion of helmeted skeleton infantry marching out of an old arched crypt into a moonlit battlefield, shields and spear silhouettes in ranks with teal eye glows, dynamic slight low angle; reinforcements already standing and arriving, not rising from individual graves.",
+      "visual_review": "Reinforcement legion at crypt entrance in formation, differentiated from marching spell by portal/arrival.",
+      "status": "SOURCE_ART_REVIEW_ONLY"
+    },
+    "soul_harvest": {
+      "display_name_ko": "영혼수확",
+      "design_effect_ko": "영혼",
+      "path": "soul_harvest.png",
+      "format": "PNG",
+      "size": [
+        1254,
+        1254
+      ],
+      "bit_depth": 8,
+      "color_type": 2,
+      "bytes": 2417922,
+      "sha256": "d2b955dcc86f1dbda36ee4cd2a34d22c2d1300678d247441d191282570d7c9ca",
+      "git_blob_sha": "6713013d9183a3429f8753ab1f2c696f17da788a",
+      "image_prompt_scene": "A weathered bronze-and-iron ritual lantern held on a crooked staff draws three small luminous wisps from a barren field toward a single glowing central vessel, visible spiral of souls, dark gravestones and stone ruins, magical harvest rather than melee combat.",
+      "visual_review": "Three wisps harvested into one central hanging lantern.",
+      "status": "SOURCE_ART_REVIEW_ONLY"
+    },
+    "soul_shield": {
+      "display_name_ko": "영혼방패",
+      "design_effect_ko": "보호막",
+      "path": "soul_shield.png",
+      "format": "PNG",
+      "size": [
+        1254,
+        1254
+      ],
+      "bit_depth": 8,
+      "color_type": 2,
+      "bytes": 2420438,
+      "sha256": "e2b9c65c771f3cca17578a13cdc5cfa4218d3ff7c9e437630ca06b915947b352",
+      "git_blob_sha": "641be1b1f3900bbeb961978ccd871d75d0ab7e4f",
+      "image_prompt_scene": "A single skeletal soldier stands protected within a bright translucent teal spherical ward, curved shield of ethereal spirit energy visibly repelling incoming arrows and magical sparks, central defensive silhouette, ruined battlefield, no physical giant shield.",
+      "visual_review": "One skeletal warrior inside a translucent barrier repelling projectiles.",
+      "status": "SOURCE_ART_REVIEW_ONLY"
+    },
+    "death_pact": {
+      "display_name_ko": "죽음의 계약",
+      "design_effect_ko": "사망 강화",
+      "path": "death_pact.png",
+      "format": "PNG",
+      "size": [
+        1254,
+        1254
+      ],
+      "bit_depth": 8,
+      "color_type": 2,
+      "bytes": 2489754,
+      "sha256": "44bf47ae52c2c0dd083fb260fdf252d89786de8686d9b89929a83021728f5084",
+      "git_blob_sha": "faba4c746fc65663ca565ee5f0d1aece48f6d482",
+      "image_prompt_scene": "A single undead skeletal commander stands at a ritual altar making a pact, holding one palm over a small ancient black stone oath seal. A fallen ally's fading teal soul pours into the commander's armor, leaving a stronger luminous protective aura around the survivor. Central pact sigil visually obvious, no writing, no other action; subtle antique violet accent.",
+      "visual_review": "A fallen ally's energy flows through an oath seal into armored survivor.",
+      "status": "SOURCE_ART_REVIEW_ONLY"
+    },
+    "plague_spread": {
+      "display_name_ko": "역병확산",
+      "design_effect_ko": "전염",
+      "path": "plague_spread.png",
+      "format": "PNG",
+      "size": [
+        1254,
+        1254
+      ],
+      "bit_depth": 8,
+      "color_type": 2,
+      "bytes": 2454038,
+      "sha256": "5487d082642631bfa4fd7c9bcae10ccd409d59487a182d873195f692b38664fc",
+      "git_blob_sha": "6230c85a6d6b972b5712079f19abe10954451cb8",
+      "image_prompt_scene": "A clear branching luminous acid-green chain of infection jumps from one sickly armored living enemy at left to two nearby enemies in the middle and right. Each enemy shows a new green spectral ring at the feet as the contagion propagates. Obvious connection at thumbnail, distinct from a field already filled with fog: no blanket fog; focus chain jumps and three figures; no gore.",
+      "visual_review": "Three distinct characters linked by bright green contagion beam.",
+      "status": "SOURCE_ART_REVIEW_ONLY"
+    },
+    "life_drain": {
+      "display_name_ko": "생명흡수",
+      "design_effect_ko": "회복",
+      "path": "life_drain.png",
+      "format": "PNG",
+      "size": [
+        1254,
+        1254
+      ],
+      "bit_depth": 8,
+      "color_type": 2,
+      "bytes": 2402714,
+      "sha256": "1b510336bebb17d3d78df5737296983bbaa34ffbccdac6017a787eeb5213268d",
+      "git_blob_sha": "4d81ee86a3fe4e476787af03a7771d3cd19a0b3b",
+      "image_prompt_scene": "A gaunt armored undead ghoul in dark tattered teal cloth pulls a single brilliant turquoise life-energy ribbon from an exhausted living armored soldier opposite into its own chest. Ghoul's chest and eyes glow brighter with healing energy; the soldier's dim amber light drains away. A dramatic close-medium two-figure composition, no blood.",
+      "visual_review": "Two-character energy transfer, bright effect enters undead chest.",
+      "status": "SOURCE_ART_REVIEW_ONLY"
+    },
+    "bone_prison": {
+      "display_name_ko": "뼈의 감옥",
+      "design_effect_ko": "속박",
+      "path": "bone_prison.png",
+      "format": "PNG",
+      "size": [
+        1254,
+        1254
+      ],
+      "bit_depth": 8,
+      "color_type": 2,
+      "bytes": 2580714,
+      "sha256": "563185baa604b2dfbea82afa6dabacbc04ac9ce57912ca86ed2a73af93e6cc8b",
+      "git_blob_sha": "83e34c8ad87b36c7cad987e237a91bc390c3ddac",
+      "image_prompt_scene": "An armored human fighter is visibly trapped within a closed circular cage made of rib-like enormous upright curved bones rooted in the battlefield, with the bones curving overhead and a turquoise spectral seal at the ground. Human fighter small and crouched inside; bone prison structure is the large central subject. A spell, not a creature.",
+      "visual_review": "Circular giant bone cage encloses trapped human fighter.",
+      "status": "SOURCE_ART_REVIEW_ONLY"
+    },
+    "fear_of_death": {
+      "display_name_ko": "죽음의 공포",
+      "design_effect_ko": "방해",
+      "path": "fear_of_death.png",
+      "format": "PNG",
+      "size": [
+        1254,
+        1254
+      ],
+      "bit_depth": 8,
+      "color_type": 2,
+      "bytes": 2202829,
+      "sha256": "ec1a53da40e73bb73966af5581b6134535c91b29b2ffcf42c84c4c60732ae100",
+      "git_blob_sha": "7906ca84cc8f642b2937e72465fdb1bc6b8f60f3",
+      "image_prompt_scene": "A gigantic fleeting shadow in the recognizable shape of a spectral open-mouthed skull emerging high in storm clouds looms over two small frightened living enemy soldiers who lower their shields and recoil, purple-teal shockwave of fear. Distinct ominous fear magic, no physical bite, no injury, focus spectral skull and recoil.",
+      "visual_review": "Overhead spectral skull and recoiling living fighters.",
+      "status": "SOURCE_ART_REVIEW_ONLY"
+    },
+    "march_of_the_dead": {
+      "display_name_ko": "망자의 행진",
+      "design_effect_ko": "이동 강화",
+      "path": "march_of_the_dead.png",
+      "format": "PNG",
+      "size": [
+        1254,
+        1254
+      ],
+      "bit_depth": 8,
+      "color_type": 2,
+      "bytes": 2533038,
+      "sha256": "727d37798f336ffe208195e6c1e5929e57fd577fc1bb8744b5daf5e89ff975a2",
+      "git_blob_sha": "e2f35b90a47740d7d2c1736747e06ac0824ba01e",
+      "image_prompt_scene": "A column of already-assembled undead foot soldiers marching rapidly across a desolate battlefield, shot side view three-quarter, flowing ragged teal banners, coordinated long strides, subtle cyan motion streaks behind boots and dusty trails. Emphasize horizontal travel and acceleration, not emerging from any doorway or grave, no reinforcement portal.",
+      "visual_review": "Sideward march with teal motion trails, no portal.",
+      "status": "SOURCE_ART_REVIEW_ONLY"
+    },
+    "open_the_grave": {
+      "display_name_ko": "무덤개방",
+      "design_effect_ko": "소환",
+      "path": "open_the_grave.png",
+      "format": "PNG",
+      "size": [
+        1254,
+        1254
+      ],
+      "bit_depth": 8,
+      "color_type": 2,
+      "bytes": 2581099,
+      "sha256": "e1270a9312c27e985944ac413cba055507c34e462c0f42d05f8243b5658971d1",
+      "git_blob_sha": "5009d439bf8d52f0cd98df79d1327577e821b8fd",
+      "image_prompt_scene": "A massive ancient horizontal stone sarcophagus lid shatters open in an abandoned cemetery, revealing a brilliant teal abyss of summoning magic, only one distant ghostly silhouette inside, spectral beams mark the opening, battered tombs and clouds frame the dominating open structure. Objects and portal are focal point, not a warrior portrait.",
+      "visual_review": "Large opening sarcophagus and distant spectral silhouette.",
+      "status": "SOURCE_ART_REVIEW_ONLY"
+    },
+    "immortal_rite": {
+      "display_name_ko": "불멸의 의식",
+      "design_effect_ko": "최초 부활",
+      "path": "immortal_rite.png",
+      "format": "PNG",
+      "size": [
+        1254,
+        1254
+      ],
+      "bit_depth": 8,
+      "color_type": 2,
+      "bytes": 2787859,
+      "sha256": "b752c95826c12ede3576b05c3953f9c7e959805ac603bacfe9742107edb97da3",
+      "git_blob_sha": "489e86726206166c23c49d79d00cb9a24e3e2196",
+      "image_prompt_scene": "Ancient necromantic ritual circle on a cracked stone floor, one lying motionless armored skeletal soldier at center, hooded caster holding a weathered staff just behind. A single cyan flame and circular halo above the soldier suggest a one-time resurrection safeguard waiting to trigger. Top three-quarter view of distinct circular ritual, no letters, no raised hordes.",
+      "visual_review": "One prone skeleton in ritual circle and suspended soul flame.",
+      "status": "SOURCE_ART_REVIEW_ONLY"
+    },
+    "final_necromancy": {
+      "display_name_ko": "최후의 강령술",
+      "design_effect_ko": "영혼 증원",
+      "path": "final_necromancy.png",
+      "format": "PNG",
+      "size": [
+        1254,
+        1254
+      ],
+      "bit_depth": 8,
+      "color_type": 2,
+      "bytes": 2806594,
+      "sha256": "5500519d3a4e0667878a020cabd32dfae719727a79aaeb97d8f521f12c86a0fd",
+      "git_blob_sha": "8b0dfcca69a8578a9aafe3a0097451f7a34142af",
+      "image_prompt_scene": "An epic last necromantic surge on a ruined battlefield: one exhausted hooded caster kneels and raises a weathered staff as its final reserve of souls bursts outward in a bright teal spiral, materializing a small group of spectral reinforcements along the luminous crest. One monumental climactic circular energy sweep, dramatically brighter than other spells, distinguish soul-fueled final reinforcements from ordinary legion or grave opening.",
+      "visual_review": "Caster releasing a huge spiral of spectral reinforcements.",
+      "status": "SOURCE_ART_REVIEW_ONLY"
+    }
+  }
+}
