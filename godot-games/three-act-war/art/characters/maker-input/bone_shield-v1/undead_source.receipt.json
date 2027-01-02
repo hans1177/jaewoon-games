@@ -1,0 +1,52 @@
+{
+  "schema": "triwar.undead-specialist-source.v1",
+  "role": "bone_shield",
+  "source_only": true,
+  "provenance": "Generated concept with project-owned card and body image as visual references; authenticated generator model receipt unavailable.",
+  "scope": "Original body, head, existing gear and runtime unchanged. Parser screen is not 3D/rig/game approval. Existing bone sword, soul lantern, knight horse/tack, undead cape retained. Bow string, quiver contents and magic are candidate visual art; geometry/VFX approval pending.",
+  "files": [
+    {
+      "path": "bone_shield-v1/shield_prop.png",
+      "name": "shield_prop.png",
+      "bytes": 2081958,
+      "sha256": "ad95eb2cfc60ef9ff2f63a7933eb6f02a5ab44650da72228b4eb94460234ec8f",
+      "git_blob": "b1f75baef3129dd0196bee3082de52cd32381773",
+      "role": "bone_shield",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "source_body_git": "f5e97f7922e7a09f5407833f9efd8ed96f1f0268",
+      "source_card_git": "675b899f6ffbdcb185bd3f73e230a23ef6f7ef84",
+      "expected_views": 3,
+      "actual_views": 3,
+      "boxes": [
+        [
+          37,
+          161,
+          661,
+          800
+        ],
+        [
+          705,
+          161,
+          827,
+          799
+        ],
+        [
+          875,
+          161,
+          1496,
+          800
+        ]
+      ],
+      "areas": [
+        308198,
+        47776,
+        307747
+      ],
+      "parser": "dbc00e382fa8cb85322322aa8eaf76419f315436",
+      "status": "SOURCE_SPLIT_SCREEN_PASS"
+    }
+  ]
+}
