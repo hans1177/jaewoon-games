@@ -97,7 +97,7 @@
       "bad_lod_index_degeneracy": 0
     },
     "knight": {
-      "glb_sha256": "4ec630aa97eb1c2165845d243752d493ef0d515688a6ed9c0e48435cf361554b",
+      "glb_sha256": "5a3ee076184144d624ee7cd014a7264ffe7ff4b2db32eb446992148ca7b16e44",
       "native_generate_lods": true,
       "mesh_rows": [
         {
@@ -143,25 +143,25 @@
         },
         {
           "mesh": "knight_3_open_ribs_and_bone_limbs.tres",
-          "base_triangles": 7742,
-          "vertices": 15485,
+          "base_triangles": 7828,
+          "vertices": 16432,
           "lod_levels": [
             {
               "distance_threshold": 0.0894565,
-              "triangle_count": 4696,
-              "index_max": 15484,
+              "triangle_count": 5280,
+              "index_max": 16431,
               "index_degenerate_triangles": 0
             },
             {
               "distance_threshold": 0.164051,
-              "triangle_count": 2348,
-              "index_max": 10570,
+              "triangle_count": 2640,
+              "index_max": 11085,
               "index_degenerate_triangles": 0
             },
             {
               "distance_threshold": 0.23599,
-              "triangle_count": 1174,
-              "index_max": 7784,
+              "triangle_count": 1320,
+              "index_max": 8107,
               "index_degenerate_triangles": 0
             }
           ],
@@ -169,19 +169,19 @@
         },
         {
           "mesh": "knight_4_source_tack.tres",
-          "base_triangles": 2004,
-          "vertices": 2683,
+          "base_triangles": 2076,
+          "vertices": 2642,
           "lod_levels": [
             {
               "distance_threshold": 0.210431,
-              "triangle_count": 1204,
-              "index_max": 2682,
+              "triangle_count": 1076,
+              "index_max": 2641,
               "index_degenerate_triangles": 0
             },
             {
               "distance_threshold": 0.335577,
-              "triangle_count": 602,
-              "index_max": 2040,
+              "triangle_count": 538,
+              "index_max": 1985,
               "index_degenerate_triangles": 0
             }
           ],
