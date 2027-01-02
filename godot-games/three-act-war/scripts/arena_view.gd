@@ -31,8 +31,15 @@ var model_scenes: Dictionary = {} # card id -> PackedScene, or null when no appr
 var model_scales: Dictionary = {}
 var actors: Dictionary = {} # unit id -> actor state
 const Fx = preload("res://scripts/battle_fx.gd")
-const BLEND := {"idle":0.42,"walk":0.34,"run":0.32,"attack":0.26,"attack2":0.28,"attack3":0.28,"hit":0.16,"block":0.18,"death":0.22}
+const BLEND := {"idle":0.42,"walk":0.34,"run":0.32,"attack":0.26,"attack2":0.28,"attack3":0.28,"hit":0.16,"block":0.18,"death":0.22,"death2":0.22,"death3":0.22,"death4":0.20,"knockdown":0.12,"getup":0.10,"parry":0.12,"counter":0.16,"clash":0.18,"stagger":0.14,"roll":0.14,"slip":0.14}
 const SWINGS := ["attack","attack2","attack3"]
+# 쓰러지는 모습: 무엇에 맞았는지에 따라 고른다. 모델에 그 동작이 없으면 death 를 쓴다
+const DEATHS := {"charge":["death","death4"],"fire":["death","death4"],"ranged":["death2","death3"],"melee":["death4","death2","death","death3"]}
+const FLOORED := ["knockdown","getup","clash"] # 이 동작 중에는 새 공격 동작을 시작하지 않는다
+const MAX_CLASH := 2 # 힘겨루기는 한 화면에 두 쌍까지
+var clashes: Array[Dictionary] = []
+var tempo := 1.0
+var slow := 0.0 # 영웅이 쓰러질 때 잠깐 느려지는 시간
 const TINTS := [Color("#ffd27a"),Color("#6ff0dc")]
 const HIT_STOP := 0.035 # 닿는 순간 때린 쪽과 맞은 쪽이 함께 멈칫하는 시간
 const Court = preload("res://scripts/arena_court.gd")
@@ -171,7 +178,7 @@ func _spawn_actor(u:Dictionary,p:Vector3)->Dictionary:
 	var meshes:=node.find_children("*","MeshInstance3D",true,false)
 	var facing:float=PI*0.5 if int(u.side)==0 else -PI*0.5
 	node.rotation.y=facing
-	var actor:={"node":node,"anim":anim,"goal":node.position,"step":0.0,"facing":facing,"cool":float(u.cool),"hp":float(u.hp),"busy":0.0,"state":"","id":int(u.id),"card":str(u.card),"side":int(u.side),"role":str(u.role),"at":node.position,"dir":Vector3.ZERO,"push":Vector3.ZERO,"shove":Vector3.ZERO,"combo":int(u.id)%3,"rate":1.0,"wait":-1.0,"clock":0.0,"strike":-1.0,"target":-1,"stop":0.0,"flash":0.0,"interval":float(u.interval),"ranged":float(u.range)>3.0,"meshes":meshes,"dust":0.0,"dead":false,"speed":0.0,"calm":0.0,"rise":1.0 if bool(u.get("resurrected",false)) else 0.0,"soul":int(u.side)==1 and not bool(u.get("resurrected",false))}
+	var actor:={"node":node,"anim":anim,"goal":node.position,"step":0.0,"facing":facing,"cool":float(u.cool),"hp":float(u.hp),"busy":0.0,"state":"","id":int(u.id),"card":str(u.card),"side":int(u.side),"role":str(u.role),"at":node.position,"dir":Vector3.ZERO,"push":Vector3.ZERO,"combo":int(u.id)%3,"rate":1.0,"wait":-1.0,"clock":0.0,"strike":-1.0,"target":-1,"stop":0.0,"flash":0.0,"interval":float(u.interval),"ranged":float(u.range)>3.0,"meshes":meshes,"dust":0.0,"dead":false,"cause":"melee","blow":Vector3.ZERO,"air":0.0,"lift":0.0,"gone":0.0,"next":"","back":false,"speed":0.0,"calm":0.0,"rise":1.0 if bool(u.get("resurrected",false)) else 0.0,"soul":int(u.side)==1 and not bool(u.get("resurrected",false))}
 	if actor.rise>0.0: # 되살아난 병사는 땅에서 일어난다
 		fx.ring(node.position,Color(0.3,1.0,0.86,0.9),2.6,1.1);fx.beam(node.position,Color(0.3,1.0,0.86,0.45),1.3,1.2);fx.dust(node.position,1.4)
 	elif int(u.side)==1:fx.mist(node.position,Color(0.30,0.62,0.55,0.38),2.4,2.2) # 언데드는 안개 속에서 나온다
@@ -222,7 +229,7 @@ func _sync_actors(units:Array)->void:
 		var a:Dictionary=actors[id]
 		actors.erase(id)
 		if a.is_empty():continue
-		a.dead=true;a.wait=0.34;a.strike=-1.0 # 때린 병사의 칼이 닿을 때까지 기다렸다가 쓰러진다
+		a.dead=true;a.wait=0.34;a.strike=-1.0;_break_clash(int(a.id)) # 때린 병사의 칼이 닿을 때까지 기다렸다가 쓰러진다
 		fallen.append(a)
 
 # ── 대열 ── 전투 계산의 위치는 그대로 두고, 화면에서만 군대답게 세운다.
@@ -321,7 +328,7 @@ func _clear_actors()->void:
 	for a:Dictionary in actors.values():
 		if not a.is_empty():a.node.queue_free()
 	for a in fallen:a.node.queue_free()
-	actors.clear();fallen.clear()
+	actors.clear();fallen.clear();clashes.clear();slow=0.0;tempo=1.0
 	fx.clear();shake=0.0
 	court.set_act(0,true)
 	seen_events=0;beat=0.0;lines=[-12.0,12.0];rally=[0.0,0.0]
@@ -360,7 +367,7 @@ func _measure_weapon(a:Dictionary)->void:
 				break
 		if info.bone!="":break
 	var anim:AnimationPlayer=a.anim
-	for clip:String in SWINGS:
+	for clip:String in SWINGS+["counter"]:
 		if not anim.has_animation(clip):continue
 		var length:float=anim.get_animation(clip).length
 		var best:=0.0
@@ -375,6 +382,43 @@ func _measure_weapon(a:Dictionary)->void:
 				last=p
 			anim.stop()
 		info.strike[clip]=when
+	info["gait"]={"walk":_stride(a,"walk",1.5),"run":_stride(a,"run",3.2)}
+
+# 제자리 걷기 동작에서 디딘 발이 뒤로 가는 빠르기 = 이 걸음으로 나아가야 할 빠르기(m/s)
+func _stride(a:Dictionary,clip:String,fallback:float)->float:
+	var anim:AnimationPlayer=a.anim
+	if not anim.has_animation(clip):return fallback
+	var sk:Skeleton3D=null
+	var feet:Array[int]=[]
+	for mi:MeshInstance3D in a.meshes:
+		sk=mi.get_node_or_null(mi.skeleton) as Skeleton3D
+		if sk!=null:break
+	if sk==null:return fallback
+	for b in range(sk.get_bone_count()):
+		var nm:=sk.get_bone_name(b).to_lower()
+		if nm in ["ball_l","ball_r"] or (nm.contains("hoof") and not nm.contains("end")):feet.append(b)
+	if feet.is_empty():
+		for b in range(sk.get_bone_count()):
+			if sk.get_bone_name(b).to_lower() in ["foot_l","foot_r"]:feet.append(b)
+	if feet.is_empty():return fallback
+	var length:float=anim.get_animation(clip).length
+	var turn:=Basis(Vector3.UP,-(a.node as Node3D).rotation.y)
+	var got:Array[float]=[]
+	anim.play(clip)
+	for f:int in feet:
+		var path:Array[Vector3]=[]
+		for i in range(33):
+			anim.seek(length*i/32.0*0.999,true)
+			path.append(turn*((sk.global_transform*sk.get_bone_global_pose(f)).origin-(a.node as Node3D).global_position))
+		var low:=INF;var high:=-INF
+		for q in path:low=minf(low,q.y);high=maxf(high,q.y)
+		for i in range(32): # 바닥에 붙은 동안만 본다
+			if maxf(path[i].y,path[i+1].y)<low+(high-low)*0.22:got.append((path[i].z-path[i+1].z)/(length/32.0))
+	anim.stop()
+	if got.size()<3:return fallback
+	got.sort()
+	var v:float=got[got.size()/2]
+	return v if v>0.3 and v<9.0 else fallback
 
 func _weapon_point(a:Dictionary,local:Vector3)->Vector3:
 	var bone:String=weapon_info[a.card].bone
@@ -390,8 +434,10 @@ func _begin_swing(a:Dictionary)->void:
 	var choices:Array[String]=[]
 	for clip:String in SWINGS:
 		if anim.has_animation(clip):choices.append(clip)
-	if choices.is_empty():return
+	if choices.is_empty() or str(a.state) in FLOORED:return # 넘어졌거나 힘겨루기 중
 	var clip:String=choices[int(a.combo)%choices.size()]
+	if a.next!="" and anim.has_animation(a.next):clip=a.next # 막은 다음에는 바로 되받아친다
+	a.next=""
 	a.combo+=1
 	var rate:=clampf(anim.get_animation(clip).length/maxf(0.8,float(a.interval)*1.5),0.92,1.15) # 사람이 휘두르는 원래 빠르기를 지킨다
 	_play(a,clip,0.0,rate)
@@ -409,6 +455,8 @@ func _land(a:Dictionary,target:int,dir:Vector3)->void:
 	if not foe.is_empty():at=foe.at
 	var spot:=Vector3(at.x,0,at.z).lerp(a.at,0.28 if not a.ranged else 0.05)+Vector3(0,1.25+randf_range(-0.2,0.25),0)
 	fx.spark(spot,int(a.side),1.0 if heavy else (0.25 if a.ranged else 0.55))
+	if a.card=="ghoul":fx.flash_art("claw",spot,1.7,0.34,a.side==1)
+	elif heavy or a.state=="counter":fx.flash_art("slash_human" if a.side==0 else "slash_undead",spot,2.3,0.30,a.side==1,0.7)
 	if heavy:
 		shake=maxf(shake,1.0);fx.dust(Vector3(at.x,0,at.z),1.6)
 	if heavy and a.combo<=int(a.id)%3+1: # 첫 돌격은 대열을 뚫는다
@@ -421,25 +469,128 @@ func _land(a:Dictionary,target:int,dir:Vector3)->void:
 	if foe.is_empty():return
 	foe.push+=dir*(2.4 if heavy else (0.35 if a.ranged else 0.8))*(0.6 if foe.role=="tank" else 1.0)
 	if foe.calm<=0.0:foe.stop=maxf(float(foe.stop),HIT_STOP*(1.6 if heavy else 1.0));foe.flash=0.09
+	foe.cause="charge" if heavy else ("ranged" if a.ranged else "melee");foe.blow=dir
 	if foe.dead:
 		if float(foe.wait)>=0.0:foe.wait=minf(float(foe.wait),0.05)
 		return
-	if str(foe.state) in SWINGS and float(foe.busy)>0.15 and not heavy:return # 휘두르던 공격은 끊지 않는다
-	if foe.calm>0.0:return
+	if foe.calm>0.0 or str(foe.state) in FLOORED:return
+	if not a.ranged and not heavy and _try_clash(a,foe,dir):return # 둘 다 휘두르던 순간이 칼이 맞부딪히는 순간이다
+	var swinging:bool=(str(foe.state) in SWINGS or foe.state=="counter") and float(foe.busy)>0.15 and float(foe.strike)>=0.0
+	var early:bool=swinging and foe.target>=0 and float(foe.clock)<float(foe.strike)*0.45 # 막 들어 올린 참
+	if swinging and not heavy and not early and float(foe.clock)<float(foe.strike)+0.22:return # 한창 휘두르는 공격은 끊지 않는다
+	var held:int=foe.target if early else -1 # 끊긴 공격은 되받아치기로 이어서 마저 한다
 	foe.calm=0.85
-	var guard:bool=(foe.anim as AnimationPlayer).has_animation("block") and (foe.role=="tank" or randf()<0.3)
-	_play(foe,"block" if guard else "hit",0.0,0.95)
+	var can:AnimationPlayer=foe.anim
+	if heavy and foe.role!="tank" and can.has_animation("knockdown") and can.has_animation("getup"): # 돌진에 받히면 넘어졌다가 일어난다
+		foe.strike=-1.0;foe.calm=2.4;fx.trail_end(int(foe.id));foe.facing=atan2(-dir.x,-dir.z);_play(foe,"knockdown",0.0,1.1);return
+	if early and not (foe.role=="melee" and can.has_animation("parry")) and foe.role!="tank":return
+	if not a.ranged and foe.ranged and can.has_animation("roll"): # 궁수는 붙잡히면 뒤로 굴러 물러난다
+		foe.push+=dir*3.2;foe.calm=1.6;foe.facing=atan2(dir.x,dir.z);_play(foe,"roll",0.0,1.1);return
+	if foe.side==1 and foe.role!="tank" and randf()<0.55:return # 언데드는 맞으면서도 계속 밀고 들어온다
+	var luck:=randf()
+	if not a.ranged and foe.role=="melee" and can.has_animation("parry") and luck<0.46: # 칼로 쳐내고 되받아친다
+		fx.spark(spot,int(foe.side),0.9);foe.next="counter";_play(foe,"parry",0.0,1.0);_resume(foe,held,0.42);return
+	if early and foe.role!="tank":return
+	if not a.ranged and foe.role=="melee" and can.has_animation("slip") and luck<0.62:
+		foe.push+=dir.cross(Vector3.UP)*(1.3 if int(foe.id)%2==0 else -1.3);_play(foe,"slip",0.0,1.25);return
+	var guard:bool=can.has_animation("block") and (foe.role=="tank" or luck<0.84)
+	if guard and foe.role=="tank":foe.next="counter" if can.has_animation("counter") else ""
+	_resume(foe,held,0.45)
+	_play(foe,"block" if guard else ("stagger" if can.has_animation("stagger") and luck>0.92 else "hit"),0.0,0.95)
+
+func _resume(foe:Dictionary,held:int,after:float)->void:
+	foe.strike=-1.0;fx.trail_end(int(foe.id))
+	if held>=0:foe.target=held;foe.wait=after
+
+# ── 힘겨루기 ── 칼을 맞대고 밀다가 한쪽이 밀려난다. 결과(체력·승패)는 바꾸지 않는 화면 연출이다
+func _try_clash(a:Dictionary,foe:Dictionary,dir:Vector3)->bool:
+	if clashes.size()>=MAX_CLASH or a.role!="melee" or foe.role not in ["melee","tank"] or a.at.distance_to(foe.at)>4.2:return false
+	if weapon_info[a.card].bone=="" or weapon_info[foe.card].bone=="" or randf()>0.14:return false
+	for c:Dictionary in [a,foe]:
+		c.strike=-1.0;c.calm=2.2;c.wait=-1.0;c.target=-1;fx.trail_end(int(c.id))
+		c.busy=0.0;_play(c,"walk",0.0,1.5);c.state="clash";c.busy=9.0 # 먼저 한 발 다가선다
+	a.facing=atan2(dir.x,dir.z);foe.facing=atan2(-dir.x,-dir.z)
+	clashes.append({"a":a,"b":foe,"dir":dir,"t":0.0,"spark":0.0,"met":false,"long":randf_range(0.9,1.35)})
+	return true
+
+const CLASH_GAP := 1.85
+const CLASH_POSE := 0.94
+func _blades(c:Dictionary)->Vector3: # 두 칼이 만나는 자리
+	var p:=Vector3.ZERO
+	for w:Dictionary in [c.a,c.b]:
+		p+=_weapon_point(w,weapon_info[w.card].tip*0.62) if weapon_info[w.card].bone!="" else (w.at as Vector3)+Vector3(0,1.3,0)
+	return p*0.5
+
+func _break_clash(id:int)->void:
+	for i in range(clashes.size()-1,-1,-1):
+		if int(clashes[i].a.id)==id or int(clashes[i].b.id)==id:
+			for c:Dictionary in [clashes[i].a,clashes[i].b]:
+				if c.state=="clash":c.state="";c.busy=0.0
+				c.node.rotation.x=0.0
+			clashes.remove_at(i)
+
+func _tick_clashes(d:float)->void:
+	for i in range(clashes.size()-1,-1,-1):
+		var c:Dictionary=clashes[i]
+		var gap:float=c.a.at.distance_to(c.b.at)
+		if not c.met: # 서로 걸어 들어가 칼이 닿는 거리까지
+			var step:=minf(2.6*d,maxf(0.0,(gap-CLASH_GAP)*0.5))
+			c.a.at+=c.dir*step;c.b.at-=c.dir*step
+			if gap>CLASH_GAP+0.05:continue
+			c.met=true
+			for w:Dictionary in [c.a,c.b]: # 내려치는 순간의 자세로 굳은 채 칼을 맞댄다
+				w.rate=0.02;(w.anim as AnimationPlayer).play("attack",0.0) # 바로 그 자세로(섞으면 느린 빠르기 때문에 영영 안 넘어온다)
+				(w.anim as AnimationPlayer).seek(float(weapon_info[w.card].strike.get("attack",0.5))*CLASH_POSE,true);w.state="clash";w.busy=9.0
+			fx.spark(_blades(c),int(c.a.side),1.0);shake=maxf(shake,0.25)
+		c.t+=d;c.spark-=d
+		if c.spark<=0.0:
+			c.spark=randf_range(0.14,0.30);fx.spark(_blades(c)+Vector3(0,randf_range(-0.05,0.05),0),int(c.a.side) if randf()<0.5 else int(c.b.side),0.3)
+		var lean:=sin(float(c.t)*6.5)*0.07+0.10 # 발은 디딘 채 몸으로 밀고 버틴다
+		c.a.node.rotation.x=lean;c.b.node.rotation.x=0.20-lean
+		if c.t<c.long:continue
+		clashes.remove_at(i)
+		var loser:Dictionary=c.b if randf()<0.5 else c.a
+		var out:Vector3=c.dir if loser==c.b else -c.dir
+		fx.spark(_blades(c),int(c.a.side),1.0)
+		for w:Dictionary in [c.a,c.b]:w.state="";w.busy=0.0;w.node.rotation.x=0.0
+		loser.push+=out*1.9
+		_play(loser,"stagger" if (loser.anim as AnimationPlayer).has_animation("stagger") else "hit")
+
+# 쓰러지는 동작 고르기
+func _fall(a:Dictionary)->void:
+	var anim:AnimationPlayer=a.anim
+	var choices:Array[String]=[]
+	for clip:String in DEATHS[a.cause]:
+		if anim.has_animation(clip):choices.append(clip)
+	var clip:String=choices[int(a.id)%choices.size()] if not choices.is_empty() else "death"
+	a.busy=0.0;_play(a,clip,0.0,randf_range(0.98,1.22)) # 사람마다 빠르기가 다르다
+	a.state="death"
+	if a.cause in ["charge","fire"]:
+		a.lift=3.0 if a.cause=="charge" else 3.8;a.push+=(a.blow as Vector3)*(3.4 if a.cause=="charge" else 4.2)
+		if (a.blow as Vector3).length()>0.1:a.facing=atan2(-a.blow.x,-a.blow.z) # 날아온 쪽을 보며 뒤로 날아간다
+	if a.card in ["leon","morden"]:slow=1.1;shake=maxf(shake,0.8)
+	a.gone=0.0;a.busy+=0.75 # 누운 채로 잠깐 머문다
 
 func _animate_actors(delta:float)->void:
 	var d:=delta*pace
+	if slow>0.0:
+		slow-=delta;tempo=lerpf(1.0,0.32,smoothstep(0.0,0.25,slow))
+	else:tempo=1.0
+	d*=tempo
+	_tick_clashes(d)
 	for a:Dictionary in actors.values():
 		if a.is_empty():continue
 		_animate_one(a,d,true)
 	for i in range(fallen.size()-1,-1,-1):
 		var a:Dictionary=fallen[i]
 		_animate_one(a,d,false)
-		if a.state=="death" and a.busy<=0.0:
-			a.node.queue_free();fallen.remove_at(i)
+		if a.state=="death" and a.busy<=0.0: # 인간은 금빛 가루로, 언데드는 안개로 흩어진다
+			if a.gone==0.0:fx.fade_away(a.at,int(a.side))
+			a.gone+=d/0.75
+			for m:MeshInstance3D in a.meshes:m.material_overlay=fx.glow[a.side] # 빛으로 변하며 작아진다(바닥에 잠기면 몸이 끊겨 보인다)
+			a.node.scale=Vector3.ONE*float(model_scales[a.card])*maxf(0.02,1.0-smoothstep(0.35,1.0,a.gone))
+			if a.gone>=1.0:
+				a.node.queue_free();fallen.remove_at(i)
 
 func _animate_one(a:Dictionary,d:float,alive:bool)->void:
 	var anim:AnimationPlayer=a.anim
@@ -450,7 +601,7 @@ func _animate_one(a:Dictionary,d:float,alive:bool)->void:
 		for m:MeshInstance3D in a.meshes:m.material_overlay=fx.flash if a.flash>0.0 else null
 	if a.stop>0.0: # 멈칫: 동작만 멈추고 살짝 떨린다
 		a.stop-=d;d*=0.12
-	anim.speed_scale=pace*float(a.rate)
+	anim.speed_scale=pace*tempo*float(a.rate)
 	if a.stop>0.0:anim.speed_scale*=0.12
 	a.busy=maxf(0.0,a.busy-d);a.calm-=d
 	var node:Node3D=a.node
@@ -459,28 +610,34 @@ func _animate_one(a:Dictionary,d:float,alive:bool)->void:
 		if a.wait<0.0:
 			if alive:_begin_swing(a)
 			else:
-				a.busy=0.0;_play(a,"death",0.0,1.15);a.busy+=0.9
+				_fall(a)
 				if a.soul:fx.soul(a.at,Vector3(clampf(float(lines[1])+4.5,4.0,12.0),0,a.at.z*0.4)) # 규칙상 영혼이 쌓이는 죽음에만
 				fx.dust(a.at,1.1)
 	var moving:=false
-	if alive: # 부드럽게 출발하고 부드럽게 선다
-		var gap:Vector3=a.goal-a.at
+	if alive: # 발을 디딘 동안(공격·막기·대기)에는 자리를 지키고, 옮길 때는 반드시 걷거나 뛴다
 		var goal:Vector3=a.goal+a.dir*(0.9*smoothstep(0.0,0.5,rally[a.side]))
-		var top:float=7.5 if a.role=="charge" else 4.6 # 사람이 뛸 수 있는 만큼만
-		var hop:Vector3=(goal-a.at)*(1.0-exp(-d*3.2))
-		var next:Vector3=a.at+hop.limit_length(top*d)
-		a.speed=lerpf(a.speed,(next-a.at).length()/d,1.0-exp(-d*9.0))
-		a.at=next
-		moving=float(a.speed)>(0.35 if a.state in ["walk","run"] else 0.6) # 걷다 섰다 깜빡이지 않게 문턱을 다르게
-		if moving and a.strike<0.0 and gap.length()>0.9:a.facing=atan2(gap.x,gap.z)
-		elif a.strike<0.0: # 제자리에서는 적을 향해 선다. 인간은 모두 같은 쪽을 본다
+		var gap:Vector3=(goal-a.at)*Vector3(1,0,1)
+		var far_:=gap.length()
+		var front:=Vector3(1.0 if a.side==0 else -1.0,0,0)
+		var stepping:bool=a.state in ["walk","run"]
+		moving=a.strike<0.0 and a.busy<=(0.0 if not stepping else INF) and far_>(0.10 if stepping else 0.55)
+		var want:=0.0
+		if moving:
+			var back:bool=far_<2.2 and gap.normalized().dot(front)<-0.25
+			a.back=back
+			a.facing=atan2(-gap.x,-gap.z) if back else atan2(gap.x,gap.z) # 물러설 때는 적을 본 채 뒷걸음
+			want=clampf(far_*1.9,0.75,1.5 if back else (7.0 if a.role=="charge" else 4.4))
+			if far_<2.4 and a.state!="run" and a.role!="charge":want=minf(want,float(weapon_info[a.card].gait.walk)*1.3) # 몇 걸음 거리는 걸어서 간다
+		elif a.strike<0.0 and a.state=="idle":
 			a.facing=(PI*0.5 if a.side==0 else -PI*0.5+sin(float(a.id)*2.3)*0.35)
+		a.speed=move_toward(a.speed,want,(9.0 if want>float(a.speed) else 14.0)*d)
+		if moving:a.at+=gap.normalized()*minf(float(a.speed)*d,far_)
 		if a.rise>0.0:a.rise=maxf(0.0,a.rise-d/1.1)
 	var reach:=0.0
 	if a.strike>=0.0: # 뒤로 당겼다가(준비) 파고들며 베고, 천천히 제자리로
 		a.clock+=d
 		var t:float=a.clock/maxf(0.05,a.strike)
-		var far:=0.0 if a.ranged else (0.75 if a.role=="charge" else 0.26)
+		var far:=0.0 if a.ranged else (0.34 if a.role=="charge" else 0.08)
 		if far>0.0:
 			if t<0.5:reach=-0.07*smoothstep(0.0,0.5,t)
 			elif t<1.0:reach=lerpf(-0.07,far,smoothstep(0.5,1.0,t))
@@ -500,20 +657,28 @@ func _animate_one(a:Dictionary,d:float,alive:bool)->void:
 		if a.clock>a.strike+0.10:fx.trail_end(int(a.id))
 		if a.clock>a.strike+0.9 or a.busy<=0.0:
 			a.strike=-1.0;fx.trail_end(int(a.id))
+	if a.lift!=0.0 or a.air>0.0: # 붕 떴다가 떨어진다
+		a.air+=a.lift*d;a.lift-=9.8*d
+		if a.air<=0.0:a.air=0.0;a.lift=0.0;fx.dust(a.at,1.5)
 	a.push=(a.push as Vector3)*exp(-d*3.6)
-	a.shove=(a.shove as Vector3).lerp(a.push*0.22,1.0-exp(-d*11.0))
-	node.position=a.at+a.dir*reach+a.shove+Vector3(0,-2.3*smoothstep(0.0,1.0,a.rise),0)
+	var loose:float=0.62 if (a.air>0.0 or a.state in ["knockdown","roll","slip"] or (not alive and a.cause in ["charge","fire"])) else (0.24 if a.state=="stagger" else 0.07)
+	a.at+=(a.push as Vector3)*d*loose*3.6*0.45 # 밀린 자리에서 다시 시작한다
+	node.position=a.at+a.dir*reach+Vector3(0,-2.3*smoothstep(0.0,1.0,a.rise)+float(a.air),0)
 	node.rotation.y=lerp_angle(node.rotation.y,a.facing,1.0-exp(-d*6.0))
 	if not alive:return
 	if moving and a.state=="run":
 		a.dust-=d
 		if a.dust<=0.0:a.dust=0.24 if a.role=="charge" else 0.42;fx.dust(a.at,0.9 if a.role=="charge" else 0.5)
+	if a.state=="knockdown" and a.busy<=0.0: # 넘어진 뒤에는 반드시 일어난다
+		fx.dust(a.at,1.2);_play(a,"getup",0.0,1.15);return
+	if a.state in FLOORED and a.busy>0.0:return
 	if a.busy<=0.0 or (moving and a.busy<0.2 and a.state in ["hit","block"]):
 		if not moving and a.role=="spear" and (a.anim as AnimationPlayer).has_animation("block") and _charger_near(a):
 			_play(a,"block",0.0,0.7);return
-		_play(a,("run" if float(a.speed)>(1.7 if a.state=="run" else 2.1) else "walk") if moving else "idle")
-		if a.state=="walk":a.rate=clampf(float(a.speed)/1.6,0.7,1.35) # 발이 미끄러지지 않게 걸음 빠르기를 이동에 맞춘다
-		elif a.state=="run":a.rate=clampf(float(a.speed)/3.0,0.75,1.3)
+		var gait:Dictionary=weapon_info[a.card].gait
+		var quick:bool=float(a.speed)>(float(gait.walk)*1.25 if a.state=="run" else float(gait.walk)*1.55) and not a.back
+		_play(a,("run" if quick else "walk") if moving else "idle")
+		if moving:a.rate=clampf(float(a.speed)/maxf(0.3,float(gait["run" if quick else "walk"])),0.55,1.9)*(-1.0 if a.back else 1.0) # 걸음 빠르기를 실제 발 움직임에 맞춘다
 		else:a.rate=1.0
 
 func _charger_near(a:Dictionary)->bool:
@@ -548,25 +713,27 @@ func _cast(card:String,side:int,units:Array)->void:
 	for p in own:mid+=p/maxf(1.0,own.size())
 	match card:
 		"order": # 총공격: 금빛 물결이 퍼지고 모두 앞으로 몰아친다
-			fx.sigil(mid,0,8.5,1.8);fx.ring(mid,gold,13.0,1.0);rally[side]=1.6;shake=maxf(shake,0.7)
+			fx.sigil(mid,0,8.5,1.8);fx.ring(mid,Color(gold,0.45),13.0,1.0);rally[side]=1.6;shake=maxf(shake,0.7)
 			for p in own:fx.ring(p,gold,1.9,1.5)
 		"bless": # 신성축복: 병사마다 빛이 내려온다
 			fx.sigil(mid,0,8.5,2.0)
-			for p in own:fx.beam(p,Color(1.0,0.90,0.62,0.62),1.25,1.5);fx.ring(p,Color(0.7,0.85,1.0,0.8),1.7,1.5)
+			for p in own:fx.beam(p,Color(1.0,0.90,0.62,0.45),1.25,1.5);fx.flash_art("dome",p+Vector3(0,1.0,0),2.5,1.7,false,0.5)
 		"cleanse":
 			for p in own:fx.beam(p,Color(0.75,1.0,0.95,0.5),0.9,1.0)
 		"fire": # 화염구: 하늘에서 떨어져 터진다
 			if not foes.is_empty():
 				var to:Vector3=foes[0]
+				for a:Dictionary in fallen: # 화염구가 떨어질 때까지 버티다가 튕겨 나간다
+					if a.side!=side and a.state!="death" and a.at.distance_to(to)<4.5:a.cause="fire";a.wait=0.56;a.blow=((a.at-to)*Vector3(1,0,1)+Vector3(1.0 if side==0 else -1.0,0,0)).normalized()
 				fx.meteor(to,func()->void:
-					fx.burst(to,Color("#ff9a3c"),14);fx.ring(to,Color(1.0,0.55,0.2,0.9),7.5,0.6);fx.dust(to,2.6);shake=maxf(shake,1.0)
+					fx.explosion(to);fx.burst(to,Color("#ff9a3c"),14);fx.ring(to,Color(1.0,0.55,0.2,0.9),7.5,0.6);fx.dust(to,2.6);shake=maxf(shake,1.0)
 					for a:Dictionary in actors.values():
 						if not a.is_empty() and a.side!=side and a.at.distance_to(to)<3.6:a.push+=((a.at-to) as Vector3).normalized()*3.0)
 		"mist": # 부패의 안개: 적의 발밑에 깔린다
 			for p in foes:
 				for k in range(2):fx.mist(p+Vector3(randf_range(-0.8,0.8),0,randf_range(-0.8,0.8)),Color(0.45,0.85,0.45,0.42),3.0,4.5)
 		"revive":
-			fx.sigil(mid,1,9.0,2.4);fx.ring(mid,Color(0.3,1.0,0.86,0.9),9.0,1.3)
+			fx.sigil(mid,1,9.0,2.4);fx.ring(mid,Color(0.3,1.0,0.86,0.4),9.0,1.3)
 
 func set_act(act:int)->void:
 	court.set_act(act)

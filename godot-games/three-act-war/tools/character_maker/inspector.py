@@ -11,7 +11,17 @@ def plug(m):
         if s[i,4]<m.sum()*.03: m[l==i]=True
     return m
 AM=[plug(q[4]) for q in FG];PART=[('머리·깃',115,190),('어깨·가슴',250,300),('허리·치마',450,300),('무릎·정강이',790,290)];VIEW=[('앞',0,v['cf'],0),('옆',-90,v['cs'],1),('뒤',180,v['cb'],2)]
-A=','.join('idle:0.2:art:%d:%d:%d'%(y,c,h) for _,c,h in PART for _,y,_,_ in VIEW);subprocess.run(['bash','go.sh',A,'zz_%s.jpg'%k,'3'],env={**os.environ,'CHAR':k,'KEY':'1'},capture_output=True)
+def sidearm():   # 옆 그림의 팔이 정면 그림과 같은 벌린 자세인지, 똑바로 내린 자세인지 손끝 높이로 가린다
+    lab=cv2.cvtColor(im,cv2.COLOR_BGR2LAB).astype(float);sk_=cv2.cvtColor(np.uint8([[PAL['skin']]]),cv2.COLOR_RGB2LAB)[0,0].astype(float);hit=(np.hypot(lab[...,1]-sk_[1],lab[...,2]-sk_[2])<16)&(np.abs(lab[...,0]-sk_[0])<70);R=[]
+    for i in(0,1):
+        x0,t,x1,b_=FG[i][:4];h_=b_-t;m=AM[i]&hit;m[:t+int(.36*h_)]=0;m[t+int(.72*h_):]=0;m=cv2.morphologyEx(m.astype(np.uint8),cv2.MORPH_OPEN,np.ones((5,5)));n,l,st,_=cv2.connectedComponentsWithStats(m)
+        if n<2: return None
+        j=1+int(np.argmax(st[1:,4]))
+        if st[j,4]<.0006*h_*h_: return None
+        R.append((st[j,1]+st[j,3]-t)/h_)
+    return R[1]-R[0]
+sa=sidearm();OPEN=sa is not None and sa<.018;print('옆 그림 팔: %s (손끝 차이 %s)'%('정면과 같은 벌린 자세' if OPEN else '내린 자세','없음' if sa is None else '%.3f'%sa))
+A=','.join('idle:0.2:art:%d:%d:%d'%(y,c,h) for _,c,h in PART for _,y,_,_ in VIEW);subprocess.run(['bash','go.sh',A,'zz_%s.jpg'%k,'3'],env={**os.environ,'CHAR':k,'KEY':'1',**({'SIDEARM':'open'} if OPEN else {})},capture_output=True)
 CL={'금':(205,150,62),'강철':(138,131,146),'천':PAL.get('under',(50,45,90)),'가죽':PAL['leather'],'살':PAL['skin'],'어둠':(38,26,24)};names=list(CL);C=cv2.cvtColor(np.uint8([list(CL.values())]),cv2.COLOR_RGB2LAB)[0].astype(float)
 def classes(b,m):
     l=cv2.cvtColor(cv2.bilateralFilter(b,7,30,5),cv2.COLOR_BGR2LAB).astype(float);d=np.stack([np.sqrt(((l[...,0]-c[0])*.28)**2+(l[...,1]-c[1])**2+(l[...,2]-c[2])**2) for c in C],-1);o=d.argmin(-1);o[~m]=-1;return o

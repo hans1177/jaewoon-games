@@ -90,7 +90,7 @@ func _ready() -> void:
 			H.anim.stop(); H.skel.reset_bone_poses(); H.skel.force_update_all_bone_transforms(); c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.size = 0.62
 			var hq: Vector3 = H.skel.global_transform * H.skel.get_bone_global_rest(H.skel.find_bone("head")).origin; await shot("s_%s" % a.replace(":", "_"), float(q[3]), Vector3(0, hq.y + 0.09, 0), 3.0, 0.0); c.projection = Camera3D.PROJECTION_PERSPECTIVE
 		elif q[2] == "art":   # 원화와 같은 크기·같은 자리: 부위 = 높이(원화 줄)와 폭. art:각도:가운데줄:세로줄수
-			H.anim.stop(); H.skel.reset_bone_poses(); H.skel.force_update_all_bone_transforms(); var ci: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(S.DIR + "view.json")); SIDE = absf(absf(float(q[3])) - 90.0) < 1.0; artpose(H, ci); c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.size = float(q[5]) / float(ci.sc) * H.scale.y
+			H.anim.stop(); H.skel.reset_bone_poses(); H.skel.force_update_all_bone_transforms(); var ci: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(S.DIR + "view.json")); SIDE = absf(absf(float(q[3])) - 90.0) < 1.0 and OS.get_environment("SIDEARM") != "open"; artpose(H, ci); c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.size = float(q[5]) / float(ci.sc) * H.scale.y
 			var yy: float = ((float(ci.y1) - float(q[4])) / float(ci.sc) + float(ci.yb)) * H.scale.y; await shot("s_%s" % a.replace(":", "_"), float(q[3]), Vector3(0, yy, 0), 3.0, 0.0); c.projection = Camera3D.PROJECTION_PERSPECTIVE
 		elif q[2] == "hand": var hp: Vector3 = H.skel.global_transform * H.skel.get_bone_global_pose(H.skel.find_bone("middle_01_l")).origin; await shot("s_%s" % a.replace(":", "_"), float(q[3]), hp, 0.62, 0.06)
 		elif q[2] == "foot": await shot("s_%s" % a.replace(":", "_"), float(q[3]), Vector3(0, 0.10, 0.05), 1.15, 0.22)
