@@ -82,6 +82,9 @@ def run(rec):
                     if c<best-1e-5: best,p=c,q
                     else: break
         st*=.6
-    full_=[];c1,R1=cost(p,True);f={k:round(float(v),3) for k,v in zip(K,p)};W_=pose(f,0.);f['scale']=round(float(RC.get('height',1.84)/(W_[:,2].max()-W_[:,2].min())),3);RC['fit']=f;RC['score']={'윤곽_전':[round(float(r),3) for r in R0],'윤곽_후':[round(float(r),3) for r in R1]};json.dump(RC,open(rec,'w'),ensure_ascii=False,indent=1)
+    full_=[];c1,R1=cost(p,True);f={k:round(float(v),3) for k,v in zip(K,p)};
+    if RC.get('sex')=='f':
+        for k_,m_ in (('head',.92),('width',1.05),('upper',1.06),('fore',1.07),('thigh',1.06),('calf',1.05)): f[k_]=round(f[k_]*m_,3)   # 작은 화면에서 머리가 커 보이지 않게: 여자 몸은 머리를 줄이고 어깨·팔다리를 조금 키운다
+    W_=pose(f,0.);f['scale']=round(float(RC.get('height',1.84)/(W_[:,2].max()-W_[:,2].min())),3);RC['fit']=f;RC['score']={'윤곽_전':[round(float(r),3) for r in R0],'윤곽_후':[round(float(r),3) for r in R1]};json.dump(RC,open(rec,'w'),ensure_ascii=False,indent=1)
     cv2.imwrite(d+'fit.png',cv2.cvtColor(np.hstack(B0+full_),cv2.COLOR_RGB2BGR));print(RC['name'],'윤곽 겹침 정면 %.0f%%→%.0f%%, 옆 %.0f%%→%.0f%% (%d번 시도)'%(R0[0]*100,R1[0]*100,R0[1]*100,R1[1]*100,n_),f)
 if __name__=='__main__': run(sys.argv[1])

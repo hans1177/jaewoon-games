@@ -1,4 +1,4 @@
-# 삼막전쟁 사람 캐릭터 제작기: python3 maker/make.py maker/recipes/<이름>.json [--lite]
+# 삼막전쟁 사람 캐릭터 제작기: python3 make.py recipes/<이름>.json [--lite]
 import numpy as np,pickle,json,sys,os
 RC=json.load(open(sys.argv[1]));LITE='--lite' in sys.argv;ON=lambda p:p in RC['parts'];PARAM=lambda p,k,d:(RC['parts'].get(p) or {}).get(k,d)
 OUT='sl/taw/%s%s/'%(RC['id'],'_lite' if LITE else '');os.makedirs(OUT,exist_ok=True);sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
@@ -7,6 +7,11 @@ from PIL import Image,ImageDraw,ImageFilter
 from scipy.spatial import cKDTree
 from scipy.ndimage import gaussian_filter1d
 B=pickle.load(open('body.pkl','rb')); J=B['J']
+if RC.get('sex')=='f':   # 여자 몸: 눈높이가 같아지게 키워서 몸·손·다리만 바꾸고, 얼굴은 원화가 만드므로 같은 머리를 쓴다
+    BF=pickle.load(open('body_f.pkl','rb'));sf_=B['eyes'][0][:,2].mean()/BF['eyes'][0][:,2].mean();hd_=lambda V,F,up:F[((V[:,2]>1.46)[F].all(1)) if up else ((V[:,2]<1.46)[F].all(1))]
+    for n_ in ('jerkin','gambeson','hose','boots_tall'): c_,f_,w_=BF[n_];B[n_]=(c_*sf_,f_,w_);B['D'][n_]={k:d*sf_ for k,d in BF['D'][n_].items()}
+    Vm,Fm,Wm=B['body'];Vf,Ff,Wf=BF['body'];Vf=Vf*sf_;B['body']=(np.concatenate([Vm,Vf]),np.concatenate([hd_(Vm,Fm,True),hd_(Vf,Ff,False)+len(Vm)]),list(Wm)+list(Wf));Dm,Df=B['D']['body'],BF['D']['body'];B['D']['body']={k:np.concatenate([Dm.get(k,np.zeros_like(Vm)),Df.get(k,np.zeros_like(Vf))*sf_]) for k in set(Dm)|set(Df)}
+    hj_={k for k in J if k.startswith(('head','neck','eye','jaw'))};J={k:(J[k] if k in hj_ else np.asarray(BF['J'][k])*sf_) for k in J};B['J']=J
 BD={'strong':1.,'heavy':.35,**(RC.get('body') or {})}
 for n_,D_ in B.pop('D').items():
     c_,f_,w_=B[n_];B[n_]=(c_+sum(D_[k]*v for k,v in BD.items() if k in D_),f_,w_)
@@ -203,8 +208,11 @@ arm_=np.array([sum(v for k,v in w.items() if 'arm' in k or 'hand' in k or 'elbow
 F_=F_[~cov[F_].any(1)];n_=vnorm(V_,F_)
 al=np.abs(V_[:,0]);fold=np.sin(al*150+V_[:,1]*60)*.0035+np.sin(al*83-V_[:,1]*90)*.003;V_=V_+n_*((.013*RC.get('sleeve',1.)+fold*(.4+.6*RC.get('sleeve',1.)))*np.clip((arm_-.3)*2,0,1)*np.clip((.47-al)/.05,0,1))[:,None]
 n_=vnorm(V_,F_);add('cloth',V_,F_,W_,None,n_,col=np.repeat((.86+.16*n_[:,2:3]+fold[:,None]*22),3,1))
-V_,F_,W_=simp(*B['hose'],1100);F_=F_[(V_[:,2]>.455)[F_].all(1)];n_=vnorm(V_,F_);z_=V_[:,2];puff=np.exp(-((z_-.66)/.12)**2)*.020;fold=np.sin(z_*95+V_[:,0]*40)*.0035*np.exp(-((z_-.60)/.10)**2);V_=V_+n_*(puff+fold)[:,None]
+TALL=PARAM('boots','top',.46) if ON('boots') else 0
+V_,F_,W_=simp(*B['hose'],1100 if not TALL else 1700);F_=F_[(V_[:,2]>(.455 if not TALL else TALL-.09))[F_].all(1)];n_=vnorm(V_,F_);z_=V_[:,2];puff=np.exp(-((z_-.66)/.12)**2)*.020;fold=np.sin(z_*95+V_[:,0]*40)*.0035*np.exp(-((z_-.60)/.10)**2);V_=V_+n_*(puff+fold)[:,None]
 n_=vnorm(V_,F_);add('cloth',V_,F_,W_,None,n_,col=np.repeat((.84+.12*n_[:,2:3]+fold[:,None]*22),3,1))
+if TALL:   # 긴 부츠: 발목 위 통을 종아리까지 올리고 윗단을 살짝 벌린다
+    c_=B['boots_tall'] if B['boots_tall'][0][:,2].max()>TALL-.02 else B['hose'];V_,F_,W_=simp(*c_,2600);F_=F_[((V_[:,2]>.095)&(V_[:,2]<TALL+.01))[F_].all(1)];n_=vnorm(V_,F_);z_=V_[:,2];V_=V_+n_*(.009+.007*np.clip((z_-TALL+.05)/.05,0,1)+.0025*np.sin(z_*70)*np.clip((.26-z_)/.08,0,1))[:,None];V_[:,2]=np.minimum(V_[:,2],TALL);add('boot',V_,F_,W_,None,vnorm(V_,F_),col=np.repeat((.86+.14*np.clip((z_-.10)/.25,0,1))[:,None],3,1))
 V_,F_,W_=simp(*B['boots_tall'],1500);F_=F_[(V_[:,2]<.20)[F_].all(1)]
 for sx_ in (1,-1):
     sg='l' if sx_>0 else 'r';fc=F_[(V_[F_][:,:,0]*sx_>0).all(1)];u=np.unique(fc);mp=-np.ones(len(V_),int);mp[u]=np.arange(len(u));v=V_[u];c=v[v[:,2]<.06].mean(0)*[1,1,0]
@@ -241,7 +249,14 @@ V_,F_,W_=B['body'];hw_=np.array([sum(v for k,v in w.items() if any(t in k for t 
 from scipy.interpolate import RBFInterpolator as RBF_
 HA={'d':dict(w=(893,535),ws=((793,530),(995,530)),index=((812,300),(805,185),(804,125),(803,55)),middle=((887,298),(888,160),(888,90),(887,18)),ring=((955,298),(968,190),(973,128),(976,62)),pinky=((1015,305),(1037,240),(1043,195),(1049,145)),thumb=((765,480),(728,395),(707,325),(682,245))),
     'p':dict(w=(250,545),ws=((152,540),(345,530)),index=((178,262),(168,195),(165,137),(165,58)),middle=((247,248),(248,168),(249,100),(249,18)),ring=((318,262),(324,195),(328,138),(329,58)),pinky=((375,290),(388,250),(393,205),(399,140)),thumb=((130,440),(95,355),(75,318),(58,242)))}
-GLOVE=RC.get('glove',False);hi_=Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'hand_art.png')).convert('RGB').crop((140,0,940,470));sk_m=np.array([214,138,98.]);hi_=hi_.resize((1600,940),Image.LANCZOS).filter(ImageFilter.UnsharpMask(3,110,2));ha_=np.asarray(hi_).astype(float);bgm=(np.abs(ha_-np.array([150,140,138])).sum(2)<70)|((ha_.max(2)-ha_.min(2))<45)
+def smooth_hand(im_):   # 손금·마디 주름을 지우고 매끈한 살만 남긴다(손톱은 둔다)
+    import cv2
+    a=np.asarray(im_).astype(np.uint8);h=cv2.cvtColor(a,cv2.COLOR_RGB2HSV);skin=(h[...,1]>75);skin=cv2.morphologyEx(skin.astype(np.uint8),cv2.MORPH_OPEN,np.ones((5,5)));nail=((h[...,1]<118)&(h[...,2]>165)).astype(np.uint8)&skin;nail=cv2.morphologyEx(nail,cv2.MORPH_OPEN,np.ones((7,7)));nail=cv2.GaussianBlur(cv2.dilate(nail,np.ones((9,9))).astype(np.float32),(0,0),2)[...,None];sk=skin.astype(np.float32)
+    f=a.astype(np.float32);med=np.median(f[skin>0],0);g=np.where(skin[...,None]>0,f,med);c=g.copy()
+    for k in range(3): c[...,k]=cv2.morphologyEx(g[...,k],cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(23,23)))
+    w=cv2.GaussianBlur(sk,(0,0),9)+1e-3;b=cv2.GaussianBlur(c*sk[...,None],(0,0),9)/w[...,None];o=b*.72+med*.28   # 그늘은 부드럽게만
+    out=np.where(skin[...,None]>0,o,f)*(1-nail)+f*nail;return Image.fromarray(np.clip(out,0,255).astype(np.uint8))
+GLOVE=RC.get('glove',False);hi_=Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'hand_art.png')).convert('RGB').crop((140,0,940,470));sk_m=np.array([214,138,98.]);hi_=smooth_hand(hi_) if RC.get('hand_smooth',True) else hi_;hi_=hi_.resize((1600,940),Image.LANCZOS);ha_=np.asarray(hi_).astype(float);bgm=(np.abs(ha_-np.array([150,140,138])).sum(2)<70)|((ha_.max(2)-ha_.min(2))<45)
 import cv2 as _cv;ii_=__import__('scipy.ndimage',fromlist=['x']).distance_transform_edt(_cv.dilate(bgm.astype(np.uint8),np.ones((7,7)))>0,return_distances=False,return_indices=True);ha_=ha_[ii_[0],ii_[1]];lo_=_cv.GaussianBlur(ha_.astype(np.float32),(0,0),38);ha_=ha_*(.22+.78*sk_m/np.maximum(lo_,30));ha_*=np.array(PAL['skin'])/sk_m
 if GLOVE: l_=ha_@[.3,.59,.11];ha_=np.array(PAL['leather'])[None,None]*(.55+.75*(l_/np.median(l_)-.55))[...,None]
 Image.fromarray(np.clip(ha_,0,255).astype(np.uint8)).save(OUT+'hand.png')

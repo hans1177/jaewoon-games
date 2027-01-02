@@ -1,6 +1,7 @@
-import bpy,numpy as np,pickle
+import bpy,sys,numpy as np,pickle
+SEX=sys.argv[-1] if sys.argv[-1] in ('m','f') else 'm';SRC='sl/assets/people/human_%s.glb'%SEX
 bpy.ops.wm.read_factory_settings(use_empty=True)
-bpy.ops.import_scene.gltf(filepath='sl/assets/people/human_m.glb')
+bpy.ops.import_scene.gltf(filepath=''+SRC+'')
 KEY={'strong':1.0,'heavy':0.35,'thin':0}
 out={}
 arm=[o for o in bpy.data.objects if o.type=='ARMATURE'][0]
@@ -17,4 +18,4 @@ for n in ['body','jerkin','gambeson','hose','boots_tall','brow','eyes','hair_sho
     W=[{gn[g.group]:g.weight for g in v.groups if g.weight>1e-4} for v in m.vertices]
     M=np.array(o.matrix_world); co=co@M[:3,:3].T+M[:3,3]
     R_=M[:3,:3].T;out[n]=(co,F,W);out.setdefault('D',{})[n]={k:(d@R_).astype(np.float32) for k,d in DK.items()}
-pickle.dump(out,open('body.pkl','wb')); print('ok')
+pickle.dump(out,open('body.pkl' if SEX=='m' else 'body_f.pkl','wb')); print('ok')
