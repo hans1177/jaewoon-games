@@ -21,7 +21,7 @@ def rough(m):   # 윤곽이 얼마나 들쭉날쭉한지
         if len(q)<200: continue
         p=q[:,0].astype(float);K=21;w=np.ones(K)/K;s=np.stack([np.convolve(np.pad(p[:,i],K//2,'wrap'),w,'valid') for i in(0,1)],1);e=np.linalg.norm(p-s,axis=1);inn=(p[:,0]>6)&(p[:,0]<473)&(p[:,1]>6)&(p[:,1]<633);R.append(np.c_[p,e][inn])
     return np.concatenate(R) if R else np.zeros((0,3))
-OUTD=[];rows=[]
+OUTD=[];rows=[];wd_=AM[0].sum(1);ys0=np.where(wd_>0)[0][0];nk=ys0+int(np.argmin(wd_[ys0+int(.09*(np.where(wd_>0)[0][-1]-ys0)):ys0+int(.19*(np.where(wd_>0)[0][-1]-ys0))]))+int(.09*(np.where(wd_>0)[0][-1]-ys0));CHIN=nk   # 목에서 가장 가는 줄
 for pn,c,h in PART:
     row=[]
     for vn,y,cx,fi in VIEW:
@@ -38,7 +38,7 @@ for pn,c,h in PART:
         ho=np.zeros_like(ma)
         if vn=='옆' and pn in ('어깨·가슴','허리·치마'): sk_=((ca==names.index('살'))|(cb==names.index('살'))).astype(np.uint8);sk_[:int(320+(430-c)*640/h)]=0;ho=cv2.dilate(cv2.morphologyEx(sk_,cv2.MORPH_OPEN,np.ones((7,7))),np.ones((31,31)))>0   # 손은 손가락 자세가 달라 겹치지 않는다: 손 둘레는 세지 않는다
         for t,nm in enumerate(names):
-            near=cv2.dilate((ca==t).astype(np.uint8),np.ones((31,31)))>0;q=cv2.morphologyEx(((cb==t)&~near).astype(np.uint8),cv2.MORPH_OPEN,np.ones((3,3)));n,l,s,_=cv2.connectedComponentsWithStats(q)
+            same=[t]+([names.index('어둠')] if nm=='가죽' else [names.index('가죽'),names.index('천')] if nm=='어둠' else []);near=cv2.dilate(np.isin(ca,same).astype(np.uint8),np.ones((31,31)))>0;q=cv2.morphologyEx(((cb==t)&~near).astype(np.uint8),cv2.MORPH_OPEN,np.ones((3,3)));n,l,s,_=cv2.connectedComponentsWithStats(q)
             for i in range(1,n):
                 x,y_,w,hh,A_=s[i]
                 if A_>70 and min(w,hh)>4 and ma[l==i].mean()>.6 and ho[l==i].mean()<.5: F.append(('튀는 조각('+nm+')',A_,(x,y_,w,hh)))
@@ -55,12 +55,16 @@ for pn,c,h in PART:
                 q=cv2.morphologyEx(q.astype(np.uint8),cv2.MORPH_OPEN,np.ones((9,9)));n,l,s,_=cv2.connectedComponentsWithStats(q)
                 for i in range(1,n):
                     x,y_,w,hh,A_=s[i]
-                    if A_>250: F.append((nm,int(A_*.6),(x,y_,w,hh)))
+                    if A_>250 and c+(y_+hh/2-320)*h/640>CHIN: F.append((nm,int(A_*.6),(x,y_,w,hh)))   # 머리는 머리 전용 원화를 따르므로 몸 원화의 머리 너비와는 견주지 않는다
         pic=b.copy();F.sort(key=lambda q:-q[1])
         for i,(nm,sc,(x,y_,w,hh)) in enumerate(F[:7]):
             col={'구':(0,0,255),'튀':(0,140,255),'거':(255,0,255),'원':(255,200,0)}[nm[0]];cv2.rectangle(pic,(max(x-4,0),max(y_-4,0)),(x+w+4,y_+hh+4),col,2);OUTD.append(dict(부위=pn,방향=vn,문제=nm,크기=int(sc),자리=[int(cx+(x+w/2-240)*h/640),int(c+(y_+hh/2-320)*h/640)]))
         row+=[a,pic]
     rows.append(np.hstack(row))
+KP=[]
+for q in sorted(OUTD,key=lambda q:-q['크기']):   # 부위 사진이 서로 겹치므로 같은 자리의 같은 흠은 한 번만 센다
+    if not any(q['방향']==r['방향'] and q['문제']==r['문제'] and q['부위']!=r['부위'] and abs(q['자리'][0]-r['자리'][0])<14 and abs(q['자리'][1]-r['자리'][1])<14 for r in KP): KP.append(q)
+OUTD=KP
 OUTD.sort(key=lambda q:-q['크기']);tot=sum(min(q['크기'],3000) for q in OUTD);sc=round(100*np.exp(-tot/60000),1);json.dump(dict(흠집점수=sc,문제=OUTD),open(D+'defects.json','w'),ensure_ascii=False,indent=1)
 cv2.imwrite('inspect_%s.jpg'%k,cv2.resize(np.vstack(rows),None,fx=.62,fy=.62,interpolation=cv2.INTER_AREA),[1,90]);print('마감 점수 %.0f, 문제 %d곳'%(sc,len(OUTD)))
 for q in OUTD[:12]: print(' ',q['부위'],q['방향'],q['문제'],q['크기'],q['자리'])

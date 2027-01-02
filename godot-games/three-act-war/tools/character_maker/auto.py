@@ -27,8 +27,8 @@ def run(id,name,pre):
         for s_ in (1,-1):
             x=int(cx+s_*dx*HH);tot+=1;c=C['gold'][y0+int(.50*HH):y0+int(.70*HH),x];b=C['blue'][y0+int(.50*HH)-9:y0+int(.70*HH)-9,x];rr=[k for k in np.where(c)[0] if b[max(0,k-4):k+4].mean()>.7]
             if rr: hit.append(.50+rr[0]/HH)
-    cov=len(hit)/tot;log['자락 금테']=round(cov,2)
-    if cov>.62: P['skirt']={'end':round(float(1.80*(1-np.median(hit))),3)}
+    cov=len(hit)/tot;log['자락 금테']=round(cov,2);lw=np.array([C['leather'][y,int(cx-.06*HH):int(cx+.06*HH)].mean() for y in range(y0+int(.33*HH),y0+int(.50*HH))]);wide=(lw>.35).mean()*.17>.062   # 띠가 여러 개면 금단이 가려져 덜 잡힌다
+    if cov>(.33 if wide else .62): P['skirt']={'end':round(float(1.80*(1-np.median(hit))),3)}
     else: P['tabard']={}
     ts=part(.47,.54,.065,.10)
     if 'skirt' not in P and ts['steel']+ts['gold']>.35: P['tasset']={}
@@ -56,10 +56,41 @@ def run(id,name,pre):
         elif head<.35 and wd[int(.7*len(wd))]<wd.max()*.3: fam,arms='heavy','warhammer';W={'length':1.05,'grip':.72,'round_from':.0,'bevel':.4}
         else: fam,arms='blade','cutlass';W={'length':1.02,'grip':.80}
         P['weapon']={'kind':'art','art':pre+'_prop.png',**W}
+    # ── 원화 파일이 있으면 스스로 켜는 부품 ──
+    CA={};pt={};ex=lambda *q:next((pre+x for x in q if os.path.exists(pre+x)),None)
+    bw,qv,ar,br_,sd=ex('_bow.png'),ex('_quiver_3view.png','_quiver.png'),ex('_arrow.png'),ex('_hair_braid.png'),ex('_shield.png')
+    if bw: P['bow']={'art':bw,'length':1.02,'arrow_length':.66};P.pop('weapon',None);fam,arms='bow','english_longbow'
+    if qv: P['quiver']={'art':qv,'length':.40,**({'arrow':ar,'arrow_length':.52} if ar else {})}
+    if br_: P['braid']={'art':br_}
+    if sd: log['방패 원화']=sd
+    # 깃 테두리: 목 바깥쪽 깃 꼭대기의 색. 금빛이 아니면 그 색 그대로
+    hs=cv2.cvtColor(im,cv2.COLOR_RGB2HSV).astype(float);smp=[]
+    nk=y0+int(.09*HH)+int(np.argmin([m[y].sum() for y in range(y0+int(.09*HH),y0+int(.19*HH))]));hw=m[nk].sum()/2
+    for s_ in (1,-1):
+        for dx in np.linspace(1.06,1.36,10):
+            x=int(cx+s_*hw*dx);q=np.where(m[nk:nk+int(.05*HH),x])[0]
+            if len(q)>12 and q[0]>0: smp+=[im[nk+q[0]+k_,x] for k_ in (3,4)]
+    if len(smp)>6:
+        sq=np.array(smp,float);t=np.median(sq[sq.sum(1)>=np.percentile(sq.sum(1),60)],0);   # 그늘진 점은 빼고
+        hh=cv2.cvtColor(np.uint8([[t]]),cv2.COLOR_RGB2HSV)[0,0].astype(float);log['깃 테두리']=[int(x) for x in t]+['채도 %.2f'%(hh[1]/255)]
+        if hh[1]/255<.38 and hh[2]>120 and 8<hh[0]*2<60: CA['rim_mat']={'collar':'trim'};pt['trim']=[int(min(255,x*1.08)) for x in t]
+    # 팔 보호대 테두리: 금이 거의 없으면 가죽 단으로
+    if P.get('vambrace',{}).get('mat')=='leather':
+        e9=[];
+        for t in np.linspace(.36,.46,40):
+            r=y0+int(t*HH);xs=np.where(m[r])[0];b9=np.where(np.diff(xs)>3)[0]
+            if len(b9)>=2: e9.append(np.mean([C['gold'][r,q].mean() for q in (xs[:b9[0]+1],xs[b9[-1]+1:])]))
+        log['보호대 금테']=round(float(np.max(np.convolve(e9,np.ones(3)/3,'valid'))) if len(e9)>4 else 0,2)
+        if log['보호대 금테']<.45: P['vambrace']['rim']=.6;CA.setdefault('rim_mat',{})['vambrace']='leather2'
+    # 허리 가죽이 넓거나 띠가 둘 이상이면 입체 허리띠 대신 원화에 그려진 그대로
+    lw=np.array([C['leather'][y,int(cx-.06*HH):int(cx+.06*HH)].mean() for y in range(y0+int(.33*HH),y0+int(.50*HH))]);log['허리 가죽 높이']=round(float((lw>.35).mean()*.17),3)
+    if (lw>.35).mean()*.17>.062: CA['belt']=False
     fr=round(float(np.clip(1.0+(w-.306)*.85,.94,1.18)),3);hv=float(np.clip((w-.306)/.142,0,1))
+    # 여자: 어깨 폭에 견준 목 굵기와 입술 붉기로 짐작한다. 틀리면 설정의 sex 로 고친다
+    hi=cv2.cvtColor(cv2.imread(pre+'_head.png'),cv2.COLOR_BGR2RGB);Q,_=sheets.split(hi);e,xl,xr,_h=sheets.eyes(hi,Q[0][4]);d=(xr-xl)/2;mx9=int((xl+xr)/2);reg=hi[int(e+d*1.25):int(e+d*2.3),int(mx9-d*.5):int(mx9+d*.5)];la=cv2.cvtColor(reg,cv2.COLOR_RGB2LAB).astype(float)[...,1];lip=float(np.percentile(la,92)-np.median(la));fm=Q[0][4];nw=min(np.ptp(np.where(fm[y])[0]) for y in range(int(e+d*2.9),min(int(e+d*4.2),fm.shape[0]-2)) if fm[y].any())/d;female=lip>6.3 and nw<3.25;log['입술 붉기']=round(lip,1);log['목 굵기']=round(nw,2);log['여자']=bool(female)
     # 눈동자 색
     hi=cv2.cvtColor(cv2.imread(pre+'_head.png'),cv2.COLOR_BGR2RGB);Q,_=sheets.split(hi);e,xl,xr,_h=sheets.eyes(hi,Q[0][4]);d=(xr-xl)/2;s=np.concatenate([hi[int(e-d*.13):int(e+d*.16),int(x-d*.15):int(x+d*.15)].reshape(-1,3) for x in (xl,xr)]).astype(float);L=s.mean(1);sat=s.max(1)-s.min(1);s=s[(L>38)&(L<150)&(sat>28)];iris=(np.median(s,0)*1.12).clip(0,255).astype(int).tolist() if len(s)>20 else [92,60,36]
-    R=dict(id=id,name=name,art={'body':pre+'_body.png','face_sheet':pre+'_head.png','front_box':[int(x0-8),int(y0-8),int(x1+8),int(y1+8)]},frame=fr,body={'strong':round(.45+.55*hv,2),'heavy':round(.35*hv,2)},sleeve=round(.35+.65*hv,2),landmarks='auto',parts=P,arms=arms,motion={'family':fam,'strength':1.0},palette={'iris':iris})
+    R=dict(id=id,name=name,art={'body':pre+'_body.png','face_sheet':pre+'_head.png','front_box':[int(x0-8),int(y0-8),int(x1+8),int(y1+8)]},frame=fr,body={'strong':.15 if female else round(.45+.55*hv,2),'heavy':round(.35*hv,2)},sleeve=round(.35+.65*hv,2),landmarks='auto',parts=P,arms=arms,motion={'family':fam,'strength':1.0},palette={'iris':iris,**pt},**({'cast':CA} if CA else {}),**({'sex':'f'} if female else {}))
     print('차림새 읽기:',json.dumps(log,ensure_ascii=False));return R
 if __name__=='__main__':
     R=run(*sys.argv[1:4]);p=os.path.join(os.path.dirname(os.path.abspath(__file__)),'recipes',sys.argv[1]+'.json');json.dump(R,open(p,'w'),ensure_ascii=False,indent=1);print(json.dumps({k:R[k] for k in('frame','body','parts','motion','palette')},ensure_ascii=False))

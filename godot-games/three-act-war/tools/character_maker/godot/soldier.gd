@@ -16,9 +16,9 @@ static func mat(cap: String, tint: Color, t := "", grain := 1.0, capk := 1.0, ga
 	var m := ShaderMaterial.new(); m.shader = load("res://taw/paint.gdshader"); m.set_shader_parameter("style", {"toon": 1, "chibi": 1, "pixel": 1, "anime": 2, "paint": 3, "lowpoly": 5}.get(STYLE, 0))
 	m.set_shader_parameter("cap", img("m_%s.png" % cap)); m.set_shader_parameter("brush", img("brush.png")); m.set_shader_parameter("tint", tint)
 	if t != "": m.set_shader_parameter("tex", img(t))
-	if t == "hair.png": m.set_shader_parameter("cut", 1.0); m.set_shader_parameter("back", 1.0)
+	if t == "hair.png": m.set_shader_parameter("cut", 1.0)
 	if cap != "soft": m.set_shader_parameter("detail", img("detail.png")); m.set_shader_parameter("metal", 1.0 if cap == "steel" else 0.5)
-	m.set_shader_parameter("grain", grain); m.set_shader_parameter("capk", capk); m.set_shader_parameter("gain", gain); m.set_shader_parameter("two", two); m.set_shader_parameter("back", 1.0 if t == "hair.png" else back)
+	m.set_shader_parameter("grain", grain); m.set_shader_parameter("capk", capk); m.set_shader_parameter("gain", gain); m.set_shader_parameter("two", two); m.set_shader_parameter("back", 2.0 if t == "hair.png" else back)
 	if STYLE in ["toon", "chibi", "anime", "pixel"] and back < 0.5 and t != "eye.png":
 		var o := ShaderMaterial.new(); o.shader = load("res://taw/outline.gdshader"); o.set_shader_parameter("width", {"toon": 0.0055, "chibi": 0.0065, "pixel": 0.004}.get(STYLE, 0.0022)); o.set_shader_parameter("ink", Color(0.04, 0.025, 0.05) if STYLE != "anime" else Color(0.22, 0.10, 0.12)); m.next_pass = o
 	return m
@@ -28,7 +28,7 @@ static func pal(k: String) -> Color:
 static func hgain() -> float: return float(JSON.parse_string(FileAccess.get_file_as_string(DIR + "info.json")).rc.get("hair_gain", 1.0))
 static func mats() -> Dictionary:
 	return {"cuirass": mat("soft", Color.WHITE, "cuirass.png", 0.5, 1.0, 0.95), "sh_front": mat("soft", Color.WHITE, "sh_front.png", 0.3, 0.5), "sh_back": mat("soft", Color.WHITE, "sh_back.png", 0.3, 0.5),
-		"steel": mat("steel", Color.WHITE, "", 0.45, 1.0, 0.95), "cape": mat("soft", pal("cape"), "", 0.35, 1.0, 1.0, 0.0, 1.0), "plume": mat("soft", pal("plume")), "wood": mat("soft", pal("wood")), "slit": mat("soft", c8(12, 12, 18)), "flag": mat("soft", Color.WHITE, "flag.png", 0.3, 1.0, 1.0, 0.0, 1.0), "sword": mat("soft", Color.WHITE, "sword.png", 0.0, 0.45, 0.80), "blade": mat("steel", Color.WHITE, "", 0.6, 1.0, 1.25), "gold": mat("gold", Color.WHITE, "", 0.4, 1.0, 0.92),
+		"steel": mat("steel", Color.WHITE, "", 0.45, 1.0, 0.95), "cape": mat("soft", pal("cape"), "", 0.35, 1.0, 1.0, 0.0, 1.0), "plume": mat("soft", pal("plume")), "wood": mat("soft", pal("wood")), "slit": mat("soft", c8(12, 12, 18)), "flag": mat("soft", Color.WHITE, "flag.png", 0.3, 1.0, 1.0, 0.0, 1.0), "sword": mat("soft", Color.WHITE, "sword.png", 0.0, 0.45, 0.80), "braid": mat("soft", Color.WHITE, "braid.png", 0.0, 0.45, 0.95), "trim": mat("soft", pal("trim"), "", 0.2, 0.8, 1.0), "bow": mat("soft", Color.WHITE, "bow.png", 0.0, 0.45, 0.95), "quiver": mat("soft", Color.WHITE, "quiver.png", 0.0, 0.45, 0.95), "arrow": mat("soft", Color.WHITE, "arrow.png", 0.0, 0.45, 0.95), "blade": mat("steel", Color.WHITE, "", 0.6, 1.0, 1.25), "gold": mat("gold", Color.WHITE, "", 0.4, 1.0, 0.92),
 		"blue": mat("soft", pal("cloth")), "tabard": mat("soft", pal("cloth"), "", 0.35, 1.0, 1.0, 0.0, 1.0), "cloth": mat("soft", pal("under"), "", 0.25), "leather": mat("soft", c8(104, 66, 52)), "leather2": mat("soft", c8(74, 46, 38)), "grip": mat("soft", c8(50, 58, 124)),
 		"boot": mat("soft", c8(122, 82, 66)), "sole": mat("soft", c8(74, 48, 40)), "skin": mat("soft", c8(222, 146, 104), "", 0.3, 1.0, 0.9), "hand": mat("soft", Color.WHITE, "hand.png", 0.0, 0.5, 0.92), "face": mat("soft", Color.WHITE, "face.png", 0.0, 0.18, 0.88, 1.0, 2.0), "eye": mat("soft", Color.WHITE, "eye.png", 0.0, 0.0), "brow": mat("soft", Color.WHITE, "brow.png", 0.0, 0.3),
 		"hair": mat("soft", pal("hair"), "hair.png", 0.0, 0.38, 0.98 * hgain()), "lock": mat("soft", pal("hair"), "strand.png", 0.0, 0.8, 1.2 * hgain())}
@@ -49,7 +49,7 @@ static func arted(k: String, M: Dictionary) -> Material:   # 원화 그림을 �
 		elif k == "cuirass": m.set_shader_parameter("tint", Color8(138, 131, 146))
 		m.set_shader_parameter("back", 1.0)
 	return m
-static func mesh(p: String, sk: Skeleton3D, M: Dictionary) -> ArrayMesh:
+static func mesh(p: String, sk: Skeleton3D, M: Dictionary, X := Transform3D()) -> ArrayMesh:
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DIR + p)); var out := ArrayMesh.new()
 	for k0 in d:
 		var k: String = k0
@@ -59,7 +59,7 @@ static func mesh(p: String, sk: Skeleton3D, M: Dictionary) -> ArrayMesh:
 		if k.ends_with("@") and not M.has(k): M[k] = arted(k.trim_suffix("@"), M)
 		var a := []; a.resize(Mesh.ARRAY_MAX); var q: Dictionary = d[k0]; var n: int = q.v.size() / 3
 		var v := PackedVector3Array(); var nn := PackedVector3Array(); var uv := PackedVector2Array(); var uv2 := PackedVector2Array(); var cc := PackedColorArray()
-		for i in n: v.append(Vector3(q.v[i*3],q.v[i*3+1],q.v[i*3+2])); nn.append(Vector3(q.n[i*3],q.n[i*3+1],q.n[i*3+2])); uv.append(Vector2(q.u[i*2],q.u[i*2+1])); uv2.append(Vector2(q.u2[i*2],q.u2[i*2+1])); cc.append(Color(q.c[i*3]*0.77,q.c[i*3+1]*0.77,q.c[i*3+2]*0.77))
+		for i in n: v.append(X * Vector3(q.v[i*3],q.v[i*3+1],q.v[i*3+2])); nn.append((X.basis * Vector3(q.n[i*3],q.n[i*3+1],q.n[i*3+2])).normalized()); uv.append(Vector2(q.u[i*2],q.u[i*2+1])); uv2.append(Vector2(q.u2[i*2],q.u2[i*2+1])); cc.append(Color(q.c[i*3]*0.77,q.c[i*3+1]*0.77,q.c[i*3+2]*0.77))
 		a[0] = v; a[1] = nn; a[Mesh.ARRAY_TEX_UV] = uv; a[Mesh.ARRAY_TEX_UV2] = uv2; a[Mesh.ARRAY_COLOR] = cc; a[Mesh.ARRAY_INDEX] = PackedInt32Array(q.i)
 		if sk:
 			var b := PackedInt32Array(); for s in q.b: b.append(maxi(0, sk.find_bone(s)))
@@ -93,6 +93,16 @@ static func dress(H) -> void:
 	sk.add_child(mi); mi.skin = s; mi.skeleton = NodePath(".."); mi.extra_cull_margin = 1
 	for at in sk.get_children():
 		if at is BoneAttachment3D: at.visible = false   # 원본 무기는 감춘다
+		if at is BoneAttachment3D and at.bone_name == "hand_l" and FileAccess.file_exists(DIR + "bow.json"):   # 활: 왼손
+			var gl: Node3D = at.get_child(0); var hl := sk.find_bone("hand_l"); var sg := float(JSON.parse_string(FileAccess.get_file_as_string(DIR + "info.json")).rc.get("bow_string", 0.12)); H.set_meta("bow", [gl.transform, sg])
+			for bn: String in ["bow_str", "bow_arrow"]:
+				if sk.find_bone(bn) < 0: sk.add_bone(bn)
+				var bi := sk.find_bone(bn); sk.set_bone_parent(bi, hl); sk.set_bone_rest(bi, gl.transform * Transform3D(Basis(), Vector3(sg, 0, 0))); sk.reset_bone_pose(bi)
+			sk.force_update_all_bone_transforms(); var wb := MeshInstance3D.new(); wb.name = "Bow"; wb.mesh = mesh("bow.json", sk, M, sk.get_bone_global_rest(hl) * gl.transform)
+			var sb := Skin.new()
+			for bi in sk.get_bone_count(): sb.add_bind(bi, sk.get_bone_global_rest(bi).affine_inverse())
+			wb.skin = sb; sk.add_child(wb); wb.skeleton = NodePath(".."); wb.extra_cull_margin = 1
+			var tag := Node3D.new(); gl.add_child(tag)
 		if at is BoneAttachment3D and at.bone_name in ["hand_r", "lowerarm_l"] and FileAccess.file_exists(DIR + ("sword.json" if at.bone_name == "hand_r" else "shield.json")):
 			at.visible = true; var g: Node3D = at.get_child(0)
 			for c in g.get_children(): c.visible = false
