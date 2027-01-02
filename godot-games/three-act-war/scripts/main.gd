@@ -10,6 +10,7 @@ const Icons = preload("res://scripts/ui_icons.gd")
 const LocaleUI = preload("res://scripts/ui_locale.gd")
 const DeckStore = preload("res://scripts/deck_store.gd")
 const CardLinks = preload("res://scripts/card_links.gd")
+const SfxPreview = preload("res://scripts/sfx_preview.gd")
 const GOLD := Color("#ffe2a0")
 const INK := Color("#203249")
 const PANEL := Color("#2d4761")
@@ -112,6 +113,8 @@ var cinema_button: Button
 var cinema_mode:=false
 var controls_open:=false
 var controls_button: Button
+var sfx_preview: Node
+var sfx_button: Button
 var battle_gradient: Gradient
 var battle_veil: TextureRect
 var battle_overlay: MarginContainer
@@ -187,6 +190,9 @@ func _ready() -> void:
 	ui_theme.default_font = LocaleUI.font(current_locale)
 	ui_theme.default_font_size = 16
 	theme=ui_theme
+	sfx_preview = SfxPreview.new()
+	sfx_preview.name = "SfxPreview"
+	add_child(sfx_preview)
 	_build()
 	_show_title()
 	if "--locale-switch-smoke" in OS.get_cmdline_user_args(): call_deferred("_locale_switch_smoke")
@@ -1161,6 +1167,12 @@ func _build_battle() -> void:
 	only_battle_button=_button(deck_header,"전장만" if current_locale=="ko" else "전장 전체",_set_pure_battle.bind(true))
 	only_battle_button.custom_minimum_size=Vector2(92,44)
 	_set_button_icon(only_battle_button,"overview","전장만" if current_locale=="ko" else "전장 전체")
+	# Optional original-only SFX audition, tucked into existing extra controls.
+	sfx_button = _button(deck_header, "효과음 OFF" if current_locale=="ko" else "SFX OFF", _toggle_sfx_preview)
+	sfx_button.custom_minimum_size = Vector2(128,44)
+	sfx_button.tooltip_text = "원본 효과음 시험 (대사 없음)" if current_locale=="ko" else "Original SFX preview (no speech)"
+	sfx_button.hide()
+	_hud_button(sfx_button)
 	for b in [battle_deck_tabs[0],battle_deck_tabs[1],pause_button,speed_button,camera_button,battle_back,cinema_button,controls_button,only_battle_button]:_hud_button(b)
 	var card_center:=CenterContainer.new()
 	card_center.mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -1227,6 +1239,7 @@ func _set_controls(open_:bool)->void:
 	battle_back.visible=open_
 	speed_button.visible=open_
 	only_battle_button.visible=open_
+	sfx_button.visible=open_
 	battle_status_row.visible=open_
 	battle_stages.visible=open_
 	progress.visible=open_
@@ -1237,6 +1250,13 @@ func _set_controls(open_:bool)->void:
 
 func _toggle_controls()->void:
 	_set_controls(not controls_open)
+
+func _toggle_sfx_preview() -> void:
+	sfx_preview.set_enabled(not sfx_preview.enabled)
+	if current_locale=="ko":
+		sfx_button.text = "효과음 ON" if sfx_preview.enabled else "효과음 OFF"
+	else:
+		sfx_button.text = "SFX ON" if sfx_preview.enabled else "SFX OFF"
 
 func _tap_battle_deck(enemy:bool)->void:
 	var requested:=1-side if enemy else side
@@ -1734,6 +1754,7 @@ func _start() -> void:
 	if running: return
 	var error := battle.begin(decks[0], decks[1])
 	if error != "": result_label.text = tr(error); return
+	sfx_preview.reset_battle()
 	running = true; paused = false; accumulator = 0; event_cursor = 0; recent.clear()
 	last_act=-1
 	battle_deck_side=side
@@ -1792,6 +1813,8 @@ func _update_battle() -> void:
 	for i in range(battle.stages.size()):
 		var s: Dictionary = battle.stages[i]
 		stage_stats[i].text = tr("%d막  %.0f : %.0f") % [i+1,s.human,s.undead]
+	if running and not paused and not battle.finished:
+		sfx_preview.offer(battle.events, event_cursor)
 	while event_cursor < battle.events.size():
 		var e: Dictionary = battle.events[event_cursor]
 		event_cursor += 1
@@ -1807,6 +1830,7 @@ func _update_battle() -> void:
 	log_text.text = "  ·  ".join(recent.slice(-2))
 	log_text.tooltip_text = "\n".join(recent)
 	if battle.finished and running:
+		sfx_preview.stop_fx()
 		running = false
 		pause_button.disabled = true
 		result_label.text = tr("%s 승리") % tr(battle.result().winner) if battle.result().winner != "무승부" else tr("무승부")
@@ -1822,6 +1846,7 @@ func _toggle_camera() -> void:
 func _toggle_pause() -> void:
 	if not running: return
 	paused = not paused
+	if paused: sfx_preview.stop_fx()
 	pause_button.text = tr("재생") if paused else tr("정지")
 	_set_button_icon(pause_button,"play" if paused else "pause","계속" if paused else "일시정지")
 
@@ -1830,6 +1855,7 @@ func _toggle_speed() -> void:
 	speed_button.text = tr("%d배") % speed
 
 func _reset_battle() -> void:
+	sfx_preview.reset_battle()
 	running = false; paused = false; accumulator = 0; event_cursor = 0; recent.clear()
 	_set_pure_battle(false)
 	_set_controls(false)
