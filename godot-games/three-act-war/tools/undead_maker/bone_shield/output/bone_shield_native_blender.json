@@ -1,0 +1,138 @@
+{
+  "bones": [
+    "Root",
+    "pelvis",
+    "spine_01",
+    "spine_02",
+    "spine_03",
+    "clavicle_l",
+    "upperarm_l",
+    "lowerarm_l",
+    "hand_l",
+    "index_01_l",
+    "index_02_l",
+    "index_03_l",
+    "middle_01_l",
+    "middle_02_l",
+    "middle_03_l",
+    "pinky_01_l",
+    "pinky_02_l",
+    "pinky_03_l",
+    "ring_01_l",
+    "ring_02_l",
+    "ring_03_l",
+    "thumb_01_l",
+    "thumb_02_l",
+    "thumb_03_l",
+    "wrist_h_l",
+    "forearm_tw_l",
+    "elbow_h_l",
+    "shoulder_h_l",
+    "upperarm_tw_l",
+    "clavicle_r",
+    "upperarm_r",
+    "lowerarm_r",
+    "hand_r",
+    "index_01_r",
+    "index_02_r",
+    "index_03_r",
+    "middle_01_r",
+    "middle_02_r",
+    "middle_03_r",
+    "pinky_01_r",
+    "pinky_02_r",
+    "pinky_03_r",
+    "ring_01_r",
+    "ring_02_r",
+    "ring_03_r",
+    "thumb_01_r",
+    "thumb_02_r",
+    "thumb_03_r",
+    "wrist_h_r",
+    "forearm_tw_r",
+    "elbow_h_r",
+    "shoulder_h_r",
+    "upperarm_tw_r",
+    "neck_01",
+    "head",
+    "thigh_l",
+    "calf_l",
+    "foot_l",
+    "ball_l",
+    "ankle_h_l",
+    "knee_h_l",
+    "thigh_r",
+    "calf_r",
+    "foot_r",
+    "ball_r",
+    "ankle_h_r",
+    "knee_h_r",
+    "hip_h_l",
+    "hip_h_r"
+  ],
+  "mesh_triangles": 15892,
+  "actions": [
+    "attack_human",
+    "attack_shield_grip_strap_a",
+    "attack_shield_grip_strap_b",
+    "attack_shield_plate",
+    "block_human",
+    "block_shield_grip_strap_a",
+    "block_shield_grip_strap_b",
+    "block_shield_plate",
+    "idle_human",
+    "idle_shield_grip_strap_a",
+    "idle_shield_grip_strap_b",
+    "idle_shield_plate",
+    "run_human",
+    "run_shield_grip_strap_a",
+    "run_shield_grip_strap_b",
+    "run_shield_plate",
+    "walk_human",
+    "walk_shield_grip_strap_a",
+    "walk_shield_grip_strap_b",
+    "walk_shield_plate"
+  ],
+  "frames": {
+    "idle": {
+      "frame": 14.951940307617187,
+      "head_world": [
+        0.05761600285768509,
+        -0.030844826251268387,
+        1.7010817527770996
+      ]
+    },
+    "walk": {
+      "frame": 9.099963283538818,
+      "head_world": [
+        -0.02225090190768242,
+        -0.10434173792600632,
+        1.6982231140136719
+      ]
+    },
+    "run": {
+      "frame": 8.09996738433838,
+      "head_world": [
+        -0.02883281745016575,
+        -0.2743091285228729,
+        1.6109431982040405
+      ]
+    },
+    "block": {
+      "frame": 9.984000396728517,
+      "head_world": [
+        -0.06731250137090683,
+        -0.009256798774003983,
+        1.652895450592041
+      ]
+    },
+    "attack": {
+      "frame": 12.959999999999999,
+      "head_world": [
+        0.3258877098560333,
+        -0.07322468608617783,
+        1.206821322441101
+      ]
+    }
+  }
+}
