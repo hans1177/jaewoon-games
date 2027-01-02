@@ -1,0 +1,41 @@
+{
+  "sha256": "2db29799fb24685148e9a98f5e1902c7f9bb2e1dcd08d0608b63e0d5751e6208",
+  "original_69_joint_names_rest_exact": true,
+  "inverse_bind_matrices_exact": true,
+  "source_arm_hand_vertices": 3634,
+  "source_arm_hand_faces_exact": 6332,
+  "source_arm_hand_positions_weights_indices_exact": true,
+  "animations": {
+    "idle": {
+      "exact_local_channels": 39,
+      "parent_floor_channels_only": 1,
+      "source": "dagger_guard"
+    },
+    "walk": {
+      "exact_local_channels": 39,
+      "parent_floor_channels_only": 1,
+      "source": "walk"
+    },
+    "run": {
+      "exact_local_channels": 39,
+      "parent_floor_channels_only": 1,
+      "source": "run"
+    },
+    "attack": {
+      "exact_local_channels": 39,
+      "parent_floor_channels_only": 1,
+      "source": "dagger_1"
+    },
+    "hit": {
+      "exact_local_channels": 39,
+      "parent_floor_channels_only": 1,
+      "source": "hit"
+    },
+    "death": {
+      "exact_local_channels": 39,
+      "parent_floor_channels_only": 1,
+      "source": "die_back"
+    }
+  },
+  "no_weapon_mesh": true
+}

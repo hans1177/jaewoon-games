@@ -1,0 +1,107 @@
+{
+  "role": "zombie",
+  "source_git": {
+    "zombie.png": "22ebf4317bd4e307ac4b4fbdd1c680f0144b0962",
+    "zombie_face.png": "5db6e944fcefa5c0e11a5c31f5ff25b225454a3f",
+    "human_m.glb": "8c4c5315a13498b591b8ce2ca5f348bae2566304"
+  },
+  "runtime_claw_mapping": {
+    "ogre.gd": "9717d659a450ef9ba4ddee6327c97e4078a58969",
+    "ogres.json": "fb9f6ef5dc45a431d0048e3482bd1c70e39d37b5",
+    "human.gd": "24f0ef53c5de14d8a59eaf63a02f47060cc7c48a",
+    "explanation": "Existing Sea Ledger ghoul CLAW hides weapons; dagger_1 is actual runtime claw attack rotation source. No weapon geometry, source fingers remain open; no named zombie animation exists."
+  },
+  "triangles": 15402,
+  "groups": {
+    "source_arms_hands": 6332,
+    "flesh_bridges": 576,
+    "face": 2100,
+    "neck": 328,
+    "hair": 2544,
+    "band": 160,
+    "torso": 254,
+    "straps": 84,
+    "belt": 116,
+    "sleeves": 328,
+    "shoulder": 288,
+    "wrap": 360,
+    "pants": 280,
+    "rag_layers": 576,
+    "boots": 968,
+    "teal_tabard": 108
+  },
+  "exact_source_arm_hand_triangles": 6332,
+  "material_count": 1,
+  "atlas": [
+    2048,
+    2048
+  ],
+  "joint_count": 69,
+  "animations": {
+    "idle": {
+      "source": "dagger_guard",
+      "channels": 39,
+      "full_track_data_exact": true,
+      "duration": 2.0166666507720947
+    },
+    "walk": {
+      "source": "walk",
+      "channels": 39,
+      "full_track_data_exact": true,
+      "duration": 1.0833289623260498
+    },
+    "run": {
+      "source": "run",
+      "channels": 39,
+      "full_track_data_exact": true,
+      "duration": 0.7499970197677612
+    },
+    "attack": {
+      "source": "dagger_1",
+      "channels": 39,
+      "full_track_data_exact": true,
+      "duration": 1.350000023841858
+    },
+    "hit": {
+      "source": "hit",
+      "channels": 39,
+      "full_track_data_exact": true,
+      "duration": 0.7166666388511658
+    },
+    "death": {
+      "source": "die_back",
+      "channels": 39,
+      "full_track_data_exact": true,
+      "duration": 1.9166666269302368
+    }
+  },
+  "source_projection_faces": {
+    "torso": 254,
+    "front_strap": 36,
+    "belt": 84,
+    "sleeves_r": 164,
+    "single_plate": 288,
+    "wrap_r": 180,
+    "pants_r": 140,
+    "rags_r": 288,
+    "boots_r": 428,
+    "wrap_l": 180,
+    "pants_l": 140,
+    "rags_l": 288,
+    "boots_l": 428,
+    "teal_tabard": 108
+  },
+  "removed_degenerate_triangles": 0,
+  "sha256": "2db29799fb24685148e9a98f5e1902c7f9bb2e1dcd08d0608b63e0d5751e6208",
+  "git_blob": "03e4711b317fd0cdcc2ae60f85966e1396331c88",
+  "review_status": "TECHNICAL_PASS_VISUAL_SUPERVISOR_REVIEW_PENDING",
+  "ground_correction": "Added only parent root translations; all 39 source local channels per clip untouched. Idle/walk foot grounding; noncontact run retains aerial phases.",
+  "source_claw_idle": "Exact dagger_guard (actual source human-family guard after attack with weapons hidden by CLAW).",
+  "flesh_bridges": "576 triangles added with blended shoulder/elbow/wrist skin weights to close source clothing cutouts; exact source hand mesh retained.",
+  "neck_refinement": "Upper neck skin rings recessed under jaw; original neck/head rig and source local curves unchanged.",
+  "limitations": [
+    "Source-based reconstruction; face front recognizable, profile/jaw angle and angular source-derived hair, collar texture seam and thin ragged layers still need visual review.",
+    "No named zombie source clip; actual runtime claw-family dagger_guard / dagger_1 reused without weapon, open original hands.",
+    "Exact source local curves retained; scene-root floor correction only. Run/hit/death hand-to-torso nearest vertex below 2mm; signed volume clearance not proven."
+  ]
+}

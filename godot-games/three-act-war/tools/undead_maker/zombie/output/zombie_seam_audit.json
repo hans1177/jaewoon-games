@@ -1,0 +1,1592 @@
+{
+  "glb_sha256": "2db29799fb24685148e9a98f5e1902c7f9bb2e1dcd08d0608b63e0d5751e6208",
+  "note": "Closest evaluated skin-surface vertices, not a volume collision proof. Actual rest and motion views establish appearance. Flesh bridge covers intentionally missing anatomy beneath source human clothing; original source hand positions/weights unchanged.",
+  "sides": {
+    "r": {
+      "wrist_bridge_vertex_count": 13,
+      "source_wrist_vertex_count": 87,
+      "shoulder_bridge_vertex_count": 19,
+      "sampled": {
+        "idle": {
+          "max_wrist_vertex_nearest_mm": 4.90732162114319,
+          "max_shoulder_cover_vertex_nearest_mm": 14.304892462821938,
+          "rows": [
+            {
+              "t": 0.0,
+              "wrist_surface_nearest_mm": 4.907321571337478,
+              "shoulder_cover_nearest_mm": 14.304892462821938
+            },
+            {
+              "t": 0.08402777463197708,
+              "wrist_surface_nearest_mm": 4.907321364633043,
+              "shoulder_cover_nearest_mm": 14.304892462821643
+            },
+            {
+              "t": 0.16805554926395416,
+              "wrist_surface_nearest_mm": 4.907321087696478,
+              "shoulder_cover_nearest_mm": 14.30489246282186
+            },
+            {
+              "t": 0.25208333134651184,
+              "wrist_surface_nearest_mm": 4.907320799961604,
+              "shoulder_cover_nearest_mm": 14.304892462821844
+            },
+            {
+              "t": 0.3361110985279083,
+              "wrist_surface_nearest_mm": 4.907320539874325,
+              "shoulder_cover_nearest_mm": 14.304892462821797
+            },
+            {
+              "t": 0.4201388657093048,
+              "wrist_surface_nearest_mm": 4.907320354939121,
+              "shoulder_cover_nearest_mm": 14.304892462821671
+            },
+            {
+              "t": 0.5041666626930237,
+              "wrist_surface_nearest_mm": 4.907320280981738,
+              "shoulder_cover_nearest_mm": 14.304892462821444
+            },
+            {
+              "t": 0.5881944298744202,
+              "wrist_surface_nearest_mm": 4.907320299107299,
+              "shoulder_cover_nearest_mm": 14.304892462821343
+            },
+            {
+              "t": 0.6722221970558167,
+              "wrist_surface_nearest_mm": 4.907320339078604,
+              "shoulder_cover_nearest_mm": 14.304892462821744
+            },
+            {
+              "t": 0.7562499642372131,
+              "wrist_surface_nearest_mm": 4.907320358392755,
+              "shoulder_cover_nearest_mm": 14.304892462821819
+            },
+            {
+              "t": 0.8402777314186096,
+              "wrist_surface_nearest_mm": 4.907320346796964,
+              "shoulder_cover_nearest_mm": 14.304892462821918
+            },
+            {
+              "t": 0.9243054986000061,
+              "wrist_surface_nearest_mm": 4.907320297399906,
+              "shoulder_cover_nearest_mm": 14.30489246282167
+            },
+            {
+              "t": 1.0083333253860474,
+              "wrist_surface_nearest_mm": 4.907320196759106,
+              "shoulder_cover_nearest_mm": 14.304892462821568
+            },
+            {
+              "t": 1.0923610925674438,
+              "wrist_surface_nearest_mm": 4.907320054630454,
+              "shoulder_cover_nearest_mm": 14.304892462821442
+            },
+            {
+              "t": 1.1763888597488403,
+              "wrist_surface_nearest_mm": 4.907319929085999,
+              "shoulder_cover_nearest_mm": 14.304892462821478
+            },
+            {
+              "t": 1.2604166269302368,
+              "wrist_surface_nearest_mm": 4.907319862893325,
+              "shoulder_cover_nearest_mm": 14.30489246282191
+            },
+            {
+              "t": 1.3444443941116333,
+              "wrist_surface_nearest_mm": 4.9073198759815035,
+              "shoulder_cover_nearest_mm": 14.30489246282168
+            },
+            {
+              "t": 1.4284721612930298,
+              "wrist_surface_nearest_mm": 4.907319999089259,
+              "shoulder_cover_nearest_mm": 14.304892462821455
+            },
+            {
+              "t": 1.5124999284744263,
+              "wrist_surface_nearest_mm": 4.907320254999844,
+              "shoulder_cover_nearest_mm": 14.304892462821567
+            },
+            {
+              "t": 1.5965276956558228,
+              "wrist_surface_nearest_mm": 4.907320611762256,
+              "shoulder_cover_nearest_mm": 14.3048924628217
+            },
+            {
+              "t": 1.6805554628372192,
+              "wrist_surface_nearest_mm": 4.907320980186935,
+              "shoulder_cover_nearest_mm": 14.30489246282172
+            },
+            {
+              "t": 1.7645832300186157,
+              "wrist_surface_nearest_mm": 4.907321292232044,
+              "shoulder_cover_nearest_mm": 14.304892462821519
+            },
+            {
+              "t": 1.8486109972000122,
+              "wrist_surface_nearest_mm": 4.907321514762852,
+              "shoulder_cover_nearest_mm": 14.304892462821904
+            },
+            {
+              "t": 1.9326387643814087,
+              "wrist_surface_nearest_mm": 4.90732162114319,
+              "shoulder_cover_nearest_mm": 14.304892462821847
+            },
+            {
+              "t": 2.0166666507720947,
+              "wrist_surface_nearest_mm": 4.90732157133711,
+              "shoulder_cover_nearest_mm": 14.30489246282174
+            }
+          ]
+        },
+        "walk": {
+          "max_wrist_vertex_nearest_mm": 4.907343830670156,
+          "max_shoulder_cover_vertex_nearest_mm": 14.304892462821932,
+          "rows": [
+            {
+              "t": 0.0,
+              "wrist_surface_nearest_mm": 4.907333431074691,
+              "shoulder_cover_nearest_mm": 14.304892462821785
+            },
+            {
+              "t": 0.045138705521821976,
+              "wrist_surface_nearest_mm": 4.907336014632852,
+              "shoulder_cover_nearest_mm": 14.30489246282171
+            },
+            {
+              "t": 0.09027741104364395,
+              "wrist_surface_nearest_mm": 4.907337688578668,
+              "shoulder_cover_nearest_mm": 14.304892462821932
+            },
+            {
+              "t": 0.13541612029075623,
+              "wrist_surface_nearest_mm": 4.907339088156927,
+              "shoulder_cover_nearest_mm": 14.30489246282167
+            },
+            {
+              "t": 0.1805548220872879,
+              "wrist_surface_nearest_mm": 4.907340484424005,
+              "shoulder_cover_nearest_mm": 11.752205472470774
+            },
+            {
+              "t": 0.22569352388381958,
+              "wrist_surface_nearest_mm": 4.907341709628384,
+              "shoulder_cover_nearest_mm": 9.394368515992797
+            },
+            {
+              "t": 0.27083224058151245,
+              "wrist_surface_nearest_mm": 4.907342832447846,
+              "shoulder_cover_nearest_mm": 9.621560969711869
+            },
+            {
+              "t": 0.31597092747688293,
+              "wrist_surface_nearest_mm": 4.907343644777885,
+              "shoulder_cover_nearest_mm": 11.8184683904191
+            },
+            {
+              "t": 0.3611096441745758,
+              "wrist_surface_nearest_mm": 4.907343830670156,
+              "shoulder_cover_nearest_mm": 13.270227880407411
+            },
+            {
+              "t": 0.4062483608722687,
+              "wrist_surface_nearest_mm": 4.907342889436681,
+              "shoulder_cover_nearest_mm": 11.87251115335464
+            },
+            {
+              "t": 0.45138704776763916,
+              "wrist_surface_nearest_mm": 4.9073407501219695,
+              "shoulder_cover_nearest_mm": 9.92067372827414
+            },
+            {
+              "t": 0.49652576446533203,
+              "wrist_surface_nearest_mm": 4.907338213122841,
+              "shoulder_cover_nearest_mm": 13.575779916944157
+            },
+            {
+              "t": 0.5416644811630249,
+              "wrist_surface_nearest_mm": 4.907335134187319,
+              "shoulder_cover_nearest_mm": 14.304892462821767
+            },
+            {
+              "t": 0.5868031978607178,
+              "wrist_surface_nearest_mm": 4.907331348304851,
+              "shoulder_cover_nearest_mm": 14.304892462821858
+            },
+            {
+              "t": 0.6319418549537659,
+              "wrist_surface_nearest_mm": 4.907328100756127,
+              "shoulder_cover_nearest_mm": 14.304892462821888
+            },
+            {
+              "t": 0.6770805716514587,
+              "wrist_surface_nearest_mm": 4.9073261468616005,
+              "shoulder_cover_nearest_mm": 14.304892462821668
+            },
+            {
+              "t": 0.7222192883491516,
+              "wrist_surface_nearest_mm": 4.907325391596474,
+              "shoulder_cover_nearest_mm": 14.304892462821782
+            },
+            {
+              "t": 0.7673580050468445,
+              "wrist_surface_nearest_mm": 4.9073250278255305,
+              "shoulder_cover_nearest_mm": 14.304892462821769
+            },
+            {
+              "t": 0.8124967217445374,
+              "wrist_surface_nearest_mm": 4.90732487766482,
+              "shoulder_cover_nearest_mm": 14.304892462821796
+            },
+            {
+              "t": 0.8576353788375854,
+              "wrist_surface_nearest_mm": 4.907324811547234,
+              "shoulder_cover_nearest_mm": 14.304892462821803
+            },
+            {
+              "t": 0.9027740955352783,
+              "wrist_surface_nearest_mm": 4.907324878046588,
+              "shoulder_cover_nearest_mm": 14.304892462821762
+            },
+            {
+              "t": 0.9479128122329712,
+              "wrist_surface_nearest_mm": 4.907325608535773,
+              "shoulder_cover_nearest_mm": 14.304892462821602
+            },
+            {
+              "t": 0.9930515289306641,
+              "wrist_surface_nearest_mm": 4.9073273875229235,
+              "shoulder_cover_nearest_mm": 14.304892462821684
+            },
+            {
+              "t": 1.038190245628357,
+              "wrist_surface_nearest_mm": 4.907330173493214,
+              "shoulder_cover_nearest_mm": 14.304892462821709
+            },
+            {
+              "t": 1.0833289623260498,
+              "wrist_surface_nearest_mm": 4.9073334310746155,
+              "shoulder_cover_nearest_mm": 14.304892462821607
+            }
+          ]
+        },
+        "run": {
+          "max_wrist_vertex_nearest_mm": 4.9073252927817,
+          "max_shoulder_cover_vertex_nearest_mm": 14.304892462821874,
+          "rows": [
+            {
+              "t": 0.0,
+              "wrist_surface_nearest_mm": 4.907323007224831,
+              "shoulder_cover_nearest_mm": 14.304892462821874
+            },
+            {
+              "t": 0.031249875202775,
+              "wrist_surface_nearest_mm": 4.907322998508256,
+              "shoulder_cover_nearest_mm": 12.012056280318824
+            },
+            {
+              "t": 0.06249975040555,
+              "wrist_surface_nearest_mm": 4.90732358177049,
+              "shoulder_cover_nearest_mm": 14.304892462821677
+            },
+            {
+              "t": 0.09374962747097015,
+              "wrist_surface_nearest_mm": 4.9073246488464335,
+              "shoulder_cover_nearest_mm": 14.304892462821577
+            },
+            {
+              "t": 0.1249995008111,
+              "wrist_surface_nearest_mm": 4.907325266211063,
+              "shoulder_cover_nearest_mm": 14.304892462821714
+            },
+            {
+              "t": 0.15624937415122986,
+              "wrist_surface_nearest_mm": 4.9073252927817,
+              "shoulder_cover_nearest_mm": 14.30489246282148
+            },
+            {
+              "t": 0.1874992549419403,
+              "wrist_surface_nearest_mm": 4.907324848726944,
+              "shoulder_cover_nearest_mm": 14.304892462821686
+            },
+            {
+              "t": 0.21874912083148956,
+              "wrist_surface_nearest_mm": 4.907324078385086,
+              "shoulder_cover_nearest_mm": 14.304892462821737
+            },
+            {
+              "t": 0.2499990016222,
+              "wrist_surface_nearest_mm": 4.9073230030985835,
+              "shoulder_cover_nearest_mm": 10.00717230321964
+            },
+            {
+              "t": 0.28124886751174927,
+              "wrist_surface_nearest_mm": 4.907322720530701,
+              "shoulder_cover_nearest_mm": 10.824201894716357
+            },
+            {
+              "t": 0.3124987483024597,
+              "wrist_surface_nearest_mm": 4.907322784820288,
+              "shoulder_cover_nearest_mm": 14.304892462821538
+            },
+            {
+              "t": 0.34374862909317017,
+              "wrist_surface_nearest_mm": 4.907322990265798,
+              "shoulder_cover_nearest_mm": 14.30489246282159
+            },
+            {
+              "t": 0.3749985098838806,
+              "wrist_surface_nearest_mm": 4.907323107268127,
+              "shoulder_cover_nearest_mm": 14.304892462821618
+            },
+            {
+              "t": 0.40624839067459106,
+              "wrist_surface_nearest_mm": 4.9073229349923695,
+              "shoulder_cover_nearest_mm": 14.304892462821556
+            },
+            {
+              "t": 0.4374982416629791,
+              "wrist_surface_nearest_mm": 4.907322826748496,
+              "shoulder_cover_nearest_mm": 14.304892462821588
+            },
+            {
+              "t": 0.4687481224536896,
+              "wrist_surface_nearest_mm": 4.907323024609007,
+              "shoulder_cover_nearest_mm": 14.30489246282153
+            },
+            {
+              "t": 0.4999980032444,
+              "wrist_surface_nearest_mm": 4.9073230509372845,
+              "shoulder_cover_nearest_mm": 14.304892462821172
+            },
+            {
+              "t": 0.5312478542327881,
+              "wrist_surface_nearest_mm": 4.907323147812122,
+              "shoulder_cover_nearest_mm": 14.304892462821554
+            },
+            {
+              "t": 0.5624977350234985,
+              "wrist_surface_nearest_mm": 4.907323288933984,
+              "shoulder_cover_nearest_mm": 14.304892462821812
+            },
+            {
+              "t": 0.593747615814209,
+              "wrist_surface_nearest_mm": 4.907323295633833,
+              "shoulder_cover_nearest_mm": 14.304892462821584
+            },
+            {
+              "t": 0.6249974966049194,
+              "wrist_surface_nearest_mm": 4.907323064587077,
+              "shoulder_cover_nearest_mm": 14.304892462821833
+            },
+            {
+              "t": 0.6562473773956299,
+              "wrist_surface_nearest_mm": 4.907323213264347,
+              "shoulder_cover_nearest_mm": 14.304892462821526
+            },
+            {
+              "t": 0.6874972581863403,
+              "wrist_surface_nearest_mm": 4.907323231643438,
+              "shoulder_cover_nearest_mm": 14.304892462821549
+            },
+            {
+              "t": 0.7187471389770508,
+              "wrist_surface_nearest_mm": 4.907323125968346,
+              "shoulder_cover_nearest_mm": 14.304892462821696
+            },
+            {
+              "t": 0.7499970197677612,
+              "wrist_surface_nearest_mm": 4.907323007224736,
+              "shoulder_cover_nearest_mm": 14.304892462821817
+            }
+          ]
+        },
+        "attack": {
+          "max_wrist_vertex_nearest_mm": 4.9073623713948615,
+          "max_shoulder_cover_vertex_nearest_mm": 14.304892462821828,
+          "rows": [
+            {
+              "t": 0.0,
+              "wrist_surface_nearest_mm": 4.907320615399757,
+              "shoulder_cover_nearest_mm": 14.304892462821702
+            },
+            {
+              "t": 0.05625000223517418,
+              "wrist_surface_nearest_mm": 4.907318141008854,
+              "shoulder_cover_nearest_mm": 14.304892462821723
+            },
+            {
+              "t": 0.11250000447034836,
+              "wrist_surface_nearest_mm": 4.907322032112732,
+              "shoulder_cover_nearest_mm": 14.304892462821734
+            },
+            {
+              "t": 0.16875000298023224,
+              "wrist_surface_nearest_mm": 4.741264138893454,
+              "shoulder_cover_nearest_mm": 14.304892462821721
+            },
+            {
+              "t": 0.22500000894069672,
+              "wrist_surface_nearest_mm": 4.907349333830969,
+              "shoulder_cover_nearest_mm": 14.30489246282173
+            },
+            {
+              "t": 0.28125,
+              "wrist_surface_nearest_mm": 4.907324166286731,
+              "shoulder_cover_nearest_mm": 14.304892462821625
+            },
+            {
+              "t": 0.3375000059604645,
+              "wrist_surface_nearest_mm": 4.907309150165176,
+              "shoulder_cover_nearest_mm": 14.304892462821684
+            },
+            {
+              "t": 0.39375001192092896,
+              "wrist_surface_nearest_mm": 4.907303213053227,
+              "shoulder_cover_nearest_mm": 14.30489246282169
+            },
+            {
+              "t": 0.45000001788139343,
+              "wrist_surface_nearest_mm": 4.907309223779021,
+              "shoulder_cover_nearest_mm": 14.304892462821726
+            },
+            {
+              "t": 0.5062500238418579,
+              "wrist_surface_nearest_mm": 4.907349184928122,
+              "shoulder_cover_nearest_mm": 14.304892462821691
+            },
+            {
+              "t": 0.5625,
+              "wrist_surface_nearest_mm": 4.9073623713948615,
+              "shoulder_cover_nearest_mm": 14.304892462821716
+            },
+            {
+              "t": 0.6187500357627869,
+              "wrist_surface_nearest_mm": 4.907357637468109,
+              "shoulder_cover_nearest_mm": 14.304892462821604
+            },
+            {
+              "t": 0.675000011920929,
+              "wrist_surface_nearest_mm": 4.907309742526516,
+              "shoulder_cover_nearest_mm": 14.304892462821579
+            },
+            {
+              "t": 0.7312500476837158,
+              "wrist_surface_nearest_mm": 4.907312678914945,
+              "shoulder_cover_nearest_mm": 14.30489246282161
+            },
+            {
+              "t": 0.7875000238418579,
+              "wrist_surface_nearest_mm": 4.907312810937889,
+              "shoulder_cover_nearest_mm": 14.304892462821561
+            },
+            {
+              "t": 0.8437500596046448,
+              "wrist_surface_nearest_mm": 4.907312493978381,
+              "shoulder_cover_nearest_mm": 14.304892462821742
+            },
+            {
+              "t": 0.9000000357627869,
+              "wrist_surface_nearest_mm": 4.907312808598507,
+              "shoulder_cover_nearest_mm": 14.30489246282152
+            },
+            {
+              "t": 0.956250011920929,
+              "wrist_surface_nearest_mm": 4.907313995792963,
+              "shoulder_cover_nearest_mm": 14.304892462821607
+            },
+            {
+              "t": 1.0125000476837158,
+              "wrist_surface_nearest_mm": 4.907315858497589,
+              "shoulder_cover_nearest_mm": 14.304892462821828
+            },
+            {
+              "t": 1.068750023841858,
+              "wrist_surface_nearest_mm": 4.907317975200872,
+              "shoulder_cover_nearest_mm": 14.304892462821629
+            },
+            {
+              "t": 1.125,
+              "wrist_surface_nearest_mm": 4.907319159118061,
+              "shoulder_cover_nearest_mm": 14.304892462821686
+            },
+            {
+              "t": 1.1812500953674316,
+              "wrist_surface_nearest_mm": 4.907319284825108,
+              "shoulder_cover_nearest_mm": 14.30489246282168
+            },
+            {
+              "t": 1.2375000715255737,
+              "wrist_surface_nearest_mm": 4.907319359121364,
+              "shoulder_cover_nearest_mm": 14.304892462821558
+            },
+            {
+              "t": 1.2937500476837158,
+              "wrist_surface_nearest_mm": 4.907319481115302,
+              "shoulder_cover_nearest_mm": 14.304892462821549
+            },
+            {
+              "t": 1.350000023841858,
+              "wrist_surface_nearest_mm": 4.907319609594618,
+              "shoulder_cover_nearest_mm": 14.304892462821691
+            }
+          ]
+        },
+        "hit": {
+          "max_wrist_vertex_nearest_mm": 4.907328532802549,
+          "max_shoulder_cover_vertex_nearest_mm": 14.304892462821924,
+          "rows": [
+            {
+              "t": 0.0,
+              "wrist_surface_nearest_mm": 4.9073224804047335,
+              "shoulder_cover_nearest_mm": 14.304892462821675
+            },
+            {
+              "t": 0.02986110933125019,
+              "wrist_surface_nearest_mm": 4.907322339247334,
+              "shoulder_cover_nearest_mm": 14.304892462821561
+            },
+            {
+              "t": 0.05972221866250038,
+              "wrist_surface_nearest_mm": 4.907322024382107,
+              "shoulder_cover_nearest_mm": 14.304892462821694
+            },
+            {
+              "t": 0.08958332985639572,
+              "wrist_surface_nearest_mm": 4.907323036487735,
+              "shoulder_cover_nearest_mm": 14.30489246282165
+            },
+            {
+              "t": 0.11944443732500076,
+              "wrist_surface_nearest_mm": 4.907324374072572,
+              "shoulder_cover_nearest_mm": 14.30489246282178
+            },
+            {
+              "t": 0.1493055522441864,
+              "wrist_surface_nearest_mm": 4.9073247361983805,
+              "shoulder_cover_nearest_mm": 14.30489246282164
+            },
+            {
+              "t": 0.17916665971279144,
+              "wrist_surface_nearest_mm": 4.90732484292389,
+              "shoulder_cover_nearest_mm": 14.30489246282168
+            },
+            {
+              "t": 0.20902776718139648,
+              "wrist_surface_nearest_mm": 4.907325130608101,
+              "shoulder_cover_nearest_mm": 14.304892462821705
+            },
+            {
+              "t": 0.23888887465000153,
+              "wrist_surface_nearest_mm": 4.907325635603215,
+              "shoulder_cover_nearest_mm": 14.304892462821652
+            },
+            {
+              "t": 0.26874998211860657,
+              "wrist_surface_nearest_mm": 4.907326317095763,
+              "shoulder_cover_nearest_mm": 14.304892462821751
+            },
+            {
+              "t": 0.2986111044883728,
+              "wrist_surface_nearest_mm": 4.907327061772767,
+              "shoulder_cover_nearest_mm": 14.304892462821611
+            },
+            {
+              "t": 0.32847219705581665,
+              "wrist_surface_nearest_mm": 4.907327760260816,
+              "shoulder_cover_nearest_mm": 14.304892462821575
+            },
+            {
+              "t": 0.3583333194255829,
+              "wrist_surface_nearest_mm": 4.9073283102685705,
+              "shoulder_cover_nearest_mm": 14.30489246282147
+            },
+            {
+              "t": 0.38819441199302673,
+              "wrist_surface_nearest_mm": 4.907328532802549,
+              "shoulder_cover_nearest_mm": 14.304892462821664
+            },
+            {
+              "t": 0.41805553436279297,
+              "wrist_surface_nearest_mm": 4.907328368289376,
+              "shoulder_cover_nearest_mm": 14.304892462821678
+            },
+            {
+              "t": 0.4479166269302368,
+              "wrist_surface_nearest_mm": 4.907327754004086,
+              "shoulder_cover_nearest_mm": 14.304892462821702
+            },
+            {
+              "t": 0.47777774930000305,
+              "wrist_surface_nearest_mm": 4.907326669877685,
+              "shoulder_cover_nearest_mm": 14.30489246282151
+            },
+            {
+              "t": 0.5076388716697693,
+              "wrist_surface_nearest_mm": 4.907325415063812,
+              "shoulder_cover_nearest_mm": 14.304892462821774
+            },
+            {
+              "t": 0.5374999642372131,
+              "wrist_surface_nearest_mm": 4.907324050493637,
+              "shoulder_cover_nearest_mm": 14.30489246282165
+            },
+            {
+              "t": 0.567361056804657,
+              "wrist_surface_nearest_mm": 4.907322847929586,
+              "shoulder_cover_nearest_mm": 14.30489246282157
+            },
+            {
+              "t": 0.5972222089767456,
+              "wrist_surface_nearest_mm": 4.907322023901537,
+              "shoulder_cover_nearest_mm": 14.304892462821543
+            },
+            {
+              "t": 0.6270833015441895,
+              "wrist_surface_nearest_mm": 4.907321626246437,
+              "shoulder_cover_nearest_mm": 14.304892462821673
+            },
+            {
+              "t": 0.6569443941116333,
+              "wrist_surface_nearest_mm": 4.90732158831462,
+              "shoulder_cover_nearest_mm": 14.304892462821924
+            },
+            {
+              "t": 0.6868054866790771,
+              "wrist_surface_nearest_mm": 4.907321709531768,
+              "shoulder_cover_nearest_mm": 14.3048924628217
+            },
+            {
+              "t": 0.7166666388511658,
+              "wrist_surface_nearest_mm": 4.907321729974139,
+              "shoulder_cover_nearest_mm": 14.304892462821785
+            }
+          ]
+        },
+        "death": {
+          "max_wrist_vertex_nearest_mm": 4.907362376473465,
+          "max_shoulder_cover_vertex_nearest_mm": 14.304892462821908,
+          "rows": [
+            {
+              "t": 0.0,
+              "wrist_surface_nearest_mm": 4.907323068367841,
+              "shoulder_cover_nearest_mm": 14.304892462821641
+            },
+            {
+              "t": 0.0798611119389534,
+              "wrist_surface_nearest_mm": 4.907323853891944,
+              "shoulder_cover_nearest_mm": 14.30489246282155
+            },
+            {
+              "t": 0.1597222238779068,
+              "wrist_surface_nearest_mm": 4.907323180506379,
+              "shoulder_cover_nearest_mm": 14.304892462821721
+            },
+            {
+              "t": 0.2395833432674408,
+              "wrist_surface_nearest_mm": 4.907323326530376,
+              "shoulder_cover_nearest_mm": 14.304892462821641
+            },
+            {
+              "t": 0.3194444477558136,
+              "wrist_surface_nearest_mm": 4.907323793505244,
+              "shoulder_cover_nearest_mm": 14.304892462821554
+            },
+            {
+              "t": 0.3993055522441864,
+              "wrist_surface_nearest_mm": 4.907324250282599,
+              "shoulder_cover_nearest_mm": 14.304892462821666
+            },
+            {
+              "t": 0.4791666865348816,
+              "wrist_surface_nearest_mm": 4.907323823964592,
+              "shoulder_cover_nearest_mm": 14.304892462821774
+            },
+            {
+              "t": 0.5590277910232544,
+              "wrist_surface_nearest_mm": 4.907323792752643,
+              "shoulder_cover_nearest_mm": 14.304892462821716
+            },
+            {
+              "t": 0.6388888955116272,
+              "wrist_surface_nearest_mm": 4.90732504964811,
+              "shoulder_cover_nearest_mm": 14.304892462821751
+            },
+            {
+              "t": 0.71875,
+              "wrist_surface_nearest_mm": 4.907322137080641,
+              "shoulder_cover_nearest_mm": 14.304892462821698
+            },
+            {
+              "t": 0.7986111044883728,
+              "wrist_surface_nearest_mm": 4.9073272274341555,
+              "shoulder_cover_nearest_mm": 10.196359193336178
+            },
+            {
+              "t": 0.8784722089767456,
+              "wrist_surface_nearest_mm": 4.907309210361323,
+              "shoulder_cover_nearest_mm": 14.304892462821696
+            },
+            {
+              "t": 0.9583333730697632,
+              "wrist_surface_nearest_mm": 4.907337062751607,
+              "shoulder_cover_nearest_mm": 14.30489246282183
+            },
+            {
+              "t": 1.0381944179534912,
+              "wrist_surface_nearest_mm": 4.907346758871963,
+              "shoulder_cover_nearest_mm": 14.304892462821748
+            },
+            {
+              "t": 1.1180555820465088,
+              "wrist_surface_nearest_mm": 4.907340505398005,
+              "shoulder_cover_nearest_mm": 14.304892462821602
+            },
+            {
+              "t": 1.1979166269302368,
+              "wrist_surface_nearest_mm": 4.907359851701849,
+              "shoulder_cover_nearest_mm": 14.304892462821737
+            },
+            {
+              "t": 1.2777777910232544,
+              "wrist_surface_nearest_mm": 4.907362376473465,
+              "shoulder_cover_nearest_mm": 14.304892462821595
+            },
+            {
+              "t": 1.357638955116272,
+              "wrist_surface_nearest_mm": 4.907360775401297,
+              "shoulder_cover_nearest_mm": 14.304892462821742
+            },
+            {
+              "t": 1.4375,
+              "wrist_surface_nearest_mm": 4.907360932382323,
+              "shoulder_cover_nearest_mm": 14.304892462821616
+            },
+            {
+              "t": 1.5173611640930176,
+              "wrist_surface_nearest_mm": 4.907360994932914,
+              "shoulder_cover_nearest_mm": 14.30489246282154
+            },
+            {
+              "t": 1.5972222089767456,
+              "wrist_surface_nearest_mm": 4.907361028510784,
+              "shoulder_cover_nearest_mm": 14.304892462821893
+            },
+            {
+              "t": 1.6770833730697632,
+              "wrist_surface_nearest_mm": 4.907361029975484,
+              "shoulder_cover_nearest_mm": 14.304892462821908
+            },
+            {
+              "t": 1.7569444179534912,
+              "wrist_surface_nearest_mm": 4.907361029691749,
+              "shoulder_cover_nearest_mm": 14.304892462821705
+            },
+            {
+              "t": 1.8368055820465088,
+              "wrist_surface_nearest_mm": 4.907361029691749,
+              "shoulder_cover_nearest_mm": 14.304892462821705
+            },
+            {
+              "t": 1.9166666269302368,
+              "wrist_surface_nearest_mm": 4.907361029691749,
+              "shoulder_cover_nearest_mm": 14.304892462821705
+            }
+          ]
+        }
+      }
+    },
+    "l": {
+      "wrist_bridge_vertex_count": 13,
+      "source_wrist_vertex_count": 87,
+      "shoulder_bridge_vertex_count": 19,
+      "sampled": {
+        "idle": {
+          "max_wrist_vertex_nearest_mm": 4.90734937528526,
+          "max_shoulder_cover_vertex_nearest_mm": 17.569732140767023,
+          "rows": [
+            {
+              "t": 0.0,
+              "wrist_surface_nearest_mm": 4.907348580453699,
+              "shoulder_cover_nearest_mm": 17.56145311458511
+            },
+            {
+              "t": 0.08402777463197708,
+              "wrist_surface_nearest_mm": 4.907348560504169,
+              "shoulder_cover_nearest_mm": 17.55963484094934
+            },
+            {
+              "t": 0.16805554926395416,
+              "wrist_surface_nearest_mm": 4.90734859733833,
+              "shoulder_cover_nearest_mm": 17.558258452769422
+            },
+            {
+              "t": 0.25208333134651184,
+              "wrist_surface_nearest_mm": 4.907348686700846,
+              "shoulder_cover_nearest_mm": 17.557866111369176
+            },
+            {
+              "t": 0.3361110985279083,
+              "wrist_surface_nearest_mm": 4.9073488164542,
+              "shoulder_cover_nearest_mm": 17.558688864456702
+            },
+            {
+              "t": 0.4201388657093048,
+              "wrist_surface_nearest_mm": 4.9073489658067375,
+              "shoulder_cover_nearest_mm": 17.560444314599568
+            },
+            {
+              "t": 0.5041666626930237,
+              "wrist_surface_nearest_mm": 4.907349111839492,
+              "shoulder_cover_nearest_mm": 17.56276880627251
+            },
+            {
+              "t": 0.5881944298744202,
+              "wrist_surface_nearest_mm": 4.90734923310349,
+              "shoulder_cover_nearest_mm": 17.565275468213592
+            },
+            {
+              "t": 0.6722221970558167,
+              "wrist_surface_nearest_mm": 4.907349318709666,
+              "shoulder_cover_nearest_mm": 17.567559201429347
+            },
+            {
+              "t": 0.7562499642372131,
+              "wrist_surface_nearest_mm": 4.90734936579282,
+              "shoulder_cover_nearest_mm": 17.56919007974654
+            },
+            {
+              "t": 0.8402777314186096,
+              "wrist_surface_nearest_mm": 4.90734937528526,
+              "shoulder_cover_nearest_mm": 17.569732140767023
+            },
+            {
+              "t": 0.9243054986000061,
+              "wrist_surface_nearest_mm": 4.9073493563465655,
+              "shoulder_cover_nearest_mm": 17.56912373807819
+            },
+            {
+              "t": 1.0083333253860474,
+              "wrist_surface_nearest_mm": 4.907349323736465,
+              "shoulder_cover_nearest_mm": 17.56761538235691
+            },
+            {
+              "t": 1.0923610925674438,
+              "wrist_surface_nearest_mm": 4.907349289504596,
+              "shoulder_cover_nearest_mm": 17.56555678063681
+            },
+            {
+              "t": 1.1763888597488403,
+              "wrist_surface_nearest_mm": 4.907349259011075,
+              "shoulder_cover_nearest_mm": 17.563495091797087
+            },
+            {
+              "t": 1.2604166269302368,
+              "wrist_surface_nearest_mm": 4.907349234402817,
+              "shoulder_cover_nearest_mm": 17.562064557027156
+            },
+            {
+              "t": 1.3444443941116333,
+              "wrist_surface_nearest_mm": 4.9073492149159925,
+              "shoulder_cover_nearest_mm": 17.561608374281114
+            },
+            {
+              "t": 1.4284721612930298,
+              "wrist_surface_nearest_mm": 4.907349193750125,
+              "shoulder_cover_nearest_mm": 17.561935962340005
+            },
+            {
+              "t": 1.5124999284744263,
+              "wrist_surface_nearest_mm": 4.9073491607041415,
+              "shoulder_cover_nearest_mm": 17.56275734365976
+            },
+            {
+              "t": 1.5965276956558228,
+              "wrist_surface_nearest_mm": 4.907349103747312,
+              "shoulder_cover_nearest_mm": 17.563766653593866
+            },
+            {
+              "t": 1.6805554628372192,
+              "wrist_surface_nearest_mm": 4.9073490188004385,
+              "shoulder_cover_nearest_mm": 17.56464071266172
+            },
+            {
+              "t": 1.7645832300186157,
+              "wrist_surface_nearest_mm": 4.907348911256209,
+              "shoulder_cover_nearest_mm": 17.565036488214293
+            },
+            {
+              "t": 1.8486109972000122,
+              "wrist_surface_nearest_mm": 4.907348788767381,
+              "shoulder_cover_nearest_mm": 17.56460932075695
+            },
+            {
+              "t": 1.9326387643814087,
+              "wrist_surface_nearest_mm": 4.9073486708045415,
+              "shoulder_cover_nearest_mm": 17.56336562163052
+            },
+            {
+              "t": 2.0166666507720947,
+              "wrist_surface_nearest_mm": 4.907348580453698,
+              "shoulder_cover_nearest_mm": 17.561453114585195
+            }
+          ]
+        },
+        "walk": {
+          "max_wrist_vertex_nearest_mm": 4.907343830640428,
+          "max_shoulder_cover_vertex_nearest_mm": 17.47248845067337,
+          "rows": [
+            {
+              "t": 0.0,
+              "wrist_surface_nearest_mm": 4.907335134186127,
+              "shoulder_cover_nearest_mm": 16.806510559356024
+            },
+            {
+              "t": 0.045138705521821976,
+              "wrist_surface_nearest_mm": 4.907331348369202,
+              "shoulder_cover_nearest_mm": 17.240809540923777
+            },
+            {
+              "t": 0.09027741104364395,
+              "wrist_surface_nearest_mm": 4.9073281012293055,
+              "shoulder_cover_nearest_mm": 17.35650078833406
+            },
+            {
+              "t": 0.13541612029075623,
+              "wrist_surface_nearest_mm": 4.907326146861035,
+              "shoulder_cover_nearest_mm": 17.229751307871766
+            },
+            {
+              "t": 0.1805548220872879,
+              "wrist_surface_nearest_mm": 4.907325391432183,
+              "shoulder_cover_nearest_mm": 17.303360855473194
+            },
+            {
+              "t": 0.22569352388381958,
+              "wrist_surface_nearest_mm": 4.907325040077946,
+              "shoulder_cover_nearest_mm": 17.416439863018056
+            },
+            {
+              "t": 0.27083224058151245,
+              "wrist_surface_nearest_mm": 4.907324877666368,
+              "shoulder_cover_nearest_mm": 17.47248845067337
+            },
+            {
+              "t": 0.31597092747688293,
+              "wrist_surface_nearest_mm": 4.907324810066094,
+              "shoulder_cover_nearest_mm": 17.334286255786324
+            },
+            {
+              "t": 0.3611096441745758,
+              "wrist_surface_nearest_mm": 4.907324878901317,
+              "shoulder_cover_nearest_mm": 17.068711825769896
+            },
+            {
+              "t": 0.4062483608722687,
+              "wrist_surface_nearest_mm": 4.907325608536753,
+              "shoulder_cover_nearest_mm": 16.787703188134316
+            },
+            {
+              "t": 0.45138704776763916,
+              "wrist_surface_nearest_mm": 4.9073273867651075,
+              "shoulder_cover_nearest_mm": 16.746288495176692
+            },
+            {
+              "t": 0.49652576446533203,
+              "wrist_surface_nearest_mm": 4.907330173356458,
+              "shoulder_cover_nearest_mm": 17.3464816418644
+            },
+            {
+              "t": 0.5416644811630249,
+              "wrist_surface_nearest_mm": 4.907333431073363,
+              "shoulder_cover_nearest_mm": 17.40821435087252
+            },
+            {
+              "t": 0.5868031978607178,
+              "wrist_surface_nearest_mm": 4.907336014590561,
+              "shoulder_cover_nearest_mm": 17.01058018728568
+            },
+            {
+              "t": 0.6319418549537659,
+              "wrist_surface_nearest_mm": 4.9073376884002275,
+              "shoulder_cover_nearest_mm": 16.725311307260885
+            },
+            {
+              "t": 0.6770805716514587,
+              "wrist_surface_nearest_mm": 4.907339088155235,
+              "shoulder_cover_nearest_mm": 14.983041199215409
+            },
+            {
+              "t": 0.7222192883491516,
+              "wrist_surface_nearest_mm": 4.90734048445124,
+              "shoulder_cover_nearest_mm": 11.752204813506136
+            },
+            {
+              "t": 0.7673580050468445,
+              "wrist_surface_nearest_mm": 4.907341708116321,
+              "shoulder_cover_nearest_mm": 9.394365272342363
+            },
+            {
+              "t": 0.8124967217445374,
+              "wrist_surface_nearest_mm": 4.907342832448353,
+              "shoulder_cover_nearest_mm": 9.621558200617784
+            },
+            {
+              "t": 0.8576353788375854,
+              "wrist_surface_nearest_mm": 4.90734364484378,
+              "shoulder_cover_nearest_mm": 11.818462725294689
+            },
+            {
+              "t": 0.9027740955352783,
+              "wrist_surface_nearest_mm": 4.907343830640428,
+              "shoulder_cover_nearest_mm": 13.270226812093835
+            },
+            {
+              "t": 0.9479128122329712,
+              "wrist_surface_nearest_mm": 4.907342889437902,
+              "shoulder_cover_nearest_mm": 11.872509694967162
+            },
+            {
+              "t": 0.9930515289306641,
+              "wrist_surface_nearest_mm": 4.907340750248238,
+              "shoulder_cover_nearest_mm": 9.920669551871125
+            },
+            {
+              "t": 1.038190245628357,
+              "wrist_surface_nearest_mm": 4.907338213171078,
+              "shoulder_cover_nearest_mm": 13.575775234520902
+            },
+            {
+              "t": 1.0833289623260498,
+              "wrist_surface_nearest_mm": 4.907335134186155,
+              "shoulder_cover_nearest_mm": 16.806510559356024
+            }
+          ]
+        },
+        "run": {
+          "max_wrist_vertex_nearest_mm": 4.907325292782018,
+          "max_shoulder_cover_vertex_nearest_mm": 18.320756440730143,
+          "rows": [
+            {
+              "t": 0.0,
+              "wrist_surface_nearest_mm": 4.907323107268397,
+              "shoulder_cover_nearest_mm": 16.649180663680912
+            },
+            {
+              "t": 0.031249875202775,
+              "wrist_surface_nearest_mm": 4.907322937099218,
+              "shoulder_cover_nearest_mm": 16.998778272111302
+            },
+            {
+              "t": 0.06249975040555,
+              "wrist_surface_nearest_mm": 4.907322833766537,
+              "shoulder_cover_nearest_mm": 17.0277221300216
+            },
+            {
+              "t": 0.09374962747097015,
+              "wrist_surface_nearest_mm": 4.907322991707869,
+              "shoulder_cover_nearest_mm": 16.866544893401716
+            },
+            {
+              "t": 0.1249995008111,
+              "wrist_surface_nearest_mm": 4.907323050937489,
+              "shoulder_cover_nearest_mm": 16.701444851598836
+            },
+            {
+              "t": 0.15624937415122986,
+              "wrist_surface_nearest_mm": 4.907323147812322,
+              "shoulder_cover_nearest_mm": 16.611834788222986
+            },
+            {
+              "t": 0.1874992549419403,
+              "wrist_surface_nearest_mm": 4.907323288934104,
+              "shoulder_cover_nearest_mm": 16.572997224703723
+            },
+            {
+              "t": 0.21874912083148956,
+              "wrist_surface_nearest_mm": 4.907323328667939,
+              "shoulder_cover_nearest_mm": 16.537948612148494
+            },
+            {
+              "t": 0.2499990016222,
+              "wrist_surface_nearest_mm": 4.907323045937287,
+              "shoulder_cover_nearest_mm": 16.4914838232757
+            },
+            {
+              "t": 0.28124886751174927,
+              "wrist_surface_nearest_mm": 4.90732320963559,
+              "shoulder_cover_nearest_mm": 16.468077380708902
+            },
+            {
+              "t": 0.3124987483024597,
+              "wrist_surface_nearest_mm": 4.9073232293738736,
+              "shoulder_cover_nearest_mm": 16.539963991035414
+            },
+            {
+              "t": 0.34374862909317017,
+              "wrist_surface_nearest_mm": 4.907323123273712,
+              "shoulder_cover_nearest_mm": 16.19307101265393
+            },
+            {
+              "t": 0.3749985098838806,
+              "wrist_surface_nearest_mm": 4.9073230072247185,
+              "shoulder_cover_nearest_mm": 14.35434184230759
+            },
+            {
+              "t": 0.40624839067459106,
+              "wrist_surface_nearest_mm": 4.907322996107762,
+              "shoulder_cover_nearest_mm": 12.012056761650337
+            },
+            {
+              "t": 0.4374982416629791,
+              "wrist_surface_nearest_mm": 4.9073235738519125,
+              "shoulder_cover_nearest_mm": 15.305226520832102
+            },
+            {
+              "t": 0.4687481224536896,
+              "wrist_surface_nearest_mm": 4.907324684751735,
+              "shoulder_cover_nearest_mm": 18.16602614518777
+            },
+            {
+              "t": 0.4999980032444,
+              "wrist_surface_nearest_mm": 4.907325266210825,
+              "shoulder_cover_nearest_mm": 18.320756440730143
+            },
+            {
+              "t": 0.5312478542327881,
+              "wrist_surface_nearest_mm": 4.907325292782018,
+              "shoulder_cover_nearest_mm": 18.290023768167554
+            },
+            {
+              "t": 0.5624977350234985,
+              "wrist_surface_nearest_mm": 4.907324848727363,
+              "shoulder_cover_nearest_mm": 18.080375782304504
+            },
+            {
+              "t": 0.593747615814209,
+              "wrist_surface_nearest_mm": 4.907324042593155,
+              "shoulder_cover_nearest_mm": 15.277056961545886
+            },
+            {
+              "t": 0.6249974966049194,
+              "wrist_surface_nearest_mm": 4.907323023460539,
+              "shoulder_cover_nearest_mm": 10.007175849562195
+            },
+            {
+              "t": 0.6562473773956299,
+              "wrist_surface_nearest_mm": 4.907322724427466,
+              "shoulder_cover_nearest_mm": 10.824204832436065
+            },
+            {
+              "t": 0.6874972581863403,
+              "wrist_surface_nearest_mm": 4.907322787146692,
+              "shoulder_cover_nearest_mm": 15.828184619683542
+            },
+            {
+              "t": 0.7187471389770508,
+              "wrist_surface_nearest_mm": 4.907322992848725,
+              "shoulder_cover_nearest_mm": 16.110060871352022
+            },
+            {
+              "t": 0.7499970197677612,
+              "wrist_surface_nearest_mm": 4.907323107268553,
+              "shoulder_cover_nearest_mm": 16.649180663680912
+            }
+          ]
+        },
+        "attack": {
+          "max_wrist_vertex_nearest_mm": 4.907349247305433,
+          "max_shoulder_cover_vertex_nearest_mm": 18.560334643824483,
+          "rows": [
+            {
+              "t": 0.0,
+              "wrist_surface_nearest_mm": 4.907348580454945,
+              "shoulder_cover_nearest_mm": 18.020799319172806
+            },
+            {
+              "t": 0.05625000223517418,
+              "wrist_surface_nearest_mm": 4.907340553596115,
+              "shoulder_cover_nearest_mm": 17.578934127270212
+            },
+            {
+              "t": 0.11250000447034836,
+              "wrist_surface_nearest_mm": 4.90732097782706,
+              "shoulder_cover_nearest_mm": 10.835686306668908
+            },
+            {
+              "t": 0.16875000298023224,
+              "wrist_surface_nearest_mm": 4.907326238082909,
+              "shoulder_cover_nearest_mm": 13.511977750172075
+            },
+            {
+              "t": 0.22500000894069672,
+              "wrist_surface_nearest_mm": 4.9073249819573945,
+              "shoulder_cover_nearest_mm": 18.172220425132885
+            },
+            {
+              "t": 0.28125,
+              "wrist_surface_nearest_mm": 4.907326332532283,
+              "shoulder_cover_nearest_mm": 12.49795360598356
+            },
+            {
+              "t": 0.3375000059604645,
+              "wrist_surface_nearest_mm": 4.907325634029798,
+              "shoulder_cover_nearest_mm": 12.860509475552627
+            },
+            {
+              "t": 0.39375001192092896,
+              "wrist_surface_nearest_mm": 4.907324784574929,
+              "shoulder_cover_nearest_mm": 13.153698573338831
+            },
+            {
+              "t": 0.45000001788139343,
+              "wrist_surface_nearest_mm": 4.9073240084527,
+              "shoulder_cover_nearest_mm": 13.863192676528058
+            },
+            {
+              "t": 0.5062500238418579,
+              "wrist_surface_nearest_mm": 4.907323331888866,
+              "shoulder_cover_nearest_mm": 15.153548321507717
+            },
+            {
+              "t": 0.5625,
+              "wrist_surface_nearest_mm": 4.9073228598225285,
+              "shoulder_cover_nearest_mm": 17.175382867897753
+            },
+            {
+              "t": 0.6187500357627869,
+              "wrist_surface_nearest_mm": 4.9073227346030075,
+              "shoulder_cover_nearest_mm": 18.560334643824483
+            },
+            {
+              "t": 0.675000011920929,
+              "wrist_surface_nearest_mm": 4.907322995291371,
+              "shoulder_cover_nearest_mm": 18.38595250228539
+            },
+            {
+              "t": 0.7312500476837158,
+              "wrist_surface_nearest_mm": 4.907323508368624,
+              "shoulder_cover_nearest_mm": 18.15563098269619
+            },
+            {
+              "t": 0.7875000238418579,
+              "wrist_surface_nearest_mm": 4.907322797903534,
+              "shoulder_cover_nearest_mm": 15.55961682765716
+            },
+            {
+              "t": 0.8437500596046448,
+              "wrist_surface_nearest_mm": 4.907320862573826,
+              "shoulder_cover_nearest_mm": 5.6996798740054855
+            },
+            {
+              "t": 0.9000000357627869,
+              "wrist_surface_nearest_mm": 4.907320858658498,
+              "shoulder_cover_nearest_mm": 6.430171418999485
+            },
+            {
+              "t": 0.956250011920929,
+              "wrist_surface_nearest_mm": 4.907325910575689,
+              "shoulder_cover_nearest_mm": 4.743047270255014
+            },
+            {
+              "t": 1.0125000476837158,
+              "wrist_surface_nearest_mm": 4.907335186609102,
+              "shoulder_cover_nearest_mm": 17.28046763145825
+            },
+            {
+              "t": 1.068750023841858,
+              "wrist_surface_nearest_mm": 4.907344169211985,
+              "shoulder_cover_nearest_mm": 17.666445983358944
+            },
+            {
+              "t": 1.125,
+              "wrist_surface_nearest_mm": 4.9073485530756376,
+              "shoulder_cover_nearest_mm": 17.985682360921537
+            },
+            {
+              "t": 1.1812500953674316,
+              "wrist_surface_nearest_mm": 4.907348986511477,
+              "shoulder_cover_nearest_mm": 18.019496805027938
+            },
+            {
+              "t": 1.2375000715255737,
+              "wrist_surface_nearest_mm": 4.90734908482455,
+              "shoulder_cover_nearest_mm": 18.021434120352996
+            },
+            {
+              "t": 1.2937500476837158,
+              "wrist_surface_nearest_mm": 4.907349172829641,
+              "shoulder_cover_nearest_mm": 18.02349266495141
+            },
+            {
+              "t": 1.350000023841858,
+              "wrist_surface_nearest_mm": 4.907349247305433,
+              "shoulder_cover_nearest_mm": 18.025524216817157
+            }
+          ]
+        },
+        "hit": {
+          "max_wrist_vertex_nearest_mm": 4.907349885735956,
+          "max_shoulder_cover_vertex_nearest_mm": 18.56033464382451,
+          "rows": [
+            {
+              "t": 0.0,
+              "wrist_surface_nearest_mm": 4.907349333336761,
+              "shoulder_cover_nearest_mm": 13.448420326588282
+            },
+            {
+              "t": 0.02986110933125019,
+              "wrist_surface_nearest_mm": 4.907348070745065,
+              "shoulder_cover_nearest_mm": 11.38523945371319
+            },
+            {
+              "t": 0.05972221866250038,
+              "wrist_surface_nearest_mm": 4.907340773962356,
+              "shoulder_cover_nearest_mm": 13.910380570406643
+            },
+            {
+              "t": 0.08958332985639572,
+              "wrist_surface_nearest_mm": 4.907325966720551,
+              "shoulder_cover_nearest_mm": 16.428609210942334
+            },
+            {
+              "t": 0.11944443732500076,
+              "wrist_surface_nearest_mm": 4.907318453812676,
+              "shoulder_cover_nearest_mm": 15.944350148846612
+            },
+            {
+              "t": 0.1493055522441864,
+              "wrist_surface_nearest_mm": 4.907318053265408,
+              "shoulder_cover_nearest_mm": 15.917352149754503
+            },
+            {
+              "t": 0.17916665971279144,
+              "wrist_surface_nearest_mm": 4.907318908256945,
+              "shoulder_cover_nearest_mm": 15.913049100960503
+            },
+            {
+              "t": 0.20902776718139648,
+              "wrist_surface_nearest_mm": 4.907320207733468,
+              "shoulder_cover_nearest_mm": 15.919959460408535
+            },
+            {
+              "t": 0.23888887465000153,
+              "wrist_surface_nearest_mm": 4.907321862895875,
+              "shoulder_cover_nearest_mm": 15.939448489009516
+            },
+            {
+              "t": 0.26874998211860657,
+              "wrist_surface_nearest_mm": 4.90732364090177,
+              "shoulder_cover_nearest_mm": 15.97064027227553
+            },
+            {
+              "t": 0.2986111044883728,
+              "wrist_surface_nearest_mm": 4.907325374476763,
+              "shoulder_cover_nearest_mm": 16.009261235956732
+            },
+            {
+              "t": 0.32847219705581665,
+              "wrist_surface_nearest_mm": 4.9073269145353295,
+              "shoulder_cover_nearest_mm": 16.047403331057005
+            },
+            {
+              "t": 0.3583333194255829,
+              "wrist_surface_nearest_mm": 4.9073280286926995,
+              "shoulder_cover_nearest_mm": 16.075913922817413
+            },
+            {
+              "t": 0.38819441199302673,
+              "wrist_surface_nearest_mm": 4.907328570611831,
+              "shoulder_cover_nearest_mm": 16.090795576546924
+            },
+            {
+              "t": 0.41805553436279297,
+              "wrist_surface_nearest_mm": 4.907328990409475,
+              "shoulder_cover_nearest_mm": 16.110158052439502
+            },
+            {
+              "t": 0.4479166269302368,
+              "wrist_surface_nearest_mm": 4.907330336838352,
+              "shoulder_cover_nearest_mm": 16.18072437101481
+            },
+            {
+              "t": 0.47777774930000305,
+              "wrist_surface_nearest_mm": 4.907332708488416,
+              "shoulder_cover_nearest_mm": 16.35003360145484
+            },
+            {
+              "t": 0.5076388716697693,
+              "wrist_surface_nearest_mm": 4.907335778133335,
+              "shoulder_cover_nearest_mm": 16.068609971190774
+            },
+            {
+              "t": 0.5374999642372131,
+              "wrist_surface_nearest_mm": 4.9073391119102014,
+              "shoulder_cover_nearest_mm": 16.597358945503224
+            },
+            {
+              "t": 0.567361056804657,
+              "wrist_surface_nearest_mm": 4.907342264507103,
+              "shoulder_cover_nearest_mm": 17.74928591878641
+            },
+            {
+              "t": 0.5972222089767456,
+              "wrist_surface_nearest_mm": 4.907344940891752,
+              "shoulder_cover_nearest_mm": 18.461528943608638
+            },
+            {
+              "t": 0.6270833015441895,
+              "wrist_surface_nearest_mm": 4.907347009910617,
+              "shoulder_cover_nearest_mm": 18.560334643824458
+            },
+            {
+              "t": 0.6569443941116333,
+              "wrist_surface_nearest_mm": 4.907348482382539,
+              "shoulder_cover_nearest_mm": 18.56033464382451
+            },
+            {
+              "t": 0.6868054866790771,
+              "wrist_surface_nearest_mm": 4.907349406952296,
+              "shoulder_cover_nearest_mm": 18.5603346438245
+            },
+            {
+              "t": 0.7166666388511658,
+              "wrist_surface_nearest_mm": 4.907349885735956,
+              "shoulder_cover_nearest_mm": 18.560334643824465
+            }
+          ]
+        },
+        "death": {
+          "max_wrist_vertex_nearest_mm": 4.9073683791014435,
+          "max_shoulder_cover_vertex_nearest_mm": 16.875101405688483,
+          "rows": [
+            {
+              "t": 0.0,
+              "wrist_surface_nearest_mm": 4.907349333335812,
+              "shoulder_cover_nearest_mm": 14.249480508819053
+            },
+            {
+              "t": 0.0798611119389534,
+              "wrist_surface_nearest_mm": 4.90733551921361,
+              "shoulder_cover_nearest_mm": 12.304074896304737
+            },
+            {
+              "t": 0.1597222238779068,
+              "wrist_surface_nearest_mm": 4.907322619661953,
+              "shoulder_cover_nearest_mm": 11.501753191208328
+            },
+            {
+              "t": 0.2395833432674408,
+              "wrist_surface_nearest_mm": 4.907323011676181,
+              "shoulder_cover_nearest_mm": 11.96041804518706
+            },
+            {
+              "t": 0.3194444477558136,
+              "wrist_surface_nearest_mm": 4.907324997336782,
+              "shoulder_cover_nearest_mm": 13.887834833765114
+            },
+            {
+              "t": 0.3993055522441864,
+              "wrist_surface_nearest_mm": 4.9073264212506,
+              "shoulder_cover_nearest_mm": 15.272731009531935
+            },
+            {
+              "t": 0.4791666865348816,
+              "wrist_surface_nearest_mm": 4.907326789829742,
+              "shoulder_cover_nearest_mm": 14.262621018265959
+            },
+            {
+              "t": 0.5590277910232544,
+              "wrist_surface_nearest_mm": 4.907327142683865,
+              "shoulder_cover_nearest_mm": 15.69856411700101
+            },
+            {
+              "t": 0.6388888955116272,
+              "wrist_surface_nearest_mm": 4.9073296564633715,
+              "shoulder_cover_nearest_mm": 15.930493738676134
+            },
+            {
+              "t": 0.71875,
+              "wrist_surface_nearest_mm": 4.907334418671642,
+              "shoulder_cover_nearest_mm": 5.68079227551291
+            },
+            {
+              "t": 0.7986111044883728,
+              "wrist_surface_nearest_mm": 4.907329357704339,
+              "shoulder_cover_nearest_mm": 15.927211917365472
+            },
+            {
+              "t": 0.8784722089767456,
+              "wrist_surface_nearest_mm": 4.907308214454308,
+              "shoulder_cover_nearest_mm": 16.875101405688483
+            },
+            {
+              "t": 0.9583333730697632,
+              "wrist_surface_nearest_mm": 4.907317267390357,
+              "shoulder_cover_nearest_mm": 7.979839359132771
+            },
+            {
+              "t": 1.0381944179534912,
+              "wrist_surface_nearest_mm": 4.907351235550823,
+              "shoulder_cover_nearest_mm": 8.08732200412394
+            },
+            {
+              "t": 1.1180555820465088,
+              "wrist_surface_nearest_mm": 4.907358664292881,
+              "shoulder_cover_nearest_mm": 7.15541390744346
+            },
+            {
+              "t": 1.1979166269302368,
+              "wrist_surface_nearest_mm": 4.907351760093106,
+              "shoulder_cover_nearest_mm": 6.957504545684845
+            },
+            {
+              "t": 1.2777777910232544,
+              "wrist_surface_nearest_mm": 4.907349702697033,
+              "shoulder_cover_nearest_mm": 7.348046803748542
+            },
+            {
+              "t": 1.357638955116272,
+              "wrist_surface_nearest_mm": 4.907352270848644,
+              "shoulder_cover_nearest_mm": 7.675898540564569
+            },
+            {
+              "t": 1.4375,
+              "wrist_surface_nearest_mm": 4.907362374880499,
+              "shoulder_cover_nearest_mm": 7.83147092943437
+            },
+            {
+              "t": 1.5173611640930176,
+              "wrist_surface_nearest_mm": 4.907368139272534,
+              "shoulder_cover_nearest_mm": 7.909205417799851
+            },
+            {
+              "t": 1.5972222089767456,
+              "wrist_surface_nearest_mm": 4.9073683791014435,
+              "shoulder_cover_nearest_mm": 7.912950155721342
+            },
+            {
+              "t": 1.6770833730697632,
+              "wrist_surface_nearest_mm": 4.9073683791014435,
+              "shoulder_cover_nearest_mm": 7.912950155721342
+            },
+            {
+              "t": 1.7569444179534912,
+              "wrist_surface_nearest_mm": 4.9073683791014435,
+              "shoulder_cover_nearest_mm": 7.912950155721342
+            },
+            {
+              "t": 1.8368055820465088,
+              "wrist_surface_nearest_mm": 4.9073683791014435,
+              "shoulder_cover_nearest_mm": 7.912950155721342
+            },
+            {
+              "t": 1.9166666269302368,
+              "wrist_surface_nearest_mm": 4.9073683791014435,
+              "shoulder_cover_nearest_mm": 7.912950155721342
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "build_A_sha256": "2db29799fb24685148e9a98f5e1902c7f9bb2e1dcd08d0608b63e0d5751e6208",
+  "build_B_sha256": "2db29799fb24685148e9a98f5e1902c7f9bb2e1dcd08d0608b63e0d5751e6208",
+  "bytes_identical": true,
+  "bytes": 3783164,
+  "independent_workdirs": true,
+  "pipeline": [
+    "zombie_maker.py",
+    "zombie_ground.py"
+  ],
+  "helper_blob_hashes": [
+    "6d50fd5f01ed387b7787574760ca30be572877d1",
+    "358b28b57afe94326e088e70418c3f88fa05eaf9",
+    "d198c921580d8069facb8b2514662c89da287b64"
+  ]
+}
