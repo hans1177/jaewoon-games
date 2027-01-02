@@ -1,0 +1,52 @@
+{
+  "source_commit": "f9671ce05368f02fabf4a192f33b89582d443e8f",
+  "rule_issue": 23747,
+  "source_blobs": {
+    "GAME_DESIGN": "5f1e3f5de5962b6683240f51d33f5746f1ed234e",
+    "main/cards.gd": "bb0c8751915473bd96043a9bcb5fe7751a0db022",
+    "main/battle.gd": "d00ce5076bd2b0c61105f742c7cc8f8e77f412ca",
+    "main/simulate.gd": "775511dcb639ddc538cc8eb567de634c7f2fd30c",
+    "prior #23686 head": "b14684fc15119ec80877ec735f5f16fb2e1404cf",
+    "prior cards": "288bec3f1f8c3caca6dd8a6a09d154079f834f52",
+    "prior battle hero": "774810e39b4615c33e3bf553c3ac7fa8aaede71d"
+  },
+  "central_policy_blobs": {
+    "AGENTS": "e4d06c020427ec004cd0610781a691bb8401c2c9",
+    "START_HERE": "7dc0722a7f9c787b5a3a308271b1a2ee6a2ae308",
+    "roadmap": "61fee3de41fe184f89c4ced6ec0eaa676f199704",
+    "log_map": "e16dc62d01410f411cdb7100135c93fa160bcd12",
+    "architecture_map": "723d46c702a83edc8bc21cb55eff97d537fc14bd",
+    "security": "72e8117cd649f2c8c5c6a06c33881f68454f5e08"
+  },
+  "actual_code_git": {
+    "cards.gd": "8e77f9a9fb26950bdf1a2e933b6c0dd7327e2ef5",
+    "battle.gd": "ba65e6d1b5ec4794d24cce251df5857278dc17a8",
+    "integrated_compare.gd": "f3e0115b16e3a6b2df45e49ad0ec9b96db5de9f5",
+    "rule_contract.gd": "09b23356934eec82f4f0419fdf30c5f9ee8cdb06",
+    "strategy_matrix.gd": "238ae7a2919a2d0aedbacf618174bb4794cf3db5"
+  },
+  "actual_code_sha256": {
+    "cards.gd": "b14219590c39517b8f8aec7704ff180d114591a986a26132f6fadcc1cfed2b7c",
+    "battle.gd": "5b2b265f8ffb11a50bad2934136242f0ac4bf6344cb6d92a158368e0479d8b68",
+    "integrated_compare.gd": "3ec9ca80f55ebbd3622a6e12c998499bb2b1be318d8e8e296d36c13aecfd924c",
+    "rule_contract.gd": "3cff7168fb81db4aee62a82e5b798cda7022ac77321b2c4be7d1603374ca4d27",
+    "strategy_matrix.gd": "0c6aeee626b616dabe8e2554f848a697103cc61f7e1a0cabe01d017525b14faa",
+    "aggregate.py": "ff945bbca4bced7d93441c784ebadb4531e104e6b04e850a3d50fff640ba6f7c"
+  },
+  "actual_artifact_sha256": {
+    "integrated_receipt.json": "30db1993f8e449091b664f426a6e3da820fb65be9edbe83b37a5549bac05b08b",
+    "integrated_outcomes.json": "53db61f20083c2187feb0a7c0aef04b08058dba775d35991aeba3460986dc7cf",
+    "contract.log": "b09c50dc7ccc78c707c4bfd6725ebc9d412ecfc8e9acb926f82bdd8082111e30",
+    "smoke.log": "2f7436ec1ec0ddde3b8300828eec2f3f1fab439ce17f74cdfe5211ef05ad45b8"
+  },
+  "native_simulate_entrypoint_pass": true,
+  "contract_checks": 22,
+  "act_pattern_cases": 27,
+  "existing_card_rows_exact": 26,
+  "new_official_planned_specials": 7,
+  "holdout_pairs": 1200,
+  "modes": 5,
+  "total_battles": 6000,
+  "failed": 0,
+  "game_activation": false
+}
