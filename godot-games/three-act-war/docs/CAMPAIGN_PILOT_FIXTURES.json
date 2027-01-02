@@ -1,0 +1,418 @@
+{
+  "status": "PROPOSAL_STATIC_VALIDATION_ONLY",
+  "authority": {
+    "main": "95240bcea363f9c38d8458f69f9b7d111961ae32",
+    "card_blob": "bb0c8751915473bd96043a9bcb5fe7751a0db022",
+    "design_blob": "5f1e3f5de5962b6683240f51d33f5746f1ed234e",
+    "candidate_leader_head": "c36f1e82615dd47c7579c3d6a91d608f17ed06b5",
+    "candidate_card_blob": "5d375f473f32e7694a5387c1b81381d8437a5f1b"
+  },
+  "validation": {
+    "method": "Read actual CARDS entries, apply exact static rule constraints and verify six leader ID-faction pairs from candidate LEADERS. No native runtime.",
+    "valid": 10,
+    "failures": 0,
+    "actual_battles": 0
+  },
+  "fixtures": [
+    {
+      "id": "H01",
+      "leader": "immortal",
+      "opponent_faction": 1,
+      "acts": [
+        [
+          "bones",
+          "bone_shield",
+          "bone_archer",
+          "zombie",
+          "fire"
+        ],
+        [
+          "bones",
+          "ghoul",
+          "soul",
+          "mist",
+          "bone_shield"
+        ],
+        [
+          "zombie",
+          "ghoul",
+          "necromancer",
+          "revive",
+          "cleanse"
+        ]
+      ],
+      "cost": 63,
+      "neutral_count": 2,
+      "act_costs": [
+        19,
+        20,
+        24
+      ],
+      "unit_cards_per_act": [
+        4,
+        4,
+        3
+      ]
+    },
+    {
+      "id": "H02",
+      "leader": "arch_necro",
+      "opponent_faction": 1,
+      "acts": [
+        [
+          "bones",
+          "bone_shield",
+          "soul",
+          "mist",
+          "bone_archer"
+        ],
+        [
+          "bones",
+          "necromancer",
+          "bone_archer",
+          "soul",
+          "revive"
+        ],
+        [
+          "zombie",
+          "necromancer",
+          "ghoul",
+          "bone_shield",
+          "revive"
+        ]
+      ],
+      "cost": 67,
+      "neutral_count": 0,
+      "act_costs": [
+        20,
+        24,
+        23
+      ],
+      "unit_cards_per_act": [
+        4,
+        4,
+        4
+      ]
+    },
+    {
+      "id": "H03",
+      "leader": "plague",
+      "opponent_faction": 1,
+      "acts": [
+        [
+          "zombie",
+          "zombie",
+          "bone_shield",
+          "mist",
+          "bone_archer"
+        ],
+        [
+          "ghoul",
+          "bone_shield",
+          "lich",
+          "mist",
+          "cleanse"
+        ],
+        [
+          "ghoul",
+          "bones",
+          "knight",
+          "soul",
+          "fire"
+        ]
+      ],
+      "cost": 70,
+      "neutral_count": 2,
+      "act_costs": [
+        20,
+        25,
+        25
+      ],
+      "unit_cards_per_act": [
+        4,
+        3,
+        4
+      ]
+    },
+    {
+      "id": "H04",
+      "leader": "arch_necro",
+      "opponent_faction": 1,
+      "acts": [
+        [
+          "bones",
+          "bone_shield",
+          "ghoul",
+          "mist",
+          "fire"
+        ],
+        [
+          "bones",
+          "necromancer",
+          "soul",
+          "revive",
+          "bone_archer"
+        ],
+        [
+          "knight",
+          "necromancer",
+          "bone_archer",
+          "soul",
+          "revive"
+        ]
+      ],
+      "cost": 73,
+      "neutral_count": 1,
+      "act_costs": [
+        20,
+        24,
+        29
+      ],
+      "unit_cards_per_act": [
+        3,
+        4,
+        4
+      ]
+    },
+    {
+      "id": "H05",
+      "leader": "immortal",
+      "opponent_faction": 1,
+      "acts": [
+        [
+          "bones",
+          "bone_shield",
+          "soul",
+          "mist",
+          "bone_archer"
+        ],
+        [
+          "bones",
+          "necromancer",
+          "bone_shield",
+          "revive",
+          "zombie"
+        ],
+        [
+          "morden",
+          "knight",
+          "soul",
+          "lich",
+          "revive"
+        ]
+      ],
+      "cost": 80,
+      "neutral_count": 0,
+      "act_costs": [
+        20,
+        22,
+        38
+      ],
+      "unit_cards_per_act": [
+        4,
+        4,
+        4
+      ]
+    },
+    {
+      "id": "U01",
+      "leader": "marshal",
+      "opponent_faction": 0,
+      "acts": [
+        [
+          "sword",
+          "spear",
+          "archer",
+          "shield",
+          "order"
+        ],
+        [
+          "sword",
+          "spear",
+          "cavalry",
+          "standard",
+          "fire"
+        ],
+        [
+          "shield",
+          "archer",
+          "cavalry",
+          "priest",
+          "bless"
+        ]
+      ],
+      "cost": 66,
+      "neutral_count": 1,
+      "act_costs": [
+        20,
+        22,
+        24
+      ],
+      "unit_cards_per_act": [
+        4,
+        4,
+        4
+      ]
+    },
+    {
+      "id": "U02",
+      "leader": "ironwall",
+      "opponent_faction": 0,
+      "acts": [
+        [
+          "shield",
+          "spear",
+          "archer",
+          "bless",
+          "sword"
+        ],
+        [
+          "shield",
+          "spear",
+          "priest",
+          "standard",
+          "cleanse"
+        ],
+        [
+          "royal",
+          "paladin",
+          "priest",
+          "archer",
+          "bless"
+        ]
+      ],
+      "cost": 69,
+      "neutral_count": 1,
+      "act_costs": [
+        19,
+        21,
+        29
+      ],
+      "unit_cards_per_act": [
+        4,
+        4,
+        4
+      ]
+    },
+    {
+      "id": "U03",
+      "leader": "high_priest",
+      "opponent_faction": 0,
+      "acts": [
+        [
+          "shield",
+          "priest",
+          "sword",
+          "cleanse",
+          "archer"
+        ],
+        [
+          "shield",
+          "priest",
+          "spear",
+          "bless",
+          "cleanse"
+        ],
+        [
+          "royal",
+          "paladin",
+          "standard",
+          "archer",
+          "fire"
+        ]
+      ],
+      "cost": 70,
+      "neutral_count": 3,
+      "act_costs": [
+        20,
+        21,
+        29
+      ],
+      "unit_cards_per_act": [
+        4,
+        3,
+        4
+      ]
+    },
+    {
+      "id": "U04",
+      "leader": "marshal",
+      "opponent_faction": 0,
+      "acts": [
+        [
+          "cavalry",
+          "spear",
+          "standard",
+          "order",
+          "archer"
+        ],
+        [
+          "cavalry",
+          "sword",
+          "standard",
+          "order",
+          "fire"
+        ],
+        [
+          "leon",
+          "shield",
+          "royal",
+          "priest",
+          "bless"
+        ]
+      ],
+      "cost": 80,
+      "neutral_count": 1,
+      "act_costs": [
+        24,
+        25,
+        31
+      ],
+      "unit_cards_per_act": [
+        4,
+        3,
+        4
+      ]
+    },
+    {
+      "id": "U05",
+      "leader": "ironwall",
+      "opponent_faction": 0,
+      "acts": [
+        [
+          "shield",
+          "spear",
+          "sword",
+          "bless",
+          "archer"
+        ],
+        [
+          "shield",
+          "priest",
+          "standard",
+          "cleanse",
+          "spear"
+        ],
+        [
+          "leon",
+          "royal",
+          "paladin",
+          "cavalry",
+          "fire"
+        ]
+      ],
+      "cost": 76,
+      "neutral_count": 2,
+      "act_costs": [
+        19,
+        21,
+        36
+      ],
+      "unit_cards_per_act": [
+        4,
+        4,
+        4
+      ]
+    }
+  ]
+}
