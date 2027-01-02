@@ -1,0 +1,680 @@
+{
+  "schema": "triwar.undead_maker.learned.v1",
+  "status": "REVIEW_ONLY_EVIDENCE_INDEX",
+  "updated": "2027-01-03 KST",
+  "director_request": {
+    "issue": 20742,
+    "comment": 8313675417
+  },
+  "scope": "기존 검수 결과와 실패 경험을 검색 가능한 JSON으로 축적한다. 자동 적용, 새 제작기, 합격 판정기, 게임 연결 또는 기존 모델 교체 아님. 현 main의 후속 수정과 과거 후보를 구분한다.",
+  "principles_ko": [
+    "실제로 수치·사진을 함께 검증한다. 측정 전/후를 같은 모델·시점·기준으로 비교한다.",
+    "원본 원화, 기존 GLB 및 이미 승인된 움직임을 먼저 해시로 고정한다. 변화는 한 원인/영역씩 제한한다.",
+    "개선 수치와 부작용을 함께 기록한다. 구조 PASS, native PASS, 시각 승인을 구분한다.",
+    "각 프레임 접촉과 개별 신체 부위도 측정한다. 클립 aggregate 최소값이 같아도 모든 순간 동일한 것은 아니다.",
+    "적용 전 현재 main의 실제 해시·기존 감독 승인·역할과 제작기 담당 범위를 재확인한다.",
+    "실패 방법도 보존한다. 미달/미검증/원본 이동은 HOLD. 임의 임계값 완화, LOD 끄기, 가려진 원화 추정의 승인 처리 금지."
+  ],
+  "read_first_for_royal": [
+    "ROYAL_SIDE_ROOT_ATTACHMENT",
+    "CLOSED_VOLUME_CLOTH",
+    "SEMANTIC_TEXTURE_INTERIOR",
+    "LOCAL_WEIGHT_ATTACHMENT",
+    "DEATH_REGIONAL_CONTACT",
+    "LOD_WARNING_ISOLATION"
+  ],
+  "cases": [
+    {
+      "id": "ROYAL_SIDE_ROOT_ATTACHMENT",
+      "status": "IMPROVED_REVIEW_HOLD",
+      "scope": "왕실근위대 V3→V4, 기존 side-clear v1 기반의 과거 독립 후보; 새 side-clear v2와 현재 감독 bake 결과에는 재검증 필요",
+      "problem": "옆 원화 팔/손 가림 때문에 뒤 허리판과 긴 천의 루트가 실제 골반에서 분리되어 보였다.",
+      "cause": "앞/뒤 평면 투영만으로 가려진 옆면을 추정하면 허리/옆 연결부 두께와 뿌리 위치가 틀어질 수 있다.",
+      "worked_method": "승인된 V3와 side-clear 원화를 고정하고 후면 뿌리 위치를 실제 몸 표면 방향으로 맞춘다. 원화가 지지하는 옆 2층 연결면만 추가하고 별도 atlas 패치를 사용한다.",
+      "measured": {
+        "reference_side_git": "fa38074aceb34924d8337dc01d3f51c35a6aa209",
+        "old_sha256": "2f516031cf18fcc58fe3943633d542425eb7576afdd891edafd7c9254075833a",
+        "new_sha256": "3ef4ddea6259466df8207a291f29b26fd6603f2da0fdd7953e2113f87f8a1d50",
+        "new_git": "a9cdc5cb27b319ad41c04a7dd289510e97579dc4",
+        "regions": {
+          "tassets": {
+            "rear_vertices_moved": 148,
+            "max_z_displacement_mm": 106.99999999999943,
+            "root_rear_vertex_nearest_before_median_mm": 122.98248394278674,
+            "root_rear_vertex_nearest_after_median_mm": 36.60531781801668,
+            "root_rear_max_before_mm": 144.753637835857,
+            "root_rear_max_after_mm": 54.88811961454747
+          },
+          "tabard_long": {
+            "rear_vertices_moved": 474,
+            "max_z_displacement_mm": 107,
+            "root_rear_vertex_nearest_before_median_mm": 125.46369231464116,
+            "root_rear_vertex_nearest_after_median_mm": 39.16480948231725,
+            "root_rear_max_before_mm": 142.05009663565954,
+            "root_rear_max_after_mm": 58.67491470178937
+          }
+        },
+        "old_positions_changed": 622,
+        "old_normals_changed": 554,
+        "old_weights_changed": 64,
+        "triangles_before": 15198,
+        "triangles_after": 15614,
+        "existing_uv_patch_overlaps": 0,
+        "unchanged_head_unaffected_geometry_uv_rig_clips": true
+      },
+      "failed_or_not_proven": "시각적으로 후면 상부 연결 개선이나 하단 옆 천 좁고 허벅지 노출. 금테/어깨/crest 각짐 남음. source attack sole -67.29mm 및 death body 관통은 해결하지 않음. 이 수치만으로 상용 승인 또는 전체 의복 관통 해결을 주장하지 않는다.",
+      "evidence": [
+        {
+          "pr": 23721,
+          "head": "4e281a04a67f02481d2b9a03556bf8a0164847b0",
+          "path": "godot-games/three-act-war/tools/undead_maker/royal/side_review/royal_side_receipt.json",
+          "git_blob": "e59849440e030eb635405639ba98acfedf2e658d"
+        }
+      ],
+      "next_check": "새 side-clear가 기존 visible source를 보존했는지 먼저 비교하고, V3/V4와 동일 카메라 front/side/rear/45에서 몸 연결 및 motion poses 검수."
+    },
+    {
+      "id": "HAIR_SOURCE_LOCKS",
+      "status": "GAME_DISTANCE_ACCEPTED_HISTORICAL",
+      "scope": "구울 V3b→V4; 좀비 V6→V7",
+      "problem": "머리카락 옆/뒤가 네모 상자·수직 막대처럼 보이고 원화 끝 갈래가 사라짐.",
+      "cause": "평면 상자/직선 로드로 원화 alpha 실루엣을 대체하면 측면/후면 흐름과 끝단 차이가 소실됨.",
+      "worked_method": "정면·옆·후면 머리 mask에서 끝점 profile을 추출, 곡면 편평 테이퍼 갈래를 겹치고 밑면을 둥글게 한다. 기존 머리뼈·머리 위치·손 등 보호 영역을 보존.",
+      "measured": {
+        "ghoul_view_columns": {
+          "front": 19,
+          "side": 19,
+          "rear": 19
+        },
+        "ghoul_new_hair_faces": 3688,
+        "ghoul_final_triangles": 15553,
+        "zombie_removed_hair_faces": 2544,
+        "zombie_new_hair_faces": 2280
+      },
+      "failed_or_not_proven": "얼굴/헤어가 원화와 100% 같다는 수치 없음. 정량 silhouette 점수는 해당 증빙에 없으므로 만들지 않았다. 좀비 V7 hair/cloth 결합 LOD warning 별도.",
+      "evidence": [
+        {
+          "pr": 23694,
+          "head": "45c2d3c394f02356ff3b70fba3a0208a0f00746d",
+          "path": "godot-games/three-act-war/tools/undead_maker/ghoul/output/ghoul_v4_receipt.json",
+          "git_blob": "90a05389a639829362d1b68a054fe68dcba000b4"
+        },
+        {
+          "pr": 23683,
+          "head": "b4f1024f2f784e89b4ca44217ee1cf0f9621f084",
+          "path": "godot-games/three-act-war/tools/undead_maker/zombie/output/zombie_v7_receipt.json",
+          "git_blob": "b431dc3df8216fd6ae67ef35e40e8e5cb506a77b"
+        }
+      ],
+      "next_check": "실제 동일 축척 front/side/rear/45 머리 확대와 alpha silhouette 비교. 머리 모서리/갈래·목 연결 확인."
+    },
+    {
+      "id": "CLOSED_VOLUME_CLOTH",
+      "status": "GAME_DISTANCE_ACCEPTED_HISTORICAL_WITH_RESIDUALS",
+      "scope": "구울 V4 및 좀비 V7; 왕실근위대는 별도 근거 사용",
+      "problem": "앞·뒤 종이 치마가 떨어져 있고 옆 면/허리 연결·천 두께가 없음.",
+      "cause": "앞/뒤 별개 평면과 골반 미고정 루트로 인해 옆에서 열린 간격, 상체 동작 때 떠오름.",
+      "worked_method": "골반 둘레 360도 연결된 3층 겹치는 통 형상 및 13mm 안/밖 벽(구울 사례), 원화에 맞춘 벨트 루트·옷 끝. 좀비 앞/옆/뒤 semantic patch 및 루트 anchor.",
+      "measured": {
+        "ghoul_rag_faces": 1920,
+        "ghoul_belt_y_fraction_source": 0.6188925081433225,
+        "ghoul_belt_y_fraction_before": 0.4642317295074463,
+        "ghoul_belt_y_fraction_after": 0.532134473323822,
+        "ghoul_rag_lowest_y_m_before": 0.5329999923706055,
+        "ghoul_rag_lowest_y_m_after": 0.6455836296081543,
+        "zombie_rag_faces_before": 576,
+        "zombie_rag_faces_after": 1152,
+        "zombie_tabard_belt_anchor_vertices": 40,
+        "zombie_tabard_top_inward_max_mm": 40
+      },
+      "failed_or_not_proven": "고정 원본 골격 때문에 구울 벨트 source61.9%와 결과53.2% 차이 남음. 통 치마 자체로 사망 접지 보장하지 않음. 억지 전역 비율 조정 금지.",
+      "evidence": [
+        {
+          "pr": 23694,
+          "head": "45c2d3c394f02356ff3b70fba3a0208a0f00746d",
+          "path": "godot-games/three-act-war/tools/undead_maker/ghoul/output/ghoul_v4_receipt.json",
+          "git_blob": "90a05389a639829362d1b68a054fe68dcba000b4"
+        },
+        {
+          "pr": 23683,
+          "head": "b4f1024f2f784e89b4ca44217ee1cf0f9621f084",
+          "path": "godot-games/three-act-war/tools/undead_maker/zombie/output/zombie_v7_receipt.json",
+          "git_blob": "b431dc3df8216fd6ae67ef35e40e8e5cb506a77b"
+        },
+        {
+          "pr": 23694,
+          "head": "45c2d3c394f02356ff3b70fba3a0208a0f00746d",
+          "path": "godot-games/three-act-war/tools/undead_maker/ghoul/README.md",
+          "git_blob": "31e957de305fc4e933aafde5ac4a1693ebfb50d8"
+        }
+      ],
+      "next_check": "허리 anchor와 front/side/rear 연결·겹침·motion contact를 원본과 비교."
+    },
+    {
+      "id": "SEMANTIC_TEXTURE_INTERIOR",
+      "status": "IMPROVED_HISTORICAL_HEURISTIC",
+      "problem": "치마·등·장화·천에 배경 흰색/살색 얼룩과 번짐.",
+      "cause": "정점에서 source semantic 색이 맞아도 UV 삼각형 보간 중 배경/다른 부위가 섞인다.",
+      "worked_method": "실제 원화 region별 complete texture patch. invalid pixel을 같은 의미영역의 2px 내부 실제 색으로 최근접 치환(구울); 좀비 source mask 3px margin. 삼각형 centroid 및 내부 barycentric 샘플 검사, 기존 atlas 다른 영역 보호.",
+      "measured": {
+        "ghoul": {
+          "v3b": {
+            "hair": {
+              "samples": 9224,
+              "median_luma": 32.333333333333336,
+              "bright_neutral_count": 0,
+              "warm_skin_like_count": 0,
+              "bright_neutral_percent": 0,
+              "warm_skin_like_percent": 0
+            },
+            "rag_layers": {
+              "samples": 1536,
+              "median_luma": 69.5,
+              "bright_neutral_count": 59,
+              "warm_skin_like_count": 61,
+              "bright_neutral_percent": 3.8411458333333335,
+              "warm_skin_like_percent": 3.9713541666666665
+            },
+            "teal_tabard": {
+              "samples": 432,
+              "median_luma": 85,
+              "bright_neutral_count": 9,
+              "warm_skin_like_count": 1,
+              "bright_neutral_percent": 2.083333333333333,
+              "warm_skin_like_percent": 0.23148148148148145
+            }
+          },
+          "v4_final": {
+            "hair": {
+              "samples": 14752,
+              "median_luma": 62.666666666666664,
+              "bright_neutral_count": 0,
+              "warm_skin_like_count": 0,
+              "bright_neutral_percent": 0,
+              "warm_skin_like_percent": 0
+            },
+            "rag_layers": {
+              "samples": 7680,
+              "median_luma": 46.333333333333336,
+              "bright_neutral_count": 0,
+              "warm_skin_like_count": 0,
+              "bright_neutral_percent": 0,
+              "warm_skin_like_percent": 0
+            },
+            "teal_tabard": {
+              "samples": 432,
+              "median_luma": 82.33333333333333,
+              "bright_neutral_count": 5,
+              "warm_skin_like_count": 0,
+              "bright_neutral_percent": 1.1574074074074074,
+              "warm_skin_like_percent": 0
+            }
+          },
+          "sampling": "actual emitted UV triangle centroid and 3 interior barycentric points, exact embedded atlas nearest texel; hue/luma heuristic not semantic classifier"
+        },
+        "zombie_projected_color": {
+          "boots": {
+            "vertices": 716,
+            "before": {
+              "bright_neutral": 52,
+              "bright_warm_or_skin": 9,
+              "max_luma": 149.66666666666666,
+              "mean_luma": 72.31238361266294
+            },
+            "after": {
+              "bright_neutral": 0,
+              "bright_warm_or_skin": 0,
+              "max_luma": 107.66666666666667,
+              "mean_luma": 60.60009310986964
+            }
+          },
+          "pants": {
+            "vertices": 240,
+            "before": {
+              "bright_neutral": 25,
+              "bright_warm_or_skin": 4,
+              "max_luma": 149,
+              "mean_luma": 70.8763888888889
+            },
+            "after": {
+              "bright_neutral": 0,
+              "bright_warm_or_skin": 0,
+              "max_luma": 101.33333333333333,
+              "mean_luma": 49.77638888888889
+            }
+          },
+          "teal_tabard": {
+            "vertices": 188,
+            "before": {
+              "bright_neutral": 23,
+              "bright_warm_or_skin": 0,
+              "max_luma": 147,
+              "mean_luma": 74.98404255319149
+            },
+            "after": {
+              "bright_neutral": 0,
+              "bright_warm_or_skin": 0,
+              "max_luma": 99,
+              "mean_luma": 67.87943262411348
+            }
+          },
+          "rear_torso": {
+            "vertices": 48,
+            "before": {
+              "bright_neutral": 1,
+              "bright_warm_or_skin": 3,
+              "max_luma": 145,
+              "mean_luma": 61.638888888888886
+            },
+            "after": {
+              "bright_neutral": 0,
+              "bright_warm_or_skin": 0,
+              "max_luma": 83.33333333333333,
+              "mean_luma": 54.416666666666664
+            }
+          }
+        }
+      },
+      "failed_or_not_proven": "구울 teal 밝은 중성색 9→5 잔존, hue/luma는 heuristic이며 실제 semantic classifier 아니다. 무차별 색상 정리/skin color 바꾸기 금지. 패치 영역 모호하면 HOLD.",
+      "evidence": [
+        {
+          "pr": 23694,
+          "head": "45c2d3c394f02356ff3b70fba3a0208a0f00746d",
+          "path": "godot-games/three-act-war/tools/undead_maker/ghoul/output/ghoul_v4_texture_audit.json",
+          "git_blob": "077f881425bcc33cf807aa0f497440b3c46f7586"
+        },
+        {
+          "pr": 23683,
+          "head": "b4f1024f2f784e89b4ca44217ee1cf0f9621f084",
+          "path": "godot-games/three-act-war/tools/undead_maker/zombie/output/zombie_v7_receipt.json",
+          "git_blob": "b431dc3df8216fd6ae67ef35e40e8e5cb506a77b"
+        }
+      ],
+      "next_check": "실제 atlas interior sample count와 육안 source 비교. 원본 UV/보호영역 delta, native 사진 둘 다."
+    },
+    {
+      "id": "LOCAL_WEIGHT_ATTACHMENT",
+      "status": "GAME_DISTANCE_ACCEPTED_HISTORICAL_WITH_CORRECTION",
+      "problem": "좀비 허리 뒤 회색 등판이 walk/attack 기울 때 몸에서 떠있음.",
+      "cause": "뒤 판 44 skin vertex가 적절한 후방 몸/허리 joint를 따라가지 않아 동작에서 벌어짐.",
+      "worked_method": "exact main V7 source의 JOINTS/WEIGHTS 해당 44행만 변환, body/geometry/texture/rig/animation 그대로. 실제 6 clip 샘플에서 뒤 판과 후방 torso nearest vertex를 비교.",
+      "measured": {
+        "source_git": "a750ae225ba1961db98214f8480238286098c573",
+        "candidate_git": "2ff24868783c7b73d7564653ac98fbf14aaed0fb",
+        "candidate_sha256": "78643bb264c62490397a07258016b7e72d544d8d1e178eee71e0035ac0fdf93a",
+        "changed_vertices": 44,
+        "changed_binary_bytes": 606,
+        "rest_max_surface_delta_mm": 0.00004923852097549128,
+        "gap_definition": "actual nearest vertex of rigid rear belt to low rear torso, not signed clearance",
+        "clip_worst_gap_mm": {
+          "idle": {
+            "before": 96.7189477526741,
+            "after": 33.168765005636985,
+            "aggregate_floor_before": 3.999536850074266,
+            "aggregate_floor_after": 3.999536850074266
+          },
+          "walk": {
+            "before": 74.11579179453454,
+            "after": 41.21175184751814,
+            "aggregate_floor_before": 3.4803791953683523,
+            "aggregate_floor_after": 3.4803791953683523
+          },
+          "run": {
+            "before": 87.26800798007969,
+            "after": 43.335427155625176,
+            "aggregate_floor_before": 2.7725785017505835,
+            "aggregate_floor_after": 2.7725785017505835
+          },
+          "attack": {
+            "before": 103.60022447815818,
+            "after": 33.16876507424647,
+            "aggregate_floor_before": 3.3202550984463564,
+            "aggregate_floor_after": 3.3202550984463564
+          },
+          "hit": {
+            "before": 96.38064213543007,
+            "after": 33.16876704419952,
+            "aggregate_floor_before": 3.260503753765468,
+            "aggregate_floor_after": 3.260503753765468
+          },
+          "death": {
+            "before": 102.42911778409479,
+            "after": 33.16877170634373,
+            "aggregate_floor_before": 3.829248867822866,
+            "aggregate_floor_after": 3.829248867822866
+          }
+        },
+        "raw_floor_row_comparison": {
+          "idle": {
+            "samples": 61,
+            "changed_samples": 0,
+            "max_pointwise_floor_delta_mm": 0
+          },
+          "walk": {
+            "samples": 61,
+            "changed_samples": 0,
+            "max_pointwise_floor_delta_mm": 0
+          },
+          "run": {
+            "samples": 61,
+            "changed_samples": 0,
+            "max_pointwise_floor_delta_mm": 0
+          },
+          "attack": {
+            "samples": 61,
+            "changed_samples": 0,
+            "max_pointwise_floor_delta_mm": 0
+          },
+          "hit": {
+            "samples": 61,
+            "changed_samples": 0,
+            "max_pointwise_floor_delta_mm": 0
+          },
+          "death": {
+            "samples": 61,
+            "changed_samples": 18,
+            "max_pointwise_floor_delta_mm": 65.17421724496307
+          }
+        }
+      },
+      "failed_or_not_proven": "정정: 366 전체 샘플이 같은 것이 아니다. 5개 nondeath clip의305개 row는 정확히 동일하지만 death 18/61 row가 변했고 최대65.174mm. 클립별 aggregate minimum은 같음. Gap nearest vertex는 signed collision proof 아님. 승인된 모델이라도 실제 죽음 각 부위 접지 따로 검증 필요.",
+      "evidence": [
+        {
+          "pr": 23703,
+          "head": "9229184ad27443d4984417e308fc7e123bec3fcf",
+          "path": "godot-games/three-act-war/tools/undead_maker/zombie_back_weight_review/weight_receipt.json",
+          "git_blob": "f7dd55fbcbc34b3fcb5baf2de91b5fb7e5356c41"
+        }
+      ],
+      "next_check": "동작별 실제 영상 대신 앞·옆 사진, nearest gap + floor row delta + 육안 검사. 변화가 없는 영역/clip을 확인."
+    },
+    {
+      "id": "DEATH_REGIONAL_CONTACT",
+      "status": "IMPROVED_REVIEW_HOLD_AND_FAILURE_CASES",
+      "problem": "천 하단만 바닥에 닿고 다리·몸·머리가 떠 있음. 전체 mesh minimum만 통과해 실제 자세가 비현실적.",
+      "cause": "치마/소매/망토가 가장 낮은 버텍스가 되어 pelvis floor correction이 몸 전체를 띄움.",
+      "worked_method": "몸/갑옷/발/머리/무릎/손/cloth를 분리 측정. 기존 source 회전/시간을 보존하는 한 번의 death-only 천 morph 및 pelvis Y 제한 보정(리치). 중간 자세와 최종 자세 모두 실제 skin pose와 사진으로 확인.",
+      "measured": {
+        "lich": {
+          "candidate_git": "ac4a80c72d35187b1074088cdf7f736476335601",
+          "affected_cloth_vertices": 430,
+          "samples": 231,
+          "min_floor_mm": 2.3934317311202595,
+          "final": {
+            "t": 1.9166666269302368,
+            "weight": 1,
+            "pelvis_y_delta_mm": -305.56538701057434,
+            "old_floor_mm": 3.999978239606211,
+            "new_floor_mm": 4.000019197027971,
+            "old_sole_mm": 331.4113742660147,
+            "new_sole_mm": 25.84598725544035,
+            "old_protected_floor_mm": 309.56539710104414,
+            "new_protected_floor_mm": 4.000019197027971
+          },
+          "nondeath_exact": true,
+          "source_rotations_exact": true
+        },
+        "zombie_v7_raw_floor_row_comparison": {
+          "idle": {
+            "samples": 61,
+            "changed_samples": 0,
+            "max_pointwise_floor_delta_mm": 0
+          },
+          "walk": {
+            "samples": 61,
+            "changed_samples": 0,
+            "max_pointwise_floor_delta_mm": 0
+          },
+          "run": {
+            "samples": 61,
+            "changed_samples": 0,
+            "max_pointwise_floor_delta_mm": 0
+          },
+          "attack": {
+            "samples": 61,
+            "changed_samples": 0,
+            "max_pointwise_floor_delta_mm": 0
+          },
+          "hit": {
+            "samples": 61,
+            "changed_samples": 0,
+            "max_pointwise_floor_delta_mm": 0
+          },
+          "death": {
+            "samples": 61,
+            "changed_samples": 31,
+            "max_pointwise_floor_delta_mm": 16.93224510078498
+          }
+        },
+        "ghoul_v4_contact_summary": {
+          "idle": {
+            "old_min_mm": 3.9995383517523777,
+            "new_min_mm": 3.9995383517523777,
+            "worst_delta_mm": 0,
+            "max_lowest_foot_mm": 3.999999810540871,
+            "final_torso_mm": 806.4684799229576,
+            "worst_group": "bare_feet"
+          },
+          "walk": {
+            "old_min_mm": 3.470868089470003,
+            "new_min_mm": 3.470868089470003,
+            "worst_delta_mm": 0,
+            "max_lowest_foot_mm": 5.050910940765596,
+            "final_torso_mm": 999.9325096373273,
+            "worst_group": "bare_feet"
+          },
+          "run": {
+            "old_min_mm": 2.7423272593795343,
+            "new_min_mm": 2.7423272593795343,
+            "worst_delta_mm": 0,
+            "max_lowest_foot_mm": 63.72813414211542,
+            "final_torso_mm": 940.0754036910861,
+            "worst_group": "bare_feet"
+          },
+          "attack": {
+            "old_min_mm": -1.5543737002151892,
+            "new_min_mm": -1.5543737002151892,
+            "worst_delta_mm": 0,
+            "max_lowest_foot_mm": 6.198599628742779,
+            "final_torso_mm": 836.0179659267737,
+            "worst_group": "source_claws"
+          },
+          "hit": {
+            "old_min_mm": 3.2371931556839963,
+            "new_min_mm": 3.2371931556839963,
+            "worst_delta_mm": 0,
+            "max_lowest_foot_mm": 5.917379650433516,
+            "final_torso_mm": 826.6384542276933,
+            "worst_group": "bare_feet"
+          },
+          "death": {
+            "old_min_mm": 3.83365641784841,
+            "new_min_mm": -5.159572689219044,
+            "worst_delta_mm": -9.15957205596054,
+            "max_lowest_foot_mm": 426.09484751934326,
+            "final_torso_mm": 10.370653719210019,
+            "worst_group": "belt"
+          }
+        },
+        "zombie_death2_failed": {
+          "duration_s": 2.4,
+          "max_deg_s": 365.5471216314412,
+          "min_mesh_y_mm": 3.5001602009318153,
+          "last_pose": {
+            "t": 2.4,
+            "min_y_mm": 4.0000000000000036,
+            "pelvis_y_mm": 269.23656184419633,
+            "head_joint_y_mm": 223.379582239865,
+            "head_surface_min_mm": 38.95386564995168,
+            "torso_surface_min_mm": 128.46575689346122,
+            "knee_surface_mm": {
+              "l": 86.04102152912473,
+              "r": 36.24037443602883
+            },
+            "foot_surface_mm": {
+              "l": 159.65027804869146,
+              "r": 61.55989128641989
+            },
+            "hand_surface_mm": {
+              "l": 100.72105628167435,
+              "r": 57.34832505930507
+            },
+            "root_floor_offset_mm": 110.25745887502667,
+            "lowest_vertex": 9566,
+            "center": [
+              -0.02778903789766013,
+              0.2373232003541197,
+              0.4172539361774638
+            ]
+          },
+          "existing_morph_max_weight_sum": 1.375
+        }
+      },
+      "failed_or_not_proven": "Zombie V7 정정: 6 clip 전체 aggregate 최소 동일하나 death 31/61 row 변화, 최대16.932mm; nondeath305 row만 exact. 별도 zombie death2 #23718는 mesh 최저 +3.5mm/각속도 통과해도 terminal torso128mm 및 중간 무릎 뜸으로 시각 HOLD, 감독이 이후 active death를 별도 제작함. 구울 V4 death belt -5.16mm residual. 리치 morph는 같은 인스턴스로 idle 재생 시 남을 수 있으니 현재 fresh instantiate 사용과 향후 pool reset을 구분.",
+      "evidence": [
+        {
+          "pr": 23713,
+          "head": "f9c2a867027da8eb1e37a117ef86c3bde9ccfd9e",
+          "path": "godot-games/three-act-war/tools/undead_maker/lich/death_review/output/lich_death_review_receipt.json",
+          "git_blob": "246a2ea2ed867e473742624c0fa492d0cd49aa3b"
+        },
+        {
+          "pr": 23683,
+          "head": "b4f1024f2f784e89b4ca44217ee1cf0f9621f084",
+          "path": "godot-games/three-act-war/tools/undead_maker/zombie/output/zombie_v7_receipt.json",
+          "git_blob": "b431dc3df8216fd6ae67ef35e40e8e5cb506a77b"
+        },
+        {
+          "pr": 23694,
+          "head": "45c2d3c394f02356ff3b70fba3a0208a0f00746d",
+          "path": "godot-games/three-act-war/tools/undead_maker/ghoul/output/ghoul_v4_contact_regression.json",
+          "git_blob": "9249fde7f52d2ee29fb926a6b0a40f08288cd688"
+        },
+        {
+          "pr": 23718,
+          "head": "4d28ad8e30dc722583aa87a2e935bb25d84570bb",
+          "path": "godot-games/three-act-war/tools/undead_maker/zombie_death2_review/zombie_death2_receipt.json",
+          "git_blob": "f00d520048beeebf5c0c1afc244c7943867595b9"
+        }
+      ],
+      "next_check": "aggregate min만으로 통과 금지. 120Hz 실제 skin/cloth 상태, body-part min/maxㆍpointwise deltaㆍfront/side/45. 기준 미달이면 HOLD, 임의 바닥 경사/포즈 재작성 금지."
+    },
+    {
+      "id": "LOD_WARNING_ISOLATION",
+      "status": "FAILED_TO_REMOVE_WARNING",
+      "problem": "좀비 V7 구조 검사 PASS지만 Godot4.3 LOD non-finite normal 경고 1.",
+      "cause": "whole-mesh simplified indices remap 과정 의존. 하나의 잘못된 원본 face는 확인 못함.",
+      "worked_method": "최종 V7 원본 보존 및 warning 원인 탐색. 실제 단일 그룹 제거/정규화/순서 바꾸기 isolation 테스트.",
+      "measured": {
+        "V6_warning_count": 0,
+        "V7_warning_count": 1,
+        "isolation_tests": 16,
+        "conclusion": "Warning depends on whole-mesh simplifier traversal with retained tabard and hair present; neither isolated group reproduced warning alone. Removing rags/straps/sleeves did not clear warning. Normal-only recalculation and oriented-face traversal reordering all failed to clear. No specific malformed source face identified. No candidate accepted; final V7 unchanged; no LOD settings modified."
+      },
+      "failed_or_not_proven": "Hair와 tabard 둘 다 전체 메시에 있을 때만 재현; 독립 그룹에서는 재현 못함. normal-only 및 순서 변경 실패. LOD 비활성화, 부위 삭제로 해결 주장 금지.",
+      "evidence": [
+        {
+          "pr": 23683,
+          "head": "b4f1024f2f784e89b4ca44217ee1cf0f9621f084",
+          "path": "godot-games/three-act-war/tools/undead_maker/zombie/output/zombie_v7_lod_isolation.json",
+          "git_blob": "e83d264f9f4d6d33829bd88220ea77dd88f62097"
+        }
+      ],
+      "next_check": "새 네이티브 import log, 구조 검사와 실제 LOD 경고를 구분. 이미 승인된 경고는 새 경고와 구분."
+    },
+    {
+      "id": "MOUNTED_TWO_RIG_DEATH",
+      "status": "IMPROVED_REVIEW_ONLY",
+      "problem": "기사 기존 말/기수 death 속도가 너무 빠르고 말 중간 바닥 관통.",
+      "cause": "말39/기수69 두 rig와 saddle/rein/anchor 75 track 시점을 독립적으로 바꾸면 정합을 잃을 수 있음.",
+      "worked_method": "동일 phase mapping으로 모든 horse/rider/anchor/rein tracks를 함께 retime, quaternion smoothing과 마지막 settle 적용. 실제 dismount 시 기존 기수 anchor Y만 제한 보정.",
+      "measured": {
+        "source_git": "15a260e92a2520c70f9662a18ecac2477bc99570",
+        "candidate_git": "a1ed01c74c4a525ab53e27b969e0833f2e2f802f",
+        "source_duration_s": 1.899999976158142,
+        "duration_s": 2.4,
+        "source_peak_deg_s": 950.1584234070008,
+        "unretimed_smoothed_peak_deg_s": 804.922621501011,
+        "final_peak_deg_s": 374.78393964307855,
+        "last_015_peak_deg_s": 3.9246807970494477,
+        "track_count": 75,
+        "source_final": {
+          "horse_floor_mm": 2.99998980853311,
+          "rider_floor_mm": 5.999989359584845,
+          "rein_floor_mm": 307.1113934186961,
+          "composite_floor_mm": 2.99998980853311,
+          "rider_horse_nn_min_mm": 653.2488151088448,
+          "rider_near_horse_lt_20mm_fraction": 0,
+          "rider_center_x_mm": -1425.052248649092,
+          "horse_center_x_mm": 412.94283875579583,
+          "rider_horse_center_xz_mm": 1975.1482685730123,
+          "rider_anchor_y_mm": 205.96568750560672
+        },
+        "candidate_final": {
+          "horse_floor_mm": 3,
+          "rider_floor_mm": 5.99999955105168,
+          "rein_floor_mm": 307.11140361016294,
+          "composite_floor_mm": 3,
+          "rider_horse_nn_min_mm": 653.2488151088453,
+          "rider_near_horse_lt_20mm_fraction": 0,
+          "rider_center_x_mm": -1425.052248649092,
+          "horse_center_x_mm": 412.9428387557957,
+          "rider_horse_center_xz_mm": 1975.1482685730123,
+          "rider_anchor_y_mm": 205.96569769707358
+        },
+        "range_summary": {
+          "horse_floor_mm": [
+            2.9999999999999956,
+            68.7261076039026
+          ],
+          "rider_floor_mm": [
+            5.994948196608477,
+            1044.7483610141512
+          ],
+          "rein_floor_mm": [
+            307.11140361016294,
+            1978.0239221585011
+          ],
+          "composite_floor_mm": [
+            2.9999999999999956,
+            68.7261076039026
+          ],
+          "rider_horse_nn_min_mm": [
+            1.2172083811365855,
+            653.2488151088453
+          ],
+          "rider_near_horse_lt_20mm_fraction": [
+            0,
+            0.011363636363636364
+          ],
+          "rider_center_x_mm": [
+            -1425.756668642013,
+            11.02529224231012
+          ],
+          "horse_center_x_mm": [
+            7.687063053384455,
+            412.94283875579583
+          ],
+          "rider_horse_center_xz_mm": [
+            175.65049275845007,
+            1975.1482685730123
+          ],
+          "rider_anchor_y_mm": [
+            17.335166453017496,
+            890.9132820592816
+          ]
+        }
+      },
+      "failed_or_not_proven": "단일 rig helper를 무조건 돌리지 않는다. 관통/near proxy는 실제 physics proof 아님. 중간 rein/cape projection 및 source visual residual 있음. 기존 death 별도 보존, 감독 연결 전 no runtime.",
+      "evidence": [
+        {
+          "pr": 23735,
+          "head": "dafc4b95119d3833915431f3da98dd94298a186e",
+          "path": "godot-games/three-act-war/tools/undead_maker/knight_death_soft_review/knight_soft_receipt.json",
+          "git_blob": "bc081f930f803bcc87d90f61410aa4e1bca098b6"
+        }
+      ],
+      "next_check": "두 rig·원본 75 track·기존 clip exact 및 실제 말/기수 separate floor/clearance 동시 검사."
+    }
+  ]
+}
