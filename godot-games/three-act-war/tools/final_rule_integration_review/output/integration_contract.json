@@ -1,0 +1,1889 @@
+{
+  "checks": {
+    "12 representative seeded battle contracts (not balance sweep)": true,
+    "27 stage-pattern cases immediate two-win and final-power ties": true,
+    "absent_target_no_cast_arrow_rain": true,
+    "absent_target_no_cast_bone_prison": true,
+    "absent_target_no_cast_cavalry_charge": true,
+    "absent_target_no_cast_earthquake": true,
+    "absent_target_no_cast_ironwall_formation": true,
+    "absent_target_no_cast_plague_spread": true,
+    "absent_target_no_cast_silence": true,
+    "absent_target_no_cast_skeleton_legion": true,
+    "all 34 card rows, six leaders, explicit fixed rarity and same caps": true,
+    "arch necro passive and one active": true,
+    "arrow rain back only": true,
+    "at least two units and at most three specials/act": true,
+    "cavalry max2 next strike": true,
+    "common third copy rejected": true,
+    "cost 90 max": true,
+    "deck exactly 15": true,
+    "deterministic default replay": true,
+    "earthquake disperses and breaks formation but not shield": true,
+    "exact 26 old card rows and 14 initial specials": true,
+    "exact one spell success event per six old specials": true,
+    "hero duplicate rejected": true,
+    "high priest passive and one active": true,
+    "immortal passive and one active": true,
+    "initial_arrow_rain": true,
+    "initial_bone_prison": true,
+    "initial_cavalry_charge": true,
+    "initial_earthquake": true,
+    "initial_ironwall_formation": true,
+    "initial_plague_spread": true,
+    "initial_silence": true,
+    "initial_skeleton_legion": true,
+    "ironwall existing support": true,
+    "ironwall passive and one active": true,
+    "legion 3 fresh nonrecyclable original skeletons": true,
+    "legion requires3 souls": true,
+    "magic pending delayed not erased": true,
+    "marshal passive and one active": true,
+    "mixed forbidden": true,
+    "neutral max5": true,
+    "old absent bless": true,
+    "old absent cleanse": true,
+    "old absent fire": true,
+    "old absent mist": true,
+    "old absent order": true,
+    "old absent revive": true,
+    "old bless": true,
+    "old cleanse": true,
+    "old fire": true,
+    "old mist": true,
+    "old order": true,
+    "old revive": true,
+    "pending no target expires exactly once before act end": true,
+    "plague one hop no same-cast recursion": true,
+    "plague passive and one active": true,
+    "prison cancels two recharge and no stacking": true,
+    "real 2:0 and real 3-act both present": true,
+    "silence two caster 6s + magic4s": true,
+    "summons base stats and no revive passive": true,
+    "valid originals and correct leader faction": true,
+    "wrong id type rejected": true
+  },
+  "failures": [],
+  "native_runs": [
+    {
+      "act_ends": [
+        120,
+        240
+      ],
+      "act_starts": [
+        0,
+        120
+      ],
+      "acts": [
+        {
+          "act": 1,
+          "act_winner": 0,
+          "human": 619.2656,
+          "match_locked": false,
+          "points": [
+            1,
+            0
+          ],
+          "souls": 6,
+          "undead": 0,
+          "visual_only": false
+        },
+        {
+          "act": 2,
+          "act_winner": 0,
+          "human": 1277.576,
+          "match_locked": true,
+          "points": [
+            2,
+            0
+          ],
+          "souls": 9,
+          "undead": 0,
+          "visual_only": false
+        }
+      ],
+      "counts": {
+        "act_end": 2,
+        "act_start": 2,
+        "cohesion_guard": 72,
+        "death": 30,
+        "deploy": 20,
+        "hit": 275,
+        "leader_active": 2,
+        "leader_passive": 205,
+        "leader_selected": 2,
+        "match_decided": 1,
+        "revive": 5,
+        "soul_collected": 4,
+        "spawn": 44,
+        "spell": 4,
+        "sword_cooperate": 8
+      },
+      "deploys": [
+        10,
+        10
+      ],
+      "event_hash": "faa2b46d0edbe358cf3409ccb720acc632175a8122618af32ea97b58c3b21ec0",
+      "final_events_unchanged": true,
+      "h": [
+        "shield",
+        "spear",
+        "archer",
+        "bless",
+        "sword",
+        "shield",
+        "priest",
+        "standard",
+        "cavalry",
+        "cleanse",
+        "royal",
+        "paladin",
+        "leon",
+        "fire",
+        "order"
+      ],
+      "h_leader": "marshal",
+      "ok": true,
+      "points": [
+        2,
+        0
+      ],
+      "resolution": "two_act_wins",
+      "seconds": 60,
+      "u": [
+        "bones",
+        "bone_shield",
+        "zombie",
+        "bone_archer",
+        "mist",
+        "bones",
+        "ghoul",
+        "soul",
+        "necromancer",
+        "revive",
+        "knight",
+        "lich",
+        "morden",
+        "revive",
+        "fire"
+      ],
+      "u_leader": "immortal",
+      "winner": "인간"
+    },
+    {
+      "act_ends": [
+        120,
+        240
+      ],
+      "act_starts": [
+        0,
+        120
+      ],
+      "acts": [
+        {
+          "act": 1,
+          "act_winner": 1,
+          "human": 0,
+          "match_locked": false,
+          "points": [
+            0,
+            1
+          ],
+          "souls": 5,
+          "undead": 849.784,
+          "visual_only": false
+        },
+        {
+          "act": 2,
+          "act_winner": 1,
+          "human": 0,
+          "match_locked": true,
+          "points": [
+            0,
+            2
+          ],
+          "souls": 2,
+          "undead": 1084.774,
+          "visual_only": false
+        }
+      ],
+      "counts": {
+        "act_end": 2,
+        "act_start": 2,
+        "cohesion_guard": 77,
+        "death": 19,
+        "deploy": 20,
+        "expire": 1,
+        "heal": 9,
+        "hit": 195,
+        "leader_active": 1,
+        "leader_passive": 52,
+        "leader_selected": 2,
+        "match_decided": 1,
+        "revive": 1,
+        "spawn": 31,
+        "spell": 5
+      },
+      "deploys": [
+        10,
+        10
+      ],
+      "event_hash": "3688af22fe2b2bf649ad19e63ab9fa77c30932b8d9e47d1427e643a1e5374fa7",
+      "final_events_unchanged": true,
+      "fixture": 0,
+      "h": [
+        "spear",
+        "fire",
+        "bless",
+        "archer",
+        "paladin",
+        "leon",
+        "cavalry",
+        "priest",
+        "cleanse",
+        "shield",
+        "shield",
+        "order",
+        "standard",
+        "royal",
+        "sword"
+      ],
+      "h_leader": "marshal",
+      "ok": true,
+      "points": [
+        0,
+        2
+      ],
+      "resolution": "two_act_wins",
+      "seconds": 60,
+      "seed": 20270103,
+      "u": [
+        "lich",
+        "knight",
+        "bone_shield",
+        "bones",
+        "bone_archer",
+        "mist",
+        "revive",
+        "revive",
+        "soul",
+        "bones",
+        "ghoul",
+        "zombie",
+        "morden",
+        "necromancer",
+        "fire"
+      ],
+      "u_leader": "immortal",
+      "winner": "언데드"
+    },
+    {
+      "act_ends": [
+        120,
+        240,
+        360
+      ],
+      "act_starts": [
+        0,
+        120,
+        240
+      ],
+      "acts": [
+        {
+          "act": 1,
+          "act_winner": 1,
+          "human": 256.6,
+          "match_locked": false,
+          "points": [
+            0,
+            1
+          ],
+          "souls": 1,
+          "undead": 629.24,
+          "visual_only": false
+        },
+        {
+          "act": 2,
+          "act_winner": 0,
+          "human": 511.881,
+          "match_locked": false,
+          "points": [
+            1,
+            1
+          ],
+          "souls": 7,
+          "undead": 0,
+          "visual_only": false
+        },
+        {
+          "act": 3,
+          "act_winner": 0,
+          "human": 979.04767,
+          "match_locked": true,
+          "points": [
+            2,
+            1
+          ],
+          "souls": 8,
+          "undead": 0,
+          "visual_only": false
+        }
+      ],
+      "counts": {
+        "act_end": 3,
+        "act_start": 3,
+        "cohesion_guard": 135,
+        "death": 44,
+        "deploy": 30,
+        "hit": 374,
+        "leader_active": 2,
+        "leader_passive": 112,
+        "leader_selected": 2,
+        "leon_chain": 2,
+        "match_decided": 1,
+        "morden_group_revive": 1,
+        "revive": 6,
+        "soul_collected": 5,
+        "spawn": 54,
+        "spell": 8,
+        "sword_cooperate": 2
+      },
+      "deploys": [
+        15,
+        15
+      ],
+      "event_hash": "a535951edc35490b8ffe3e8b3c80e63e43de46344a87e06fc41ef554e9484a4b",
+      "final_events_unchanged": true,
+      "fixture": 1,
+      "h": [
+        "fire",
+        "standard",
+        "shield",
+        "order",
+        "leon",
+        "cavalry",
+        "bless",
+        "archer",
+        "paladin",
+        "sword",
+        "cleanse",
+        "royal",
+        "spear",
+        "priest",
+        "shield"
+      ],
+      "h_leader": "ironwall",
+      "ok": true,
+      "points": [
+        2,
+        1
+      ],
+      "resolution": "two_act_wins",
+      "seconds": 90,
+      "seed": 20270103,
+      "u": [
+        "bones",
+        "morden",
+        "bone_shield",
+        "fire",
+        "ghoul",
+        "soul",
+        "mist",
+        "knight",
+        "revive",
+        "lich",
+        "necromancer",
+        "zombie",
+        "bone_archer",
+        "bones",
+        "revive"
+      ],
+      "u_leader": "arch_necro",
+      "winner": "인간"
+    },
+    {
+      "act_ends": [
+        120,
+        240
+      ],
+      "act_starts": [
+        0,
+        120
+      ],
+      "acts": [
+        {
+          "act": 1,
+          "act_winner": 0,
+          "human": 1106.8852,
+          "match_locked": false,
+          "points": [
+            1,
+            0
+          ],
+          "souls": 1,
+          "undead": 0,
+          "visual_only": false
+        },
+        {
+          "act": 2,
+          "act_winner": 0,
+          "human": 1690.6001,
+          "match_locked": true,
+          "points": [
+            2,
+            0
+          ],
+          "souls": 2,
+          "undead": 0,
+          "visual_only": false
+        }
+      ],
+      "counts": {
+        "act_end": 2,
+        "act_start": 2,
+        "cohesion_guard": 46,
+        "death": 20,
+        "deploy": 20,
+        "hit": 190,
+        "leader_active": 2,
+        "leader_passive": 5,
+        "leader_passive_heal": 17,
+        "leader_selected": 2,
+        "match_decided": 1,
+        "revive": 4,
+        "soul_collected": 1,
+        "spawn": 36,
+        "spell": 5,
+        "sword_cooperate": 22
+      },
+      "deploys": [
+        10,
+        10
+      ],
+      "event_hash": "e33daba4091b121f6701fe110129c217a6cbe6bded27309ee3ab2f37608c7f08",
+      "final_events_unchanged": true,
+      "fixture": 2,
+      "h": [
+        "shield",
+        "spear",
+        "sword",
+        "leon",
+        "fire",
+        "cavalry",
+        "order",
+        "paladin",
+        "shield",
+        "archer",
+        "priest",
+        "royal",
+        "bless",
+        "cleanse",
+        "standard"
+      ],
+      "h_leader": "high_priest",
+      "ok": true,
+      "points": [
+        2,
+        0
+      ],
+      "resolution": "two_act_wins",
+      "seconds": 60,
+      "seed": 20270103,
+      "u": [
+        "ghoul",
+        "bone_shield",
+        "bones",
+        "revive",
+        "necromancer",
+        "mist",
+        "morden",
+        "lich",
+        "soul",
+        "revive",
+        "bone_archer",
+        "zombie",
+        "bones",
+        "fire",
+        "knight"
+      ],
+      "u_leader": "plague",
+      "winner": "인간"
+    },
+    {
+      "act_ends": [
+        120,
+        240
+      ],
+      "act_starts": [
+        0,
+        120
+      ],
+      "acts": [
+        {
+          "act": 1,
+          "act_winner": 0,
+          "human": 514.39,
+          "match_locked": false,
+          "points": [
+            1,
+            0
+          ],
+          "souls": 0,
+          "undead": 0,
+          "visual_only": false
+        },
+        {
+          "act": 2,
+          "act_winner": 0,
+          "human": 506.5509,
+          "match_locked": true,
+          "points": [
+            2,
+            0
+          ],
+          "souls": 8,
+          "undead": 0,
+          "visual_only": false
+        }
+      ],
+      "counts": {
+        "act_end": 2,
+        "act_start": 2,
+        "cohesion_guard": 73,
+        "death": 29,
+        "deploy": 20,
+        "expire": 1,
+        "hit": 244,
+        "leader_active": 2,
+        "leader_passive": 153,
+        "leader_selected": 2,
+        "match_decided": 1,
+        "revive": 4,
+        "soul_collected": 4,
+        "spawn": 35,
+        "spell": 5,
+        "sword_cooperate": 14
+      },
+      "deploys": [
+        10,
+        10
+      ],
+      "event_hash": "e85925f02bccd20d50fa99071fef127564a3f51582cab469be5eb24fb949cf48",
+      "final_events_unchanged": true,
+      "fixture": 3,
+      "h": [
+        "spear",
+        "order",
+        "bless",
+        "sword",
+        "cavalry",
+        "standard",
+        "archer",
+        "cleanse",
+        "leon",
+        "royal",
+        "fire",
+        "shield",
+        "paladin",
+        "priest",
+        "shield"
+      ],
+      "h_leader": "marshal",
+      "ok": true,
+      "points": [
+        2,
+        0
+      ],
+      "resolution": "two_act_wins",
+      "seconds": 60,
+      "seed": 20270103,
+      "u": [
+        "revive",
+        "revive",
+        "bones",
+        "bone_shield",
+        "mist",
+        "necromancer",
+        "bone_archer",
+        "knight",
+        "ghoul",
+        "soul",
+        "morden",
+        "lich",
+        "fire",
+        "zombie",
+        "bones"
+      ],
+      "u_leader": "immortal",
+      "winner": "인간"
+    },
+    {
+      "act_ends": [
+        120,
+        240
+      ],
+      "act_starts": [
+        0,
+        120
+      ],
+      "acts": [
+        {
+          "act": 1,
+          "act_winner": 1,
+          "human": 278.76941,
+          "match_locked": false,
+          "points": [
+            0,
+            1
+          ],
+          "souls": 2,
+          "undead": 803.16,
+          "visual_only": false
+        },
+        {
+          "act": 2,
+          "act_winner": 1,
+          "human": 0,
+          "match_locked": true,
+          "points": [
+            0,
+            2
+          ],
+          "souls": 1,
+          "undead": 1649.72,
+          "visual_only": false
+        }
+      ],
+      "counts": {
+        "act_end": 2,
+        "act_start": 2,
+        "cohesion_guard": 122,
+        "death": 20,
+        "deploy": 20,
+        "heal": 4,
+        "hit": 264,
+        "leader_active": 2,
+        "leader_passive": 113,
+        "leader_selected": 2,
+        "match_decided": 1,
+        "revive": 2,
+        "soul_collected": 5,
+        "spawn": 34,
+        "spell": 4
+      },
+      "deploys": [
+        10,
+        10
+      ],
+      "event_hash": "1cc4525b6b7bc456f73451f8fcbd99671006bc2aadca2f73162b03a0897a1c6a",
+      "final_events_unchanged": true,
+      "fixture": 4,
+      "h": [
+        "royal",
+        "priest",
+        "standard",
+        "cavalry",
+        "shield",
+        "leon",
+        "cleanse",
+        "archer",
+        "order",
+        "paladin",
+        "shield",
+        "fire",
+        "bless",
+        "spear",
+        "sword"
+      ],
+      "h_leader": "ironwall",
+      "ok": true,
+      "points": [
+        0,
+        2
+      ],
+      "resolution": "two_act_wins",
+      "seconds": 60,
+      "seed": 20270103,
+      "u": [
+        "bone_archer",
+        "necromancer",
+        "soul",
+        "bones",
+        "bone_shield",
+        "zombie",
+        "knight",
+        "lich",
+        "fire",
+        "revive",
+        "revive",
+        "morden",
+        "mist",
+        "bones",
+        "ghoul"
+      ],
+      "u_leader": "arch_necro",
+      "winner": "언데드"
+    },
+    {
+      "act_ends": [
+        120,
+        240
+      ],
+      "act_starts": [
+        0,
+        120
+      ],
+      "acts": [
+        {
+          "act": 1,
+          "act_winner": 0,
+          "human": 195,
+          "match_locked": false,
+          "points": [
+            1,
+            0
+          ],
+          "souls": 12,
+          "undead": 98.2,
+          "visual_only": false
+        },
+        {
+          "act": 2,
+          "act_winner": 0,
+          "human": 703.6584,
+          "match_locked": true,
+          "points": [
+            2,
+            0
+          ],
+          "souls": 13,
+          "undead": 0,
+          "visual_only": false
+        }
+      ],
+      "counts": {
+        "act_end": 2,
+        "act_start": 2,
+        "cohesion_guard": 135,
+        "death": 31,
+        "deploy": 20,
+        "expire": 3,
+        "hit": 331,
+        "leader_active": 1,
+        "leader_passive_heal": 17,
+        "leader_selected": 2,
+        "match_decided": 1,
+        "morden_group_revive": 1,
+        "revive": 3,
+        "soul_collected": 3,
+        "spawn": 40,
+        "spell": 1,
+        "sword_cooperate": 19
+      },
+      "deploys": [
+        10,
+        10
+      ],
+      "event_hash": "d39509c0a53e9666444e6025fa5d52809dfc1a8bdc5282f76734cf0fca6262c3",
+      "final_events_unchanged": true,
+      "fixture": 5,
+      "h": [
+        "royal",
+        "standard",
+        "leon",
+        "archer",
+        "spear",
+        "shield",
+        "cavalry",
+        "sword",
+        "cleanse",
+        "order",
+        "bless",
+        "shield",
+        "fire",
+        "priest",
+        "paladin"
+      ],
+      "h_leader": "high_priest",
+      "ok": true,
+      "points": [
+        2,
+        0
+      ],
+      "resolution": "two_act_wins",
+      "seconds": 60,
+      "seed": 20270103,
+      "u": [
+        "bone_archer",
+        "bones",
+        "ghoul",
+        "knight",
+        "bone_shield",
+        "morden",
+        "revive",
+        "bones",
+        "revive",
+        "soul",
+        "zombie",
+        "lich",
+        "necromancer",
+        "fire",
+        "mist"
+      ],
+      "u_leader": "plague",
+      "winner": "인간"
+    },
+    {
+      "act_ends": [
+        120,
+        240
+      ],
+      "act_starts": [
+        0,
+        120
+      ],
+      "acts": [
+        {
+          "act": 1,
+          "act_winner": 0,
+          "human": 769.7672,
+          "match_locked": false,
+          "points": [
+            1,
+            0
+          ],
+          "souls": 4,
+          "undead": 0,
+          "visual_only": false
+        },
+        {
+          "act": 2,
+          "act_winner": 0,
+          "human": 1501.3447,
+          "match_locked": true,
+          "points": [
+            2,
+            0
+          ],
+          "souls": 8,
+          "undead": 0,
+          "visual_only": false
+        }
+      ],
+      "counts": {
+        "act_end": 2,
+        "act_start": 2,
+        "cohesion_guard": 65,
+        "death": 20,
+        "deploy": 20,
+        "hit": 166,
+        "leader_active": 1,
+        "leader_passive": 100,
+        "leader_selected": 2,
+        "match_decided": 1,
+        "revive": 2,
+        "spawn": 35,
+        "spell": 5
+      },
+      "deploys": [
+        10,
+        10
+      ],
+      "event_hash": "9beb4fe75ba0a101a049c78c7d30405545d5c7ac2d08c2a3bcd6e569bda50254",
+      "final_events_unchanged": true,
+      "fixture": 0,
+      "h": [
+        "cavalry",
+        "standard",
+        "paladin",
+        "shield",
+        "shield",
+        "bless",
+        "leon",
+        "archer",
+        "royal",
+        "spear",
+        "priest",
+        "cleanse",
+        "fire",
+        "sword",
+        "order"
+      ],
+      "h_leader": "marshal",
+      "ok": true,
+      "points": [
+        2,
+        0
+      ],
+      "resolution": "two_act_wins",
+      "seconds": 60,
+      "seed": 20270104,
+      "u": [
+        "revive",
+        "ghoul",
+        "morden",
+        "bones",
+        "mist",
+        "soul",
+        "fire",
+        "bone_archer",
+        "bone_shield",
+        "revive",
+        "lich",
+        "knight",
+        "necromancer",
+        "bones",
+        "zombie"
+      ],
+      "u_leader": "arch_necro",
+      "winner": "인간"
+    },
+    {
+      "act_ends": [
+        120,
+        240
+      ],
+      "act_starts": [
+        0,
+        120
+      ],
+      "acts": [
+        {
+          "act": 1,
+          "act_winner": 0,
+          "human": 433.451705,
+          "match_locked": false,
+          "points": [
+            1,
+            0
+          ],
+          "souls": 5,
+          "undead": 365.4,
+          "visual_only": false
+        },
+        {
+          "act": 2,
+          "act_winner": 0,
+          "human": 633.75,
+          "match_locked": true,
+          "points": [
+            2,
+            0
+          ],
+          "souls": 5,
+          "undead": 0,
+          "visual_only": false
+        }
+      ],
+      "counts": {
+        "act_end": 2,
+        "act_start": 2,
+        "cohesion_guard": 152,
+        "death": 31,
+        "deploy": 20,
+        "expire": 1,
+        "heal": 3,
+        "hit": 351,
+        "leader_active": 1,
+        "leader_passive": 155,
+        "leader_selected": 2,
+        "match_decided": 1,
+        "morden_group_revive": 1,
+        "revive": 5,
+        "soul_collected": 5,
+        "spawn": 36,
+        "spell": 5,
+        "sword_cooperate": 21
+      },
+      "deploys": [
+        10,
+        10
+      ],
+      "event_hash": "ba0182b2f652507d35e92af2cb51217f2ff81cd5b2ce1aa82e3fc86337d556f7",
+      "final_events_unchanged": true,
+      "fixture": 1,
+      "h": [
+        "priest",
+        "shield",
+        "royal",
+        "shield",
+        "order",
+        "cleanse",
+        "bless",
+        "spear",
+        "sword",
+        "paladin",
+        "leon",
+        "cavalry",
+        "fire",
+        "standard",
+        "archer"
+      ],
+      "h_leader": "ironwall",
+      "ok": true,
+      "points": [
+        2,
+        0
+      ],
+      "resolution": "two_act_wins",
+      "seconds": 60,
+      "seed": 20270104,
+      "u": [
+        "fire",
+        "soul",
+        "ghoul",
+        "morden",
+        "bones",
+        "necromancer",
+        "revive",
+        "bones",
+        "revive",
+        "bone_shield",
+        "bone_archer",
+        "mist",
+        "knight",
+        "lich",
+        "zombie"
+      ],
+      "u_leader": "plague",
+      "winner": "인간"
+    },
+    {
+      "act_ends": [
+        120,
+        240
+      ],
+      "act_starts": [
+        0,
+        120
+      ],
+      "acts": [
+        {
+          "act": 1,
+          "act_winner": 0,
+          "human": 1083.4,
+          "match_locked": false,
+          "points": [
+            1,
+            0
+          ],
+          "souls": 0,
+          "undead": 0,
+          "visual_only": false
+        },
+        {
+          "act": 2,
+          "act_winner": 0,
+          "human": 1496.4116,
+          "match_locked": true,
+          "points": [
+            2,
+            0
+          ],
+          "souls": 3,
+          "undead": 0,
+          "visual_only": false
+        }
+      ],
+      "counts": {
+        "act_end": 2,
+        "act_start": 2,
+        "cohesion_guard": 53,
+        "death": 25,
+        "deploy": 20,
+        "hit": 195,
+        "leader_active": 2,
+        "leader_passive": 4,
+        "leader_passive_heal": 17,
+        "leader_selected": 2,
+        "match_decided": 1,
+        "revive": 4,
+        "spawn": 38,
+        "spell": 6,
+        "sword_cooperate": 24
+      },
+      "deploys": [
+        10,
+        10
+      ],
+      "event_hash": "36a5ea06d8d8feba0d42d2f05eba1658f4cd43922e59c336fdc463ffa3d871f1",
+      "final_events_unchanged": true,
+      "fixture": 2,
+      "h": [
+        "sword",
+        "paladin",
+        "cavalry",
+        "spear",
+        "archer",
+        "shield",
+        "cleanse",
+        "shield",
+        "standard",
+        "fire",
+        "order",
+        "leon",
+        "priest",
+        "royal",
+        "bless"
+      ],
+      "h_leader": "high_priest",
+      "ok": true,
+      "points": [
+        2,
+        0
+      ],
+      "resolution": "two_act_wins",
+      "seconds": 60,
+      "seed": 20270104,
+      "u": [
+        "revive",
+        "bones",
+        "bones",
+        "fire",
+        "revive",
+        "bone_archer",
+        "bone_shield",
+        "knight",
+        "mist",
+        "morden",
+        "lich",
+        "necromancer",
+        "ghoul",
+        "soul",
+        "zombie"
+      ],
+      "u_leader": "immortal",
+      "winner": "인간"
+    },
+    {
+      "act_ends": [
+        120,
+        240
+      ],
+      "act_starts": [
+        0,
+        120
+      ],
+      "acts": [
+        {
+          "act": 1,
+          "act_winner": 0,
+          "human": 655.94475,
+          "match_locked": false,
+          "points": [
+            1,
+            0
+          ],
+          "souls": 3,
+          "undead": 0,
+          "visual_only": false
+        },
+        {
+          "act": 2,
+          "act_winner": 0,
+          "human": 1513.7396,
+          "match_locked": true,
+          "points": [
+            2,
+            0
+          ],
+          "souls": 5,
+          "undead": 0,
+          "visual_only": false
+        }
+      ],
+      "counts": {
+        "act_end": 2,
+        "act_start": 2,
+        "cohesion_guard": 45,
+        "death": 22,
+        "deploy": 20,
+        "hit": 168,
+        "leader_active": 2,
+        "leader_passive": 119,
+        "leader_selected": 2,
+        "match_decided": 1,
+        "revive": 3,
+        "soul_collected": 2,
+        "spawn": 37,
+        "spell": 5,
+        "sword_cooperate": 10
+      },
+      "deploys": [
+        10,
+        10
+      ],
+      "event_hash": "b028b831a43a6403db2020e9285581458c30a858250dac156823526a4f91f89a",
+      "final_events_unchanged": true,
+      "fixture": 3,
+      "h": [
+        "royal",
+        "archer",
+        "standard",
+        "cavalry",
+        "bless",
+        "spear",
+        "sword",
+        "order",
+        "shield",
+        "leon",
+        "shield",
+        "paladin",
+        "priest",
+        "cleanse",
+        "fire"
+      ],
+      "h_leader": "marshal",
+      "ok": true,
+      "points": [
+        2,
+        0
+      ],
+      "resolution": "two_act_wins",
+      "seconds": 60,
+      "seed": 20270104,
+      "u": [
+        "zombie",
+        "revive",
+        "mist",
+        "bones",
+        "fire",
+        "bone_archer",
+        "bones",
+        "lich",
+        "necromancer",
+        "soul",
+        "bone_shield",
+        "knight",
+        "revive",
+        "ghoul",
+        "morden"
+      ],
+      "u_leader": "arch_necro",
+      "winner": "인간"
+    },
+    {
+      "act_ends": [
+        120,
+        240
+      ],
+      "act_starts": [
+        0,
+        120
+      ],
+      "acts": [
+        {
+          "act": 1,
+          "act_winner": 0,
+          "human": 558.53,
+          "match_locked": false,
+          "points": [
+            1,
+            0
+          ],
+          "souls": 5,
+          "undead": 0,
+          "visual_only": false
+        },
+        {
+          "act": 2,
+          "act_winner": 0,
+          "human": 1194.924,
+          "match_locked": true,
+          "points": [
+            2,
+            0
+          ],
+          "souls": 11,
+          "undead": 0,
+          "visual_only": false
+        }
+      ],
+      "counts": {
+        "act_end": 2,
+        "act_start": 2,
+        "cohesion_guard": 81,
+        "death": 26,
+        "deploy": 20,
+        "hit": 220,
+        "leader_active": 1,
+        "leader_passive": 79,
+        "leader_selected": 2,
+        "match_decided": 1,
+        "revive": 2,
+        "spawn": 33,
+        "spell": 6,
+        "sword_cooperate": 4
+      },
+      "deploys": [
+        10,
+        10
+      ],
+      "event_hash": "57e29901492d67b9df5456b3d292689cd42f9280a3b80cf59f8cc7dbeaf499f9",
+      "final_events_unchanged": true,
+      "fixture": 4,
+      "h": [
+        "order",
+        "sword",
+        "cavalry",
+        "spear",
+        "fire",
+        "priest",
+        "shield",
+        "leon",
+        "bless",
+        "paladin",
+        "royal",
+        "shield",
+        "archer",
+        "cleanse",
+        "standard"
+      ],
+      "h_leader": "ironwall",
+      "ok": true,
+      "points": [
+        2,
+        0
+      ],
+      "resolution": "two_act_wins",
+      "seconds": 60,
+      "seed": 20270104,
+      "u": [
+        "necromancer",
+        "bone_archer",
+        "bone_shield",
+        "morden",
+        "revive",
+        "fire",
+        "zombie",
+        "bones",
+        "revive",
+        "ghoul",
+        "knight",
+        "mist",
+        "lich",
+        "bones",
+        "soul"
+      ],
+      "u_leader": "plague",
+      "winner": "인간"
+    },
+    {
+      "act_ends": [
+        120,
+        240
+      ],
+      "act_starts": [
+        0,
+        120
+      ],
+      "acts": [
+        {
+          "act": 1,
+          "act_winner": 1,
+          "human": 192.5,
+          "match_locked": false,
+          "points": [
+            0,
+            1
+          ],
+          "souls": 1,
+          "undead": 403.52,
+          "visual_only": false
+        },
+        {
+          "act": 2,
+          "act_winner": 1,
+          "human": 199.8182,
+          "match_locked": true,
+          "points": [
+            0,
+            2
+          ],
+          "souls": 0,
+          "undead": 477.204,
+          "visual_only": false
+        }
+      ],
+      "counts": {
+        "act_end": 2,
+        "act_start": 2,
+        "cohesion_guard": 72,
+        "death": 26,
+        "deploy": 20,
+        "heal": 17,
+        "hit": 239,
+        "leader_active": 2,
+        "leader_passive": 4,
+        "leader_passive_heal": 16,
+        "leader_selected": 2,
+        "match_decided": 1,
+        "revive": 4,
+        "shield_cover": 10,
+        "spawn": 35,
+        "spell": 6,
+        "sword_cooperate": 12
+      },
+      "deploys": [
+        10,
+        10
+      ],
+      "event_hash": "670c39866e7734a5917451566e2bdd834439a50922b88a0f1efc150bea9ec4ef",
+      "final_events_unchanged": true,
+      "fixture": 5,
+      "h": [
+        "paladin",
+        "priest",
+        "archer",
+        "sword",
+        "bless",
+        "spear",
+        "standard",
+        "cleanse",
+        "fire",
+        "shield",
+        "leon",
+        "cavalry",
+        "royal",
+        "shield",
+        "order"
+      ],
+      "h_leader": "high_priest",
+      "ok": true,
+      "points": [
+        0,
+        2
+      ],
+      "resolution": "two_act_wins",
+      "seconds": 60,
+      "seed": 20270104,
+      "u": [
+        "bones",
+        "lich",
+        "morden",
+        "revive",
+        "bone_shield",
+        "knight",
+        "ghoul",
+        "revive",
+        "bones",
+        "mist",
+        "zombie",
+        "soul",
+        "bone_archer",
+        "fire",
+        "necromancer"
+      ],
+      "u_leader": "immortal",
+      "winner": "언데드"
+    }
+  ],
+  "pass": true,
+  "score_cases": [
+    {
+      "actual_acts": 3,
+      "pass": true,
+      "points": [
+        0,
+        0
+      ],
+      "resolution": "remaining_power_draw",
+      "sequence": [
+        -1,
+        -1,
+        -1
+      ],
+      "winner": "무승부"
+    },
+    {
+      "actual_acts": 3,
+      "pass": true,
+      "points": [
+        1,
+        0
+      ],
+      "resolution": "remaining_power",
+      "sequence": [
+        -1,
+        -1,
+        0
+      ],
+      "winner": "인간"
+    },
+    {
+      "actual_acts": 3,
+      "pass": true,
+      "points": [
+        0,
+        1
+      ],
+      "resolution": "remaining_power",
+      "sequence": [
+        -1,
+        -1,
+        1
+      ],
+      "winner": "언데드"
+    },
+    {
+      "actual_acts": 3,
+      "pass": true,
+      "points": [
+        1,
+        0
+      ],
+      "resolution": "remaining_power_draw",
+      "sequence": [
+        -1,
+        0,
+        -1
+      ],
+      "winner": "무승부"
+    },
+    {
+      "actual_acts": 3,
+      "pass": true,
+      "points": [
+        2,
+        0
+      ],
+      "resolution": "two_act_wins",
+      "sequence": [
+        -1,
+        0,
+        0
+      ],
+      "winner": "인간"
+    },
+    {
+      "actual_acts": 3,
+      "pass": true,
+      "points": [
+        1,
+        1
+      ],
+      "resolution": "remaining_power",
+      "sequence": [
+        -1,
+        0,
+        1
+      ],
+      "winner": "언데드"
+    },
+    {
+      "actual_acts": 3,
+      "pass": true,
+      "points": [
+        0,
+        1
+      ],
+      "resolution": "remaining_power_draw",
+      "sequence": [
+        -1,
+        1,
+        -1
+      ],
+      "winner": "무승부"
+    },
+    {
+      "actual_acts": 3,
+      "pass": true,
+      "points": [
+        1,
+        1
+      ],
+      "resolution": "remaining_power",
+      "sequence": [
+        -1,
+        1,
+        0
+      ],
+      "winner": "인간"
+    },
+    {
+      "actual_acts": 3,
+      "pass": true,
+      "points": [
+        0,
+        2
+      ],
+      "resolution": "two_act_wins",
+      "sequence": [
+        -1,
+        1,
+        1
+      ],
+      "winner": "언데드"
+    },
+    {
+      "actual_acts": 3,
+      "pass": true,
+      "points": [
+        1,
+        0
+      ],
+      "resolution": "remaining_power_draw",
+      "sequence": [
+        0,
+        -1,
+        -1
+      ],
+      "winner": "무승부"
+    },
+    {
+      "actual_acts": 3,
+      "pass": true,
+      "points": [
+        2,
+        0
+      ],
+      "resolution": "two_act_wins",
+      "sequence": [
+        0,
+        -1,
+        0
+      ],
+      "winner": "인간"
+    },
+    {
+      "actual_acts": 3,
+      "pass": true,
+      "points": [
+        1,
+        1
+      ],
+      "resolution": "remaining_power",
+      "sequence": [
+        0,
+        -1,
+        1
+      ],
+      "winner": "언데드"
+    },
+    {
+      "actual_acts": 2,
+      "pass": true,
+      "points": [
+        2,
+        0
+      ],
+      "resolution": "two_act_wins",
+      "sequence": [
+        0,
+        0,
+        -1
+      ],
+      "winner": "인간"
+    },
+    {
+      "actual_acts": 2,
+      "pass": true,
+      "points": [
+        2,
+        0
+      ],
+      "resolution": "two_act_wins",
+      "sequence": [
+        0,
+        0,
+        0
+      ],
+      "winner": "인간"
+    },
+    {
+      "actual_acts": 2,
+      "pass": true,
+      "points": [
+        2,
+        0
+      ],
+      "resolution": "two_act_wins",
+      "sequence": [
+        0,
+        0,
+        1
+      ],
+      "winner": "인간"
+    },
+    {
+      "actual_acts": 3,
+      "pass": true,
+      "points": [
+        1,
+        1
+      ],
+      "resolution": "remaining_power_draw",
+      "sequence": [
+        0,
+        1,
+        -1
+      ],
+      "winner": "무승부"
+    },
+    {
+      "actual_acts": 3,
+      "pass": true,
+      "points": [
+        2,
+        1
+      ],
+      "resolution": "two_act_wins",
+      "sequence": [
+        0,
+        1,
+        0
+      ],
+      "winner": "인간"
+    },
+    {
+      "actual_acts": 3,
+      "pass": true,
+      "points": [
+        1,
+        2
+      ],
+      "resolution": "two_act_wins",
+      "sequence": [
+        0,
+        1,
+        1
+      ],
+      "winner": "언데드"
+    },
+    {
+      "actual_acts": 3,
+      "pass": true,
+      "points": [
+        0,
+        1
+      ],
+      "resolution": "remaining_power_draw",
+      "sequence": [
+        1,
+        -1,
+        -1
+      ],
+      "winner": "무승부"
+    },
+    {
+      "actual_acts": 3,
+      "pass": true,
+      "points": [
+        1,
+        1
+      ],
+      "resolution": "remaining_power",
+      "sequence": [
+        1,
+        -1,
+        0
+      ],
+      "winner": "인간"
+    },
+    {
+      "actual_acts": 3,
+      "pass": true,
+      "points": [
+        0,
+        2
+      ],
+      "resolution": "two_act_wins",
+      "sequence": [
+        1,
+        -1,
+        1
+      ],
+      "winner": "언데드"
+    },
+    {
+      "actual_acts": 3,
+      "pass": true,
+      "points": [
+        1,
+        1
+      ],
+      "resolution": "remaining_power_draw",
+      "sequence": [
+        1,
+        0,
+        -1
+      ],
+      "winner": "무승부"
+    },
+    {
+      "actual_acts": 3,
+      "pass": true,
+      "points": [
+        2,
+        1
+      ],
+      "resolution": "two_act_wins",
+      "sequence": [
+        1,
+        0,
+        0
+      ],
+      "winner": "인간"
+    },
+    {
+      "actual_acts": 3,
+      "pass": true,
+      "points": [
+        1,
+        2
+      ],
+      "resolution": "two_act_wins",
+      "sequence": [
+        1,
+        0,
+        1
+      ],
+      "winner": "언데드"
+    },
+    {
+      "actual_acts": 2,
+      "pass": true,
+      "points": [
+        0,
+        2
+      ],
+      "resolution": "two_act_wins",
+      "sequence": [
+        1,
+        1,
+        -1
+      ],
+      "winner": "언데드"
+    },
+    {
+      "actual_acts": 2,
+      "pass": true,
+      "points": [
+        0,
+        2
+      ],
+      "resolution": "two_act_wins",
+      "sequence": [
+        1,
+        1,
+        0
+      ],
+      "winner": "언데드"
+    },
+    {
+      "actual_acts": 2,
+      "pass": true,
+      "points": [
+        0,
+        2
+      ],
+      "resolution": "two_act_wins",
+      "sequence": [
+        1,
+        1,
+        1
+      ],
+      "winner": "언데드"
+    }
+  ]
+}
