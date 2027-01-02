@@ -285,7 +285,9 @@ def build(add,grid,vnorm,nz,B,cloth,KX,RC,OUT,LITE,simp):
         xf=np.array(xf,float);ok9=~np.isnan(xf);rows,xf=rows[ok9],xf[ok9];k9=max(6,int(.006/(1.5*S)));dr=xf[:-k9]-xf[k9:]
         if len(dr)>10 and dr.max()*1.5*S>.012:
             i9=int(dr.argmax());rc=rows[i9]+k9*.5;zc9=iZ(rc);zr=iZ(rows);Dt=iD(xf);us9=zr<zc9-.0035;o9=np.argsort(zr[us9]);zt9,Dt9=zr[us9][o9],gaussian_filter1d(Dt[us9][o9],2.);D9=-V1[:,1];md=np.abs(V1[:,0])<.013
-            zb9=np.arange(zc9-.085,zc9+.012,.003);Dm=np.array([D9[md&(np.abs(V1[:,2]-z_)<.0035)].max() if (md&(np.abs(V1[:,2]-z_)<.0035)).any() else np.nan for z_ in zb9]);g9_=~np.isnan(Dm);Dm=np.interp(zb9,zb9[g9_],Dm[g9_]);z9=V1[:,2]
+            zb9=np.arange(zc9-.085,zc9+.012,.003);Dm=np.array([D9[md&(np.abs(V1[:,2]-z_)<.0035)].max() if (md&(np.abs(V1[:,2]-z_)<.0035)).any() else np.nan for z_ in zb9]);g9_=~np.isnan(Dm)
+            if g9_.sum()<3: print('턱 밑 맞추기 건너뜀: 턱 높이를 못 찾음 %.3f'%zc9);g9_[:]=True;Dm=np.interp(zb9,zt9,Dt9)
+            Dm=np.interp(zb9,zb9[g9_],Dm[g9_]);z9=V1[:,2]
             sh=np.interp(z9,zb9,Dm)-np.interp(z9,zt9,Dt9);sh=np.clip(sh*RC.get('face_shape',{}).get('chin_in',1.10),-.006,.075)*(lambda q:q*q*(3-2*q))(np.clip((zc9+.003-z9)/.011,0,1))*np.clip((z9-(zc9-.12))/.030,0,1)
             Dk=np.interp(z9,zt9,Dt9)-.075;w9_=np.clip((D9-Dk)/np.maximum(np.interp(z9,zb9,Dm)-Dk,.02),0,1);w9_=w9_*w9_*(3-2*w9_);hd9=(ES<.02);mv=sh*w9_*hd9;V1=V1.copy();V1[:,1]+=mv
             # 아래턱뼈 선 밑은 목 기둥 쪽으로 넣는다

@@ -264,8 +264,10 @@ func _sync_actors(units:Array)->void:
 # ── 대열 ── 전투 계산의 위치는 그대로 두고, 화면에서만 군대답게 세운다.
 # 인간은 줄을 맞춘 군대(방패·검 앞줄, 창 둘째 줄, 활·지원 뒷줄), 언데드는 흩어져 몰려오는 떼.
 const RANK := {"tank":0,"melee":0,"spear":1,"charge":0,"command":2,"heal":3,"ranged":3,"raise":3,"soul":3,"plague":1}
-const FILE_GAP := 1.15 # 옆 사람과의 간격
+const FILE_GAP := 1.15 # 옆 사람과의 가장 좁은 간격
 const ROW_GAP := 1.45
+const STAGE_Z := 1.3 # 싸움터 한가운데를 화면 앞쪽으로 당긴 거리
+const EASY := 1.5 # 병사가 적을 때는 이만큼 널찍하게 서고, 많아질수록 좁혀 선다
 const PER_ROW := 6
 var lines := [-12.0,12.0] # 두 군대의 앞줄 x (부드럽게 움직인다)
 var beat := 0.0
@@ -292,10 +294,11 @@ func _spread(units:Array)->Dictionary:
 	var out:={}
 	for side in range(2):
 		if sides[side].is_empty():continue
+		var ease_:=lerpf(EASY,1.0,clampf((sides[side].size()-14.0)/16.0,0.0,1.0))
 		lines[side]=lerpf(lines[side],front[side],0.5) if absf(lines[side]-front[side])<6.0 else front[side]
 		var way:=-1.0 if side==0 else 1.0
 		var x0:float=lines[side]
-		var z0:float=clampf((middle[0]+middle[1])*0.5,-1.5,1.5)
+		var z0:float=clampf((middle[0]+middle[1])*0.5,-1.0,1.0)+STAGE_Z
 		if side==0:
 			var rows:=[[],[],[],[]]
 			for u in sides[0]:rows[int(RANK.get(u.role,1))].append(u)
@@ -308,12 +311,12 @@ func _spread(units:Array)->Dictionary:
 					file.sort_custom(func(a,b):return a.pos.y<b.pos.y if absf(a.pos.y-b.pos.y)>0.01 else a.id<b.id)
 					var span:=0.0
 					var wide:Array[float]=[]
-					for u in file:wide.append(2.1 if u.role=="charge" else FILE_GAP);span+=wide[-1]
+					for u in file:wide.append((2.3 if u.role=="charge" else FILE_GAP)*ease_);span+=wide[-1]
 					var z:=z0-span*0.5
 					for n in range(file.size()):
 						out[int(file[n].id)]=Vector3(x0+way*depth,0,z+wide[n]*0.5)
 						z+=wide[n]
-					depth+=ROW_GAP
+					depth+=(2.5 if row[0].role=="charge" else ROW_GAP)*ease_
 		else:
 			var horde:Array=sides[1]
 			horde.sort_custom(func(a,b):return a.id<b.id)
@@ -323,9 +326,9 @@ func _spread(units:Array)->Dictionary:
 				var h:=fposmod(float(u.id)*0.6180339,1.0)
 				var h2:=fposmod(float(u.id)*0.7548776,1.0)
 				var far:bool=int(RANK.get(u.role,1))>=3
-				var p:=Vector3(x0+(3.6+h*1.6 if far else (h*0.7 if lead<5 else 1.3+h*1.9)),0,z0+(h2-0.5)*(7.6 if far else 6.4))
+				var p:=Vector3(x0+(3.6+h*1.6 if far else (h*0.7 if lead<5 else 1.3+h*1.9))*ease_,0,z0+(h2-0.5)*(7.6 if far else 6.4)*ease_)
 				if not far:lead+=1
-				var size:=1.15 if u.role=="charge" else 0.55
+				var size:=(1.2 if u.role=="charge" else 0.55)*ease_
 				for pass_ in range(10): # 서로 겹치지 않게 밀어 낸다
 					var hit:=false
 					for q:Vector3 in placed:

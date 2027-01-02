@@ -20,6 +20,8 @@
 | `standard.glb` | 몸 `tools/undead_maker/standard` (#23746, GPT) + 머리 캐릭터 제작기 `a_standard` | `head_swap.py` 로 합침. 깃발은 옆 화면에서 보이게 돌림. 전장 촬영으로 확인, 1.12배. 남은 흠: 깃발이 바람에 따로 펄럭이지 않음, 쓰러질 때 깃대 끝이 바닥 아래 약 43mm |
 | `paladin.glb` | 몸 `tools/undead_maker/paladin` (#23748, GPT) + 머리 캐릭터 제작기 `a_paladin` | `head_swap.py` 로 합침, 사망 동작은 모션 제작기로 부드럽게(초당 815→390도). 남은 흠: 대기 자세가 낮아 작아 보임 |
 | `cavalry.glb` | `tools/undead_maker/cavalry` (#23751, GPT) | 말+기수 두 뼈대(`rider_`). 전장 촬영으로 확인. 남은 흠: 말 입 조각이 구조 검사에 걸림(승인된 말 원본 그대로), 달릴 때 고삐와 손이 약 3cm 벌어짐, 전투 추가 동작 없음 |
+| `shield.glb` | 몸 `tools/undead_maker/shieldman` (#23757, GPT) + 머리 `a_shieldman` | 합침 도구로 목을 깃 속으로 오므림. 남은 흠: 공격·사망 때 칼과 방패 끝이 바닥 아래로 조금 들어감, 깃 안쪽 목이 어두움 |
+| `priest.glb` | 몸 `tools/undead_maker/priest` (#23759, GPT) + 머리 `a_priest` | 남은 흠: 쓰러질 때 치마와 지팡이가 바닥 아래로 약 10cm 들어감, 치유 전용 동작 없음(지팡이 공격 동작을 씀) |
 - 병사 키는 `arena_view.gd` 의 체격표 `BUILD` 로 맞춘다. 정수리 높이를 재서 정한 값이다
 - 만드는 법: `tools/character_maker/game_models.py`. 해골 병사들의 `hit` `death` 는 같은 뼈대인 인간 병사에서 옮겼다
 - 2027-01-02 오너 지시로 합격한 모델만 넣음. 실제 휴대폰 속도는 아직 재지 않았다
